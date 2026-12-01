@@ -312,6 +312,8 @@ Done: To do 2, 3, 6; most of 7.
    Tyranids (it uses the standard table's odds). Massive Haemorrhage's spray built
    (`combat.haemorrhage_spray`: 2D6cm, a Strength 1 bio-plasma attack at every other ship,
    4+ past its shields, and every ordnance marker, removed on 4+, readings).
+   Checked: a Gothic v Tyranid Hive game (seed 1, normal, every advanced rule) to the end
+   in 167s (the Hive won 558-100), its replay identical.
 
 20. Port the engine to Rust in a new branch (owner: third-last task, before online play; plan
    section 7; determinism and the window: "Window and port" under the agreed order). Python
