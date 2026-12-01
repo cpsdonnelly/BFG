@@ -102,10 +102,17 @@ def main():
             sunward_edge=setup.get("sunward", "north"),
         )
         _apply_rules(gs, setup)
-        for ship in _load_fleet_checked(setup["p1_fleet"], 1, root):
-            gs.add_ship(ship)
-        for ship in _load_fleet_checked(setup["p2_fleet"], 2, root):
-            gs.add_ship(ship)
+        if setup.get("teams"):
+            # team play (To do 22): every member's own fleet, on its side
+            from .teams import load_team_fleets
+            gs.teams = setup["teams"]
+            for ship in load_team_fleets(gs, load_fleet_file):
+                gs.add_ship(ship)
+        else:
+            for ship in _load_fleet_checked(setup["p1_fleet"], 1, root):
+                gs.add_ship(ship)
+            for ship in _load_fleet_checked(setup["p2_fleet"], 2, root):
+                gs.add_ship(ship)
 
         if setup.get("terrain") == "random":
             from .map_maker import generate_random_map
@@ -751,8 +758,35 @@ def _show_setup_dialog(root) -> Optional[dict]:
         tk.Button(brow, text="Cancel", command=dlg.destroy,
                   font=("Consolas", 9)).pack(side=tk.LEFT, padx=4)
 
+    def start_team():
+        """Team play (To do 22): several players a side, each with their own
+        fleet, AI or human (src/team_setup_ui.py); the board, dice and rules
+        come from the set-up above."""
+        from .team_setup_ui import ask_teams
+        teams = ask_teams(dialog, available_fleets)
+        if not teams:
+            return
+        result[0] = {
+            "mode": "demo",
+            "width": float(width_var.get()),
+            "height": float(height_var.get()),
+            "sunward": sunward_var.get(),
+            "dice_mode": dice_var.get(),
+            "terrain": terrain_var.get(),
+            "battlezone": int(bz_var.get()),
+            **_get_rules(),
+            "ai_player": None, "ai_spectator": False,
+            "p1_fleet": teams["1"]["seats"][0]["fleet"],
+            "p2_fleet": teams["2"]["seats"][0]["fleet"],
+            "teams": teams,
+        }
+        dialog.destroy()
+
     btn_frame = tk.Frame(dialog)
     btn_frame.pack(pady=15)
+    tk.Button(btn_frame, text="Team Game...",
+              command=start_team,
+              font=("Consolas", 10)).pack(pady=3, fill=tk.X)
     tk.Button(btn_frame, text="Quick Demo...",
               command=start_quick_demo,
               bg="#334466", fg="white",

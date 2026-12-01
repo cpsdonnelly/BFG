@@ -65,8 +65,9 @@ follow its rules (own branch, pull requests, own lines only in the shared status
   the better of Lock On and, when spent, Reload; a squadron its one order and every
   member's fire; the master AI plans afresh (its replay checked). Plain game: a fleet gone
   is decided by the mode's condition, else VP.
-- Now: team play (To do 22, claimed): slice 1 (engine: seats, own commanders and
-  re-rolls, team fleets, AI per seat) built; next the game flow with mixed teams.
+- Now: team play (To do 22, claimed): slices 1-3 built (engine; mixed human / AI teams in
+  the flow; the set-up wizard's "Team Game..."); next alternate activation's dice per
+  member and the per-commander rules (Fleet Experience, Kill the Admiral).
 
 ## Agreed order (details in docs/TODO.md)
 

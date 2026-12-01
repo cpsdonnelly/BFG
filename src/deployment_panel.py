@@ -81,8 +81,18 @@ class DeploymentPanel:
         from .squadrons import ai_form_squadrons
         from .commanders import ai_place_commander
         from .dice import DiceRoller
+        from .teams import is_team_game, seats, seat_scope
         for p in (1, 2):
-            if self._ai_deploys(p):
+            if is_team_game(gs):
+                # team play (To do 22): each AI member forms its own squadrons
+                # and places its own commander, on its own fleet
+                for st in seats(gs, p):
+                    if st.get("ai") is True or (st.get("ai") is None and self._ai_deploys(p)):
+                        with seat_scope(gs, st["id"]):
+                            ai_form_squadrons(gs, p, log=gs.report)
+                            ai_place_commander(gs, p, DiceRoller(mode="auto"),
+                                               log=gs.report)
+            elif self._ai_deploys(p):
                 ai_form_squadrons(gs, p, log=gs.report)
                 # commanders are assigned at deployment, after the Ld roll (To do 29)
                 ai_place_commander(gs, p, DiceRoller(mode="auto"), log=gs.report)
@@ -679,6 +689,11 @@ class DeploymentPanel:
         gs = self.gs
         if getattr(gs, "ai_spectator", False):
             return spectating_auto(gs)
+        from .teams import is_team_game, seats
+        if is_team_game(gs):
+            # a team the AI alone plays places its own ships; a team with a
+            # human member is placed by the humans (its AI members' ships too)
+            return all(st.get("ai") is True for st in seats(gs, player))
         return getattr(gs, "ai_player", None) == player
 
     def _ai_deploy_turn(self, player: int):

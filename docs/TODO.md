@@ -341,11 +341,24 @@ Done: To do 2, 3, 6; most of 7.
    (`--fleet1 a.json,b.json`). An all-AI team is played by one AIPlayer for the side.
    Checked: a 2 v 2 AI team game (Gothic + Bakka v Tau Merchant + Chaos, seed 1, normal,
    6 turns, every advanced rule) played to the end in 225s and its replay was identical.
-   Next slices: (2) the game flow with mixed teams (a human team member acts only with
-   their own ships, the AI with its seats' ships in the same phase; per-seat difficulty;
-   team-wide choices by the leader: System 3's first activation, blast marker removal);
-   (3) the set-up wizard's teams (minimal Tk: members, fleets, AI or human, difficulty,
-   leader, points split), deployment and "Move commander" per member; (4) alternate
+   Slice 2 built (`tests/test_teams.py`): mixed teams in the game flow: in a team's
+   phase the AI plays its members' ships (`teams.set_acting`: `gs.player_ships` of that
+   side lists only the acting members' ships), then hands the phase to the human members
+   (`GameFlow._is_ai_turn` / `_finish_ai_phase`), who act with their own ships and end it;
+   the end phase is resolved once for all, each ship's decisions by its own member
+   (`_end_choice`); every prompt about a ship goes to its member
+   (`is_ai_controlled(ship.player, ship)`), team-wide ones (no ship) to the leader
+   (`teams.is_ai`); the AI hooks (raids, Impalers, slaves, synapse, Mechanicus gifts) are
+   team-aware. A team's AI members play at the first AI member's difficulty (per-member
+   levels within one team: not yet).
+   Slice 3 built: the set-up wizard's "Team Game..." (`src/team_setup_ui.py`, minimal
+   Tk: 1-3 members a side, each a fleet, AI or human and a difficulty, the leader auto or
+   chosen; `main` loads every member's fleet), deployment per member (each AI member
+   forms its squadrons and places its commander on its own fleet; an all-AI team deploys
+   itself, a team with a human member is placed by the humans), `tools/gui_checks/
+   team_setup_check.py`. Not yet: the points split in the dialog (equal by default; the
+   fleets' own totals are used), "Move commander" per member for humans.
+   Next slices: (4) alternate
    activation's dice carrying the controller; then the other places that read "the
    flagship" of a side (Fleet Experience, Kill the Admiral, the AI's flagship exposure)
    per member where the rules mean each commander.
