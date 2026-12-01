@@ -136,6 +136,16 @@ class FireVolley:
                 return near
             return target
         cv = self.closest_visible
+        from .tyranids import living_barrier
+        if living_barrier(self.ctx.gs, self.attacker, target):
+            # Living Barrier (Xenos p.108): a protected Tyranid capital ship only
+            # after a passed target priority test at -1 Ld (a test already taken
+            # this turn stands, reading)
+            if self._priority_test(weapon, cv, ld_mod=-1):
+                return target
+            self._log(f"  {weapon['name']}: {target.name} is shielded by a living barrier "
+                      f"(target priority failed)")
+            return cv if cv is not None and cv.id != target.id else None
         from .subplots import punitive_target
         pt = punitive_target(self.ctx.gs, self.attacker,
                              [s for s in self.ctx.gs.get_ships() if not s.is_destroyed
@@ -165,7 +175,7 @@ class FireVolley:
             return target  # closest visible isn't valid for this weapon
         return target if self._priority_test(weapon, cv) else cv
 
-    def _priority_test(self, weapon, cv=None) -> bool:
+    def _priority_test(self, weapon, cv=None, ld_mod: int = 0) -> bool:
         """The ship's target priority test (one per ship per turn, s.7: the
         result stands), taken now if it hasn't been. True if passed."""
         att = self.ctx.gs.get_ship_by_id(self.attacker.id) or self.attacker
@@ -175,11 +185,13 @@ class FireVolley:
                           f"must fire at closest visible: {cv.name}")
             return att.target_priority_passed
         from .movement import do_command_check
-        check = do_command_check(self.attacker, "target_priority", self.ctx.dice, gs=self.ctx.gs)
+        check = do_command_check(self.attacker, "target_priority", self.ctx.dice, gs=self.ctx.gs,
+                                 ld_mod=ld_mod)
         from .movement import fleet_reroll_offered
         if not check["passed"] and fleet_reroll_offered(
                 self.ctx.gs, self.attacker, "target priority", check["roll"], check["needed"]):
-            check = do_command_check(self.attacker, "target_priority", self.ctx.dice, gs=self.ctx.gs)
+            check = do_command_check(self.attacker, "target_priority", self.ctx.dice,
+                                     gs=self.ctx.gs, ld_mod=ld_mod)
         att.target_priority_turn = self.ctx.gs.turn_number
         att.target_priority_passed = check["passed"]
         self.ctx.gs.update_ship(att)

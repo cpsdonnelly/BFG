@@ -289,13 +289,14 @@ def count_blast_markers_touching(ship: Ship,
     base, plus, under the optional Modern / Remastered rules (s.11,
     "Overlapping bases"; owner ruling: for every blast marker effect), those
     touching a ship whose base overlaps its own (no cascade)."""
-    from .optional_rules import blast_rules, overlap_ships
+    from .optional_rules import blast_rules, overlap_ships, spore_cloud_contacts
     found = {id(bm): bm for bm in blast_markers_touching_direct(ship, blast_markers)}
     if blast_rules() != "standard":
         for o in overlap_ships(ship):
             for bm in blast_markers_touching_direct(o, blast_markers):
                 found[id(bm)] = bm
-    return len(found)
+    # an enemy Tyranid vessel's spore cloud in contact counts as a blast marker
+    return len(found) + spore_cloud_contacts(ship)
 
 
 def current_shields(ship: Ship, blast_markers: List[BlastMarker]) -> int:

@@ -999,18 +999,19 @@ def set_craft_target(gs, marker_ids, target_id) -> None:
 
 @recorder.logged("act_target_priority", lambda r, A: (A["gs"], dict(
     ship=A["ship_id"], passed=r["passed"], rerolled=r["rerolled"])))
-def target_priority_test(gs, dice, tc, ship_id: str, want_reroll=None, tag: str = "") -> dict:
+def target_priority_test(gs, dice, tc, ship_id: str, want_reroll=None, tag: str = "",
+                         ld_mod: int = 0) -> dict:
     """The ship's one target priority test this turn (s.7): a Leadership test,
     a commander re-roll after a failure when `want_reroll(ship)` (the player's
     choice), the result kept for the rest of the turn. Returns the check with
     "rerolled"."""
     from .movement import do_command_check
     att = gs.get_ship_by_id(ship_id)
-    check = do_command_check(att, "target_priority", dice, gs=gs)
+    check = do_command_check(att, "target_priority", dice, gs=gs, ld_mod=ld_mod)
     rerolled = False
     if not check["passed"] and want_reroll is not None and want_reroll(att) \
             and tc.use_fleet_reroll(att.player, att):
-        check = do_command_check(att, "target_priority", dice, gs=gs)
+        check = do_command_check(att, "target_priority", dice, gs=gs, ld_mod=ld_mod)
         rerolled = True
     att = gs.get_ship_by_id(ship_id) or att
     att.target_priority_turn = gs.turn_number

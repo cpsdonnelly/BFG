@@ -3577,6 +3577,8 @@ class AIPlayer:
         if shot_vp(ship, weapon, best, self.gs, committed.get(best.id, 0.0)) <= 0:
             return min(valid, key=lambda s: s.hits_remaining / max(1, s.hits_max))
         best = self._enforce_target_priority(ship, weapon, best, valid)
+        if best is None:
+            return None                   # a living barrier held: nothing to fire at
         from .combat import expected_hits
         committed[best.id] = committed.get(best.id, 0.0) + expected_hits(ship, weapon, best, self.gs)
         self._committed = committed
@@ -3624,6 +3626,19 @@ class AIPlayer:
                                               gs.get_blast_markers(), gs.ships).get("clear", True)),
                          key=ship.distance_to)
         cv = visible[0] if visible else None
+        from .tyranids import living_barrier
+        if living_barrier(gs, ship, wanted):
+            # Living Barrier (Xenos p.108): the protected ship only after a passed
+            # target priority test at -1 Ld
+            att = gs.get_ship_by_id(ship.id) or ship
+            if att.target_priority_turn != gs.turn_number:
+                actions.target_priority_test(gs, self.dice, self.tc, att.id, None,
+                                             tag="[AI] ", ld_mod=-1)
+                att = gs.get_ship_by_id(ship.id) or att
+            if att.target_priority_passed:
+                return wanted
+            others = [v for v in valid if v.id != wanted.id]
+            return min(others, key=ship.distance_to) if others else None
         from .subplots import punitive_target
         pt = punitive_target(gs, ship, valid)
         if pt is not None:

@@ -1194,3 +1194,35 @@ def contact_attacks(gs, dice, ship_id: str, log=None) -> List[Dict]:
         log(f"{ship.name} declares a boarding action against {target.name} (Instinctive "
             f"Behaviour)")
     return out
+
+
+LIVING_BARRIER_RANGE = 15.0     # cm
+
+
+def living_barrier(gs, shooter, target) -> bool:
+    """Living Barrier (Xenos p.108): a Tyranid capital ship behind the base of
+    at least one ship with the rule within 15cm of it may be fired on only
+    after passing target priority with -1 Ld (no stacking). "Behind": the
+    barrier ship's base lies on the line of fire from the shooter to the
+    target (reading)."""
+    if target is None or "tyranid" not in (target.special_rules or []) \
+            or target.ship_type == "escort":
+        return False
+    sx, sy, tx, ty = shooter.x, shooter.y, target.x, target.y
+    dx, dy = tx - sx, ty - sy
+    L2 = dx * dx + dy * dy
+    if L2 <= 0:
+        return False
+    for b in gs.get_ships():
+        if (b.id == target.id or b.player != target.player or b.is_destroyed
+                or b.status != "active" or "living_barrier" not in (b.special_rules or [])):
+            continue
+        if b.distance_to(target) > LIVING_BARRIER_RANGE:
+            continue
+        t = ((b.x - sx) * dx + (b.y - sy) * dy) / L2
+        if not (0.0 < t < 1.0):
+            continue                              # not between the shooter and the target
+        px, py = sx + t * dx, sy + t * dy
+        if ((b.x - px) ** 2 + (b.y - py) ** 2) ** 0.5 <= b.base_radius:
+            return True
+    return False

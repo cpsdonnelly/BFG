@@ -727,7 +727,7 @@ sirens_summon = _sirens_summon
 
 
 def command_check_ld(ship: Ship, order: str, gs=None, enemy_on_special: bool = False,
-                     in_blast: bool = False) -> dict:
+                     in_blast: bool = False, ld_mod: int = 0) -> dict:
     """What a command check needs, with no dice and no side effects (shared by
     do_command_check and the AI's pass chances): {"auto": "pass" / "fail" /
     None, "needed": effective Ld (0-10), "mods": [...]}."""
@@ -780,12 +780,15 @@ def command_check_ld(ship: Ship, order: str, gs=None, enemy_on_special: bool = F
         mods.append(f"Enemy Contacts +{bonus}")
     # Modifiers can't take Ld above 10 or below 0 (s.6); at Ld 1 or less a
     # ship always fails (s.3), which a 2D6 roll against it does
+    if ld_mod:                          # e.g. Living Barrier's -1 to target priority
+        ld += ld_mod
+        mods.append(f"{ld_mod:+d}")
     return {"auto": None, "needed": max(0, min(10, ld)), "mods": mods}
 
 
 def do_command_check(ship: Ship, order: str, dice: DiceRoller,
                      enemy_on_special: bool = False,
-                     in_blast: bool = False, gs=None) -> dict:
+                     in_blast: bool = False, gs=None, ld_mod: int = 0) -> dict:
     """
     Perform a command check for special orders.
     Returns dict with 'passed', 'roll', 'needed' (effective Ld).
@@ -800,7 +803,7 @@ def do_command_check(ship: Ship, order: str, dice: DiceRoller,
             fresh = gs.get_ship_by_id(ship.id)
             if fresh is not None:
                 ship.leadership = fresh.leadership
-    need = command_check_ld(ship, order, gs, enemy_on_special, in_blast)
+    need = command_check_ld(ship, order, gs, enemy_on_special, in_blast, ld_mod)
     if need["auto"] == "pass":
         return {"passed": True, "roll": 0, "needed": need["needed"], "mods": need["mods"]}
     if need["auto"] == "fail":

@@ -105,6 +105,23 @@ def overlap_ships(ship) -> list:
     return out
 
 
+def spore_cloud_contacts(ship) -> int:
+    """Tyranid spore clouds (Xenos p.103): an enemy ship in contact with a
+    Tyranid vessel's base treats that whole base as a blast marker while it
+    stays in contact; one per such vessel."""
+    if _ships_source is None:
+        return 0
+    n = 0
+    for o in _ships_source():
+        if (o.id == ship.id or o.player == ship.player
+                or "spore_cloud" not in (getattr(o, "special_rules", None) or [])
+                or getattr(o, "is_destroyed", False) or getattr(o, "is_disengaged", False)):
+            continue
+        if math.hypot(o.x - ship.x, o.y - ship.y) <= o.base_radius + ship.base_radius:
+            n += 1
+    return n
+
+
 def touches_blast(ship, blast_markers) -> bool:
     from .geometry import blast_markers_touching_direct
     return bool(blast_markers_touching_direct(ship, blast_markers or []))
@@ -113,8 +130,9 @@ def touches_blast(ship, blast_markers) -> bool:
 def in_blast_contact(ship, blast_markers, ships=None) -> bool:
     """A ship touching blast markers, or (modern / remastered "Overlapping
     bases") one whose base overlaps the base of a ship touching them; no
-    cascade along a chain of overlapping ships."""
-    if touches_blast(ship, blast_markers):
+    cascade along a chain of overlapping ships. An enemy Tyranid spore cloud
+    in contact counts too (Xenos p.103)."""
+    if touches_blast(ship, blast_markers) or spore_cloud_contacts(ship):
         return True
     if _mode == "standard" or not ships:
         return False
