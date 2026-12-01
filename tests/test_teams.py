@@ -106,3 +106,40 @@ def test_ordinary_game_flagship_unchanged():
     tc = TurnController(gs, DiceStub([]))
     assert tc.get_flagship(1).id == "f" and tc.get_fleet_rerolls(1, gs.get_ship_by_id("s")) == 2
     assert os.path.exists(GOTHIC)
+
+
+def test_a_mixed_team_ai_plays_its_members_then_the_humans_theirs(tmp_path):
+    """The game flow with a mixed team (To do 22): in the team's phase the AI
+    plays its member's ships, then hands the phase to the human member, whose
+    choices list only their own ships; ending the phase gives every ship back."""
+    from src.dice import DiceRoller, DiceSource, set_source
+    from src.headless_game import HeadlessGame
+    from src.models import Ship
+    from src.ship_catalog import find_ship_class
+    set_source(DiceSource(5, record=True))
+    gs = GameState(game_name="teams", game_seed=5)
+    gs.table_width, gs.table_height = 120.0, 90.0
+    gs.dice_mode = "auto"
+    gs.turn_limit = 4
+    gs.teams = make_teams([{"fleet": "", "ai": True}, {"fleet": "", "ai": False}],
+                          [{"fleet": "", "ai": True}])
+    spec = ((1, "1a", "Lunar Class Cruiser", 40.0, 30.0), (1, "1b", "Lunar Class Cruiser", 40.0, 60.0),
+            (2, "2a", "Murder Class Cruiser", 80.0, 45.0))
+    for p, seat, n, x, y in spec:
+        d = find_ship_class(n).to_ship_dict(n, p, ship_id=f"{seat}_s1")
+        d.update(x=x, y=y, heading=0.0 if p == 1 else 180.0, leadership=8, controller=seat)
+        gs.add_ship(Ship.from_dict(d))
+    tc = TurnController(gs, DiceRoller(mode="auto"), save_dir=str(tmp_path / "s"))
+    game = HeadlessGame(tc)
+    gs.ai_spectator = False                    # the team seats decide who is the AI
+    game._begin_turn1()
+    game.root.run(lambda: gs.active_player == 1 and gs.current_phase == "movement"
+                  and not game._is_ai_turn(), 120)
+    assert gs.active_player == 1 and gs.current_phase == "movement"
+    assert not game._is_ai_turn()              # the human member's part of the phase
+    assert "1a_s1" in tc.ships_moved           # the AI member moved its ship
+    assert [s.id for s in tc.get_unmoved_ships()] == ["1b_s1"]   # only the human's
+    # the human moves (here: marked) and ends the phase; every ship counts again
+    tc.mark_ship_moved("1b_s1")
+    game._end_phase()
+    assert {s.id for s in gs.player_ships(1)} == {"1a_s1", "1b_s1"}

@@ -165,7 +165,7 @@ class GameFlow(AAPanelMixin):
         from .chaos_undivided import ai_wants_undivided
         best = ai_wants_undivided(self.ctx.gs, ship, leader, label)
         if (threading.current_thread() is not threading.main_thread()
-                or self.ctx.is_ai_controlled(ship.player)):
+                or self.ctx.is_ai_controlled(ship.player, ship)):
             return best
         return self.ctx.prompt.choose("Mark of Chaos Undivided",
                       f"{ship.name} is about to test Leadership ({label}, Ld {ship.leadership}). "
@@ -184,7 +184,7 @@ class GameFlow(AAPanelMixin):
         left = tc.get_fleet_rerolls(ship.player, ship)
         if left <= 0:
             return False
-        if self.ctx.is_ai_controlled(ship.player):
+        if self.ctx.is_ai_controlled(ship.player, ship):
             from .ai_rerolls import should_reroll     # importance-based (owner guidance)
             use = should_reroll(ship, label, self.ctx.gs, left)
         else:
@@ -206,7 +206,7 @@ class GameFlow(AAPanelMixin):
         import threading
         gs = self.ctx.gs
         if (threading.current_thread() is not threading.main_thread()
-                or gs.ai_spectator or (gs.ai_player is not None and owner == gs.ai_player)):
+                or self.ctx.is_ai_controlled(owner)):
             return None
         from .hit_and_run import describe_raid_result
         shown = f"{roll}" + (f" ({effective} after modifiers)" if effective != roll else "")
@@ -223,9 +223,8 @@ class GameFlow(AAPanelMixin):
         owner for two hit-and-run raids or one critical hit, with "Auto"
         (the option worth more expected VP). None lets the engine decide."""
         import threading
-        gs = self.ctx.gs
         if (threading.current_thread() is not threading.main_thread()
-                or gs.ai_spectator or (gs.ai_player is not None and owner == gs.ai_player)):
+                or self.ctx.is_ai_controlled(owner)):
             return None
         return self.ctx.prompt.choose(
             "Impaler",
@@ -238,9 +237,8 @@ class GameFlow(AAPanelMixin):
         human owner whether to take slaves instead of resolving the raid /
         Impaler. None lets the engine decide (AI owner, off the main thread)."""
         import threading
-        gs = self.ctx.gs
         if (threading.current_thread() is not threading.main_thread()
-                or gs.ai_spectator or (gs.ai_player is not None and owner == gs.ai_player)):
+                or self.ctx.is_ai_controlled(owner)):
             return None
         gain = "D6 x 5 VP" if what == "Impaler" else "+5 VP"
         return self.ctx.prompt.choose("Slave-taking",
@@ -258,8 +256,7 @@ class GameFlow(AAPanelMixin):
         gs = self.ctx.gs
         best = default_control_order(gs, creature, candidates)
         if (threading.current_thread() is not threading.main_thread()
-                or gs.ai_spectator or (gs.ai_player is not None
-                                       and creature.player == gs.ai_player)):
+                or self.ctx.is_ai_controlled(creature.player, creature)):
             return best
         opts = [(f"{c.name}" + (f" (squadron of {len(unit_of(gs, c))})"
                                 if len(unit_of(gs, c)) > 1 else ""), c.id) for c in candidates]
@@ -274,6 +271,16 @@ class GameFlow(AAPanelMixin):
         gs = self.ctx.gs
         if gs.current_phase == "setup":
             return False
+        from .teams import is_team_game, ai_seats, human_seats
+        if is_team_game(gs) and not self._aa_on():
+            # team play (To do 22): the AI plays its members' ships first, then
+            # the human members theirs (a mixed team); an all-human team never
+            p = gs.active_player
+            if not ai_seats(gs, p):
+                return False
+            if not human_seats(gs, p):
+                return True
+            return self._team_ai_key() not in getattr(self, "_team_ai_done", set())
         return gs.ai_spectator or (
             gs.ai_player is not None and gs.active_player == gs.ai_player)
 
@@ -373,7 +380,7 @@ class GameFlow(AAPanelMixin):
         import threading
         from .planet_scenarios import wants_low_orbit
         best = wants_low_orbit(self.ctx.gs, ship)
-        if self.ctx.is_ai_controlled(ship.player) or \
+        if self.ctx.is_ai_controlled(ship.player, ship) or \
                 threading.current_thread() is not threading.main_thread():
             return best
         return self.ctx.prompt.choose("Low orbit",
@@ -386,7 +393,7 @@ class GameFlow(AAPanelMixin):
         import threading
         from .low_orbit import FACINGS, default_facing
         best = default_facing(ship)
-        if self.ctx.is_ai_controlled(ship.player) or \
+        if self.ctx.is_ai_controlled(ship.player, ship) or \
                 threading.current_thread() is not threading.main_thread():
             return best
         return self.ctx.prompt.choose("Low orbit facing",
@@ -400,7 +407,7 @@ class GameFlow(AAPanelMixin):
         import threading
         from .campaign_scenarios import wants_overcharge
         best = wants_overcharge(self.ctx.gs, ship)
-        if self.ctx.is_ai_controlled(ship.player) or \
+        if self.ctx.is_ai_controlled(ship.player, ship) or \
                 threading.current_thread() is not threading.main_thread():
             return best
         return self.ctx.prompt.choose("Armageddon Overcharge",
@@ -413,7 +420,7 @@ class GameFlow(AAPanelMixin):
         """Planetary Assault: at the start of the attacker's shooting phase a
         ship within 30cm of the planet edge may assault instead of firing."""
         import threading
-        if self.ctx.is_ai_controlled(ship.player) or \
+        if self.ctx.is_ai_controlled(ship.player, ship) or \
                 threading.current_thread() is not threading.main_thread():
             return True
         from .planet_scenarios import assault_capacity
@@ -540,7 +547,7 @@ class GameFlow(AAPanelMixin):
                 from .replay import EndChoices
                 self._end_replay = EndChoices(self.replay_events)
             answer = self._end_replay.next(gs.turn_number, what, ship_id)
-        elif self.ctx.is_ai_controlled(player):
+        elif self.ctx.is_ai_controlled(player, gs.get_ship_by_id(ship_id) if ship_id else None):
             answer = auto()
         else:
             answer = ask()
@@ -616,6 +623,12 @@ class GameFlow(AAPanelMixin):
             return self._end_phase_steps(from_ai)
 
     def _end_phase_steps(self, from_ai: bool = False):
+        # team play: whoever acted, every member's ships count again from here
+        from .teams import set_acting
+        set_acting(self.ctx.gs, 0, None)
+        return self._end_phase_steps_inner(from_ai)
+
+    def _end_phase_steps_inner(self, from_ai: bool = False):
         """Advance to the next phase.
 
         from_ai: the AI driver already resolved this phase, so skip the
@@ -756,6 +769,12 @@ class GameFlow(AAPanelMixin):
 
         # In spectator mode both players are AI; use active_player as the controller
         ai_player_num = gs.active_player if gs.ai_spectator else gs.ai_player
+        from .teams import is_team_game, is_mixed, set_acting, ai_seats, seat_difficulty
+        if is_team_game(gs):
+            ai_player_num = gs.active_player
+            if is_mixed(gs, ai_player_num):
+                # the AI plays only its own members' ships (To do 22)
+                set_acting(gs, ai_player_num, ai_seats(gs, ai_player_num))
 
         # DiceRoller reads its own mode; gs.dice_mode is just the saved setting
         old_modes = (gs.dice_mode, dice.mode)
@@ -765,6 +784,10 @@ class GameFlow(AAPanelMixin):
             gs.dice_mode, dice.mode = old_modes
 
         difficulty = gs.difficulty_for(ai_player_num)
+        if is_team_game(gs) and ai_seats(gs, ai_player_num):
+            # the team's AI members (first AI member's level; per-member levels
+            # within one team: not yet)
+            difficulty = seat_difficulty(gs, ai_player_num, ai_seats(gs, ai_player_num)[0])
         from .lookahead_ai import DEPTH_FOR
         if DEPTH_FOR.get(difficulty, 0) > 0:                       # the lookahead search
             from .lookahead_ai import LookaheadAI
@@ -864,10 +887,25 @@ class GameFlow(AAPanelMixin):
         self._finish_ai_phase(phase, epoch)
 
     def _finish_ai_phase(self, phase: str, epoch: int):
+        from .teams import is_mixed, set_acting, human_seats
+        gs = self.ctx.gs
+        if (not self._aa_on() and is_mixed(gs, gs.active_player) and phase != "end"):
+            # a mixed team (To do 22): the AI members are done; the human
+            # members now act with their own ships and end the phase themselves
+            self.__dict__.setdefault("_team_ai_done", set()).add(self._team_ai_key())
+            set_acting(gs, gs.active_player, human_seats(gs, gs.active_player))
+            self.ctx.log("[Team] the AI members are done: the human members' ships now")
+            self._update_phase_display()
+            return
+
         def advance():
             if not self._ai_callback_stale(epoch):
                 self._end_phase(from_ai=True)
         self.root.after(self._pace(300), advance)
+
+    def _team_ai_key(self):
+        gs = self.ctx.gs
+        return (gs.turn_number, gs.current_phase, gs.active_player)
 
     def _report_ai_error(self, phase: str, exc: Exception):
         """An AI failure ends the AI's phase instead of freezing the game."""

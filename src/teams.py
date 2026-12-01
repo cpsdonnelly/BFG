@@ -130,11 +130,10 @@ def is_ai(gs, player: int, ship=None) -> bool:
         if flag is not None:
             return flag
     elif is_team_game(gs):
-        flags = [s.get("ai") for s in seats(gs, player)]
-        if flags and all(f is True for f in flags):
-            return True
-        if flags and all(f is False for f in flags):
-            return False
+        # a team-wide decision (no ship): the team leader's (owner)
+        flag = seat_is_ai(gs, player, leader(gs, player))
+        if flag is not None:
+            return flag
     return bool(gs.ai_spectator or gs.ai_player == player)
 
 
@@ -185,3 +184,29 @@ def points_split(total: int, n: int, shares: List[float] = None) -> List[int]:
     vals = [int(total * s / tot) for s in shares]
     vals[0] += total - sum(vals)
     return vals
+
+
+def ai_seats(gs, player: int) -> List[str]:
+    """The team members the AI plays (an ordinary game: none listed)."""
+    return [s["id"] for s in seats(gs, player) if s.get("ai") is True]
+
+
+def human_seats(gs, player: int) -> List[str]:
+    return [s["id"] for s in seats(gs, player) if s.get("ai") is False]
+
+
+def is_mixed(gs, player: int) -> bool:
+    """A team with both human and AI members: in its phases the AI plays its
+    members' ships first, then the humans theirs (GameFlow)."""
+    return bool(ai_seats(gs, player)) and bool(human_seats(gs, player))
+
+
+def set_acting(gs, player: int, seat_list) -> None:
+    """Only these members of `player`'s team act now: `gs.player_ships(player)`
+    (and so the turn controller's unmoved / unfired lists, the AI's own ships
+    and the window's choices) lists their ships only. Other players' ships are
+    untouched. `seat_list` None clears it."""
+    if seat_list is None:
+        gs.__dict__.pop("_seat_scope", None)
+    else:
+        gs.__dict__["_seat_scope"] = (player, frozenset(seat_list))

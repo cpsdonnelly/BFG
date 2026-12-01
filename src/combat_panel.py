@@ -161,7 +161,7 @@ class CombatPanel(CombatDialogMixin):
         from .scenarios import orders_forbidden
         if orders_forbidden(self.ctx.gs, target):
             return False            # e.g. Ambush: the defender is caught unawares
-        if self.ctx.is_ai_controlled(target.player):
+        if self.ctx.is_ai_controlled(target.player, target):
             from .ai_player import ai_should_brace
             want = ai_should_brace(self.ctx.gs, target, int(round(expected)), attacker,
                                    group=group)
@@ -181,7 +181,7 @@ class CombatPanel(CombatDialogMixin):
         from .actions import declare_brace
         check = declare_brace(self.ctx.gs, self.ctx.dice, target.id, attacker_key,
                               [m.id for m in (group or [target])])
-        tag = "[AI] " if self.ctx.is_ai_controlled(target.player) else ""
+        tag = "[AI] " if self.ctx.is_ai_controlled(target.player, target) else ""
         members = [m for m in (group or [target]) if m.id != target.id]
         if check["passed"]:
             log_fn(f"     {tag}{target.name} Brace PASSED (rolled {check['roll']} "
@@ -209,7 +209,7 @@ class CombatPanel(CombatDialogMixin):
         elif already_braced:
             brace = True
             log_fn("     (already braced)")
-        elif self.ctx.is_ai_controlled(target.player):
+        elif self.ctx.is_ai_controlled(target.player, target):
             from .ai_player import ai_should_brace
             from .movement import attempt_brace
             if ai_should_brace(self.ctx.gs, target, total_hits, attacker):

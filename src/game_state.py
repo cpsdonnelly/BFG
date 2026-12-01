@@ -252,6 +252,12 @@ class GameState:
         # inside teams.seat_scope (pre-game steps run per team member) only
         # that seat's ships
         seat = self.__dict__.get("_seat_scope")
+        if isinstance(seat, tuple):         # (player, seats): that side's acting members
+            if seat[0] != player:
+                seat = None
+            else:
+                return [Ship.from_dict(s) for s in self.ships if s["player"] == player
+                        and s.get("controller", "") in seat[1]]
         return [Ship.from_dict(s) for s in self.ships if s["player"] == player
                 and (not seat or s.get("controller", "") == seat)]
 

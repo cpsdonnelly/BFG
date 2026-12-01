@@ -25,7 +25,9 @@ def roll_vault_of_technology(gs, dice, ai_dice=None,
     for s in gs.ships:
         if "vault_of_technology" not in s.get("special_rules", []):
             continue
-        ai = gs.ai_spectator or gs.ai_player == s["player"]
+        from .teams import is_ai
+        from .models import Ship
+        ai = is_ai(gs, s["player"], Ship.from_dict(s))
         roller = ai_dice if (ai and ai_dice is not None) else dice
         roll = roller.roll_d6(1, f"{s['name']} Vault of Technology (D6 for a Gift)")[0]
         number = roll

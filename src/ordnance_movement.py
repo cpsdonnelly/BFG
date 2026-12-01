@@ -211,7 +211,7 @@ class OrdnanceMovementMixin:
                 self.ctx.log(f"  {target_ship.name} already braced — "
                              f"will roll to repel each raid")
                 return True, True
-            if self.ctx.is_ai_controlled(target_ship.player):
+            if self.ctx.is_ai_controlled(target_ship.player, target_ship):
                 if not (n > 2 or target_ship.hits_remaining < 6):
                     return False, False
                 check = attempt_brace(target_ship, self.ctx.gs, self.ctx.dice)
@@ -533,7 +533,7 @@ class OrdnanceMovementMixin:
             torps = [m for m in mine if _is_torp(m) or "mine" in m.ordnance_type]
             if craft and torps:
                 kind = choose_turret_target(s, craft, torps, self.ctx.gs,
-                                            ai=self.ctx.is_ai_controlled(s.player))
+                                            ai=self.ctx.is_ai_controlled(s.player, s))
                 fresh = self.ctx.gs.get_ship_by_id(s.id)
                 fresh.turrets_used_vs = kind
                 self.ctx.gs.update_ship(fresh)
