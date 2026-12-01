@@ -66,8 +66,8 @@ follow its rules (own branch, pull requests, own lines only in the shared status
   member's fire; the master AI plans afresh (its replay checked). Plain game: a fleet gone
   is decided by the mode's condition, else VP.
 - Now: team play (To do 22, claimed): slices 1-3 built (engine; mixed human / AI teams in
-  the flow; the set-up wizard's "Team Game..."); next alternate activation's dice per
-  member and the per-commander rules (Fleet Experience, Kill the Admiral).
+  the flow; the set-up wizard's "Team Game..."), 4 (alternate activation's dice per
+  member, Fleet Experience per commander). Open question 3 below.
 
 ## Agreed order (details in docs/TODO.md)
 
@@ -88,6 +88,11 @@ systems (13); the small gaps incl. the Decoy (7, 9); the replay standard and gol
    shorter value horizon at low levels would weaken them (damage short of a cripple or kill
    undervalued: spread fire, fewer braces, later disengaging); a longer one changes nothing
    at master (the turn limit caps it). Claude's recommendation: keep it the same.
+
+3. **Team play, games with "the flagship" (Kill the Admiral, Chance Encounter, Rescue):**
+   with a commander per team member, does losing either member's admiral end it, both,
+   or only the team leader's? Today any flagship's loss counts in Kill the Admiral and
+   the scenarios take the first flagship found.
 
 ## Running and testing
 

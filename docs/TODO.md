@@ -358,7 +358,18 @@ Done: To do 2, 3, 6; most of 7.
    itself, a team with a human member is placed by the humans), `tools/gui_checks/
    team_setup_check.py`. Not yet: the points split in the dialog (equal by default; the
    fleets' own totals are used), "Move commander" per member for humans.
-   Next slices: (4) alternate
+   Slice 4 built: alternate activation for teams (`AAPanelMixin._aa_member`: every
+   remaining die is a unit's, so a drawn team die names the member controlling a unit
+   drawn at random from the team's remaining ones, seeded `game_random(gs, "aa_member")`;
+   System 1's named unit names its own member; the AI plays an AI member's units, a human
+   member acts only with their own, `_aa_unit_filter(member=)`; AI phase planning runs
+   for any side with an AI member); Fleet Experience and Secret Intelligence's extra
+   re-roll use each member's own commander (`subplots._flagship(gs, player, ship)`).
+   Open question for the owner: Kill the Admiral and the scenarios that single out "the
+   flagship" (Chance Encounter, Rescue) with two commanders on a team: does losing either
+   member's admiral end it, both, or the team leader's? Today any flagship's loss counts
+   (the generic mode) and the scenarios take the first flagship found.
+   Old plan: (4) alternate
    activation's dice carrying the controller; then the other places that read "the
    flagship" of a side (Fleet Experience, Kill the Admiral, the AI's flagship exposure)
    per member where the rules mean each commander.
