@@ -326,6 +326,27 @@ Done: To do 2, 3, 6; most of 7.
    normal allies rules; team-wide choices (System 3 first activation, end-phase blast marker
    removal, anything else the rules give "the player") are made by a nominated team leader,
    by default the player whose commander has the highest Ld.
+   Slice 1 built (engine; `src/teams.py`, `tests/test_teams.py`): seats in
+   `GameState.teams` ({"1": {"seats": [{id, name, ai, difficulty, fleet}], "leader"}}),
+   `Ship.controller` (the seat; "" in an ordinary game); team fleets loaded per seat with ids
+   unique across the team and squadron names prefixed by the seat (`fleet_to_ships(seat=,
+   used=)`, `load_team_fleets`); each member's own commander and re-roll pool
+   (`TurnController.get_flagship(player, ship)` -> `teams.flagship_for`, used by the
+   re-roll pool, radiation and Signaling checks); no squadron across members
+   (`squadrons.squadron_errors`); pre-game steps per member (`teams.seat_scope`: inside it
+   `gs.player_ships` returns only that seat's ships: forming squadrons, placing the
+   commander); the team leader (`teams.leader`: nominated, else the highest commander Ld);
+   AI per seat (`teams.is_ai`, `GameContext.is_ai_controlled(player, ship)`, the starting
+   Ld roll); equal points split (`points_split`); the headless runner plays teams
+   (`--fleet1 a.json,b.json`). An all-AI team is played by one AIPlayer for the side.
+   Next slices: (2) the game flow with mixed teams (a human team member acts only with
+   their own ships, the AI with its seats' ships in the same phase; per-seat difficulty;
+   team-wide choices by the leader: System 3's first activation, blast marker removal);
+   (3) the set-up wizard's teams (minimal Tk: members, fleets, AI or human, difficulty,
+   leader, points split), deployment and "Move commander" per member; (4) alternate
+   activation's dice carrying the controller; then the other places that read "the
+   flagship" of a side (Fleet Experience, Kill the Admiral, the AI's flagship exposure)
+   per member where the rules mean each commander.
 
 23. Online play (owner: another task, the second last, just before the ML-trained AI;
    worked on before, not finished). Today: `web/` +
