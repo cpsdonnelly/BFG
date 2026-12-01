@@ -288,6 +288,17 @@ Done: To do 2, 3, 6; most of 7.
    (dearest first) and planning with instinct in its move values, boarding declared after a
    "board" move (contact weapons, slice 3), Living Barrier, Psychic Scream. (Built so far:
    TODO_DONE.md 19.)
+   Built since (2026-12-01): Living Barrier (`tyranids.living_barrier`: a Tyranid capital
+   ship behind the base of a ship with the rule within 15cm, on the line of fire, reading;
+   target priority at -1 Ld via `command_check_ld(ld_mod=)`, in the Fire dialog and the AI;
+   a test already taken that turn stands, reading); spore clouds as a blast marker for enemy
+   ships in contact (`optional_rules.spore_cloud_contacts`, counted by
+   `count_blast_markers_touching` and `in_blast_contact`, so shields, Ld, speed and
+   shooting); phage mines (`fleet_loader._phage_launchers`: one mine launcher per gland set,
+   sharing the glands' load in `Ship.mark_launched`; mines carry "phage"; each hull hit a
+   Fire critical, Brace's 4+ saving a hit, reading) (`tests/test_tyranid_barrier.py`,
+   `tests/test_phage_mines.py`). Not yet: the AI valuing phage mines as fires (it values
+   them as damage), Spore Fields and Orbital Defence Spores.
 
 20. Port the engine to Rust in a new branch (owner: third-last task, before online play; plan
    section 7; determinism and the window: "Window and port" under the agreed order). Python

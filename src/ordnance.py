@@ -850,7 +850,19 @@ def resolve_mine_contact(marker: OrdnanceMarker, ship: Ship,
     from .dark_eldar import shadowfield_saves
     result["hits"] -= shadowfield_saves(dice, ship, result["hits"], "mine")
 
-    if result["hits"] > 0:
+    if result["hits"] > 0 and "phage" in (marker.special_rules or []):
+        # Tyranid phage mines (Xenos p.103): each hull hit is a Fire critical
+        # instead of a point of damage, whatever the target's crit table
+        # (reading: Brace's 4+ save still saves a hit)
+        n = result["hits"]
+        if ship.special_order == SpecialOrder.BRACE_FOR_IMPACT.value:
+            saves = dice.roll_d6(n, f"{ship.name} brace saves vs phage mine (4+)")
+            n -= sum(1 for r in saves if r >= 4)
+        if n > 0:
+            from .combat import add_fire_crits
+            add_fire_crits(ship, n, game_state)
+        game_state.add_log(f"  Phage mine: {n} Fire critical(s) on {ship.name}")
+    elif result["hits"] > 0:
         from .combat import apply_damage
         braced = ship.special_order == SpecialOrder.BRACE_FOR_IMPACT.value
         apply_damage(ship, result["hits"], dice, game_state,
@@ -1444,7 +1456,8 @@ def lay_mines(ship: Ship, weapon: Dict, gs: GameState) -> List[OrdnanceMarker]:
             ordnance_type=OrdnanceType.MINE_FIELD.value, owner_player=fresh.player,
             launched_by=fresh.id, x=fresh.x + (i - n / 2) * 1.5, y=fresh.y,
             heading=fresh.heading, strength=1, speed=weapon.get("mine_speed", 10),
-            launched_turn=gs.turn_number, launch_exempt_ships=list(exempt))
+            launched_turn=gs.turn_number, launch_exempt_ships=list(exempt),
+            special_rules=(["phage"] if "phage_mines" in fresh.special_rules else []))
         gs.add_ordnance(m)
         out.append(m)
     fresh.mark_launched("mines")

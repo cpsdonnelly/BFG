@@ -77,9 +77,25 @@ def fleet_to_ships(fleet_data: dict, player: int, seat: str = "",
             rules = list(d.get("special_rules") or [])
             if not any(r.startswith("fleet_list:") for r in rules):
                 d["special_rules"] = rules + [f"fleet_list:{main_list}"]
+        if "phage_mines" in (d.get("special_rules") or []):
+            _phage_launchers(d)
         ships.append(Ship(**d))
 
     return ships
+
+
+def _phage_launchers(d: dict) -> None:
+    """Phage mines (Xenos p.103): "a ship's launch bays also count as mine
+    launchers": one mine launcher per set of launch glands, of its strength and
+    arcs, sharing the glands' load (`Ship.mark_launched`)."""
+    weapons = list(d.get("weapons") or [])
+    if any(w.get("weapon_type") == "mine_launcher" for w in weapons):
+        return
+    for w in [w for w in weapons if w.get("weapon_type") == "launch_bay"]:
+        weapons.append({"name": f"{w.get('name', 'Launch glands')} (phage mines)",
+                        "weapon_type": "mine_launcher", "strength": w.get("strength", 1),
+                        "range_cm": 0, "arcs": list(w.get("arcs") or []), "mine_speed": 10})
+    d["weapons"] = weapons
 
 
 def export_fleet_with_damage(ships: List["Ship"], player: int, filepath: str) -> None:

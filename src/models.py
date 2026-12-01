@@ -344,11 +344,13 @@ class Ship:
         the same bays when bought (Xenos, Bastion), so launching any uses all
         of them up."""
         modular = "modular_bays" in self.special_rules
+        # Tyranid phage mines: the launch glands are the mine launchers too
+        glands = "phage_mines" in self.special_rules and kind in ("craft", "mines")
         if kind == "torps" or modular:
             self.ordnance_loaded_torps = False
-        if kind == "craft" or modular:
+        if kind == "craft" or modular or glands:
             self.ordnance_loaded_craft = False
-        if kind == "mines" or modular:
+        if kind == "mines" or modular or glands:
             self.ordnance_loaded_mines = False
 
     def crippled_value(self, value: int) -> int:
