@@ -780,3 +780,12 @@ against any other ordnance it intercepts or is intercepted by (fighters, bombers
 mines), as `ordnance.py` already does; never against turrets, blast markers, shooting or after
 attacking a ship.
 
+
+### Owner ruling: the admiral in team games (implemented, tested)
+
+With several commanders on a team (team play, To do 22), only the team leader's flagship is
+"the flagship" / admiral for Kill the Admiral, Chance Encounter and Rescue: losing another
+member's admiral doesn't end Kill the Admiral, and a team without a leader's flagship
+designates one from the leader's own ships (`teams.is_admiral`, `scenario.check_scenario_end`,
+`scenarios.admiral_bonus_vp / chance_flagship / rescue_flagship / designate_flagships`,
+`tests/test_teams.py`). Team-wide choices go to the leader too (owner, To do 22).

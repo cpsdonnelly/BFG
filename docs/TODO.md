@@ -367,10 +367,12 @@ Done: To do 2, 3, 6; most of 7.
    re-roll use each member's own commander (`subplots._flagship(gs, player, ship)`).
    Checked: an alternate activation team game (2 v 2, seed 1, normal, 4 rounds) played to
    the end in 207s and its replay was identical.
-   Open question for the owner: Kill the Admiral and the scenarios that single out "the
-   flagship" (Chance Encounter, Rescue) with two commanders on a team: does losing either
-   member's admiral end it, both, or the team leader's? Today any flagship's loss counts
-   (the generic mode) and the scenarios take the first flagship found.
+   Owner ruling, built: only the team leader's flagship is the admiral (Kill the Admiral,
+   Chance Encounter, Rescue; `teams.is_admiral`).
+   Team play is done but for these leftovers: the points split in the set-up dialog
+   (equal by default; the fleets' own totals are used), "Move commander" per member for
+   humans, per-member AI difficulty within one team, a team with a human member placing
+   its AI members' ships itself (humans place them today).
    Old plan: (4) alternate
    activation's dice carrying the controller; then the other places that read "the
    flagship" of a side (Fleet Experience, Kill the Admiral, the AI's flagship exposure)

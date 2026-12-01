@@ -143,3 +143,23 @@ def test_a_mixed_team_ai_plays_its_members_then_the_humans_theirs(tmp_path):
     tc.mark_ship_moved("1b_s1")
     game._end_phase()
     assert {s.id for s in gs.player_ships(1)} == {"1a_s1", "1b_s1"}
+
+
+def test_only_the_team_leaders_admiral_counts():
+    """Owner: in Kill the Admiral, Chance Encounter and Rescue only the team
+    leader's flagship is the admiral."""
+    from src.teams import is_admiral
+    from src.scenario import check_scenario_end
+    gs = _team_gs()
+    gs.teams["1"]["leader"] = "1b"
+    flags = {s.controller: s for s in gs.get_ships() if s.player == 1 and s.is_flagship}
+    assert is_admiral(gs, flags["1b"]) and not is_admiral(gs, flags["1a"])
+    gs.scenario_mode = "kill_admiral"
+    a = flags["1a"]
+    a.status, a.hits_remaining = "destroyed", 0
+    gs.update_ship(a)
+    assert check_scenario_end(gs) is None          # a member's admiral: the game goes on
+    b = gs.get_ship_by_id(flags["1b"].id)
+    b.status, b.hits_remaining = "destroyed", 0
+    gs.update_ship(b)
+    assert check_scenario_end(gs)["winner"] == 2   # the leader's: it ends

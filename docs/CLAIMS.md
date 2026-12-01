@@ -26,8 +26,7 @@ to do next, so no two sessions start the same work. Task numbers are the To do I
 
 | Task | What | Status | Branch | Since |
 | --- | --- | --- | --- | --- |
-| 22 | Team play (several players a side) | active | claude/battlefleet-gothic-simulator-3sUkl | 2026-11-26 |
-| 19 | Dark Eldar and Tyranid gaps | next | claude/battlefleet-gothic-simulator-3sUkl | 2026-11-26 |
+| 19 | Dark Eldar and Tyranid gaps | active | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-01 |
 | 14 | Eldar and Necron gaps | next | claude/battlefleet-gothic-simulator-3sUkl | 2026-11-26 |
 | 33 | The remaining guessed AI values | next | claude/battlefleet-gothic-simulator-3sUkl | 2026-11-26 |
 
@@ -57,6 +56,9 @@ Fixed by the owner, not to be claimed early: 20 (Rust port), 23 (online play), 1
 (ML-trained AI; on hold).
 
 ## Done
+
+- 2026-12-01, claude/battlefleet-gothic-simulator-3sUkl: To do 22 team play (small leftovers
+  listed in docs/TODO.md 22, unclaimed).
 
 - 2026-11-26, claude/battlefleet-gothic-simulator-3sUkl: To do 33's four must-fixes (all
   re-added, Brace incl. squadrons).

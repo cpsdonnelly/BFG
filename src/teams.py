@@ -210,3 +210,11 @@ def set_acting(gs, player: int, seat_list) -> None:
         gs.__dict__.pop("_seat_scope", None)
     else:
         gs.__dict__["_seat_scope"] = (player, frozenset(seat_list))
+
+
+def is_admiral(gs, ship) -> bool:
+    """The side's admiral for Kill the Admiral, Chance Encounter and Rescue: its
+    flagship; in a team game only the team leader's (owner)."""
+    if not getattr(ship, "is_flagship", False):
+        return False
+    return not is_team_game(gs) or seat_of(ship) == leader(gs, ship.player)

@@ -1106,7 +1106,8 @@ def chance_flagship(gs):
         return gs.get_ship_by_id(sid)
     ships = [s for s in gs.get_ships() if s.player == gs.scenario_attacker
              and not s.is_destroyed]
-    flag = next((s for s in ships if s.is_flagship), None)
+    from .teams import is_admiral
+    flag = next((s for s in ships if is_admiral(gs, s)), None)
     return flag or max(ships, key=lambda s: s.points_value, default=None)
 
 
@@ -1118,7 +1119,8 @@ def rescue_flagship(gs):
         return gs.get_ship_by_id(sid)
     caps = [s for s in gs.get_ships() if s.player == defender(gs)
             and s.ship_type != "escort" and not s.is_destroyed]
-    flag = next((s for s in caps if s.is_flagship), None)
+    from .teams import is_admiral
+    flag = next((s for s in caps if is_admiral(gs, s)), None)
     return flag or max(caps, key=lambda s: s.points_value, default=None)
 
 
@@ -2089,7 +2091,9 @@ def admiral_bonus_vp(gs, ship) -> float:
     the flagship (destroyed, or its bridge smashed) is worth more than losing
     the entire fleet: a bonus of the whole fleet's points on top of the ship's
     own value. 0 in other modes or for other ships."""
-    if getattr(gs, "scenario_mode", "") != "kill_admiral" or not admiral_alive(ship):
+    from .teams import is_admiral
+    if (getattr(gs, "scenario_mode", "") != "kill_admiral" or not admiral_alive(ship)
+            or not is_admiral(gs, ship)):
         return 0.0
     return float(sum(s.points_value or 0 for s in gs.player_ships(ship.player))) + 1.0
 
@@ -2115,8 +2119,11 @@ def designate_flagships(gs, pick=None) -> list:
         return []
     out = []
     for p in (1, 2):
+        from .teams import is_team_game, leader, seat_of, is_admiral
         mine = [s for s in gs.player_ships(p) if s.status == "active" and not s.is_disengaged]
-        if not mine or any(s.is_flagship for s in mine):
+        if is_team_game(gs):            # the team leader's own ships (owner)
+            mine = [s for s in mine if seat_of(s) == leader(gs, p)]
+        if not mine or any(is_admiral(gs, s) for s in mine):
             continue
         best = max(mine, key=lambda s: (s.ship_type != "escort", flagship_durability(s),
                                         s.points_value, s.id))

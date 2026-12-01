@@ -74,7 +74,10 @@ def check_scenario_end(gs: GameState) -> Optional[dict]:
     if is_booklet_scenario(gs):
         return check_end(gs)
     if gs.scenario_mode == "kill_admiral":
+        from .teams import is_admiral
         for ship in gs.get_ships():
+            if not is_admiral(gs, ship):
+                continue                # a team: only the leader's admiral (owner)
             if ship.is_flagship and ship.is_destroyed:
                 return {"winner": 3 - ship.player,
                         "reason": "admiral_killed", "detail": ship.name}
