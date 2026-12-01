@@ -365,6 +365,8 @@ Done: To do 2, 3, 6; most of 7.
    member acts only with their own, `_aa_unit_filter(member=)`; AI phase planning runs
    for any side with an AI member); Fleet Experience and Secret Intelligence's extra
    re-roll use each member's own commander (`subplots._flagship(gs, player, ship)`).
+   Checked: an alternate activation team game (2 v 2, seed 1, normal, 4 rounds) played to
+   the end in 207s and its replay was identical.
    Open question for the owner: Kill the Admiral and the scenarios that single out "the
    flagship" (Chance Encounter, Rescue) with two commanders on a team: does losing either
    member's admiral end it, both, or the team leader's? Today any flagship's loss counts
