@@ -255,9 +255,24 @@ CATASTROPHIC_DAMAGE = {
 }
 
 
-def lookup_catastrophic(roll_2d6):
-    """Look up catastrophic damage result from a 2D6 roll"""
-    for (low, high), result in CATASTROPHIC_DAMAGE.items():
+# Tyranid Catastrophic Damage Table (Xenos p.107, Appendix 3): a drifting
+# carcass and death throes move and leave blast markers as hulks do (death
+# throes re-roll on this table like a burning hulk, a 2-7 replacing it)
+TYRANID_CATASTROPHIC_DAMAGE = {
+    (2, 7):  "drifting_hulk",
+    (8, 9):  "burning_hulk",
+    (10, 11): "biological_eruption",
+    (12, 12): "bioplasma_detonation",
+}
+
+
+def lookup_catastrophic(roll_2d6, ship=None):
+    """Look up catastrophic damage result from a 2D6 roll (a Tyranid ship's
+    on its own table)"""
+    table = (TYRANID_CATASTROPHIC_DAMAGE
+             if ship is not None and "tyranid" in (ship.special_rules or [])
+             else CATASTROPHIC_DAMAGE)
+    for (low, high), result in table.items():
         if low <= roll_2d6 <= high:
             return result
     return "drifting_hulk"

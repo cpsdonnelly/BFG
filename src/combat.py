@@ -2159,7 +2159,7 @@ def resolve_catastrophic(ship: Ship, dice: DiceRoller, game_state: GameState) ->
         roll = min(12, sum(dice.roll_d6(3, f"Catastrophic Damage for {ship.name} (3D6)")))
     else:
         roll = dice.roll_2d6(f"Catastrophic Damage for {ship.name}")
-    result = lookup_catastrophic(roll)
+    result = lookup_catastrophic(roll, ship)
     game_state.report(f"Catastrophic Damage on {ship.name}: {result} (rolled {roll})")
 
     if result == "drifting_hulk":
@@ -2174,7 +2174,8 @@ def resolve_catastrophic(ship: Ship, dice: DiceRoller, game_state: GameState) ->
         game_state.update_ship(ship)
         game_state.report(f"  {ship.name} is now a BURNING HULK")
 
-    elif result in ("plasma_drive_overload", "warp_drive_implosion"):
+    elif result in ("plasma_drive_overload", "warp_drive_implosion",
+                    "biological_eruption", "bioplasma_detonation"):
         ship.status = "destroyed"
         ship.hits_remaining = 0
         game_state.update_ship(ship)
@@ -2197,6 +2198,9 @@ def resolve_explosion(ship: Ship, result: str, dice: DiceRoller,
     def log(msg):
         lines.append(msg)
         game_state.add_log(msg)
+
+    if result in ("biological_eruption", "bioplasma_detonation"):
+        return _tyranid_explosion(ship, result, dice, game_state, log, lines)
 
     strength = (ship.hits_max // 2 if result == "plasma_drive_overload"
                 else ship.hits_max)
@@ -2249,6 +2253,68 @@ def resolve_explosion(ship: Ship, result: str, dice: DiceRoller,
                 log(f"  {victim.name} is destroyed by the explosion!")
                 log(f"  {victim.name}: "
                     f"{resolve_catastrophic(victim, dice, game_state)}")
+    return lines
+
+
+def _tyranid_explosion(ship: Ship, result: str, dice: DiceRoller, game_state: GameState,
+                       log, lines: List[str]) -> List[str]:
+    """A Tyranid bio-ship's death (Xenos p.107). Biological eruption: blast
+    markers equal to half its starting hits and a pyro-acid attack (gunnery,
+    firepower = its starting damage) at every target within 3D6cm. Bio-plasma
+    detonation: blast markers equal to its starting hits and a bio-plasma
+    attack (Strength = half its starting damage; 4+, beyond 15cm only a 6, as
+    bio-plasma) that shields don't stop. Holofields and similar defences give
+    no protection. Readings: the gunnery dice come from the Gunnery table at
+    the target's type and aspect from the dead ship, with no column shifts;
+    ordnance in the radius isn't removed (the table doesn't say so)."""
+    from .tables import get_gunnery_column, lookup_gunnery_dice
+    eruption = result == "biological_eruption"
+    markers = ship.hits_max // 2 if eruption else ship.hits_max
+    strength = ship.hits_max if eruption else ship.hits_max // 2
+    radius = sum(dice.roll_d6(3, "Bio-ship death radius (3D6cm)"))
+    log(f"  {'BIOLOGICAL ERUPTION' if eruption else 'BIO-PLASMA DETONATION'}: "
+        f"{radius}cm radius, {'firepower' if eruption else 'Strength'} {strength}, "
+        f"{markers} blast markers")
+    for i in range(markers):
+        angle = (360 / max(1, markers)) * i
+        game_state.add_blast_marker(BlastMarker(
+            id=f"explosion_{ship.id}_{i}",
+            x=ship.x + EXPLOSION_BLAST_OFFSET_CM * math.cos(math.radians(angle)),
+            y=ship.y + EXPLOSION_BLAST_OFFSET_CM * math.sin(math.radians(angle)),
+            source="explosion", heading=angle))
+    for other_id in [s.id for s in game_state.get_ships()]:
+        other = game_state.get_ship_by_id(other_id)
+        if (not other or other.id == ship.id or other.status == "destroyed"
+                or other.is_disengaged
+                or (other.is_destroyed
+                    and other.status not in ("drifting_hulk", "burning_hulk"))):
+            continue
+        dist = ship.distance_to(other)
+        if dist > radius:
+            continue
+        braced = offer_brace(game_state, other, ship.id, f"{ship.name} dying",
+                             strength * 0.5)
+        other = game_state.get_ship_by_id(other.id) or other
+        armour = other.armor_vs(ship.x, ship.y)
+        if eruption:
+            col = get_gunnery_column(gunnery_target_type(other),
+                                     ship.get_target_orientation(other))
+            n = lookup_gunnery_dice(strength, col)
+            rolls = dice.roll_d6(n, f"Pyro-acid eruption vs {other.name} ({armour}+)")
+            hits = sum(1 for d in rolls if d >= armour)
+        else:
+            need = 4 if dist <= 15 else 6
+            rolls = dice.roll_d6(strength, f"Bio-plasma detonation vs {other.name} ({need}+)")
+            hits = sum(1 for d in rolls if d >= need)   # shields don't protect
+        log(f"  {other.name} within {radius}cm ({dist:.1f}cm): {hits} hit(s)")
+        if hits:
+            apply_damage(other, hits, dice, game_state, target_braced=braced,
+                         rolled_to_hit=False, ignores_shields=not eruption,
+                         attacker_key=ship.id, origin=(ship.x, ship.y))
+            victim = game_state.get_ship_by_id(other.id)
+            if victim and victim.hits_remaining <= 0 and victim.status == "active":
+                log(f"  {victim.name} is destroyed by the death of {ship.name}!")
+                log(f"  {victim.name}: {resolve_catastrophic(victim, dice, game_state)}")
     return lines
 
 

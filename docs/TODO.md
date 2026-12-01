@@ -299,6 +299,17 @@ Done: To do 2, 3, 6; most of 7.
    Fire critical, Brace's 4+ saving a hit, reading) (`tests/test_tyranid_barrier.py`,
    `tests/test_phage_mines.py`). Not yet: the AI valuing phage mines as fires (it values
    them as damage), Spore Fields and Orbital Defence Spores.
+   Also built: the Tyranid Catastrophic Damage Table (`tables.TYRANID_CATASTROPHIC_DAMAGE`,
+   `lookup_catastrophic(roll, ship)`: 2-7 drifting carcass and 8-9 death throes as drifting
+   / burning hulks (they drift 4D6cm and leave blast markers as hulks do; death throes
+   re-roll as a burning hulk, at the hulk's drift rather than the end of the movement
+   phase, reading), 10-11 biological eruption and 12 bio-plasma detonation
+   (`combat._tyranid_explosion`: half / all starting hits in blast markers, a pyro-acid
+   gunnery attack at firepower = starting damage or a bio-plasma attack at Strength = half
+   it past the shields, 4+ / a 6 beyond 15cm, at every target within 3D6cm; readings: the
+   Gunnery table column from the target's type and aspect, no shifts; no ordnance removed)
+   (`tests/test_tyranid_catastrophic.py`). Not yet: the AI's death-explosion value for
+   Tyranids (it uses the standard table's odds), Massive Haemorrhage's 2D6cm spray.
 
 20. Port the engine to Rust in a new branch (owner: third-last task, before online play; plan
    section 7; determinism and the window: "Window and port" under the agreed order). Python

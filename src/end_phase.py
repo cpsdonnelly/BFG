@@ -469,7 +469,7 @@ def resolve_hulk_drift(gs: GameState, dice: DiceRoller,
             from .tables import lookup_catastrophic
 
             roll = dice.roll_2d6(f"{ship.name} burning hulk re-roll")
-            cat_result = lookup_catastrophic(roll)
+            cat_result = lookup_catastrophic(roll, ship)
 
             if cat_result == "drifting_hulk":
                 # Fire burns out
