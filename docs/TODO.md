@@ -339,6 +339,8 @@ Done: To do 2, 3, 6; most of 7.
    AI per seat (`teams.is_ai`, `GameContext.is_ai_controlled(player, ship)`, the starting
    Ld roll); equal points split (`points_split`); the headless runner plays teams
    (`--fleet1 a.json,b.json`). An all-AI team is played by one AIPlayer for the side.
+   Checked: a 2 v 2 AI team game (Gothic + Bakka v Tau Merchant + Chaos, seed 1, normal,
+   6 turns, every advanced rule) played to the end in 225s and its replay was identical.
    Next slices: (2) the game flow with mixed teams (a human team member acts only with
    their own ships, the AI with its seats' ships in the same phase; per-seat difficulty;
    team-wide choices by the leader: System 3's first activation, blast marker removal);
