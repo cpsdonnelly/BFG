@@ -29,3 +29,17 @@ def test_bioplasma_detonation_ignores_shields():
     assert gs.get_ship_by_id("f").hits_remaining == 5
     assert len([b for b in gs.get_blast_markers() if b.id.startswith("explosion_n_")]) == 8
     assert dice._idx == len(rolls)
+
+
+def test_massive_haemorrhage_sprays_bioplasma():
+    from src.combat import haemorrhage_spray
+    nid = make_ship(id="n", player=2, x=0.0, y=0.0, special_rules=["tyranid"])
+    near = make_ship(id="a", player=1, x=5.0, y=0.0, hits_max=6, shields_max=2)
+    far = make_ship(id="b", player=1, x=40.0, y=0.0, hits_max=6)
+    gs = make_gs([nid, near, far])
+    rolls = [8, 5, 1]                 # radius 8; a 5 hits "a" past its shields; crit check 1
+    dice = DiceStub(rolls)
+    haemorrhage_spray(gs.get_ship_by_id("n"), dice, gs)
+    assert dice._idx == len(rolls)
+    assert gs.get_ship_by_id("a").hits_remaining == 5
+    assert gs.get_ship_by_id("b").hits_remaining == 6

@@ -1420,6 +1420,8 @@ def roll_critical_hit(target: Ship, dice: DiceRoller, game_state: GameState,
     if summary is not None:
         summary.setdefault("crits", []).append(crit_data["name"])
     game_state.report(f"  CRITICAL HIT on {target.name}: {crit_data['name']}")
+    if crit_data["crit_type"] == "massive_haemorrhage":
+        haemorrhage_spray(target, dice, game_state)
     if isinstance(extra, int) and extra > 0:
         target.hits_remaining = max(0, target.hits_remaining - extra)
         game_state.report(f"    Extra damage: {extra} HP")
@@ -1430,6 +1432,32 @@ def roll_critical_hit(target: Ship, dice: DiceRoller, game_state: GameState,
     if mine_launcher_crit(target, crit_data["crit_type"], dice, game_state):
         return True
     return torpedo_launcher_crit(target, crit_data["crit_type"], dice, game_state, summary)
+
+
+def haemorrhage_spray(source: Ship, dice: DiceRoller, game_state: GameState) -> None:
+    """Massive Haemorrhage (Tyranid critical hit 12, Xenos p.107): a bio-plasma
+    attack with Strength 1 at every other ship and ordnance marker within
+    2D6cm; holofields and similar defences don't help. Readings: a ship is hit
+    on 4+ (within 15cm, as bio-plasma), past its shields; an ordnance marker
+    is removed on 4+."""
+    radius = dice.roll_2d6(f"{source.name} massive haemorrhage radius (2D6cm)")
+    game_state.add_log(f"  {source.name} sprays ichor {radius}cm")
+    for o in game_state.get_ships():
+        if (o.id == source.id or o.is_disengaged or o.status == "destroyed"
+                or o.distance_to(source) > radius):
+            continue
+        if dice.roll_d6(1, f"Haemorrhage bio-plasma vs {o.name} (4+)")[0] >= 4:
+            game_state.add_log(f"    {o.name} hit by the haemorrhage")
+            apply_damage(o, 1, dice, game_state, ignores_shields=True, rolled_to_hit=False,
+                         attacker_key=source.id, origin=(source.x, source.y))
+    keep = []
+    for m in game_state.ordnance:
+        if math.hypot(m["x"] - source.x, m["y"] - source.y) <= radius \
+                and dice.roll_d6(1, "Haemorrhage vs ordnance (4+)")[0] >= 4:
+            game_state.add_log("    an ordnance marker is destroyed by the haemorrhage")
+            continue
+        keep.append(m)
+    game_state.ordnance = keep
 
 
 def apply_crit_effects(target: Ship, crit_data: Dict, game_state: GameState) -> bool:

@@ -309,7 +309,9 @@ Done: To do 2, 3, 6; most of 7.
    it past the shields, 4+ / a 6 beyond 15cm, at every target within 3D6cm; readings: the
    Gunnery table column from the target's type and aspect, no shifts; no ordnance removed)
    (`tests/test_tyranid_catastrophic.py`). Not yet: the AI's death-explosion value for
-   Tyranids (it uses the standard table's odds), Massive Haemorrhage's 2D6cm spray.
+   Tyranids (it uses the standard table's odds). Massive Haemorrhage's spray built
+   (`combat.haemorrhage_spray`: 2D6cm, a Strength 1 bio-plasma attack at every other ship,
+   4+ past its shields, and every ordnance marker, removed on 4+, readings).
 
 20. Port the engine to Rust in a new branch (owner: third-last task, before online play; plan
    section 7; determinism and the window: "Window and port" under the agreed order). Python
