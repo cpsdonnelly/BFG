@@ -101,8 +101,9 @@ class AAPanelMixin:
             return self._aa_next_phase()
         if ph in ACTIVATION_PHASES:
             if self._aa_waiting is None and not self._aa_phase_started:
+                from .teams import ai_seats
                 for p in (1, 2):
-                    if self.ctx.is_ai_controlled(p):
+                    if self.ctx.is_ai_controlled(p) or ai_seats(self.ctx.gs, p):
                         self._aa_ai(p).aa_phase_start(ph)
                 self._aa_phase_started = True
                 self._aa_offer_forcing(ph)
@@ -110,13 +111,19 @@ class AAPanelMixin:
             if nxt is None:
                 return self._aa_next_phase()
             p, key = nxt
-            if self.ctx.is_ai_controlled(p):
+            member, units = self._aa_member(p, key)
+            if member is not None:
+                ai_turn = self.ctx.is_ai_controlled(p, units[0][1]) if units else False
+            else:
+                ai_turn = self.ctx.is_ai_controlled(p)
+            if ai_turn:
                 ai = self._aa_ai(p)
-                if (key is None and self.aa.can_decline(p)
+                if (key is None and member is None and self.aa.can_decline(p)
                         and ai.aa_decline(ph, len(self.aa.remaining_units(3 - p)))):
                     self.aa.decline(p)
                     return self._aa_after(100)
-                units = self.aa.remaining_units(p)
+                units = ([u for u, _s in units] if member is not None
+                         else self.aa.remaining_units(p))
                 unit = next((u for u in units if u.key == key), None) if key else \
                     ai.aa_pick_unit(ph, units)
                 with self._auto_dice():
@@ -132,7 +139,7 @@ class AAPanelMixin:
                 return self._aa_after(150)
             self._aa_acted_before = (set(self.ctx.tc.ships_moved), set(self.ctx.tc.ships_fired))
             self._aa_named = key
-            self.ctx.tc.aa_allowed = self._aa_unit_filter(p, key)
+            self.ctx.tc.aa_allowed = self._aa_unit_filter(p, key, member)
             return self._aa_wait((ph, p), f"activate one unit ({ph}), then End Phase")
         if ph == "end":
             ai = self._aa_ai(1 if self.ctx.is_ai_controlled(1) else 2)
@@ -171,11 +178,47 @@ class AAPanelMixin:
         if requests:
             self.aa.force_first(requests, self.ctx.dice)
 
-    def _aa_unit_filter(self, player: int, key):
+    def _aa_member(self, player: int, key):
+        """Team play (To do 22): the dice carry the controller's name, so a
+        drawn die of the team's lets the member it names activate one of
+        their units. Every remaining die is a unit's: the member is the
+        controller of the named unit (System 1), else of a unit drawn at
+        random from the team's remaining ones (seeded, so games replay).
+        Returns (member seat id, [(unit, a ship of it)] of that member), or
+        (None, []) in an ordinary game."""
+        from .teams import is_team_game, seat_of
+        gs = self.ctx.gs
+        if not is_team_game(gs):
+            return None, []
+        units = self.aa.remaining_units(player)
+        owned = []
+        for u in units:
+            sh = next((gs.get_ship_by_id(i) for i in u.ship_ids if gs.get_ship_by_id(i)), None)
+            if sh is not None:
+                owned.append((u, sh))
+        if not owned:
+            return None, []
+        if key:
+            pick = next(((u, sh) for u, sh in owned if u.key == key), owned[0])
+        else:
+            from .rng import game_random
+            pick = owned[game_random(gs, "aa_member").randrange(len(owned))]
+        member = seat_of(pick[1])
+        mine = [(u, sh) for u, sh in owned if seat_of(sh) == member]
+        if key:
+            mine = [(u, sh) for u, sh in mine if u.key == key] or mine
+        return member, mine
+
+    def _aa_unit_filter(self, player: int, key, member=None):
         """Which ships a human may act with during this activation: the named
         unit (System 1), else any unit not yet activated until one of its
-        ships has moved or fired, then only that unit."""
+        ships has moved or fired, then only that unit; in a team game only
+        the drawn member's units."""
+        from .teams import seat_of
+
         def allowed(ship):
+            if member is not None and seat_of(ship) != member:
+                return False
             units = self.aa.remaining_units(player)
             if key:
                 units = [u for u in units if u.key == key]

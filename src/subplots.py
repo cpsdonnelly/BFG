@@ -264,7 +264,8 @@ def apply_setup(gs, player: int, sp: Dict, dice,
     elif key == "blood_bond":
         sp["lost_seen"] = sum(1 for s in own if _lost(s))
     if key == "secret_intelligence":
-        flag = next((s for s in gs.get_ships() if s.player == player and s.is_flagship), None)
+        from .teams import flagship_for
+        flag = flagship_for(gs, player)     # a team: the leader's commander
         if flag is not None:
             flag.rerolls_remaining += 1
             gs.update_ship(flag)
@@ -313,15 +314,19 @@ def _unexpected_help(gs, player: int, sp: Dict, dice, logs: List[str]) -> None:
     logs.append(f"  reinforcements ({limit}pts): {n} x {e.ship_class}")
 
 
-def _flagship(gs, player: int):
+def _flagship(gs, player: int, ship=None):
+    """The commander's ship; in a team game the commander of `ship`'s own team
+    member (each member has their own commander, To do 22)."""
+    from .teams import is_team_game, same_seat
     return next((s for s in gs.get_ships() if s.player == player and s.is_flagship
-                 and not s.is_destroyed and not s.is_disengaged), None)
+                 and not s.is_destroyed and not s.is_disengaged
+                 and (ship is None or not is_team_game(gs) or same_seat(s, ship))), None)
 
 
 def _near_commander(gs, ship) -> bool:
     """The ship, or a member of its squadron, within 30cm of its fleet
     commander's ship."""
-    flag = _flagship(gs, ship.player)
+    flag = _flagship(gs, ship.player, ship)
     if flag is None:
         return False
     group = [ship]
@@ -343,7 +348,7 @@ def leadership(gs, ship) -> int:
     if not sp:
         return ld
     if has(gs, ship.player, "fleet_experience"):
-        flag = _flagship(gs, ship.player)
+        flag = _flagship(gs, ship.player, ship)
         if flag is not None and flag.id != ship.id and ship.distance_to(flag) <= COMMAND_RANGE:
             ld = max(ld, flag.leadership)
     bond = has(gs, ship.player, "blood_bond")
