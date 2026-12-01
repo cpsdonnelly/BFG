@@ -113,6 +113,10 @@ class GameState:
     # that player's movement / AA command phase and carried over until the
     # next plan: what a Brace or a Leadership crit costs (s.7, To do 33 (d))
     planned_orders: Dict = field(default_factory=dict)
+    # Team play (To do 22, owner design): {"<team 1|2>": {"seats": [{"id": "1a",
+    # "name": ..., "ai": bool, "difficulty": ..., "fleet": path}, ...], "leader":
+    # seat id or ""}}; empty = an ordinary two-player game (one seat a side)
+    teams: Dict = field(default_factory=dict)
     # Booklet scenarios (src/scenarios.py): e.g. Domination's layout, objective
     # markers and points
     scenario_state: Dict = field(default_factory=dict)
@@ -245,7 +249,11 @@ class GameState:
         return pending
 
     def player_ships(self, player: int) -> List[Ship]:
-        return [Ship.from_dict(s) for s in self.ships if s["player"] == player]
+        # inside teams.seat_scope (pre-game steps run per team member) only
+        # that seat's ships
+        seat = self.__dict__.get("_seat_scope")
+        return [Ship.from_dict(s) for s in self.ships if s["player"] == player
+                and (not seat or s.get("controller", "") == seat)]
 
     # Save/Load
     def save(self, directory: str = None):

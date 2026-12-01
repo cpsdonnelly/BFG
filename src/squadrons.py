@@ -117,6 +117,12 @@ def squadron_errors(members: List, sid: str, list_key: str = "") -> List[str]:
             errors.append(f"Squadron '{sid}': {i.cls}: {why}.")
     if errors:
         return errors
+    seats = {getattr(m, "controller", "") or (m.get("controller", "") if isinstance(m, dict)
+                                                  else "") for m in members}
+    if len(seats) > 1:
+        # team play (To do 22): each team member commands only their own fleet
+        errors.append(f"Squadron '{sid}': ships of different players on a team cannot be "
+                      f"squadroned together.")
     if len({i.faction for i in infos}) > 1:
         errors.append(f"Squadron '{sid}': ships of different factions cannot be squadroned "
                       f"together (allies of convenience).")

@@ -75,7 +75,16 @@ def play(args) -> dict:
     if os.environ.get("BFG_SCENARIO"):                 # --scenario (the generic modes)
         gs.scenario_mode = os.environ["BFG_SCENARIO"]
     unplaced = False
-    for p, f in ((1, fleet1), (2, fleet2)):
+    # team play (To do 22): a comma-separated list is one fleet per team member
+    t1, t2 = fleet1.split(","), fleet2.split(",")
+    if len(t1) > 1 or len(t2) > 1:
+        from src.teams import make_teams, load_team_fleets
+        gs.teams = make_teams([{"fleet": f, "ai": True} for f in t1],
+                              [{"fleet": f, "ai": True} for f in t2])
+        unplaced = True
+        for sh in load_team_fleets(gs, lambda f: load_fleet_file(os.path.join(ROOT, f))):
+            gs.add_ship(sh)
+    for p, f in (() if gs.teams else ((1, fleet1), (2, fleet2))):
         data = load_fleet_file(os.path.join(ROOT, f))
         unplaced |= any("spawn_x" not in r and "x" not in r for r in data.get("ships", []))
         for sh in fleet_to_ships(data, p):
@@ -89,9 +98,12 @@ def play(args) -> dict:
         from src.ai_deployment import ai_deploy_all
         from src.squadrons import ai_form_squadrons
         from src.commanders import ai_place_commander
+        from src.teams import seat_ids, seat_scope
         for p in (1, 2):                    # before deployment (s.8; commanders s.5)
-            ai_form_squadrons(gs, p)
-            ai_place_commander(gs, p, dice)
+            for sid in seat_ids(gs, p):     # each team member's own fleet (To do 22)
+                with seat_scope(gs, sid):
+                    ai_form_squadrons(gs, p)
+                    ai_place_commander(gs, p, dice)
         problems = ai_deploy_all(gs, deployment_state(gs))
         if problems:
             errors.extend(problems)
@@ -160,7 +172,8 @@ def _play_in_window(tc, over, errors, timeout, start):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--fleet1", default="data/fleets/owner_gothic_1000.json")
+    ap.add_argument("--fleet1", default="data/fleets/owner_gothic_1000.json",
+                    help="player 1's fleet; a comma-separated list plays a team, one fleet a member")
     ap.add_argument("--fleet2", default="data/fleets/owner_tau_merchant_1000.json")
     ap.add_argument("--games", type=int, default=4)
     ap.add_argument("--procs", type=int, default=max(1, (os.cpu_count() or 2) - 1))

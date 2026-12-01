@@ -42,9 +42,11 @@ class GameContext:
         from .prompts import Prompter
         self.prompt = Prompter()
 
-    def is_ai_controlled(self, player: int) -> bool:
-        """True if the AI makes this player's decisions (AI-vs-AI included)."""
-        return self.gs.ai_spectator or self.gs.ai_player == player
+    def is_ai_controlled(self, player: int, ship=None) -> bool:
+        """True if the AI makes this player's decisions (AI-vs-AI included); in
+        a team game, those of `ship`'s team member when given (To do 22)."""
+        from .teams import is_ai
+        return is_ai(self.gs, player, ship)
 
     # ── Logging ──────────────────────────────────────────────────────────────
 

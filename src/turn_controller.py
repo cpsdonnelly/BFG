@@ -722,12 +722,11 @@ class TurnController:
 
     # --- Fleet Commander Re-rolls ---
 
-    def get_flagship(self, player: int) -> Optional[Ship]:
-        """Get the flagship for a player."""
-        for s in self.gs.player_ships(player):
-            if s.is_flagship:
-                return s
-        return None
+    def get_flagship(self, player: int, ship: Optional[Ship] = None) -> Optional[Ship]:
+        """Get the flagship for a player; in a team game the commander of
+        `ship`'s own team member (each has their own re-roll pool, To do 22)."""
+        from .teams import flagship_for
+        return flagship_for(self.gs, player, ship)
 
     def apply_passed_order(self, ship: Ship, order: str) -> None:
         """Put a ship on an order whose command check passed.
@@ -769,7 +768,7 @@ class TurnController:
         own = holder.own_rerolls if holder else 0
         from .subplots import reroll_blocked
         fleet = 0 if (self._radiation_blocks(player, ship)
-                      or reroll_blocked(self.gs, player, ship)) else self._commander_rerolls(player)
+                      or reroll_blocked(self.gs, player, ship)) else self._commander_rerolls(player, ship)
         return own + fleet + self._war_host_rerolls(player, ship)
 
     def _war_host_rerolls(self, player: int, ship: Optional[Ship]) -> int:
@@ -779,8 +778,8 @@ class TurnController:
             return 0
         return sum(s.war_host_rerolls for s in self.gs.get_ships() if s.player == player)
 
-    def _commander_rerolls(self, player: int) -> int:
-        flagship = self.get_flagship(player)
+    def _commander_rerolls(self, player: int, ship: Optional[Ship] = None) -> int:
+        flagship = self.get_flagship(player, ship)
         if not flagship:
             return 0
         # Bridge Smashed (or an alien table's result 9) on the flagship = all
@@ -799,7 +798,7 @@ class TurnController:
         from .celestial import radiation_active
         if ship is None or not radiation_active(self.gs):
             return False
-        flag = self.get_flagship(player)
+        flag = self.get_flagship(player, ship)
         if flag is None or ship.id == flag.id:
             return False
         return not (flag.squadron_id and ship.squadron_id == flag.squadron_id)
@@ -819,7 +818,7 @@ class TurnController:
             self.gs.add_log(f"{holder.name}'s commander re-roll used "
                             f"({holder.own_rerolls} left)")
             return True
-        flagship = self.get_flagship(player)
+        flagship = self.get_flagship(player, ship)
         if (not flagship or flagship.rerolls_remaining <= 0) and self._war_host_rerolls(player, ship):
             pool = next(s for s in self.gs.get_ships()
                         if s.player == player and s.war_host_rerolls > 0)

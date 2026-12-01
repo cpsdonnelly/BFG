@@ -237,6 +237,9 @@ class Ship:
 
     # Squadron
     squadron_id: str = ""
+    # Team play (To do 22): the seat (team member) controlling this ship, e.g.
+    # "1a"; "" = the player's only seat (an ordinary two-player game)
+    controller: str = ""
 
     # Towed escorts (ship IDs in gravitic hooks)
     towed_escorts: List[str] = field(default_factory=list)

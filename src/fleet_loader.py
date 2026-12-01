@@ -29,7 +29,8 @@ def load_fleet_file(path: str) -> dict:
         return json.load(f)
 
 
-def fleet_to_ships(fleet_data: dict, player: int) -> List[Ship]:
+def fleet_to_ships(fleet_data: dict, player: int, seat: str = "",
+                   used: set = None) -> List[Ship]:
     """
     Convert a loaded fleet dict into a list of Ship objects assigned to `player`.
 
@@ -38,7 +39,9 @@ def fleet_to_ships(fleet_data: dict, player: int) -> List[Ship]:
     so that forward-compatible fleet files don't crash the loader.
     """
     ships: List[Ship] = []
-    used = set()
+    # team play (To do 22): `seat` controls these ships; `used` (shared by a
+    # team's fleets) keeps the ids unique across the team
+    used = set() if used is None else used
     for i, raw in enumerate(fleet_data.get("ships", [])):
         d: dict = {}
 
@@ -51,11 +54,16 @@ def fleet_to_ships(fleet_data: dict, player: int) -> List[Ship]:
             # Drop unrecognised fleet-file-only keys silently.
 
         d["player"] = player
+        if seat:
+            d["controller"] = seat
+            # two team members' files may use the same squadron names
+            if d.get("squadron_id"):
+                d["squadron_id"] = f"{seat}:{d['squadron_id']}"
         # The fleet builder saves no ids (To do 32: such a fleet crashed the game
         # at start): a stable one from the player and the ship's place in the
         # file, so a seeded game and its replay give the ships the same ids
         if not d.get("id") or d["id"] in used:
-            base = d.get("id") or f"p{player}_s{i + 1}"
+            base = d.get("id") or f"p{seat or player}_s{i + 1}"
             n, sid = 1, base
             while sid in used:
                 n += 1
@@ -186,7 +194,8 @@ def roll_starting_leadership(gs, dice, ai_dice=None) -> List[str]:
         # the Space Marine table
         key = "Astartes" if "Astartes" in tables else first["leadership_table"]
         table = LEADERSHIP_TABLES.get(key, LEADERSHIP_TABLES["Default"])
-        ai = gs.ai_spectator or gs.ai_player == player
+        from .teams import is_ai
+        ai = is_ai(gs, player, Ship.from_dict(first))
         roller = ai_dice if (ai and ai_dice is not None) else dice
         names = ", ".join(gs.ships[i]["name"] for i in indices)
         roll = roller.roll_d6(1, f"Starting Leadership for {names} "
