@@ -308,6 +308,11 @@ Done: To do 2, 3, 6; most of 7.
    `tests/test_mimic_engine.py`). Not yet: its free 15cm move after deployment, a human's
    torpedo launch aimed at a hidden ship (not checked). Superstructure Damaged's turn roll
    was already built (`dark_eldar.superstructure_strain`).
+   Still open in 19 (2026-12-02): the Mimic Engine's free 15cm move after deployment (a
+   pre-turn-1 step in `GameFlow._begin_turn1_steps`, the AI's move and a small Tk move
+   window); a human's torpedo launch at a hidden ship; the Tormentor Spire; Spore Fields and
+   Orbital Defence Spores; the AI's death-explosion odds and damage for Tyranid ships
+   (`ai_hazards.explosion_odds` / `_death_explosion_vp` still use the standard table).
    Also built: the Tyranid Catastrophic Damage Table (`tables.TYRANID_CATASTROPHIC_DAMAGE`,
    `lookup_catastrophic(roll, ship)`: 2-7 drifting carcass and 8-9 death throes as drifting
    / burning hulks (they drift 4D6cm and leave blast markers as hulks do; death throes
@@ -512,13 +517,12 @@ Done: To do 2, 3, 6; most of 7.
    2026-12-02 to 30 / 30 / 60 / 150s after it caused a replay divergence on a slow machine
    (decisions took 2.0-2.2s against its old 2s; stats kept in
    `docs/measurements/search_stats_2026-12-02.txt`: depth, deepest line, lines, cuts,
-   nodes, strategy and time per decision). To look into: (a) drop the time guard from
-   decision-making entirely (a runaway search reported as an error instead, or a second
-   count-based cap), so a slow machine is only slower, never different; (b) whether the
-   node count is a fair measure of work at every difficulty (one node = one sim turn of
-   both sides; positions with more ships cost more per node), or a finer count (move
-   evaluations) is better; (c) an audit for any other time- or order-dependent choice in
-   the AI and the engine (only save-file timestamps use the clock today); (d) a check in
-   the suite that the same seeded game gives the same decisions under an artificially
-   slowed clock.
+   nodes, strategy and time per decision). Owner (2026-12-02): do (a), (b) and (c); not (d);
+   keep a time limit, but only to detect a search that is stuck, never to change a
+   decision. (a) Decisions never depend on the clock: the time limit only reports a stuck
+   search (log / error), or is replaced by a second count-based cap. (b) Whether the node
+   count is a fair measure of work at every difficulty (one node = one sim turn of both
+   sides; positions with more ships cost more per node), or a finer count (move
+   evaluations) is better. (c) Audit the AI and engine for any other time- or
+   call-order-dependent choice (only save-file timestamps use the clock today).
 

@@ -49,7 +49,7 @@ conflicts) before building it.
 | Bundle | Source | Scenarios | Stage | Status | Branch | Since |
 | --- | --- | --- | --- | --- | --- | --- |
 
-Unclaimed, in the agreed order: 35 (machine-independent AI thinking, owner 2026-12-02), 4 and 5 (daemonships, Ordos, Inquisitors, special
+Unclaimed, in the agreed order: 35 (machine-independent AI thinking, owner 2026-12-02: parts a-c, see docs/TODO.md), 4 and 5 (daemonships, Ordos, Inquisitors, special
 movement units), 13 (a small comparison of the AA order systems), 7 and 9 (small gaps incl.
 the Decoy), 34 (strategy planner follow-ups), 18's leftovers, 21 (the replay standard).
 Fixed by the owner, not to be claimed early: 20 (Rust port), 23 (online play), 12 and 1

@@ -1,6 +1,23 @@
 # Session status and history
 
 
+## Handoff, 2026-12-02 (read this first)
+
+Done this session (each recorded where noted): the four must-fixes (To do 33, docs/TODO.md
+33); CLAUDE.md split into docs/RULINGS.md, STATUS.md, AI_DECIDES.md, TODO.md (open items) and
+TODO_DONE.md (full history); the task claims system (docs/CLAIMS.md, CLAIMS_TEMPLATE.md) and
+the scenario-extraction briefing (docs/BRIEFING_SCENARIO_EXTRACTION.md; the extraction
+session works in cpsdonnelly/BFG-Scenarios, docs/SCENARIO_EXTRACTION_AGREEMENTS.md);
+both Claude branches merged into main (pull request #3, after the full test, ordnance and
+GUI sweeps); team play (To do 22, done but its small leftovers); owner answers to open
+questions 1 and 3 (built, docs/RULINGS.md); most of To do 19 (Tyranid and Dark Eldar
+gaps); the AI search's time guard fixed (below); To do 35 added. Tests: 1931 pass.
+Machines: a fresh container may lack pytest / flake8 (`python3 -m pip install pytest
+flake8`) and Tk (`apt-get install -y python3-tk`; the GUI checks run with
+/usr/bin/python3.12 under xvfb-run).
+Next for this branch (docs/CLAIMS.md): finish To do 19 (its last paragraph in TODO.md),
+then 14, 33; To do 35 is unclaimed.
+
 ## 2026-12-02: a replay risk found and fixed (AI search time guard)
 
 A Gothic v Dark Eldar check game (seed 1, normal) replayed differently (roll 78). Cause: each
