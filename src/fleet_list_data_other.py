@@ -472,8 +472,6 @@ _TYR_BIO = {"Tyranid Bio-Cruiser (Guardian)": 70, "Tyranid Bio-Cruiser (Scylla)"
             "Tyranid Bio-Cruiser (Prowler)": 90, "Tyranid Bio-Cruiser (Carnivore)": 95}
 _TYR_ESC = {"Kraken": 30, "Vanguard Drone": 30, "Escort Drone": 20}
 _TYR_UNENFORCED = [
-    "Escort squadrons of 1-12 in any mix (Kraken count two, at most 4 a squadron), and every "
-    "escort of a squadron armed with the same weapon: not checked.",
     "Never gives or takes reserves or allies."]
 TYR_LISTS = [
     {"key": "tyranid_hive", "faction": "tyranids", "tyranid": "hive",
@@ -494,8 +492,7 @@ TYR_LISTS = [
          {"name": "Escorts", "ships": {"Kraken": 30, "Vanguard Drone": 30}},
      ],
      "reserves": [],
-     "unenforced": ["Escort squadrons of 6-12 (Kraken count two, at most 4 a squadron): not "
-                    "checked."] + _TYR_UNENFORCED[1:]},
+     "unenforced": list(_TYR_UNENFORCED)},
     {"key": "tyranid_gestating", "faction": "tyranids", "tyranid": "gestating",
      "list_excludes": ["Pheromone Rage"],          # only the Hive and Vanguard lists
      "name": "Tyranid Gestating Fleet (Xenos p.120)",

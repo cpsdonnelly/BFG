@@ -3457,7 +3457,8 @@ def boarding_vp(attacker: Ship, target: Ship, gs) -> float:
     critical table, Haemonculi Fires and Pain Frenzy's re-roll for crits a
     Dark Eldar ship inflicts; owner, To do 33: it was a flat hit), a draw
     (grapple) counts nothing, Dark Eldar slave VP for the hits each side
-    inflicts. Knights of Titan and Mechanicus re-rolls aren't counted; a
+    inflicts. Tyranids (and an Infested Space Station) roll 2D6 and keep the
+    highest. Knights of Titan and Mechanicus re-rolls aren't counted; a
     crit's extra damage is valued on the ship as it stands, before the
     boarding damage that comes with it."""
     from .boarding import (troop_rating, _troop_advantage_bonus, _crew_damage_bonus,
@@ -3485,9 +3486,18 @@ def boarding_vp(attacker: Ship, target: Ship, gs) -> float:
     def p_at_least(t):
         return 1.0 if t is None or t <= 1 else max(0.0, (7 - t) / 6.0)
 
+    # each side's roll: a D6, or 2D6 picking the highest for Tyranids and an
+    # Infested Space Station (boarding._rolls_2d6): P(k) = (2k - 1) / 36
+    from .boarding import _rolls_2d6
+
+    def dist(ship):
+        if _rolls_2d6(ship):
+            return [(k, (2 * k - 1) / 36.0) for k in range(1, 7)]
+        return [(k, 1 / 6.0) for k in range(1, 7)]
     total = 0.0
-    for a in range(1, 7):
-        for d in range(1, 7):
+    for a, pa in dist(attacker):
+        for d, pd in dist(target):
+            w = pa * pd * 36.0          # the loop's weight against the 1 / 36 below
             diff = (a + a_bonus) - (d + d_bonus)
             if diff == 0:
                 continue
@@ -3495,13 +3505,13 @@ def boarding_vp(attacker: Ship, target: Ship, gs) -> float:
             p_win_crit = 0.0 if win is None else p_at_least(win)
             p_lose_crit = 1.0 if lose == 0 else p_at_least(lose)
             if diff > 0:
-                total += hull_hits_vp(target, gs, 0.0, diff) + p_lose_crit * crit_t_lose
-                total -= p_win_crit * crit_a_win
-                total += slaves_a * min(diff, max(0, target.hits_remaining))
+                total += w * (hull_hits_vp(target, gs, 0.0, diff) + p_lose_crit * crit_t_lose
+                              - p_win_crit * crit_a_win
+                              + slaves_a * min(diff, max(0, target.hits_remaining)))
             else:
-                total -= hull_hits_vp(attacker, gs, 0.0, -diff) + p_lose_crit * crit_a_lose
-                total += p_win_crit * crit_t_win
-                total -= slaves_t * min(-diff, max(0, attacker.hits_remaining))
+                total -= w * (hull_hits_vp(attacker, gs, 0.0, -diff) + p_lose_crit * crit_a_lose
+                              - p_win_crit * crit_t_win
+                              + slaves_t * min(-diff, max(0, attacker.hits_remaining)))
     return total / 36.0
 
 

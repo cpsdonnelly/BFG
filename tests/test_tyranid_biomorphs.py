@@ -92,3 +92,23 @@ def test_ordnance_swarms_listed_capped_and_deployed():
     assert torp["strength"] == 4 and torp["speed"] == 20 and craft["speed"] == 15
     assert "no_launch_limit" in craft["special_rules"]
     assert all(o["y"] >= 90.0 for o in gs.ordnance)                   # player 2's zone, top
+
+
+def test_ai_boarding_value_uses_the_tyranid_2d6():
+    from src.ai_hazards import boarding_vp
+    a = make_ship(id="a", player=2, x=0.0, y=0.0, hits_max=8, hits_remaining=8,
+                  points_value=150)
+    t = make_ship(id="t", player=1, x=3.0, y=0.0, hits_max=8, hits_remaining=8,
+                  points_value=150)
+    gs = make_gs([a, t])
+    plain = boarding_vp(a, t, gs)
+    tyr = make_ship(id="a", player=2, x=0.0, y=0.0, hits_max=8, hits_remaining=8,
+                    points_value=150, special_rules=["tyranid"])
+    gs2 = make_gs([tyr, t])
+    from src.boarding import troop_rating
+    # the same troops (Tyranids double theirs: compare against a doubled plain ship)
+    big = make_ship(id="a", player=2, x=0.0, y=0.0, hits_max=8, hits_remaining=8,
+                    points_value=150, special_rules=["doubles_troops"])
+    gs3 = make_gs([big, t])
+    assert troop_rating(tyr) == troop_rating(big)
+    assert boarding_vp(tyr, t, gs2) > boarding_vp(big, t, gs3) > plain

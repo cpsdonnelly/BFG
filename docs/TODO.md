@@ -279,8 +279,11 @@ Done: To do 2, 3, 6; most of 7.
 
 18. Code structure. nothing listed open. (Built so far: TODO_DONE.md 18.)
 
-19. Dark Eldar and Tyranids. Not yet: escort squadrons' same weapon and sizes, the AI's
-   boarding value with 2D6. (Built 2026-12-02: ordnance swarms, `tyranids.SWARMS` /
+19. Dark Eldar and Tyranids. (Built 2026-12-02: the AI's boarding value with the 2D6
+   (highest) for Tyranids and the Infested Space Station (`ai_hazards.boarding_vp`);
+   escort squadron sizes / Kraken / same weapon were already checked
+   (`squadrons.squadron_errors`, `fleet_lists.escort_squadron_limits`), the lists' stale
+   "not checked" note removed; ordnance swarms, `tyranids.SWARMS` /
    `swarm_entries` in the Hive and Gestating lists, at most 10% of the fleet's points,
    placed at deployment as markers at the front of the owner's zone (readings: 4cm apart,
    hull-borers facing the enemy zone, antibodies outside the launch limit, one squadron
