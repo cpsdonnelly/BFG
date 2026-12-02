@@ -18,6 +18,16 @@ flake8`) and Tk (`apt-get install -y python3-tk`; the GUI checks run with
 Next for this branch (docs/CLAIMS.md): finish To do 19 (its last paragraph in TODO.md),
 then 14, 33; To do 35 is unclaimed.
 
+## 2026-12-02: the Tormentor Spire (To do 19)
+
+Playable (crit table, Night Shields, Polarization Field, its weapons, Ld 8, the Archon),
+docking (Ld tests at the turn's start, +2D6 repairs and a free reload, the AI by expected
+VP) and the Webway Portal reserves (half cost, one per three, from turn 2 on a 5+). Checked:
+Gothic v Dark Eldar with a Tormentor (seed 2) and with Webway reserves (seed 3, 8 turns):
+the portal rolled three times (1, 2, 2), nothing arrived; replays identical. Arrivals,
+docking and repairs covered by `tests/test_tormentor.py`, `tests/test_webway.py`. Owner
+questions: options' cost and VP of Webway reserves (docs/TODO.md 19). Tests: 1972 pass.
+
 ## 2026-12-02: the Mimic Engine's free move (To do 19)
 
 After deployment, before the first turn, each Dark Eldar ship (a squadron together) may
