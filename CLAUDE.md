@@ -68,7 +68,8 @@ follow its rules (own branch, pull requests, own lines only in the shared status
 - Team play (To do 22) built: several players a side, each their own fleet, commander and
   re-rolls; mixed human / AI teams; the leader's choices; "Team Game..." in set-up; both
   turn systems; replays checked. Small leftovers in docs/TODO.md 22.
-- Now: Dark Eldar / Tyranid gaps (To do 19, claimed; most built 2026-12-01/02, what's left
+- Now: scenario fleets (To do 36, claimed; built 2026-12-02, owner readings open in
+  docs/TODO.md 36). Next: Dark Eldar / Tyranid gaps (To do 19; most built 2026-12-01/02, what's left
   is listed at the end of To do 19 in docs/TODO.md). New: To do 35, machine-independent AI
   thinking (owner); the AI search's time limit is now only a guard (see docs/STATUS.md).
 
