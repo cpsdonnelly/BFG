@@ -25,6 +25,8 @@ The answers to docs/BOOKLET_ISSUES.txt. Catalog diff: only the Deathseed Minefie
 the attacker's own fleet; rolled D6x10 defence points never assumed (fleet builder box); the
 Mimic Engine's 30cm from the launcher (window and AI); a test that the commander's VPs score
 once. Mines already ignored shields. Details: docs/RULINGS.md "Booklet update 63".
+Checked: Gothic v Dark Eldar (seed 1, normal, every advanced rule), Gothic won 607-95 in 8
+turns, replay identical. Tests: 1954 pass.
 
 ## 2026-12-02: scenario fleets (To do 36, owner)
 
