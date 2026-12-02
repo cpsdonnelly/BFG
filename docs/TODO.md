@@ -303,7 +303,7 @@ Done: To do 2, 3, 6; most of 7.
    the Support Assets' unit limits on bought defences and in the scenario fleet check
    (`scenario_fleets.support_limit_errors`, Pelucidar's four minefields); the AI deploying
    out of reach of enemy mines already on the table (`ai_deployment._mine_risk`).
-   Not built (a design choice, not a gap): valuing next turn's Instinctive Behaviour in
+   Not built: valuing next turn's Instinctive Behaviour in
    this turn's move scores. (Built so far: TODO_DONE.md 19.)
    Built since (2026-12-01): Living Barrier (`tyranids.living_barrier`: a Tyranid capital
    ship behind the base of a ship with the rule within 15cm, on the line of fire, reading;
