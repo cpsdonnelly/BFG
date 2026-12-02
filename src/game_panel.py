@@ -919,6 +919,9 @@ class GamePanel(GameFlow):
                 options, best)
         for line in deploy_mine_units(gs, self.ctx.dice, choose):
             self.ctx.log(line)
+        from .tyranids import deploy_swarms              # Tyranid ordnance swarms
+        for line in deploy_swarms(gs):
+            self.ctx.log(line)
         self.ctx.board.redraw()
 
     def _buy_rolled_defences(self):

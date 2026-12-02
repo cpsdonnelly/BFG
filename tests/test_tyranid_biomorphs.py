@@ -69,3 +69,26 @@ def test_pheromone_rage_attack_rating_three():
     rage = make_ship(id="h", player=2, faction="tyranids", points_value=200,
                      special_rules=["tyranid", "pheromone_rage"])
     assert attack_rating(make_gs([rage]), 2) == 3
+
+
+def test_ordnance_swarms_listed_capped_and_deployed():
+    from src.ship_catalog import get_ship_class
+    from src.fleet_model import make_fleet_row
+    from src.tyranids import fleet_errors, deploy_swarms
+    hb = get_ship_class("tyranids", "Hull-borer Salvo")
+    ab = get_ship_class("tyranids", "Antibody Squadron")
+    assert (hb.points_cost, ab.points_cost) == (15, 10)
+    rows = [make_fleet_row(hb, list_key="tyranid_hive")] * 7          # 105pts
+    assert any("10%" in e for e in fleet_errors("hive", rows, 1000))
+    assert not any("10%" in e for e in fleet_errors("hive", rows[:6], 1000))
+    from src.models import Ship
+    units = [Ship.from_dict(e.to_ship_dict(e.ship_class, 2, ship_id=f"s{i}"))
+             for i, e in enumerate((hb, ab))]
+    gs = make_gs(units + [make_ship(id="e", player=1, x=60.0, y=10.0)])
+    deploy_swarms(gs)
+    assert gs.get_ship_by_id("s0") is None and len(gs.ordnance) == 2
+    torp = next(o for o in gs.ordnance if o["ordnance_type"] == "torpedo_boarding")
+    craft = next(o for o in gs.ordnance if o["ordnance_type"] != "torpedo_boarding")
+    assert torp["strength"] == 4 and torp["speed"] == 20 and craft["speed"] == 15
+    assert "no_launch_limit" in craft["special_rules"]
+    assert all(o["y"] >= 90.0 for o in gs.ordnance)                   # player 2's zone, top

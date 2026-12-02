@@ -279,8 +279,12 @@ Done: To do 2, 3, 6; most of 7.
 
 18. Code structure. nothing listed open. (Built so far: TODO_DONE.md 18.)
 
-19. Dark Eldar and Tyranids. Not yet: ordnance swarms, escort squadrons' same weapon and
-   sizes, the AI's boarding value with 2D6. (Built 2026-12-02: Pheromone Rage, a
+19. Dark Eldar and Tyranids. Not yet: escort squadrons' same weapon and sizes, the AI's
+   boarding value with 2D6. (Built 2026-12-02: ordnance swarms, `tyranids.SWARMS` /
+   `swarm_entries` in the Hive and Gestating lists, at most 10% of the fleet's points,
+   placed at deployment as markers at the front of the owner's zone (readings: 4cm apart,
+   hull-borers facing the enemy zone, antibodies outside the launch limit, one squadron
+   each, not in waves; no VP when removed); Pheromone Rage, a
    fleet-unique +10pt option on a capital ship, attack rating 3, not in the Gestating list;
    the
    biomorph effects, `tyranids.psychic_scream_penalty` (in `subplots.leadership`, every

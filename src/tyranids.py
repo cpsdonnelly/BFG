@@ -562,6 +562,10 @@ def fleet_errors(kind: str, rows: List[Dict], fleet_points: int) -> List[str]:
     fleet_list_data_other)."""
     errors: List[str] = []
     cls = [r["entry"].ship_class for r in rows]
+    swarm = sum(r.get("points", 0) for r in rows if r["entry"].ship_class in SWARMS)
+    if swarm and swarm * 10 > fleet_points:
+        errors.append(f"Ordnance swarms: {swarm}pts, at most 10% of the fleet's points "
+                      f"({fleet_points // 10}pts).")
     if kind == "hive":
         prot = cls.count("Proteus Class Hive Ship")
         chary = cls.count("Charybdis Class Hive Ship")
@@ -1288,3 +1292,91 @@ def extra_repair_dice(ship) -> int:
     """Accelerated Healing ("repair_dice:2"): extra damage-control dice."""
     return sum(int(r.split(":")[1]) for r in (getattr(ship, "special_rules", None) or [])
                if r.startswith("repair_dice:"))
+
+
+# ── Ordnance swarms (Hive and Gestating lists, Xenos pp.118, 120) ──────────────
+# "up to 10% of the fleet's points limit; placed on the board during
+# deployment; antibodies may be deployed in waves and do not count against the
+# launch limit": Hull-borer Salvo (Strength 4) 15, Antibody Squadron 10.
+
+SWARMS = {"Hull-borer Salvo": ("hullborer", 15), "Antibody Squadron": ("antibody", 10)}
+
+
+def swarm_entries() -> List[Dict]:
+    """Catalog entries for the swarms (the list's prices; no stat block)."""
+    out = []
+    for name, (kind, cost) in SWARMS.items():
+        out.append(dict(ship_class=name, faction="tyranids", ship_type="defense",
+                        base_size="small", speed=0, turn_angle=0, shields_max=0,
+                        armor_prow="", armor_side="", turrets=0, hits_max=0, leadership=0,
+                        weapons=[], special_rules=["immobile", f"ordnance_swarm:{kind}"],
+                        points_cost=cost, leadership_table="",
+                        notes=("Ordnance swarm: a Strength 4 hull-borer salvo (boarding "
+                               "torpedoes, 20cm)" if kind == "hullborer" else
+                               "Ordnance swarm: an antibody squadron (15cm multi-role "
+                               "fighter / assault boat)") + ", placed during deployment.",
+                        source="Xenos p.118", unsupported=[]))
+    return out
+
+
+SWARM_SPACING = 4.0
+
+
+def deploy_swarms(gs) -> List[str]:
+    """At deployment: each swarm becomes its marker in its owner's deployment
+    zone (readings: at the zone's front, the edge nearest the enemy zone,
+    4cm apart along it; hull-borers facing the enemy zone's centre; a lone
+    squadron each, not in waves; no VP when removed: the rules give none)."""
+    import math
+    from .models import OrdnanceMarker, OrdnanceType
+    from .minefields import _zone_centre
+    from .scenarios import deployment_zones
+    from .deployment import get_default_zones
+    logs: List[str] = []
+    units = [s for s in gs.get_ships() if any(r.startswith("ordnance_swarm:")
+                                                for r in (s.special_rules or []))]
+    if not units:
+        return logs
+    zones = deployment_zones(gs) or get_default_zones(gs.table_width, gs.table_height)
+    gone = set()
+    for player in (1, 2):
+        mine = sorted((s for s in units if s.player == player), key=lambda q: q.id)
+        if not mine:
+            continue
+        own, foe = _zone_centre(gs, player), _zone_centre(gs, 3 - player)
+        zone = next((z for z in zones if z.player == player), None)
+        if own is None or foe is None or zone is None:
+            continue
+        d = math.hypot(foe[0] - own[0], foe[1] - own[1]) or 1.0
+        ux, uy = (foe[0] - own[0]) / d, (foe[1] - own[1]) / d
+        fx, fy = own
+        while zone.contains(fx + ux, fy + uy):
+            fx, fy = fx + ux, fy + uy
+        fx, fy = fx - 2.0 * ux, fy - 2.0 * uy                 # just inside the front
+        heading = math.degrees(math.atan2(uy, ux)) % 360
+        for i, s in enumerate(mine):
+            off = SWARM_SPACING * ((i + 1) // 2) * (1 if i % 2 else -1)
+            x = min(max(1.0, fx - uy * off), gs.table_width - 1.0)
+            y = min(max(1.0, fy + ux * off), gs.table_height - 1.0)
+            kind = next(r.split(":")[1] for r in s.special_rules if r.startswith("ordnance_swarm:"))
+            if kind == "hullborer":
+                m = OrdnanceMarker(id=f"swarm_{player}_{i}",
+                                   ordnance_type=OrdnanceType.TORPEDO_BOARDING.value,
+                                   owner_player=player, launched_by="", x=x, y=y,
+                                   heading=heading, strength=4, speed=20, launched_turn=0,
+                                   special_rules=["tyranid", "hull_borer"])
+            else:
+                from .ordnance import craft_stats
+                o_type, speed, resilient = craft_stats(ANTIBODY, [])
+                m = OrdnanceMarker(id=f"swarm_{player}_{i}", ordnance_type=o_type,
+                                   owner_player=player, launched_by="", x=x, y=y,
+                                   heading=heading, strength=1, speed=speed, launched_turn=0,
+                                   resilient_save=resilient,
+                                   special_rules=["tyranid", ANTIBODY, "no_launch_limit"])
+            gs.add_ordnance(m)
+            gone.add(s.id)
+        logs.append(f"[Ordnance swarms] player {player}: {len(mine)} placed at its zone's front")
+    gs.ships = [sd for sd in gs.ships if sd["id"] not in gone]
+    for line in logs:
+        gs.add_log(line)
+    return logs

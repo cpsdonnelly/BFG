@@ -201,6 +201,9 @@ def _build_catalogs() -> Dict[str, List[ShipClassEntry]]:
         kw["upgrades_available"] = [UpgradeEntry(**o) for o in options_for(row)]
         entry = ShipClassEntry(**kw)
         catalogs.setdefault(entry.faction, []).append(entry)
+    from .tyranids import swarm_entries          # the Tyranid lists' ordnance swarms
+    for kw in swarm_entries():
+        catalogs.setdefault(kw["faction"], []).append(ShipClassEntry(**kw))
     return catalogs
 
 

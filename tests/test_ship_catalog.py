@@ -31,7 +31,10 @@ def test_every_booklet_ship_is_in_the_catalog():
     bio = [e for e in entries if e.ship_class.startswith("Tyranid Bio-Cruiser (")
            or e.ship_class == "Scylla Strain Bio-Cruiser w/ Synapse Node"]
     assert len(bio) == 5
-    assert len(entries) - len(designed) - len(bio) == len(BOOKLET) - 1 == 227
+    # the Tyranid lists' two ordnance swarms (tyranids.swarm_entries) aren't rows
+    swarms = [e for e in entries if any(r.startswith("ordnance_swarm:") for r in e.special_rules)]
+    assert len(swarms) == 2
+    assert len(entries) - len(designed) - len(bio) - len(swarms) == len(BOOKLET) - 1 == 227
     assert len(designed) == 17          # every non-unique Navy / Chaos GC, BC and heavy cruiser
 
 
@@ -164,8 +167,9 @@ def test_multi_role_craft_in_catalog():
 def test_every_playable_ship_has_complete_stats():
     for f in list_factions():
         for e in get_faction_ships(f):
-            if {"minefield_area", "orbital_mine"} & set(e.special_rules):
-                continue                    # mine units: no stat block (src/minefields.py)
+            if {"minefield_area", "orbital_mine"} & set(e.special_rules) or any(
+                    r.startswith("ordnance_swarm:") for r in e.special_rules):
+                continue                    # mine units, swarms: no stat block
             assert e.ship_type in ("battleship", "cruiser", "escort", "defense"), e.ship_class
             if "immobile" in e.special_rules:      # defences that never move
                 assert e.speed == 0 and e.ship_type == "defense", e.ship_class

@@ -472,8 +472,6 @@ _TYR_BIO = {"Tyranid Bio-Cruiser (Guardian)": 70, "Tyranid Bio-Cruiser (Scylla)"
             "Tyranid Bio-Cruiser (Prowler)": 90, "Tyranid Bio-Cruiser (Carnivore)": 95}
 _TYR_ESC = {"Kraken": 30, "Vanguard Drone": 30, "Escort Drone": 20}
 _TYR_UNENFORCED = [
-    "Ordnance swarms (hull-borer salvos 15, antibody squadrons 10; up to 10% of the "
-    "points) aren't in the fleet builder yet.",
     "Escort squadrons of 1-12 in any mix (Kraken count two, at most 4 a squadron), and every "
     "escort of a squadron armed with the same weapon: not checked.",
     "Never gives or takes reserves or allies."]
@@ -485,6 +483,8 @@ TYR_LISTS = [
           "ships": {"Proteus Class Hive Ship": 600, "Charybdis Class Hive Ship": 165}},
          {"name": "Bio-cruisers", "ships": dict(_TYR_BIO)},
          {"name": "Escorts", "ships": dict(_TYR_ESC)},
+         {"name": "Ordnance swarms", "ships": {"Hull-borer Salvo": 15,
+                                               "Antibody Squadron": 10}},
      ],
      "reserves": [], "unenforced": list(_TYR_UNENFORCED)},
     {"key": "tyranid_vanguard", "faction": "tyranids", "tyranid": "vanguard",
@@ -495,7 +495,7 @@ TYR_LISTS = [
      ],
      "reserves": [],
      "unenforced": ["Escort squadrons of 6-12 (Kraken count two, at most 4 a squadron): not "
-                    "checked."] + _TYR_UNENFORCED[2:]},
+                    "checked."] + _TYR_UNENFORCED[1:]},
     {"key": "tyranid_gestating", "faction": "tyranids", "tyranid": "gestating",
      "list_excludes": ["Pheromone Rage"],          # only the Hive and Vanguard lists
      "name": "Tyranid Gestating Fleet (Xenos p.120)",
@@ -505,6 +505,8 @@ TYR_LISTS = [
          {"name": "Bio-cruisers", "ships": {k: v for k, v in _TYR_BIO.items()
                                             if "Scylla" not in k}},
          {"name": "Escorts", "ships": dict(_TYR_ESC)},
+         {"name": "Ordnance swarms", "ships": {"Hull-borer Salvo": 15,
+                                               "Antibody Squadron": 10}},
      ],
      "reserves": [], "unenforced": list(_TYR_UNENFORCED)},
 ]

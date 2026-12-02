@@ -124,6 +124,8 @@ def play(args) -> dict:
         unplaced = True
     from src.minefields import deploy_mine_units
     deploy_mine_units(gs, dice)                      # minefields placed, orbital mines laid
+    from src.tyranids import deploy_swarms
+    deploy_swarms(gs)                                # Tyranid ordnance swarms
     if unplaced:
         # Fleets saved by the fleet builder carry no positions: deploy both
         # fleets as the AI does in the window (ai_deployment, To do 28)
