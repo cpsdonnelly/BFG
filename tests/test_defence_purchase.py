@@ -38,8 +38,8 @@ def test_run_buys_until_done_and_places_in_the_well():
     dp.run(gs, dice, choose)
     assert dice._idx == 2
     info = gs.scenario_state[dp.KEY]
-    assert info["points"] == 120 and 0 < info["spent"] <= 120 and info["ids"]
-    assert seen[0] == (120, dp.auto_pick(gs, 120) or seen[0][1])
+    assert info["points"] == 120 and info["spent"] == 120 and info["ids"]
+    assert seen[0][0] == 120 and seen[0][1]
     pl = next(p for p in gs.get_phenomena() if p.id == "scenario_planet")
     for sid, (x, y, _h) in fixed_placements(gs).items():
         assert sid in info["ids"]
@@ -53,3 +53,34 @@ def test_done_buys_nothing_and_other_scenarios_skip():
     gs2 = _gs(mode="confrontation")
     dp.run(gs2, DiceStub([]), lambda o, b, l: b)
     assert dp.KEY not in (gs2.scenario_state or {})
+
+
+def test_auto_spends_the_most_reachable_points_in_a_random_mix():
+    # owner: random valid defences, using up as much of the points as possible.
+    # Imperial choices cost 30 (three platforms), 90 (dock), 150 (station),
+    # 400 (Blackstone): 100pts reach 90 at most (a dock, or three platforms)
+    mixes = set()
+    for seed in range(12):
+        gs = _gs()
+        gs.game_seed = seed
+        st = dict(gs.scenario_state or {})
+        st[dp.KEY] = {"points": 100, "spent": 0, "ids": []}
+        gs.scenario_state = st
+        while True:
+            left = 100 - gs.scenario_state[dp.KEY]["spent"]
+            pick = dp.auto_pick(gs, left)
+            if pick is None or dp.buy(gs, pick) is None:
+                break
+        assert gs.scenario_state[dp.KEY]["spent"] == 90
+        mixes.add(tuple(sorted(s.ship_class for s in gs.get_ships()
+                               if s.id in gs.scenario_state[dp.KEY]["ids"])))
+    assert len(mixes) > 1
+
+
+def test_auto_is_the_same_for_the_same_game():
+    picks = []
+    for _ in range(2):
+        gs = _gs()
+        gs.game_seed = 7
+        picks.append(dp.auto_pick(gs, 120))
+    assert picks[0] == picks[1]

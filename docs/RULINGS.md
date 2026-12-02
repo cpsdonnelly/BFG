@@ -844,8 +844,10 @@ designates one from the leader's own ships (`teams.is_admiral`, `scenario.check_
   (`src/defence_purchase.py`: rolled at the scenario's start, one D6 per 500pts or part of
   the defender's fleet; the defender picks planetary defences one at a time through the
   recorded prompt; placed evenly round the planet in its gravity well, judgement). The AI's
-  pick (and "Auto") is the dearest defence that fits, a placeholder until it is valued in
-  expected VP (docs/TODO.md 33).
+  pick (and "Auto"), owner: which defences to buy is a strategic choice beyond tactical
+  expected VP, so pick at random any valid defence within the points, using up as much of
+  them as possible (`defence_purchase.auto_pick`: random among the picks that keep the
+  largest reachable total, the game's seeded generator).
 - **C4, "a scenario with a planet (present)"** means the scenarios that always place a
   planet: Macharia's End is the only one of them that lists no defences of its own, so the
   rule is what lets its defender take them (owner's reasoning). Random battlezone planets

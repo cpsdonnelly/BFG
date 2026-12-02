@@ -511,8 +511,7 @@ Done: To do 2, 3, 6; most of 7.
    kept).  (Built so far: TODO_DONE.md 32.)
 
 33. Guessed values to compute. Not yet: the squadron brace's gain from the hits on the other
-   members; which planetary defences to buy with rolled points (`defence_purchase.auto_pick`:
-   the dearest that fits, To do 36). - Boarding crits on the target's own table: `hit_and_run.boarding_crit_value`
+   members. - Boarding crits on the target's own table: `hit_and_run.boarding_crit_value`
    (as `boarding._boarding_crit_check` rolls it: an escort 1 damage, else a D6 at least 2 on
    the raid table after the cascade; a Haemonculi ship's crit a Fire; Pain Frenzy's re-roll
    of a weaker result), used for all four crits in `ai_hazards.boarding_vp`. (Built so far:
@@ -568,5 +567,7 @@ Done: To do 2, 3, 6; most of 7.
    (2) "a scenario with a planet (present)": the scenarios that always place one;
    (3) Tau: all five orbital stations barred (Rulebook p.75); (4) Planetary Assault counts
    the attacker's own fleet (both sides share the limit).
-   Not yet: the AI's defence pick in expected VP (today the dearest that fits, To do 33);
-   the selector's filters don't cover team games.
+   The AI's defence pick (owner, 2026-12-02: a strategic choice, not expected VP): random
+   among the defences that keep the most points spendable (`defence_purchase.auto_pick`).
+   Not yet: the selector's filters don't cover team games; the Support Assets' unit limits
+   (0-2 minefields, 0-3 Blackstones...) aren't checked on bought defences.

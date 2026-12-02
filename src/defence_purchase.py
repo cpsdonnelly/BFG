@@ -16,9 +16,12 @@ its defences (fleet files hold none of these points).
   evenly round the planet, inside its gravity well (Support Assets: high orbit
   defences deploy "within the gravity well of a planet"; the spots: judgement).
 
-`auto_pick` (the AI and the prompts' "Auto"): the dearest defence that still
-fits, so the most points are spent. A placeholder, not yet an expected-VP
-choice (docs/TODO.md 33)."""
+`auto_pick` (the AI and the prompts' "Auto"; owner ruling 2026-12-02: which
+defences to buy is a strategic choice beyond the tactical expected-VP values):
+a random valid defence among those that still let the rest of the points be
+spent as fully as possible, so the purchase ends on the largest total the
+costs can reach, in a random mix (the game's seeded generator: replays stay
+exact)."""
 import math
 from typing import Callable, List, Optional
 
@@ -64,10 +67,26 @@ def choices(gs, left: int) -> List:
     return sorted(out, key=lambda e: (-e.points_cost, e.ship_class))
 
 
+def _best_spend(costs, left: int) -> List[int]:
+    """best[p]: the most points spendable out of p with these costs (each as
+    often as wanted), for p = 0..left."""
+    best = [0] * (left + 1)
+    for p in range(1, left + 1):
+        best[p] = max([best[p - c] + c for c in costs if c <= p] + [best[p - 1]])
+    return best
+
+
 def auto_pick(gs, left: int) -> Optional[str]:
-    """The dearest defence that fits (placeholder, see the module notes)."""
+    """A random defence among those that keep the most points spendable (see
+    the module notes); None when nothing fits."""
     c = choices(gs, left)
-    return c[0].ship_class if c else None
+    if not c:
+        return None
+    best = _best_spend(sorted({e.points_cost for e in c}), left)
+    good = sorted(e.ship_class for e in c
+                  if e.points_cost + best[left - e.points_cost] == best[left])
+    from .rng import game_random
+    return game_random(gs, "defences").choice(good)
 
 
 def buy(gs, ship_class: str) -> Optional[str]:
