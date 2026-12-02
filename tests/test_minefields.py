@@ -113,7 +113,7 @@ def test_orbital_mines_laid_in_the_well_and_scored_when_removed():
     gs.add_phenomenon(Phenomenon(id="p", phenomenon_type="planet_medium", x=60.0, y=60.0,
                                  width=10.0, height=10.0, radius=5.0))
     mf.deploy_mine_units(gs, DiceStub([]))
-    assert len(gs.ordnance) == 2 and gs.orbital_mines_laid == {"1": 2}
+    assert len(gs.ordnance) == 2 and gs.orbital_mines_laid == {"1": {"n": 2, "vp": 10}}
     for o in gs.ordnance:
         assert 5.0 < ((o["x"] - 60.0) ** 2 + (o["y"] - 60.0) ** 2) ** 0.5 <= 20.0
         # owner: between the objective (none here: its own zone, the bottom) and
@@ -163,3 +163,31 @@ def test_high_orbit_defences_between_the_objective_and_the_enemy():
     # the scenarios with their own placement keep it
     gs.scenario_mode = "line_breaker"
     assert "st" not in fixed_placements(gs)
+
+
+def test_orbital_defence_spores_as_antibodies():
+    # Xenos p.117: +5pts each to function as Tyranid Antibodies (15cm multi-role
+    # fighter / assault boat) instead of phage mines, deployed like orbital mines;
+    # outside the hive fleet's launch limit; worth its 10pts when removed (reading)
+    from src.ship_catalog import find_ship_class
+    from src.ordnance import fleet_craft_slots, ai_craft_to_recall
+    e = find_ship_class("Orbital Defence Spores")
+    assert [u.name for u in e.upgrades_available] == ["Antibodies"]
+    spore = _unit("Orbital Defence Spores", player=2, sid="s1")
+    anti = _unit("Orbital Defence Spores", player=2, sid="s2")
+    anti.upgrades = ["Antibodies"]
+    anti.special_rules = list(anti.special_rules) + ["ods_antibodies"]
+    anti.points_value = 10
+    gs = make_gs([spore, anti, make_ship(id="e", player=1, x=60.0, y=10.0)])
+    gs.add_phenomenon(Phenomenon(id="p", phenomenon_type="planet_medium", x=60.0, y=60.0,
+                                 width=10.0, height=10.0, radius=5.0))
+    mf.deploy_mine_units(gs, DiceStub([]))
+    kinds = sorted((o["ordnance_type"], tuple(sorted(o["special_rules"]))) for o in gs.ordnance)
+    mine = next(o for o in gs.ordnance if o["ordnance_type"] == "mine_field")
+    craft = next(o for o in gs.ordnance if o["ordnance_type"] != "mine_field")
+    assert "phage" in mine["special_rules"] and craft["speed"] == 15
+    assert {"antibody", "tyranid", "no_launch_limit"} <= set(craft["special_rules"])
+    assert fleet_craft_slots(gs, 2) == 0 and ai_craft_to_recall(gs, 2, 5) == []
+    assert len(kinds) == 2
+    gs.ordnance = [mine]                                   # the antibodies are gone
+    assert mf.orbital_mine_vp(gs, 1) == 10

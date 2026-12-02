@@ -336,7 +336,8 @@ def deploy_mine_units(gs, dice, choose=None) -> List[str]:
         kind = _tag(s, "mf_kind", "mine")
         gone.add(s.id)
         if "orbital_mine" in s.special_rules:
-            mines_by_player.setdefault(s.player, []).append(kind)
+            mines_by_player.setdefault(s.player, []).append(
+                (kind, "ods_antibodies" in s.special_rules, int(s.points_value or 0)))
             continue
         a, b = dice.roll_d3(f"{s.name}: width (D3 x 5cm)"), dice.roll_d3(
             f"{s.name}: length (D3 x 5cm)")
@@ -366,18 +367,36 @@ def deploy_mine_units(gs, dice, choose=None) -> List[str]:
                         f"{len(kinds)} orbital mine(s) can't be laid")
             continue
         spots = orbital_mine_spots(gs, player, len(kinds), planets)
-        k0 = laid.get(str(player), 0)
-        for i, kind in enumerate(kinds):
+        rec = dict(laid.get(str(player)) or {"n": 0, "vp": 0})
+        for i, (kind, antibody, pts) in enumerate(kinds):
             mx, my = spots[i]
-            rules = ["orbital_mine_vp"] + (["phage"] if kind == "phage" else
-                                           ["deathseed"] if kind == "deathseed" else [])
+            vp = pts or ORBITAL_MINE_VP
+            rules = ["orbital_mine_vp", f"om_vp:{vp}"]
+            mid = f"om_{player}_{rec['n'] + i}"
+            if antibody:
+                # Orbital Defence Spores as Tyranid Antibodies (Xenos p.117):
+                # an antibody squadron (multi-role fighter / assault boat,
+                # 15cm), launched by no ship, outside the launch limit
+                from .ordnance import craft_stats
+                o_type, speed, resilient = craft_stats("antibody", [])
+                gs.add_ordnance(OrdnanceMarker(
+                    id=mid, ordnance_type=o_type, owner_player=player, launched_by="",
+                    x=mx, y=my, heading=0.0, strength=1, speed=speed, launched_turn=0,
+                    resilient_save=resilient,
+                    special_rules=rules + ["tyranid", "antibody", "no_launch_limit"]))
+                continue
+            rules += (["phage"] if kind == "phage" else
+                      ["deathseed"] if kind == "deathseed" else [])
             gs.add_ordnance(OrdnanceMarker(
-                id=f"om_{player}_{k0 + i}", ordnance_type=OrdnanceType.MINE_FIELD.value,
+                id=mid, ordnance_type=OrdnanceType.MINE_FIELD.value,
                 owner_player=player, launched_by="", x=mx, y=my, heading=0.0, strength=1,
-                speed=10,
-                launched_turn=0, special_rules=rules))
-        laid[str(player)] = k0 + len(kinds)
-        logs.append(f"[Orbital mines] player {player}: {len(kinds)} laid in the gravity well")
+                speed=10, launched_turn=0, special_rules=rules))
+        rec = {"n": rec["n"] + len(kinds), "vp": rec["vp"] + sum(
+            (pts or ORBITAL_MINE_VP) for _k, _a, pts in kinds)}
+        laid[str(player)] = rec
+        logs.append(f"[Orbital mines] player {player}: {len(kinds)} laid in the gravity well"
+                    + (f" ({sum(1 for k in kinds if k[1])} as antibodies)"
+                       if any(k[1] for k in kinds) else ""))
     gs.orbital_mines_laid = laid
     gs.ships = [sd for sd in gs.ships if sd["id"] not in gone]
     for line in logs:
@@ -483,8 +502,14 @@ def orbital_mine_vp(gs, player: int) -> int:
     """VP `player` scores for the enemy's orbital mines removed (Rulebook p.67:
     "Mines purchased as defences will award an opponent victory points when
     the markers are removed, regardless of whether the mines were detonated or
-    destroyed"): 5 each."""
-    laid = int((getattr(gs, "orbital_mines_laid", None) or {}).get(str(3 - player), 0))
-    left = sum(1 for o in gs.ordnance if o.get("owner_player") == 3 - player
-               and "orbital_mine_vp" in (o.get("special_rules") or []))
-    return ORBITAL_MINE_VP * max(0, laid - left)
+    destroyed"): each its cost (an orbital mine 5; Orbital Defence Spores as
+    antibodies 10, reading), the value laid less the value still on the table."""
+    rec = (getattr(gs, "orbital_mines_laid", None) or {}).get(str(3 - player)) or {}
+    laid = int(rec.get("vp", 0)) if isinstance(rec, dict) else ORBITAL_MINE_VP * int(rec)
+    left = 0
+    for o in gs.ordnance:
+        rules = o.get("special_rules") or []
+        if o.get("owner_player") == 3 - player and "orbital_mine_vp" in rules:
+            left += next((int(r.split(":")[1]) for r in rules if r.startswith("om_vp:")),
+                         ORBITAL_MINE_VP)
+    return max(0, laid - left)

@@ -363,8 +363,14 @@ Done: To do 2, 3, 6; most of 7.
    (owner), 5 VP each to the opponent when removed
    (`orbital_mine_vp`). The board labels minefields in their owner's colour.
    Still open in 19: the AI valuing an enemy minefield's mine risk in its moves (today it
-   sees only the asteroid navigation test); Orbital Defence Spores' Antibodies upgrade
-   (+5pts); the Support Assets' unit limits (0-2 minefields) on bought defences. Built 2026-12-02: the AI's death-blast value for Tyranid ships,
+   sees only the asteroid navigation test); the Support Assets' unit limits (0-2
+   minefields) on bought defences. Built 2026-12-02: Orbital Defence Spores' Antibodies
+   (+5pts, option "Antibodies": an antibody squadron marker, 15cm multi-role fighter /
+   assault boat, Tyranid raid bonus, placed as an orbital mine, outside the launch limit
+   and recalls (`no_launch_limit`), its 10pts scored when removed, reading). Found and
+   fixed on the way: Surprise Attack's standby squadrons of more than 9 ships couldn't be
+   placed (one ring at 40-degree steps; now free spots on rings within 15cm, the squadron
+   kept together). Built 2026-12-02: the AI's death-blast value for Tyranid ships,
    exactly as resolved (`ai_hazards.blast_kinds`, `blast_hull_pmf`, `blast_vp`: the eruption
    a gunnery attack at the target's type, aspect and Armour past its shields, the detonation
    4+ / a 6 beyond 15cm ignoring shields, no ordnance swept), in kill values, hulk shots

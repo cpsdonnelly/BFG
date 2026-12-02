@@ -523,7 +523,13 @@ def other_options(row: dict) -> List[Dict]:
 def options(row: dict, ship_type: str) -> List[Dict]:
     """Every fleet-builder option for a Tyranid class (the Infested Space
     Station "may not be given any biomorphs or other refits")."""
-    if row["name"] in ("Infested Space Station", "Spore Field", "Orbital Defence Spores"):
+    if row["name"] == "Orbital Defence Spores":
+        # Xenos p.117: "may be upgraded to function as Tyranid Antibodies
+        # (instead of phage mines) for +5 points each" (minefields.deploy_mine_units)
+        return [_o("Antibodies", "+5pts: an antibody squadron (multi-role fighter / assault "
+                   "boat, 15cm) instead of a phage mine; still deployed like an orbital mine.",
+                   5, {"add_special_rules": ["ods_antibodies"]})]
+    if row["name"] in ("Infested Space Station", "Spore Field"):
         return []
     return weapon_options(row) + biomorph_options(row, ship_type) + other_options(row)
 

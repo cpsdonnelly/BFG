@@ -1971,7 +1971,10 @@ def _craft_pool(game_state: GameState, player: int, impaler: bool) -> Tuple[int,
     in_play = sum(1 for o in game_state.ordnance
                   if o.get("owner_player") == player
                   and o.get("ordnance_type") in ATTACK_CRAFT_TYPES
+                  and "no_launch_limit" not in (o.get("special_rules") or [])
                   and ("impaler" in (o.get("special_rules") or [])) == impaler)
+    # ("no_launch_limit": antibodies of Orbital Defence Spores, Xenos p.117,
+    # deployed like orbital mines, launched by no ship)
     return bays, in_play
 
 
@@ -2001,7 +2004,8 @@ def recall_craft(game_state: GameState, player: int, marker_ids: List[str]) -> i
     ids = set(marker_ids)
     keep = [o for o in game_state.ordnance
             if not (o["id"] in ids and o.get("owner_player") == player
-                    and o.get("ordnance_type") in ATTACK_CRAFT_TYPES)]
+                    and o.get("ordnance_type") in ATTACK_CRAFT_TYPES
+                    and "no_launch_limit" not in (o.get("special_rules") or []))]
     n = len(game_state.ordnance) - len(keep)
     game_state.ordnance = keep
     if n:
@@ -2012,7 +2016,8 @@ def recall_craft(game_state: GameState, player: int, marker_ids: List[str]) -> i
 def ai_craft_to_recall(game_state: GameState, player: int, n: int) -> List[str]:
     """The AI recalls its oldest squadrons first, keeping combat air patrols."""
     own = [o for o in game_state.ordnance
-           if o.get("owner_player") == player and o.get("ordnance_type") in ATTACK_CRAFT_TYPES]
+           if o.get("owner_player") == player and o.get("ordnance_type") in ATTACK_CRAFT_TYPES
+           and "no_launch_limit" not in (o.get("special_rules") or [])]
     own.sort(key=lambda o: (bool(o.get("cap_ship_id")), o.get("launched_turn", 0)))
     return [o["id"] for o in own[:n]]
 

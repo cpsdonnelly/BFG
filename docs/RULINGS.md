@@ -893,3 +893,7 @@ Owner answers:
    not overlapping). Destroy the Docks, Line Breaker and Space Assault keep their own
    placement rules; with no planet on the table they deploy normally. Owner: the rules as
    written usually force this anyway, as the planet tends to be the objective.
+10. Orbital Defence Spores as Antibodies (Xenos p.117, +5pts): an antibody squadron
+   (15cm multi-role fighter / assault boat) placed like an orbital mine; readings: it
+   doesn't count against the hive fleet's launch limit (as the lists' ordnance swarms)
+   and scores its cost (10pts) when removed, as bought orbital mines score theirs.

@@ -1722,13 +1722,37 @@ def auto_positions(gs, group, zone, placed, index: int):
     if mode == "surprise_attack" and group and on_standby(gs, group[0]):
         pl = next((p for p in gs.get_phenomena() if p.id == "scenario_planet"), None)
         if pl is not None:
-            k = sum(1 for s in placed if on_standby(gs, s))
-            out = []
-            for i in range(len(group)):
-                a = math.radians(40.0 * (k + i))
-                rr = pl.radius + 8.0
-                out.append((pl.x + rr * math.cos(a), pl.y + rr * math.sin(a)))
-            return out
+            # free spots on rings within 15cm of the planet (bases apart),
+            # the group kept together (nearest spots to its first ship); the
+            # first group starts at angle 0, later ones after the last placed
+            r = max(s_.base_radius for s_ in group)
+            gap = 2 * r + 0.6
+            spots = []
+            rr = pl.radius + r + 0.6
+            while rr <= pl.radius + 15.0 - 1e-9:
+                n_ring = max(1, int(2 * math.pi * rr // gap))
+                for i in range(n_ring):
+                    a = 2 * math.pi * i / n_ring
+                    spots.append((pl.x + rr * math.cos(a), pl.y + rr * math.sin(a)))
+                rr += gap
+            spots = [(x, y) for x, y in spots
+                     if 0 < x < gs.table_width and 0 < y < gs.table_height
+                     and all(math.hypot(x - o.x, y - o.y) >= r + o.base_radius + 0.1
+                             for o in placed)]
+            if len(spots) >= len(group):
+                k = sum(1 for s_ in placed if on_standby(gs, s_))
+                ang0 = math.radians(40.0 * k)
+                first = min(spots, key=lambda q: (
+                    abs(math.atan2(q[1] - pl.y, q[0] - pl.x) - ang0) % (2 * math.pi),
+                    math.hypot(q[0] - pl.x, q[1] - pl.y)))
+                out = [first]
+                rest = [q for q in spots if q != first]
+                while len(out) < len(group):
+                    nxt = min(rest, key=lambda q: (math.hypot(q[0] - first[0], q[1] - first[1]),
+                                                   q))
+                    out.append(nxt)
+                    rest.remove(nxt)
+                return out
     if mode in ("raiders", "rearguard", "surprise_attack") and group \
             and group[0].player == gs.scenario_attacker:
         r = zone.rects()[0]
