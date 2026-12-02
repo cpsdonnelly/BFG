@@ -855,6 +855,10 @@ class GamePanel(GameFlow):
     def _start_game(self):
         """Launch the deployment phase, then begin Turn 1 Movement."""
         self.start_btn.config(state=tk.DISABLED)
+        from .dark_eldar import hidden_base_errors
+        hb = hidden_base_errors(self.ctx.gs)
+        if hb:
+            messagebox.showwarning("Tormentor Spire", "\n".join(hb))
         from .scenarios import is_booklet_scenario, setup_scenario
         if is_booklet_scenario(self.ctx.gs) and not self.ctx.gs.scenario_state:
             if getattr(self.ctx.gs, "attacker_by_rating", False):

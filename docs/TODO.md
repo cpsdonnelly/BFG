@@ -343,7 +343,10 @@ Done: To do 2, 3, 6; most of 7.
    recorded prompt; none without a Tormentor on the table, reading); `tests/test_webway.py`.
    PINNED, needs the owner's confirmation: a Webway reserve's VP. As built (owner,
    2026-12-02: keep it for now) it scores the half cost paid, its "points value".
-   Not yet: the Hidden Base battlezone check, the AI's use of the Night Shields in its expected hits (it sees
+   Hidden Base built 2026-12-02 (`dark_eldar.hidden_base_errors`: a warning at the game's
+   start when a Tormentor is on the table in the Flare Region, Mercurial Zone or Inner
+   Biosphere; the battlezone is the random terrain's, `GameState.battlezone`, or the one a
+   scenario fixes; unknown for demo / blank / edited terrain). Not yet: the AI's use of the Night Shields in its expected hits (it sees
    the range limit, not the extra column shift).
    Still open in 19 (2026-12-02): the rest of the Tormentor Spire (above); Spore Fields and
    Orbital Defence Spores. Built 2026-12-02: the AI's death-blast value for Tyranid ships,

@@ -132,3 +132,15 @@ def test_ai_docks_a_damaged_ship_far_from_the_enemy():
         {"crit_type": "fire", "repairable": True, "description": "Fire!"}])
     c, t = gs.get_ship_by_id("c"), gs.get_ship_by_id("t")
     assert ai_dock_wanted(gs, c, t, True)            # no guns: nothing given up
+
+
+def test_hidden_base_battlezones():
+    from src.dark_eldar import hidden_base_errors
+    gs = make_gs([_tor()])
+    assert hidden_base_errors(gs) == []                      # unknown battlezone
+    gs.battlezone = 3
+    assert "Inner Biosphere" in hidden_base_errors(gs)[0]
+    gs.battlezone = 4
+    assert hidden_base_errors(gs) == []
+    gs.battlezone, gs.scenario_mode = 0, "planet_strike"   # the Primary Biosphere
+    assert hidden_base_errors(gs) == []

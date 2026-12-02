@@ -863,3 +863,33 @@ def webway_arrivals(gs, dice, player: int, choose=None) -> Optional[str]:
     names = ", ".join(s.name for s in ships)
     gs.add_log(f"[Webway Portal] {names} arrive from the {edge} edge (rolled {r})")
     return names
+
+
+# ── Hidden Base (Xenos p.11) ─────────────────────────────────────────────────
+# "Tormentor Spires cannot be used in any battlezone from the Flare Region to
+# the Inner Biosphere." Battlezones (s.39): 1 Flare Region, 2 Mercurial Zone,
+# 3 Inner Biosphere, 4 Primary Biosphere, 5 Outer Reaches, 6 Deep Space.
+
+BATTLEZONE_NAMES = {1: "Flare Region", 2: "Mercurial Zone", 3: "Inner Biosphere",
+                    4: "Primary Biosphere", 5: "Outer Reaches", 6: "Deep Space"}
+# scenarios that fix the battlezone (14_scenarios.md); those that let the
+# defender choose Primary or Inner Biosphere allow a Tormentor (Primary)
+SCENARIO_BATTLEZONE = {"planet_strike": 4, "macharia": 4, "pelucidar": 5}
+
+
+def battlezone_of(gs) -> int:
+    """The game's battlezone: the random terrain's, else the scenario's; 0
+    unknown (demo / blank / edited terrain)."""
+    return int(getattr(gs, "battlezone", 0) or 0) or SCENARIO_BATTLEZONE.get(
+        getattr(gs, "scenario_mode", ""), 0)
+
+
+def hidden_base_errors(gs) -> list:
+    """A Tormentor on the table in a battlezone from the Flare Region to the
+    Inner Biosphere (warnings at the game's start)."""
+    bz = battlezone_of(gs)
+    if bz not in (1, 2, 3):
+        return []
+    return [f"Player {t.player}: {t.name} can't be used in the {BATTLEZONE_NAMES[bz]} "
+            f"(Hidden Base: no Tormentor from the Flare Region to the Inner Biosphere)."
+            for t in gs.get_ships() if is_tormentor(t) and t.status != "reserve"]

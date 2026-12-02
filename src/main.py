@@ -146,6 +146,7 @@ def main():
 
         if setup.get("terrain") == "random":
             from .map_maker import generate_random_map
+            gs.battlezone = int(setup.get("battlezone", 4))     # Hidden Base (Tormentor)
             dice = DiceRoller(mode="auto")
             phenomena = generate_random_map(
                 gs.table_width, gs.table_height,

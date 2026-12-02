@@ -66,6 +66,7 @@ class GameState:
     # (scenarios.SCENARIOS: domination, cruiser_clash, pelucidar, ...)
     scenario_mode: str = "standard"
     scenario_attacker: int = 1                 # player who is "attacker" in asymmetric modes
+    battlezone: int = 0        # s.39: 1 Flare .. 6 Deep Space (random terrain); 0 unknown
     attacker_by_rating: bool = False           # booklet scenarios: roll attack ratings (p.78)
     objective_ship_id: Optional[str] = None    # target ship for destroy/protect modes
     artefact_submode: str = "race"             # race | carrier_escape
