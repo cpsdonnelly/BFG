@@ -384,7 +384,9 @@ def _show_setup_dialog(root) -> Optional[dict]:
     p1_fleet_var = tk.StringVar(value=_imp_default)
     p2_fleet_var = tk.StringVar(value=_tau_default)
 
-    def _make_fleet_row(parent, label_text, fleet_var):
+    fleet_menus = []                 # (OptionMenu, its variable, player)
+
+    def _make_fleet_row(parent, label_text, fleet_var, player=1):
         row = tk.Frame(parent)
         row.pack(fill=tk.X, pady=2)
         tk.Label(row, text=label_text, font=("Consolas", 9), width=10, anchor=tk.W).pack(side=tk.LEFT)
@@ -397,6 +399,7 @@ def _show_setup_dialog(root) -> Optional[dict]:
             for i, path in enumerate(available_fleets):
                 opt["menu"].entryconfig(i, label=fleet_labels.get(path, os.path.basename(path)))
             opt.pack(side=tk.LEFT, padx=3)
+            fleet_menus.append((opt, fleet_var, player))
         else:
             tk.Label(row, text="No fleet files found in data/fleets/",
                      font=("Consolas", 8), fg="#cc4444").pack(side=tk.LEFT)
@@ -411,15 +414,79 @@ def _show_setup_dialog(root) -> Optional[dict]:
         tk.Button(row, text="Browse...", font=("Consolas", 8),
                   command=_browse).pack(side=tk.LEFT, padx=3)
 
-        def _open_builder(fv=fleet_var):
+        def _open_builder(fv=fleet_var, edit=False):
             def on_save(_data, saved_path):
+                if saved_path not in available_fleets:      # a new fleet joins the menus
+                    saved_fleets.append(saved_path)
+                    available_fleets.insert(len(saved_fleets) - 1, saved_path)
+                    fleet_labels[saved_path] = get_fleet_info(saved_path)["fleet_name"]
+                    _fleet_cache.pop(saved_path, None)
+                    _refresh_fleet_menus()
                 fv.set(saved_path)
-            FleetBuilderWindow.open(dialog, on_save=on_save)
+            path = fv.get()
+            load = path if edit and path and os.path.exists(path) else None
+            FleetBuilderWindow.open(dialog, on_save=on_save, load_path=load)
         tk.Button(row, text="Build...", font=("Consolas", 8),
                   command=_open_builder).pack(side=tk.LEFT, padx=3)
+        # owner (To do 36): open the chosen fleet to edit it, save it or save it as new
+        tk.Button(row, text="Edit...", font=("Consolas", 8),
+                  command=lambda: _open_builder(edit=True)).pack(side=tk.LEFT, padx=3)
 
-    _make_fleet_row(fleets_frame, "Player 1:", p1_fleet_var)
-    _make_fleet_row(fleets_frame, "Player 2:", p2_fleet_var)
+    _make_fleet_row(fleets_frame, "Player 1:", p1_fleet_var, 1)
+    _make_fleet_row(fleets_frame, "Player 2:", p2_fleet_var, 2)
+
+    # Fleet selector filters (To do 36): fleets with scenario units (minefields,
+    # defence stations, transports) hidden by default; only the fleets valid
+    # for the chosen scenario on request (each player's side)
+    _fleet_cache = {}
+
+    def _fleet_data(path):
+        if path not in _fleet_cache:
+            try:
+                _fleet_cache[path] = load_fleet_file(path)
+            except Exception:
+                _fleet_cache[path] = None
+        return _fleet_cache[path]
+
+    show_units_var = tk.BooleanVar(value=False)
+    valid_only_var = tk.BooleanVar(value=False)
+    filt_row = tk.Frame(fleets_frame)
+    filt_row.pack(anchor=tk.W)
+
+    def _fleet_choices(player):
+        from .scenario_fleets import has_scenario_units, fleet_errors
+        from .scenarios import SCENARIOS
+        out = []
+        mode = _scenario_now[0]() if _scenario_now else "standard"
+        side = _side_now[0](player) if _side_now else None
+        for path in saved_fleets:
+            data = _fleet_data(path)
+            if data is None:
+                continue
+            if not show_units_var.get() and has_scenario_units(data):
+                continue
+            if valid_only_var.get():
+                m = mode if mode in SCENARIOS else "confrontation"
+                sides = [side] if side else ["attacker", "defender"]
+                if all(fleet_errors(data, m, sd, _agreed_now[0]()) for sd in sides):
+                    continue
+            out.append(path)
+        return out + [FLEET_RANDOM, FLEET_NONE]
+
+    def _refresh_fleet_menus(*_a):
+        for opt, var, player in fleet_menus:
+            menu = opt["menu"]
+            menu.delete(0, "end")
+            for path in _fleet_choices(player):
+                menu.add_command(label=fleet_labels.get(path, os.path.basename(path)),
+                                 command=lambda v=var, p=path: v.set(p))
+
+    _scenario_now, _side_now, _agreed_now = [], [], [lambda: 1000]
+    tk.Checkbutton(filt_row, text="Show fleets with scenario units", variable=show_units_var,
+                   font=("Consolas", 8), command=_refresh_fleet_menus).pack(side=tk.LEFT)
+    tk.Checkbutton(filt_row, text="Only fleets valid for the chosen scenario",
+                   variable=valid_only_var, font=("Consolas", 8),
+                   command=_refresh_fleet_menus).pack(side=tk.LEFT, padx=6)
     tk.Label(fleets_frame,
              text="Fleet files live in data/fleets/ — copy or create JSON files there to add fleets.",
              font=("Consolas", 7), fg="#888888", wraplength=480, justify=tk.LEFT).pack(anchor=tk.W)
@@ -597,6 +664,14 @@ def _show_setup_dialog(root) -> Optional[dict]:
     scenario_var.trace_add("write", _show_sides)
     points_var.trace_add("write", _show_sides)
     _show_sides()
+    # the fleet selector's "valid for the chosen scenario" filter reads these
+    _scenario_now.append(lambda: scenario_var.get())
+    _side_now.append(lambda p: None if scenario_attacker_var.get() == "rating" else (
+        "attacker" if int(scenario_attacker_var.get()) == p else "defender"))
+    _agreed_now[0] = _agreed
+    for v in (scenario_var, points_var, scenario_attacker_var):
+        v.trace_add("write", lambda *_a: valid_only_var.get() and _refresh_fleet_menus())
+    _refresh_fleet_menus()
 
     # AI opponent
     ai_frame = tk.LabelFrame(body, text="AI Opponent", font=("Consolas", 9, "bold"),

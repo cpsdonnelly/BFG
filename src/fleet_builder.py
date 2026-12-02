@@ -548,6 +548,7 @@ class FleetBuilderWindow:
         self._detachment_key: str = ""
         self._points_limit = 1000
         self._fleet_name = "My Fleet"
+        self._path: Optional[str] = None   # the file loaded or last saved (Save overwrites it)
 
         self.win = tk.Toplevel(root)
         self.win.title("BFG:XR Fleet Builder")
@@ -572,6 +573,7 @@ class FleetBuilderWindow:
         # the faction row, they were never drawn in a 1000-pixel window)
         for text, cmd in [
             ("Validate",   self._validate_and_report),
+            ("Save As New...", lambda: self._save_fleet(as_new=True)),
             ("Save Fleet", self._save_fleet),
             ("Load Fleet", self._load_fleet),
         ]:
@@ -597,7 +599,8 @@ class FleetBuilderWindow:
         tk.Entry(top, textvariable=self._pts_limit_var,
                  font=_FONT_BODY, bg=_SEL_BG, fg=_FG,
                  insertbackground=_FG, width=7).pack(side=tk.LEFT)
-        self._pts_limit_var.trace_add("write", lambda *_: self._refresh_totals())
+        self._pts_limit_var.trace_add("write", lambda *_: (
+            self._refresh_totals(), hasattr(self, "_scen_combo") and self._on_scenario()))
 
         # ── Faction + action buttons ──
         bar = tk.Frame(self.win, bg=_BG)
@@ -631,6 +634,41 @@ class FleetBuilderWindow:
         self._det_combo.pack(side=tk.LEFT, padx=5)
         self._det_combo.bind("<<ComboboxSelected>>", self._on_detachment_selected)
         self._det_options: List[str] = [""]
+
+        # ── Scenario fleets (To do 36): scenario units, and a scenario's rules ──
+        sbar = tk.Frame(self.win, bg=_BG)
+        sbar.pack(fill=tk.X, padx=10, pady=2)
+        self._show_units_var = tk.BooleanVar(value=False)
+        tk.Checkbutton(sbar, text="Show scenario units (minefields, defence stations, "
+                       "transports)", variable=self._show_units_var, font=_FONT_BODY,
+                       bg=_BG, fg=_FG, selectcolor=_SEL_BG, activebackground=_BG,
+                       command=lambda: self._faction and self._populate_catalog(self._faction)
+                       ).pack(side=tk.LEFT)
+        from .scenarios import SCENARIOS
+        self._scen_keys = [""] + list(SCENARIOS)
+        tk.Label(sbar, text="Scenario:", font=_FONT_BODY, bg=_BG, fg=_FG).pack(
+            side=tk.LEFT, padx=(12, 2))
+        self._scen_combo = ttk.Combobox(
+            sbar, values=["None (fleet list only)"] + [SCENARIOS[k]["name"] for k in
+                                                        self._scen_keys[1:]],
+            state="readonly", font=_FONT_BODY, width=34)
+        self._scen_combo.current(0)
+        self._scen_combo.pack(side=tk.LEFT, padx=3)
+        self._side_combo = ttk.Combobox(sbar, values=["Attacker", "Defender"],
+                                        state="readonly", font=_FONT_BODY, width=9)
+        self._side_combo.current(1)
+        self._side_combo.pack(side=tk.LEFT, padx=3)
+        self._show_rules_var = tk.BooleanVar(value=False)
+        tk.Checkbutton(sbar, text="Show its rules", variable=self._show_rules_var,
+                       font=_FONT_BODY, bg=_BG, fg=_FG, selectcolor=_SEL_BG,
+                       activebackground=_BG, command=self._on_scenario).pack(side=tk.LEFT)
+        for cb in (self._scen_combo, self._side_combo):
+            cb.bind("<<ComboboxSelected>>", lambda _e: self._on_scenario())
+        self._scen_rules_var = tk.StringVar(value="")
+        self._scen_rules = tk.Label(self.win, textvariable=self._scen_rules_var,
+                                    font=("Consolas", 8), bg=_BG, fg="#88AACC",
+                                    justify=tk.LEFT, anchor="w", wraplength=1050)
+        self._scen_rules.pack(fill=tk.X, padx=12)
 
 
         # ── Main panes ──
@@ -829,6 +867,13 @@ class FleetBuilderWindow:
                        for e in get_faction_ships(faction, include_unsupported=True)]
         else:
             entries = self._list_catalog()
+        if faction != "homebrew" and getattr(self, "_show_units_var", None) is not None \
+                and self._show_units_var.get():
+            from .scenario_fleets import catalog_units
+            units = catalog_units(faction, self._list_key)
+            if units:
+                entries = list(entries) + [(None, "", 0, "Scenario units")] + [
+                    (e, "", e.points_cost, "SCN") for e in units]
         for e, key, cost, tag in entries:
             if e is None:                               # section header
                 self._catalog_entries.append(None)
@@ -1048,8 +1093,12 @@ class FleetBuilderWindow:
             ok, errors = False, [f"(fleet check failed: {exc})"]
         if ok:
             self._check_label.config(fg="#88CC88")
-            what = "the fleet list's rules" if self._list_key else "the points limit"
-            self._check_var.set(f"Fleet valid ({what}).")
+            key, side = self._scenario()
+            from .scenarios import SCENARIOS
+            what = (f"{SCENARIOS[key]['name']}, {side}" if key else
+                    "the fleet list's rules" if self._list_key else "the points limit")
+            note = getattr(self, "_unit_note", "") if not key else ""
+            self._check_var.set(f"Fleet valid ({what})." + (f"\n{note}" if note else ""))
         else:
             self._check_label.config(fg="#FF8866")
             more = f"\n... and {len(errors) - 6} more (Validate)" if len(errors) > 6 else ""
@@ -1060,14 +1109,55 @@ class FleetBuilderWindow:
 
     # ── Validation ────────────────────────────────────────────────────────────
 
+    def _scenario(self) -> tuple:
+        """(scenario key or "", "attacker" / "defender") chosen for the check."""
+        i = self._scen_combo.current() if hasattr(self, "_scen_combo") else 0
+        key = self._scen_keys[i] if i > 0 else ""
+        side = "attacker" if self._side_combo.current() == 0 else "defender"
+        return key, side
+
+    def _on_scenario(self):
+        key, _side = self._scenario()
+        if key and self._show_rules_var.get():
+            from .scenario_fleets import rules_text
+            try:
+                agreed = int(self._pts_limit_var.get())
+            except ValueError:
+                agreed = 1000
+            self._scen_rules_var.set(rules_text(key, agreed))
+        else:
+            self._scen_rules_var.set("")
+        self._live_check()
+
     def _validate_fleet(self) -> tuple:
-        from .fleet_model import validate_fleet
+        """The fleet list's rules for the fleet without its scenario units,
+        or with a scenario chosen, everything that scenario checks for the
+        chosen side (scenario_fleets.fleet_errors; the points limit box is
+        then the battle's agreed limit)."""
+        from .fleet_model import validate_fleet, fleet_data
+        from .scenario_fleets import unit_kind, fleet_errors
         try:
             limit = int(self._pts_limit_var.get())
         except ValueError:
             limit = None
-        errors = validate_fleet(self._fleet, self._list_key or "", self._detachment_key or "",
-                                limit)
+        key, side = self._scenario()
+        if key:
+            data = fleet_data(self._fleet, self._faction or "", self._list_key or "",
+                              self._detachment_key or "")
+            errors = fleet_errors(data, key, side, limit or 1000)
+            return len(errors) == 0, errors
+
+        def is_unit(r):
+            lk = r.get("list") or self._list_key or ""
+            lk = lk.split(":", 1)[1] if lk.startswith("reserve:") else lk
+            return unit_kind(r["entry"].ship_class, r["entry"].special_rules, lk,
+                             self._faction or "")
+        ships = [r for r in self._fleet if not is_unit(r)]
+        n_units = len(self._fleet) - len(ships)
+        errors = validate_fleet(ships, self._list_key or "", self._detachment_key or "",
+                                limit) if ships else ["Fleet is empty."]
+        self._unit_note = (f"{n_units} scenario unit(s) not counted: choose a scenario to "
+                           f"check them." if n_units else "")
         return len(errors) == 0, errors
 
     def _validate_and_report(self):
@@ -1079,7 +1169,10 @@ class FleetBuilderWindow:
 
     # ── Save / Load ───────────────────────────────────────────────────────────
 
-    def _save_fleet(self):
+    def _save_fleet(self, as_new: bool = False):
+        """Save: over the fleet's own file (loaded or saved before), else ask
+        for a name; Save As New: always a new file (owner: a fleet edited for
+        a scenario, kept beside the original)."""
         ok, errors = self._validate_fleet()
         if not ok:
             if not messagebox.askyesno("Save with Errors",
@@ -1087,12 +1180,14 @@ class FleetBuilderWindow:
                                        "\n".join(errors) + "\n\nSave anyway?"):
                 return
 
-        path = filedialog.asksaveasfilename(
-            title="Save Fleet",
-            defaultextension=".json",
-            filetypes=[("Fleet JSON", "*.json"), ("All files", "*.*")],
-            initialdir=os.path.join(os.getcwd(), "data", "fleets"),
-        )
+        path = None if as_new else self._path
+        if path is None:
+            path = filedialog.asksaveasfilename(
+                title="Save Fleet As New" if as_new else "Save Fleet",
+                defaultextension=".json",
+                filetypes=[("Fleet JSON", "*.json"), ("All files", "*.*")],
+                initialdir=os.path.join(os.getcwd(), "data", "fleets"),
+            )
         if not path:
             return
 
@@ -1110,6 +1205,7 @@ class FleetBuilderWindow:
         with open(path, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2)
 
+        self._path = path
         self._status_var.set(f"Saved to {os.path.basename(path)}")
         if self._on_save:
             self._on_save(data, path)
@@ -1157,9 +1253,13 @@ class FleetBuilderWindow:
         for s in data.get("ships", []):
             sc = s.get("ship_class", "")
             official_entry = get_ship_class(faction, sc)
-            if official_entry is None and s.get("fleet_list"):
+            if official_entry is None:
                 from .ship_catalog import find_ship_class
-                official_entry = find_ship_class(sc)      # e.g. a reserve from another faction
+                from .scenario_fleets import kind_of_class
+                if s.get("fleet_list") or kind_of_class(sc, s.get("special_rules") or ()):
+                    # a reserve from another faction, or a scenario unit
+                    # (Support Assets: minefields, defences, transports)
+                    official_entry = find_ship_class(sc)
 
             if official_entry:
                 official_classes.append(sc)
@@ -1192,6 +1292,7 @@ class FleetBuilderWindow:
             self._fleet.append(row)
 
         self._reprice_fleet()
+        self._path = path
 
         n_off = len(official_classes)
         n_unoff = len(unofficial_classes)

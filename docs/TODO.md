@@ -550,3 +550,25 @@ Done: To do 2, 3, 6; most of 7.
    then invalid for Cruiser Clash); open a saved fleet, edit it, save it or save it as a new
    fleet. (c) Fleet selector: a toggle (on by default) hiding fleets with scenario units,
    and one showing only the fleets valid for the chosen scenario.
+   Built 2026-12-02 (`src/scenario_fleets.py`, `tests/test_scenario_fleets.py`): scenario
+   units by roster group (Support Assets; a faction's Defences / Planetary / Orbital
+   Defences, the Haven Spire; transports), unless a fleet list of the faction offers the
+   class (Rogue Trader convoy ships, hulks, hive ships stay list ships); `SCENARIO_UNITS`,
+   what each scenario allows each side; `fleet_errors(data, mode, side, agreed)`: points
+   (planetary defences from the scenario's extra points first), units allowed and counted,
+   the list's rules for the rest, Cruiser Clash, `scenarios.force_errors`;
+   `game_fleet_errors` at every booklet scenario's start (window and headless runner).
+   Fleet builder: "Show scenario units", a scenario + side chooser with "Show its rules",
+   the check for that scenario, Save (over its own file) and Save As New; loading a fleet
+   keeps its Support Assets. Set-up: "Edit..." per fleet, "Show fleets with scenario units"
+   (off) and "Only fleets valid for the chosen scenario" (each player's side).
+   Readings for the owner: (1) dice-based extra points (D6x10 per 500pts: Surprise Attack,
+   Planetary Assault, Exterminatus) are checked at their maximum, 60 per 500; (2) "a third
+   of the points limit on planetary defences in any scenario with a planet" applies to the
+   scenarios that always place one (Destroy the Docks, Exterminatus, Surprise Attack,
+   Planetary Assault, Macharia's End, Planet Strike), not where a random battlezone may;
+   (3) Tau "no orbital stations but their own": the Space Station and Orbital Dock barred;
+   (4) Planetary Assault's attacker transport need (2 per 500pts of both fleets) is checked
+   per fleet from its own points, and in full at the game's start.
+   Not yet: the dice rolled for those extra points at the game's start; the selector's
+   filters don't cover team games.

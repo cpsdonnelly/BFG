@@ -808,3 +808,9 @@ designates one from the leader's own ships (`teams.is_admiral`, `scenario.check_
   turn) were already built (`campaign_scenarios.pelucidar_arrivals`). The headless runner
   plays booklet scenarios too (`--scenario`, `--points`, `--attacker`, a fleet `random` or
   `none`).
+
+- **Scenario units are taken by scenario, not by fleet list** (owner, To do 36, correcting
+  the earlier note): minefields, defence stations and transports are added for a scenario;
+  a fleet list's own transports (the Rogue Trader convoy ships) are list ships. Fleets can
+  be built for a scenario (e.g. Planet Strike's defender spending the extra 20% on
+  defences) and are then invalid for others (Cruiser Clash). See docs/TODO.md 36.

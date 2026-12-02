@@ -110,8 +110,11 @@ def play(args) -> dict:
     if is_booklet_scenario(gs):
         # as the window's GamePanel._start_game: the points limits checked,
         # the scenario's own set-up (free units, removed fleets, terrain)
-        from src.scenario_forces import fleet_points_warnings
-        errors.extend(fleet_points_warnings(gs))
+        from src.scenario_fleets import game_fleet_errors
+        errors.extend(game_fleet_errors({1: fleet1 and os.path.join(ROOT, fleet1),
+                                         2: fleet2 and os.path.join(ROOT, fleet2)},
+                                        gs.scenario_mode, gs.points_limit,
+                                        gs.scenario_attacker))
         setup_scenario(gs, dice)
         errors.extend(force_errors(gs))
         unplaced = True

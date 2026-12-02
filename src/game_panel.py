@@ -867,10 +867,19 @@ class GamePanel(GameFlow):
                 self._fleet_engagement_formations()
             # each side's points limit (scenario_forces; before the scenario
             # adds its free units): warnings only
-            from .scenario_forces import fleet_points_warnings
-            pts_errs = fleet_points_warnings(self.ctx.gs)
+            # the fleets checked for the scenario (To do 36: points per side,
+            # the scenario units it allows, its force rules); warnings only
+            gs = self.ctx.gs
+            files = getattr(self.root, "_bfg_fleet_files", None) or {}
+            if files and not gs.teams:
+                from .scenario_fleets import game_fleet_errors
+                pts_errs = game_fleet_errors(files, gs.scenario_mode, gs.points_limit,
+                                             gs.scenario_attacker)
+            else:
+                from .scenario_forces import fleet_points_warnings
+                pts_errs = fleet_points_warnings(gs)
             if pts_errs:
-                messagebox.showwarning("Scenario points limits", "\n".join(pts_errs))
+                messagebox.showwarning("Fleets for this scenario", "\n".join(pts_errs[:15]))
             setup_scenario(self.ctx.gs)       # e.g. the Domination deployment D6
             from .scenarios import force_errors
             errs = force_errors(self.ctx.gs)

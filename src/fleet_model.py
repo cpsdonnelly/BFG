@@ -184,6 +184,28 @@ def fleet_data(rows: List[dict], faction: str, list_key: str = "", detachment: s
     return data
 
 
+def rows_from_fleet_data(data: dict) -> List[dict]:
+    """Fleet rows rebuilt from a saved fleet's contents (catalog ships only;
+    homebrew and unknown classes are left out), each at the cost it was saved
+    at less its options, so a check prices it as saved."""
+    from .ship_catalog import get_ship_class, find_ship_class
+    faction = data.get("faction", "")
+    rows = []
+    for s in data.get("ships", []):
+        sc = s.get("ship_class", "")
+        entry = get_ship_class(faction, sc) or find_ship_class(sc)
+        if entry is None:
+            continue
+        ups = list(s.get("upgrades", []))
+        upgrade_map = {u.name: u for u in get_upgrades_for_ship(entry)}
+        opt = sum(upgrade_map[u].points_cost for u in ups if u in upgrade_map)
+        base = int(s.get("points_value", entry.points_cost) or 0) - opt
+        rows.append(make_fleet_row(entry, s.get("name", sc), ups, s.get("is_flagship", False),
+                                   s.get("squadron_id", ""), None, s.get("fleet_list", ""),
+                                   base_cost=base))
+    return rows
+
+
 def list_catalog(list_key: str, detachment: str = "") -> List[tuple]:
     """The ships a fleet list offers, as (entry or None for a section heading,
     list key, cost, section name): its sections at the list's costs, then the

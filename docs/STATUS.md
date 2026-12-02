@@ -18,6 +18,17 @@ flake8`) and Tk (`apt-get install -y python3-tk`; the GUI checks run with
 Next for this branch (docs/CLAIMS.md): finish To do 19 (its last paragraph in TODO.md),
 then 14, 33; To do 35 is unclaimed.
 
+## 2026-12-02: scenario fleets (To do 36, owner)
+
+Built: scenario units (minefields, defence stations, transports) by scenario, not fleet list
+(`src/scenario_fleets.py`); each scenario checks the selected fleets at its start; fleet
+builder: show scenario units, a scenario + side with its rules and check, Save / Save As
+New, loading keeps Support Assets; set-up: Edit... per fleet, hide fleets with scenario
+units (default), only fleets valid for the chosen scenario. Checked: the builder and the
+set-up window under xvfb (Navigate the Storm: only the convoy fleet offered to the
+defender, none of the saved 1000pt fleets to the 750pt attacker). Tests: 1951 pass.
+Readings for the owner in docs/TODO.md 36.
+
 ## 2026-12-02: scenario points limits per side; Infested Space Station (owner)
 
 - Owner rulings (docs/RULINGS.md): defence stations are left to scenarios (no fleet list
