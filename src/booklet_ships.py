@@ -67,6 +67,7 @@ WEAPON_TYPES = {
     "Macrobatteries": "battery", "Macrobattery": "battery",
     "Railguns": "battery", "Railgun": "battery",
     "Lances": "lance", "Lance": "lance",
+    "Lance Battery": "lance",          # the Infested Space Station's (Xenos p.116)
     # Ork Zzapp Gunz: lances hitting on 5+ (Ork weapons, Xenos)
     "Zzapp Gunz": "lance",
     "Ion Cannons": "lance", "Ion Cannon": "lance",
@@ -403,7 +404,8 @@ def convert_row(row: dict) -> dict:
     holo = parse_holofield(row.get("shields_raw")) if row["faction"] == "Eldar" else None
     notes0 = row.get("notes") or ""
     immobile = (ship_type == "defense" and row.get("speed_raw") == "-"
-                and (notes0.startswith("Immobile") or row["name"] == "Blackstone Fortress"))
+                and (notes0.startswith("Immobile")
+                     or row["name"] in ("Blackstone Fortress", "Infested Space Station")))
     if eldar_speeds or immobile:
         pass                          # MMS movement (src/eldar.py); immobile defences
     elif row.get("speed_cm") is None or row.get("turn_deg") is None:
@@ -534,6 +536,10 @@ def convert_row(row: dict) -> dict:
     fixed_ld = 0
     if "fleet_support" in special_rules:
         ld_table, fixed_ld = "", 7     # Fleet Support: Ld 7, not rolled
+    elif row["name"] == "Infested Space Station":
+        # an orbital station (Support Assets: Ld 7, not rolled), and the
+        # Tyranids' nominal Ld 7 alike (Xenos pp.104, 116)
+        ld_table, fixed_ld = "", 7
     m = re.search(r"Automated Ld (\d+)", notes)
     if m and "demiurg" in (row.get("roster_group") or "").lower() + group_notes.lower():
         # Demiurg commerce vessels: fixed Ld, -1 per point of damage (min 5)
@@ -595,6 +601,12 @@ def convert_row(row: dict) -> dict:
         special_rules.append("immobile")
         if (row.get("roster_group") or "").startswith("High Orbit") and (row.get("hits") or 0) >= 3:
             special_rules.append("space_station_crits")   # Appendix 3
+        if row["name"] == "Infested Space Station":
+            # "follows the rules for orbital stations" (Xenos p.116), and its
+            # genestealers: troops doubled and 2D6 (highest) when boarding,
+            # +1 to its raids and -1 to enemy raids on it (src/boarding.py,
+            # src/hit_and_run.py); no other Tyranid rule
+            special_rules += ["space_station_crits", "genestealers"]
     if re.search(r"\+5D6cm on All Ahead Full instead of \+3D6cm", notes):
         special_rules.append("aaf_5d6")      # Fast Clipper
 

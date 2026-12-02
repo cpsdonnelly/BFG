@@ -33,6 +33,7 @@ def troop_rating(ship: Ship, grappled: bool = False, defending: bool = False) ->
     base = ship.hits_remaining
     if ("mark:khorne" in ship.special_rules or "warboss" in ship.special_rules
             or "tyranid" in ship.special_rules             # Tyranids (Xenos p.105)
+            or "genestealers" in ship.special_rules        # Infested Space Station (p.116)
             or "doubles_troops" in ship.special_rules):     # Abaddon's Bringers of Despair
         base *= 2
     if "kor_vattra" in ship.special_rules or ("frail_crew" in ship.special_rules and defending):
@@ -115,6 +116,13 @@ def _get_ship_modifier(ship: Ship, gs: GameState, opponent_rules=None) -> int:
     if "ghostship" in ship.special_rules:
         mod += 1          # Eldar Ghostships: enemy boarding +1 (MMS p.20)
     return mod
+
+
+def _rolls_2d6(ship: Ship) -> bool:
+    """Boards rolling 2D6 and picking the highest: Tyranids (Xenos p.105) and
+    an Infested Space Station (Xenos p.116)."""
+    rules = ship.special_rules or []
+    return "tyranid" in rules or "genestealers" in rules
 
 
 def _boarding_d6(dice, tyranid: bool, label: str) -> int:
@@ -260,8 +268,9 @@ def resolve_boarding(attackers: List[Ship], target: Ship,
     a_crew = max(_crew_damage_bonus(a) for a in attackers)
     d_crew = _crew_damage_bonus(target)
 
-    a_tyr = any("tyranid" in a.special_rules for a in attackers)
-    d_tyr = "tyranid" in target.special_rules
+    # Tyranids and an Infested Space Station's genestealers: 2D6, the highest
+    a_tyr = any(_rolls_2d6(a) for a in attackers)
+    d_tyr = _rolls_2d6(target)
     a_roll = _boarding_d6(dice, a_tyr, "boarding attacker roll")
     d_roll = _boarding_d6(dice, d_tyr, "boarding defender roll")
 
