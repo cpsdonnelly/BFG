@@ -350,9 +350,20 @@ Done: To do 2, 3, 6; most of 7.
    target is taken (owner: a 30cm lance 25cm away is out of range): `get_column_shifts`,
    `lance_expected`, the range checks, `ai_hazards._mount_bears` / fleet hits / focus /
    matchups, the move score's arc score and the search's sim (`SimShip.night_shields`).
-   Still open in 19 (2026-12-02): Spore Fields and Orbital Defence Spores. They build on
-   the Support Assets' Minefield and Orbital Mine (06_support-assets.md), which aren't
-   playable yet and have no To do item of their own. Built 2026-12-02: the AI's death-blast value for Tyranid ships,
+   Minefields built 2026-12-02 (owner rulings, docs/RULINGS.md "minefields";
+   `src/minefields.py`, `tests/test_minefields.py`): Minefield, Spore Field (phage mines),
+   Deathseed Minefield as an asteroid field tagged with its owner; detection in the owner's
+   ordnance phase before ordnance moves (inside: a mine attack at once; within 30cm: a mine
+   at the nearest edge point, moving that phase; the modifiers; no veil detection); D6
+   blast markers cleared each end phase; placed at deployment (D3x5 by D3x5cm, an edge
+   within 15cm of any phenomenon, outside gravity wells; a player through the recorded
+   prompt from ranked spots, the AI between its objective and the enemy's zone); Orbital
+   Mine, Orbital Defence Spores (phage), Deathseed Mine as mine markers evenly round the
+   largest planet in its gravity well, 5 VP each to the opponent when removed
+   (`orbital_mine_vp`). The board labels minefields in their owner's colour.
+   Still open in 19: the AI valuing an enemy minefield's mine risk in its moves (today it
+   sees only the asteroid navigation test); Orbital Defence Spores' Antibodies upgrade
+   (+5pts); the Support Assets' unit limits (0-2 minefields) on bought defences. Built 2026-12-02: the AI's death-blast value for Tyranid ships,
    exactly as resolved (`ai_hazards.blast_kinds`, `blast_hull_pmf`, `blast_vp`: the eruption
    a gunnery attack at the target's type, aspect and Armour past its shields, the detonation
    4+ / a 6 beyond 15cm ignoring shields, no ordnance swept), in kill values, hulk shots

@@ -227,6 +227,9 @@ def remove_blast_markers(gs: GameState, dice: DiceRoller) -> List[str]:
     not touching any ship.
     """
     logs = []
+    # Minefields: D6 blast markers touching each are cleared too (Rulebook p.67)
+    from .minefields import end_phase_markers
+    logs.extend(end_phase_markers(gs, dice))
     ships = gs.get_ships()
     blast_markers = gs.get_blast_markers()
 

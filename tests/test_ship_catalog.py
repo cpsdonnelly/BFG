@@ -164,6 +164,8 @@ def test_multi_role_craft_in_catalog():
 def test_every_playable_ship_has_complete_stats():
     for f in list_factions():
         for e in get_faction_ships(f):
+            if {"minefield_area", "orbital_mine"} & set(e.special_rules):
+                continue                    # mine units: no stat block (src/minefields.py)
             assert e.ship_type in ("battleship", "cruiser", "escort", "defense"), e.ship_class
             if "immobile" in e.special_rules:      # defences that never move
                 assert e.speed == 0 and e.ship_type == "defense", e.ship_class

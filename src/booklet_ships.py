@@ -661,7 +661,23 @@ def convert_row(row: dict) -> dict:
     if row["faction"] == "Tyranids" and row["name"] != "Infested Space Station":
         from .tyranids import finish_profile
         finish_profile(row, kw)
+    if row["name"] in MINEFIELD_UNITS or row["name"] in ORBITAL_MINE_UNITS:
+        # area terrain-defences and deployed mines: no stat block; a minefield
+        # becomes a minefield phenomenon at deployment, an orbital mine a mine
+        # marker in a gravity well (src/minefields.py)
+        field = row["name"] in MINEFIELD_UNITS
+        kind = (MINEFIELD_UNITS if field else ORBITAL_MINE_UNITS)[row["name"]]
+        kw.update(ship_type="defense", speed=0, turn_angle=0, shields_max=0, turrets=0,
+                  hits_max=0, weapons=[], leadership=0, leadership_table="", unsupported=[],
+                  special_rules=["immobile", "minefield_area" if field else "orbital_mine",
+                                 f"mf_kind:{kind}"])
     return kw
+
+
+# The mine units (Support Assets p.67, Xenos pp.47, 117): what mines they make
+MINEFIELD_UNITS = {"Minefield": "mine", "Spore Field": "phage", "Deathseed Minefield": "deathseed"}
+ORBITAL_MINE_UNITS = {"Orbital Mine": "mine", "Orbital Defence Spores": "phage",
+                      "Deathseed Mine": "deathseed"}
 
 
 def load_rows(path: str = SHIPS_JSON) -> List[dict]:

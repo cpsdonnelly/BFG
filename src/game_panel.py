@@ -891,6 +891,7 @@ class GamePanel(GameFlow):
             if errs:
                 messagebox.showwarning("Scenario forces", "\n".join(errs))
             self.ctx.board.redraw()
+        self._deploy_mine_units()
         self._roll_subplots()
         from .deployment_panel import DeploymentPanel
         DeploymentPanel(
@@ -901,6 +902,24 @@ class GamePanel(GameFlow):
             on_complete=self._begin_turn1,
             mode="sequential",
         )
+
+    def _deploy_mine_units(self):
+        """Minefields placed and orbital mines laid before the ships deploy
+        (src/minefields.py): a player picks the minefield's spot through the
+        recorded prompt ("Auto": the AI's spot, owner ruling 5)."""
+        from .minefields import deploy_mine_units
+        gs = self.ctx.gs
+
+        def choose(player, name, options, best):
+            if self.ctx.is_ai_controlled(player):
+                return best
+            return self.ctx.prompt.choose(
+                "Minefield", f"Player {player}: where should your {name} go? (Its centre; "
+                f"an edge within 15cm of a tabletop feature, outside gravity wells.)",
+                options, best)
+        for line in deploy_mine_units(gs, self.ctx.dice, choose):
+            self.ctx.log(line)
+        self.ctx.board.redraw()
 
     def _buy_rolled_defences(self):
         """Surprise Attack, Planetary Assault, Exterminatus (owner ruling, C3):

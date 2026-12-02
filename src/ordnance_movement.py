@@ -864,6 +864,16 @@ class OrdnanceMovementMixin:
         # Degrade Tau missiles from previous turns
         degrade_tau_missiles(self.ctx.gs, self.ctx.dice, self.ctx.gs.turn_number)
 
+        # Minefields (Rulebook p.67): in their owner's ordnance phase, detection,
+        # mines placed (they move this phase, owner ruling) and ships inside hit
+        from .minefields import ordnance_phase as _minefield_phase
+        gs_ = self.ctx.gs
+        owners = (1, 2) if getattr(self, "aa_turn", None) is not None else (gs_.active_player,)
+        for owner in owners:
+            for line in _minefield_phase(gs_, self.ctx.dice, owner,
+                                         getattr(gs_, "minefield_hook", None)):
+                self.ctx.log(line)
+
         # The AI player whose turn it isn't (IGOUGO; alternate activation runs
         # both players' AI ordnance phases): at the start of this ordnance phase
         # its torpedo bombers may fire (s.21: any ordnance phase after their

@@ -3521,3 +3521,48 @@ def ram_vp(rammer: Ship, target: Ship, gs) -> float:
     dealt = rammer.hits_max * p_hit(t_armour)
     taken = back * p_hit(rammer.armor_prow_value)
     return hull_hits_vp(target, gs, 0.0, dealt) - hull_hits_vp(rammer, gs, 0.0, taken)
+
+
+def minefield_risk_vp(ship: Ship, x: float, y: float, gs) -> float:
+    """Expected VP the enemy's minefields take off `ship` if it ends its move
+    at (x, y) (Rulebook p.67, src/minefields.py), in the enemy's next ordnance
+    phase: inside a field (its base touching it), detected on a 5+ with the
+    modifiers and hit by a mine at once; within 30cm of an edge, detected, a mine
+    placed at the edge point nearest it, which reaches it that same phase if
+    within its 10cm move (owner ruling 1). A mine attack: `mine_attack_dice`
+    dice against its Armour facing the mine, shields ignored, each hull hit by
+    `hull_hits_vp` (phage mines: each hit a Fire, `fire_value`). A negative
+    energy veil is never detected. Not counted: later phases (the mine left
+    on the table, the ship moving on)."""
+    from .minefields import minefields, owner_of, kind_of, distance_to_edge, edge_point, \
+        detect_modifier, DETECT_NEED, DETECT_RANGE
+    if "negative_energy_veil" in (ship.special_rules or []):
+        return 0.0
+    fields = [p for p in minefields(gs) if owner_of(p) != ship.player]
+    if not fields:
+        return 0.0
+    probe = ship if (ship.x, ship.y) == (x, y) else _dc_replace(ship, x=x, y=y)
+    total = 0.0
+    for p in fields:
+        hw, hh = (p.width or 0) / 2.0, (p.height or 0) / 2.0
+        r = ship.base_radius
+        inside = abs(x - p.x) <= hw + r and abs(y - p.y) <= hh + r
+        if not inside and distance_to_edge(p, x, y) > DETECT_RANGE:
+            continue
+        need = DETECT_NEED - detect_modifier(gs, p, probe)
+        p_det = max(0.0, min(1.0, (7 - need) / 6.0))
+        if p_det <= 0:
+            continue
+        if inside:
+            mx, my = p.x, p.y
+        else:
+            mx, my = edge_point(p, x, y)
+            if math.hypot(mx - x, my - y) - r > 10.0:
+                continue                       # its first 10cm move falls short
+        hits = mine_attack_dice(probe) * p_hit(probe.armor_vs(mx, my))
+        if kind_of(p) == "phage":
+            v = hits * fire_value(probe, gs, 1)          # each hull hit a Fire
+        else:
+            v = hull_hits_vp(probe, gs, 0.0, hits)
+        total += p_det * v
+    return total

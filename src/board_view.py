@@ -847,6 +847,16 @@ class BoardView:
                     shade = _rng.choice(["#7B6B4F", "#8B7355", "#6B5B3F", "#9B8365"])
                     self.canvas.create_oval(rx - rr, ry - rr, rx + rr, ry + rr,
                                              fill=shade, outline="#554433", width=1)
+                from .minefields import is_minefield, owner_of, kind_of
+                if is_minefield(p):
+                    # a minefield (counts as an asteroid field): its owner's colour
+                    col = "#ff6666" if owner_of(p) == 1 else "#6699ff"
+                    self.canvas.create_rectangle(sx1, sy1, sx2, sy2, fill="", outline=col,
+                                                  width=2)
+                    label = {"phage": "SPORE FIELD", "deathseed": "DEATHSEED"}.get(
+                        kind_of(p), "MINEFIELD")
+                    self.canvas.create_text((sx1 + sx2) / 2, min(sy1, sy2) - 7, text=label,
+                                            fill=col, font=("Consolas", 7, "bold"))
 
             elif p.phenomenon_type == "gas_dust_cloud":
                 # Cloud-like shape using overlapping ovals

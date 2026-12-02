@@ -122,6 +122,8 @@ def play(args) -> dict:
         _buy_defences(gs, dice, lambda options, best, left: best)   # C3: rolled, AI buys
         errors.extend(force_errors(gs))
         unplaced = True
+    from src.minefields import deploy_mine_units
+    deploy_mine_units(gs, dice)                      # minefields placed, orbital mines laid
     if unplaced:
         # Fleets saved by the fleet builder carry no positions: deploy both
         # fleets as the AI does in the window (ai_deployment, To do 28)

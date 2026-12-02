@@ -13,11 +13,12 @@ def test_eldar_and_necron_ships_are_listed_but_unsupported():
     playable = [e for e in eldar if not e.unsupported]
     assert len(playable) >= 18
     assert not any(any("MMS" in r for r in e.unsupported) for e in eldar)
-    # Necron ships are playable now; the ground defences and Deathseed mines aren't
+    # Necron ships are playable now, and the Deathseed minefield and mines; the
+    # ground defences (tomb complex, pylon) aren't
     mobile = [e for e in necrons if not e.unsupported]
     assert {e.ship_class for e in mobile} >= {"Cairn Class Tombship", "Scythe Class Harvest Ship",
                                                "Jackal Class Raider", "Dirge Class Raider"}
-    assert len(get_faction_ships("necrons")) == 6        # the six mobile ships
+    assert len(get_faction_ships("necrons")) == 8        # six ships, two mine units
 
 
 def test_leadership_columns():

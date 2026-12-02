@@ -1127,7 +1127,20 @@ class AIPlayer:
         score += self._massed_turret_term(ship, fx, fy, enemy)
         score += self._buff_term(ship, fx, fy, enemy)
         score += self._dock_term(ship, fx, fy, enemy)
+        score -= self._minefield_term(ship, fx, fy, enemy)
         return score
+
+    def _minefield_term(self, ship: Ship, x: float, y: float, target: Ship) -> float:
+        """Enemy minefields (Rulebook p.67): the expected VP their detection
+        and mines take off the ship ending here (`ai_hazards.minefield_risk_vp`),
+        in the planner's firepower units (as `_explosion_term`)."""
+        if self.difficulty == "very_easy":
+            return 0.0
+        from .ai_hazards import minefield_risk_vp, value_per_hit
+        vp = minefield_risk_vp(ship, x, y, self.gs)
+        if vp <= 0:
+            return 0.0
+        return vp / (FP_HITS * max(1.0, value_per_hit(target, self.gs)))
 
     def _dock_term(self, ship: Ship, x: float, y: float, target: Ship) -> float:
         """Tormentor docking (Xenos p.12): ending in base contact with a

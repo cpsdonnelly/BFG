@@ -49,6 +49,7 @@ class GameFlow(AAPanelMixin):
         tc.gs.synapse_hook = self._synapse_hook
         tc.gs.dock_hook = self._dock_hook
         tc.gs.webway_hook = self._webway_hook
+        tc.gs.minefield_hook = self._minefield_hook
         tc.gs.ld_reroll_hook = self._ld_reroll_hook
         tc.gs.undivided_hook = self._undivided_hook
         tc.gs.crit_reroll_hook = self._crit_reroll_hook
@@ -299,6 +300,20 @@ class GameFlow(AAPanelMixin):
             return best
         return self.ctx.prompt.choose("Webway Portal", f"Player {player}: a reserve unit "
                                       f"arrives through the Webway. Which one?", options, best)
+
+    def _minefield_hook(self, owner, ship, field) -> bool:
+        """GameState.minefield_hook (Rulebook p.67): a detected ship; the
+        owner "may place one mine marker touching the field's edge". A human
+        is asked through the recorded prompt (Auto: place it, as the AI
+        always does: a mine only goes after enemies); it goes at the edge
+        point nearest the ship (owner ruling)."""
+        import threading
+        if (threading.current_thread() is not threading.main_thread()
+                or self.ctx.is_ai_controlled(owner)):
+            return True
+        return self.ctx.prompt.yes_no(
+            "Minefield", f"Your minefield detects {ship.name}: place a mine at the "
+            f"minefield's edge nearest it?", True)
 
     def _is_ai_turn(self) -> bool:
         gs = self.ctx.gs

@@ -57,8 +57,8 @@ def test_done_buys_nothing_and_other_scenarios_skip():
 
 def test_auto_spends_the_most_reachable_points_in_a_random_mix():
     # owner: random valid defences, using up as much of the points as possible.
-    # Imperial choices cost 30 (three platforms), 90 (dock), 150 (station),
-    # 400 (Blackstone): 100pts reach 90 at most (a dock, or three platforms)
+    # Imperial choices cost 5 (orbital mine), 30 (three platforms), 40
+    # (minefield), 90 (dock), 150 (station), 400 (Blackstone): 100pts are spent in full
     mixes = set()
     for seed in range(12):
         gs = _gs()
@@ -71,7 +71,7 @@ def test_auto_spends_the_most_reachable_points_in_a_random_mix():
             pick = dp.auto_pick(gs, left)
             if pick is None or dp.buy(gs, pick) is None:
                 break
-        assert gs.scenario_state[dp.KEY]["spent"] == 90
+        assert gs.scenario_state[dp.KEY]["spent"] == 100
         mixes.add(tuple(sorted(s.ship_class for s in gs.get_ships()
                                if s.id in gs.scenario_state[dp.KEY]["ids"])))
     assert len(mixes) > 1

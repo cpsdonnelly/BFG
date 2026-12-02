@@ -172,6 +172,14 @@ def calculate_victory_points(gs: GameState) -> Dict:
             result[p]["scenario"] = result[p].get("scenario", 0) + sv
             result[p]["details"].append(f"Slave-taking: +{sv} VP")
 
+    # Bought orbital mines removed from the table (Rulebook p.67): 5 VP each
+    from .minefields import orbital_mine_vp
+    for p in (1, 2):
+        om = orbital_mine_vp(gs, p)
+        if om:
+            result[p]["destroyed"] += om
+            result[p]["details"].append(f"Enemy orbital mines removed: +{om} VP")
+
     # Totals
     for p in [1, 2]:
         result[p]["total"] = (result[p]["destroyed"] +
