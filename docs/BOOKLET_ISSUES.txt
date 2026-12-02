@@ -1,0 +1,166 @@
+BOOKLET ISSUES FOUND BY THE SIMULATOR PROJECT
+=============================================
+
+For: the Claude session that edits the BFG:XR companion booklet (BFGXR_XR_Companion.docx).
+From: the simulator project (cpsdonnelly/BFG, branch claude/battlefleet-gothic-simulator-3sUkl).
+Date: 2026-12-02.
+
+What this is: things the simulator project noticed while building rules from the booklet
+export (bfgxr/rules/*.md and bfgxr/data/ships.json, built from the .docx). File names and
+line numbers refer to that export. Quotes are copied from it.
+
+There are three groups:
+  A. Likely errors: the text seems wrong or contradicts itself.
+  B. Worth checking: possibly intentional, but they look inconsistent.
+  C. Gaps: the booklet is silent or ambiguous. Not errors, but booklet wording could settle
+     them. The simulator has made a reading (noted) until the owner decides.
+
+Nothing here has been changed in the booklet. Each item needs the owner's decision.
+
+
+A. LIKELY ERRORS
+----------------
+
+A1. Three transports are priced "Free".
+    The Points column reads "Free" for:
+      - Conventional Transport (Support Assets, Convoy Ships table)
+        06_support-assets.md line 86:
+        "| Conventional Transport *Escort* | Free | 1 | 32mm | 15cm | 45° | 1 | 5+ | 1 |
+         Macrobatteries 15cm FP2 (L/F/R) | Transport capacity 1 |"
+      - Dark Eldar Transport, 08_dark-eldar.md line 107 ("| Dark Eldar Transport *Escort* | Free | ...")
+      - Eldar Transport, 09_eldar.md line 223 ("| Eldar Transport *Escort* | Free | ...")
+    Every other convoy ship in the table has a price (Armed Freighter 10, Fast Clipper 20,
+    Heavy Transport 40, Escort Carrier 60, Q-Ship 60). The Support Assets rules also say
+    (06_support-assets.md line 43): "When a scenario sets a transport capacity requirement,
+    include convoy ships from this list and/or your faction list totalling exactly that
+    capacity, paying their points as normal".
+    The owner says the source books list a points cost for the Conventional Transport.
+    To do: put in the printed costs (check all three).
+    Simulator today: prices all three at 0pts until the booklet is corrected or the owner
+    gives a ruling.
+
+A2. Gas and dust clouds: the Effects rule names only ships.
+    00_core-rules.md line 1095 ("Gas and Dust Clouds"): "**Effects:** To ships in base
+    contact, gas and dust clouds have the same effect as a single blast marker in all
+    respects ..."
+    Owner ruling (export update 55, recorded in bfgxr/CLAUDE.md): leaving out ordnance was
+    an oversight. As in Remastered, ordnance moving through a cloud, attack craft included,
+    tests as if moving through a blast marker: destroyed on a 6, seeking torpedoes on 5+,
+    Thunderhawks exempt as for blast markers. bfgxr/CLAUDE.md says "Booklet wording is
+    still pending".
+    To do: add the ordnance sentence to the Effects rule.
+
+A3. Appendix 5's Bridge Smashed row gives only the Leadership loss.
+    20_appendix-5-default-damage-tables.md line 16:
+    "| 9 | +0 | **Bridge smashed.** Leadership reduced by 3 (cannot be repaired). |"
+    Owner rulings (updates 33-34) add two effects:
+      - commander re-rolls are lost for the rest of the battle if the commander's ship
+        suffers Bridge Smashed or is destroyed;
+      - "The opponent scores the commander's VPs, & all commander rerolls are lost."
+    Both are in the core rules paragraph, but the appendix row a player looks up during a
+    game doesn't mention them. The same goes for the alien tables' result 9 (Dark Eldar
+    Commanders Slain, Eldar Infinity Circuit Smashed, Necron Monument Damaged, Tyranid
+    Synapse Link Severed; update 62).
+    To do: add a short cross-reference to the row(s), e.g. "On the commander's ship: see
+    <core section>".
+
+
+B. WORTH CHECKING (MAY BE INTENTIONAL)
+-------------------------------------
+
+B1. Opposite rounding in two convoy scenarios.
+    - Convoy (narrative, 14_scenarios.md line 430): "The defending fleet's points limit is
+      equal to half its transport capacity requirement (rounded down) × 100."
+    - The Gauntlet (14_scenarios.md line 488): the Ork player's limit is "equal to half the
+      defender's transport capacity (rounding up) × 100."
+    One rounds down and the other rounds up. Check whether that is meant.
+
+B2. Pelucidar's minefields against the general limit.
+    - Support Assets limits (06_support-assets.md line 7): "0-2 Minefields".
+    - The Defence of Pelucidar (14_scenarios.md line 848): the Imperial player may include
+      "up to four minefields at their normal cost".
+    That's fine if the scenario is meant to override the limit (a phrase such as "ignoring
+    the usual 0-2 limit" would make it explicit). Otherwise one of the two is wrong.
+
+B3. Profiles written in a format the export can't parse.
+    The exporter keeps these as raw text only (bfgxr/data/parse_report.md). They aren't
+    wrong, just written unlike every other profile, so the data file can't read their
+    stats. Making them follow the usual format ("<Name> <range>cm <FP|S><value> (<arcs>)")
+    would let the export parse them:
+      - Tormentor Class Spire:
+          "Torpedo Launcher 30cm S4 (All Round), plasma, leech and boarding torpedoes"
+          "Impaler Bay 2 Modules (Impalers 30cm)"
+      - Proteus Class Hive Ship:
+          "Prow Feeder Tendrils Str 3 (base contact)"
+          "Port and Starboard Launch Glands S6 each (Antibodies 15cm)"
+          "Prow Excretion Ducts S10 (Hull-borers 20cm, F)"
+      - Bastion Commerce Vessel: "Dorsal Modular Launch Bays S2 or S4 Torps (...)"
+        (an either/or choice)
+      - Necron Cairn / Reaper / Scythe: "Star Pulse Generator 20cm (area effect)"
+    Low priority: the simulator reads these from the raw text where it needs them.
+
+
+C. GAPS (THE BOOKLET IS SILENT OR AMBIGUOUS; THE SIMULATOR'S READING IN BRACKETS)
+-------------------------------------------------------------------------------
+
+C1. Mimic Engine, torpedoes (08_dark-eldar.md line 37): "cannot be targeted by enemy
+    shooting. This includes launching torpedoes at the ship, unless the path of the
+    marker would first contact a different enemy target within 30cm."
+    Unclear what "within 30cm" is measured from: the launching ship, the hidden ship, or
+    the marker's path.
+    [Reading: the launch is allowed if any other enemy ship is the first one on the
+    torpedoes' straight path; the 30cm isn't applied.]
+
+C2. Infested Space Station Leadership (13_tyranids.md line 262). It "follows the rules
+    for orbital stations" and "will not follow any other Tyranid special rules", but no
+    Leadership is given.
+    [Reading: Ld 7. Fleet support units have Ld 7, and Tyranid nominal Leadership is also
+    7, so either way it comes to 7.]
+
+C3. Extra planetary-defence points rolled with dice.
+    Surprise Attack, Planetary Assault and Exterminatus: the defender "may spend an extra
+    D6×10 points on planetary defences for every 500 points (or portion thereof)".
+    The booklet doesn't say when this is rolled. A fleet built in advance can't know the
+    roll.
+    [Reading: a fleet is checked against the maximum, 60pts per 500.]
+    Could say: roll before choosing fleets.
+
+C4. "Any scenario with a planet" (06_support-assets.md, Including planetary defences):
+    "the defender in any scenario with a planet may spend up to a third of their points
+    limit on planetary defences."
+    Unclear whether this covers scenarios where a planet only might appear through the
+    random battlezone.
+    [Reading: only scenarios that always place a planet: Destroy the Docks, Exterminatus,
+    Surprise Attack, Planetary Assault, Macharia's End, Planet Strike.]
+
+C5. Tau orbital stations (06_support-assets.md line 5): "Tau Empire fleets may not use any
+    orbital stations except those presented in their own faction list."
+    Which Support Assets count as "orbital stations": only the Space Station and Orbital
+    Dock, or the platforms too?
+    [Reading: the Space Station and Orbital Dock are barred; platforms are allowed.]
+
+C6. Planetary Assault's transport requirement (14_scenarios.md): "for every 500 points
+    (or portion thereof) in the players' fleets, the attacker must take 2 transport
+    capacity worth of convoy ships".
+    "The players' fleets" seems to mean both fleets combined, so the attacker can't build
+    to it alone. Worth stating plainly whether it means both fleets or the attacker's own.
+    [Reading: checked in full, from both fleets, at the game's start.]
+
+C7. More readings. The simulator's file docs/OWNER_SIGNOFF.md lists about 70 readings,
+    most of them scenario details the booklet leaves open. Examples:
+      - Convoy: when contact markers activate, which edge is the entry edge;
+      - Navigate the Storm: warp rift size and spacing, what "leaving via the exit point"
+        means;
+      - Destroy the Docks: which satellites are placed by default;
+      - Domination, Ambush, Rescue and Warp Storm: set-up details.
+    The project can send the full list. Some would read better as a line of booklet text
+    than as a ruling.
+
+
+ALREADY FIXED (FOR THE RECORD)
+------------------------------
+- Grey Knights escorts' profile_from was cut off ("Space Marine Nova (p"): fixed in
+  export update 60.
+- Eldar keel launch bays were unparsed: fixed in export update 60 (including the
+  Hellebore's singular "Keel Launch Bay S1").
+- Inner Biosphere phenomena typo: fixed in export update 12.
