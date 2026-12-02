@@ -1326,7 +1326,8 @@ def deploy_swarms(gs) -> List[str]:
     """At deployment: each swarm becomes its marker in its owner's deployment
     zone (readings: at the zone's front, the edge nearest the enemy zone,
     4cm apart along it; hull-borers facing the enemy zone's centre; a lone
-    squadron each, not in waves; no VP when removed: the rules give none)."""
+    squadron each, not in waves). Owner ruling: they score like mines bought as
+    defences, their cost to the opponent when removed (minefields.orbital_mine_vp)."""
     import math
     from .models import OrdnanceMarker, OrdnanceType
     from .minefields import _zone_centre
@@ -1359,12 +1360,22 @@ def deploy_swarms(gs) -> List[str]:
             x = min(max(1.0, fx - uy * off), gs.table_width - 1.0)
             y = min(max(1.0, fy + ux * off), gs.table_height - 1.0)
             kind = next(r.split(":")[1] for r in s.special_rules if r.startswith("ordnance_swarm:"))
+            # owner ruling (2026-12-02): swarms score like mines bought as
+            # defences: the opponent scores the cost when the marker is removed
+            cost = int(s.points_value or SWARMS.get(s.ship_class, ("", 0))[1])
+            vp_tags = ["orbital_mine_vp", f"om_vp:{cost}"]
+            rec = dict((getattr(gs, "orbital_mines_laid", None) or {}).get(str(player))
+                       or {"n": 0, "vp": 0})
+            rec["vp"] += cost
+            laid = dict(getattr(gs, "orbital_mines_laid", None) or {})
+            laid[str(player)] = rec
+            gs.orbital_mines_laid = laid
             if kind == "hullborer":
                 m = OrdnanceMarker(id=f"swarm_{player}_{i}",
                                    ordnance_type=OrdnanceType.TORPEDO_BOARDING.value,
                                    owner_player=player, launched_by="", x=x, y=y,
                                    heading=heading, strength=4, speed=20, launched_turn=0,
-                                   special_rules=["tyranid", "hull_borer"])
+                                   special_rules=["tyranid", "hull_borer"] + vp_tags)
             else:
                 from .ordnance import craft_stats
                 o_type, speed, resilient = craft_stats(ANTIBODY, [])
@@ -1372,7 +1383,8 @@ def deploy_swarms(gs) -> List[str]:
                                    owner_player=player, launched_by="", x=x, y=y,
                                    heading=heading, strength=1, speed=speed, launched_turn=0,
                                    resilient_save=resilient,
-                                   special_rules=["tyranid", ANTIBODY, "no_launch_limit"])
+                                   special_rules=["tyranid", ANTIBODY, "no_launch_limit"]
+                                   + vp_tags)
             gs.add_ordnance(m)
             gone.add(s.id)
         logs.append(f"[Ordnance swarms] player {player}: {len(mine)} placed at its zone's front")

@@ -178,7 +178,7 @@ def calculate_victory_points(gs: GameState) -> Dict:
         om = orbital_mine_vp(gs, p)
         if om:
             result[p]["destroyed"] += om
-            result[p]["details"].append(f"Enemy orbital mines removed: +{om} VP")
+            result[p]["details"].append(f"Enemy orbital mines / ordnance swarms removed: +{om} VP")
 
     # Totals
     for p in [1, 2]:

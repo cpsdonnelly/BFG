@@ -287,7 +287,8 @@ Done: To do 2, 3, 6; most of 7.
    `swarm_entries` in the Hive and Gestating lists, at most 10% of the fleet's points,
    placed at deployment as markers at the front of the owner's zone (readings: 4cm apart,
    hull-borers facing the enemy zone, antibodies outside the launch limit, one squadron
-   each, not in waves; no VP when removed); Pheromone Rage, a
+   each, not in waves; owner: their cost to the opponent when removed, as mines bought as
+   defences); Pheromone Rage, a
    fleet-unique +10pt option on a capital ship, attack rating 3, not in the Gestating list;
    the
    biomorph effects, `tyranids.psychic_scream_penalty` (in `subplots.leadership`, every

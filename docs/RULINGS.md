@@ -897,3 +897,8 @@ Owner answers:
    (15cm multi-role fighter / assault boat) placed like an orbital mine; readings: it
    doesn't count against the hive fleet's launch limit (as the lists' ordnance swarms)
    and scores its cost (10pts) when removed, as bought orbital mines score theirs.
+
+- Tyranid ordnance swarms (owner, 2026-12-02): the rules' silence on their VP is an
+  omission; they score like mines bought as defences, their cost (hull-borer salvo 15,
+  antibody squadron 10) to the opponent when the marker is removed, whether it struck,
+  detonated or was destroyed (`tyranids.deploy_swarms`, `minefields.orbital_mine_vp`).

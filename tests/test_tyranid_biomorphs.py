@@ -92,6 +92,11 @@ def test_ordnance_swarms_listed_capped_and_deployed():
     assert torp["strength"] == 4 and torp["speed"] == 20 and craft["speed"] == 15
     assert "no_launch_limit" in craft["special_rules"]
     assert all(o["y"] >= 90.0 for o in gs.ordnance)                   # player 2's zone, top
+    # owner: scored like mines bought as defences, the cost when removed
+    from src.minefields import orbital_mine_vp
+    assert orbital_mine_vp(gs, 1) == 0
+    gs.ordnance = [craft]                                            # the hull-borers are gone
+    assert orbital_mine_vp(gs, 1) == 15
 
 
 def test_ai_boarding_value_uses_the_tyranid_2d6():
