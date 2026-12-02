@@ -222,17 +222,20 @@ def _is_planet(p) -> bool:
 
 def spot_ok(gs, cx: float, cy: float, w: float, h: float) -> bool:
     """A minefield of w x h centred here: on the table, clear of every other
-    phenomenon (reading: no overlap) and of every gravity well, with an edge
-    within 15cm of a tabletop feature (any phenomenon, planets included)."""
+    phenomenon (reading: no overlap), with an edge within 15cm of a tabletop
+    feature (any phenomenon, planets included). Owner ruling (2026-12-02): "at
+    least one edge within 15cm of any tabletop feature (rather than in the
+    gravity well of a planet)" contrasts it with orbital mines; a minefield
+    may lie inside a gravity well."""
     hw, hh = w / 2.0, h / 2.0
     if cx - hw < 0 or cy - hh < 0 or cx + hw > gs.table_width or cy + hh > gs.table_height:
         return False
     near = False
     for p in gs.get_phenomena():
         if _is_planet(p) and (p.radius or 0) > 0:
-            if _rect_circle_gap(cx, cy, hw, hh, p.x, p.y, p.gravity_well_radius or p.radius) < 0:
-                return False                       # in a gravity well (or the planet)
             gap = _rect_circle_gap(cx, cy, hw, hh, p.x, p.y, p.radius)
+            if gap < 0:
+                return False                       # on the planet itself
         else:
             gap = _rect_gap(cx, cy, hw, hh, p.x, p.y, (p.width or 0) / 2.0, (p.height or 0) / 2.0)
             if gap <= 0:
@@ -340,7 +343,7 @@ def deploy_mine_units(gs, dice, choose=None) -> List[str]:
         spots = ranked_spots(gs, s.player, w, h)
         if not spots:
             logs.append(f"[Minefield] {s.name}: no legal place for a {w:g}x{h:g}cm minefield "
-                        f"(an edge within 15cm of a tabletop feature, outside gravity wells)")
+                        f"(an edge within 15cm of a tabletop feature)")
             continue
         best = spots[0]
         spot = best

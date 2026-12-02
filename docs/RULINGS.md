@@ -874,8 +874,10 @@ Owner answers:
 1. Mines placed in an ordnance phase move in that same phase.
 2. The hit on a ship inside the field is a normal mine attack, turrets included (8D6, 4D6
    if a turret scores 4+).
-3. A "tabletop feature" for placement is any celestial phenomenon, planets included; the
-   field stays out of gravity wells, but mines may be placed inside one.
+3. A "tabletop feature" for placement is any celestial phenomenon, planets included.
+   Owner correction: "at least one edge within 15cm of any tabletop feature (rather than
+   in the gravity well of a planet)" contrasts minefields with orbital mines, so a
+   minefield may be placed inside a gravity well (not on the planet itself).
 4. The AI places each mine at the edge point nearest the detected ship.
 5. Players place their minefields at deployment (candidate spots, minimal window). The AI
    takes a minefield only when there is an objective, and places it between the objective

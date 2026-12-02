@@ -18,6 +18,20 @@ flake8`) and Tk (`apt-get install -y python3-tk`; the GUI checks run with
 Next for this branch (docs/CLAIMS.md): finish To do 19 (its last paragraph in TODO.md),
 then 14, 33; To do 35 is unclaimed.
 
+## 2026-12-02: minefields (owner rulings; To do 19)
+
+Minefield, Spore Field and Deathseed Minefield as minefields (`src/minefields.py`): an
+asteroid field tagged with its owner; detection in the owner's ordnance phase (inside: a
+mine attack at once; within 30cm: a mine at the nearest edge point, moving that phase);
+D6 blast markers cleared each end phase; placed at deployment (an edge within 15cm of any
+feature, gravity wells allowed, owner correction), the AI between its objective and the
+enemy zone, players through the recorded prompt. Orbital mines (and Orbital Defence
+Spores, Deathseed Mines) laid round the largest planet, 5 VP each when removed. The AI
+prices enemy minefields in its move score (`ai_hazards.minefield_risk_vp`). Checked:
+Surprise Attack (Gothic v Chaos, seed 5): the defender bought orbital mines, a platform
+and a minefield; the minefield detected two cruisers twice and placed mines; replay
+identical. Tests: 1981 pass.
+
 ## 2026-12-02: the Tormentor Spire (To do 19)
 
 Playable (crit table, Night Shields, Polarization Field, its weapons, Ld 8, the Archon),

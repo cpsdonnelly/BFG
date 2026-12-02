@@ -356,7 +356,7 @@ Done: To do 2, 3, 6; most of 7.
    ordnance phase before ordnance moves (inside: a mine attack at once; within 30cm: a mine
    at the nearest edge point, moving that phase; the modifiers; no veil detection); D6
    blast markers cleared each end phase; placed at deployment (D3x5 by D3x5cm, an edge
-   within 15cm of any phenomenon, outside gravity wells; a player through the recorded
+   within 15cm of any phenomenon, gravity wells allowed (owner); a player through the recorded
    prompt from ranked spots, the AI between its objective and the enemy's zone); Orbital
    Mine, Orbital Defence Spores (phage), Deathseed Mine as mine markers evenly round the
    largest planet in its gravity well, 5 VP each to the opponent when removed

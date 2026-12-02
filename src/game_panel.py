@@ -915,7 +915,7 @@ class GamePanel(GameFlow):
                 return best
             return self.ctx.prompt.choose(
                 "Minefield", f"Player {player}: where should your {name} go? (Its centre; "
-                f"an edge within 15cm of a tabletop feature, outside gravity wells.)",
+                f"an edge within 15cm of a tabletop feature, planets included.)",
                 options, best)
         for line in deploy_mine_units(gs, self.ctx.dice, choose):
             self.ctx.log(line)

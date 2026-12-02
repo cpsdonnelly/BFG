@@ -94,12 +94,14 @@ def test_minefield_placed_near_a_feature_outside_wells():
     assert dice._idx == 2 and gs.get_ship_by_id("u") is None
     f = mf.minefields(gs)[0]
     assert (f.width, f.height) == (10.0, 15.0) and mf.owner_of(f) == 1
-    # outside the well, an edge within 15cm of the planet, between it and player 2's zone
+    # an edge within 15cm of the planet (a gravity well is allowed, owner), not
+    # on the planet, between it and the attacker's zone
     pl = next(p for p in gs.get_phenomena() if p.id == "scenario_planet")
     from src.minefields import _rect_circle_gap
     gap = _rect_circle_gap(f.x, f.y, 5.0, 7.5, pl.x, pl.y, pl.radius)
-    assert gap <= 15.0 and _rect_circle_gap(f.x, f.y, 5.0, 7.5, pl.x, pl.y,
-                                            pl.gravity_well_radius) >= 0
+    assert 0 <= gap <= 15.0
+    assert mf.spot_ok(gs, 60.0, 47.0, 10.0, 15.0) is False     # over the planet
+    assert mf.spot_ok(gs, 60.0, 46.0, 4.0, 4.0)                # in the well: allowed
     # between the planet and the attacker's zone (Surprise Attack: the bottom edge)
     assert f.y < pl.y and abs(f.x - pl.x) <= 10.0
 
