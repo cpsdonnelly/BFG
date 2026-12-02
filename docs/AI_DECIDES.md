@@ -111,6 +111,10 @@ Movement:
   repair dice (exact, by `repair_value`) and the free reload (`_reload_value`) are worth more
   than the ship's next turn of attacks (`ship_threat_vp`); the move score's `_dock_term`
   steers towards the station by that net value.
+  Tyranid synaptic control (`synapse_control_gain`): each creature tries the unit whose free
+  move beats the move its instinct forces by the most expected VP first (a failed check ends
+  its chain). Deployment (`ai_deployment._mine_risk`): out of reach of enemy mines already on
+  the table (each within a mine's first 10cm move, its attack's hull hits in VP).
   Planetary defences bought with rolled points (`defence_purchase.auto_pick`, owner: a
   strategic choice, not expected VP): random among the defences that keep the most points
   spendable.

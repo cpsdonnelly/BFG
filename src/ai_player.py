@@ -5506,3 +5506,50 @@ class AIPlayer:
             return None
         return min(enemies,
                    key=lambda s: math.sqrt((s.x - x)**2 + (s.y - y)**2))
+
+
+def synapse_control_gain(gs, unit) -> float:
+    """Expected VP of a Tyranid unit acting freely this turn instead of on its
+    Instinctive Behaviour (Xenos p.104): for each ship, its best move score
+    (the movement phase's `_move_score` over `_move_candidates`, no order)
+    less the score of what its instinct forces (the prescribed move,
+    `tyranids.instinct_commands`; an instinct order, the best move under that
+    order, All Ahead Full at its expected bonus, 3.5 a die), each in VP
+    through its target's value a hit (`FP_HITS * value_per_hit`, as the move
+    score's other VP terms are converted). Never negative per ship."""
+    from .tyranids import instinct, instinct_commands
+    from .ai_hazards import value_per_hit
+    from .movement import aaf_bonus_dice
+    if not unit:
+        return 0.0
+    player = unit[0].player
+    ai = AIPlayer(player, None, gs, None, gs.difficulty_for(player))
+    mine = [s for s in gs.get_ships() if s.player == player
+            and not s.is_destroyed and not s.is_disengaged]
+    ai._movement_setup(mine, orders=False)
+    act = instinct(gs, unit[0])
+    total = 0.0
+    for ship in unit:
+        enemy = ai._nearest_enemy(ship)
+        if enemy is None:
+            continue
+        ai._move_nearest = enemy
+        free = max((ai._move_score(ship, enemy, "", *c[:3])
+                    for c in ai._move_candidates(ship, enemy, "", 0)), default=0.0)
+        order = act.get("order") or ""
+        aaf = int(round(3.5 * aaf_bonus_dice(ship))) if order == "all_ahead_full" else 0
+        cmds = instinct_commands(gs, ship, order, aaf, act=act)
+        if cmds:
+            turn = sum(c.value for c in cmds if c.action == "turn_left") - sum(
+                c.value for c in cmds if c.action == "turn_right")
+            dist = sum(c.value for c in cmds if c.action == "forward")
+            first = cmds[0].value if cmds and cmds[0].action == "forward" and len(cmds) > 1 \
+                else 0.0
+            forced = ai._move_score(ship, enemy, order, turn, dist, first)
+        else:
+            forced = max((ai._move_score(ship, enemy, order, *c[:3])
+                          for c in ai._move_candidates(ship, enemy, order, aaf)), default=free)
+        gain = free - forced
+        if gain > 0:
+            total += gain * FP_HITS * max(1.0, value_per_hit(enemy, gs))
+    return total

@@ -770,11 +770,20 @@ def try_self_control(gs, dice, ship) -> bool:
 
 
 def default_control_order(gs, creature, candidates) -> Optional[object]:
-    """Judgement (the AI, "Auto"): the dearest unit first (each success frees
-    one; a failure ends the creature's chain)."""
+    """The AI's (and "Auto"'s) next unit to try to control: the one whose
+    control is worth most (`ai_player.synapse_control_gain`: its free move
+    over the move its instinct forces, in expected VP), as a failure ends the
+    creature's chain (trying one worth nothing costs nothing). Dearest first
+    breaks ties."""
     if not candidates:
         return None
-    return max(candidates, key=lambda s: (sum(u.points_value for u in unit_of(gs, s)), s.id))
+    try:
+        from .ai_player import synapse_control_gain
+        gains = {c.id: synapse_control_gain(gs, unit_of(gs, c)) for c in candidates}
+    except Exception:                    # noqa: BLE001 (a value never stops play)
+        gains = {c.id: 0.0 for c in candidates}
+    return max(candidates, key=lambda s: (round(gains[s.id], 6),
+                                          sum(u.points_value for u in unit_of(gs, s)), s.id))
 
 
 def run_synapse(gs, dice, player, choose=None) -> None:
@@ -980,7 +989,7 @@ def instinct_of(gs, ship) -> Optional[Dict]:
     return _state(gs, ship.player)["instinct"].get(ship.id)
 
 
-def instinct_commands(gs, ship, order: str, aaf_bonus: int = 0):
+def instinct_commands(gs, ship, order: str, aaf_bonus: int = 0, act: Optional[Dict] = None):
     """The move an instinct action prescribes, or None when the player moves
     freely (All Ahead Full, Come to New Heading, Lock On, Reload). Board: the
     best simple move ending nearest the enemy (base contact if it can);
@@ -988,7 +997,7 @@ def instinct_commands(gs, ship, order: str, aaf_bonus: int = 0):
     ahead; evade: Burn Retros, turning as far away from the hazard as it can."""
     from .movement import (MoveCommand, validate_movement, get_effective_speed,
                            MIN_TURN_DISTANCE)
-    act = instinct_of(gs, ship)
+    act = act if act is not None else instinct_of(gs, ship)
     if not act or act["action"] not in ("board", "close", "drift", "evade"):
         return None
     mn, mx = get_effective_speed(ship, order, aaf_bonus)

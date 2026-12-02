@@ -113,3 +113,54 @@ def test_vanguard_leadership():
     gs = _gs([a, b, k])
     assert ty.vanguard_fleet(gs, 1)
     assert ty.unit_ld(gs, gs.get_ship_by_id("d1")) == 6         # 4 counted, min 6
+
+
+def test_instinct_board_declares_boarding_in_contact():
+    # the chart's "move into base contact with the nearest enemy and board it":
+    # in contact after its move, the boarding action is declared (boarding on)
+    from tests.conftest import make_ship, make_gs, DiceStub
+    import src.tyranids as ty2
+    t = make_ship(id="t", player=2, x=0.0, y=0.0, special_rules=["tyranid"])
+    e = make_ship(id="e", player=1, x=3.0, y=0.0)
+    gs = make_gs([t, e])
+    gs.rule_boarding = True
+    st = ty2._state(gs, 2)
+    st["instinct"] = {"t": {"action": "board", "order": "", "target": "e"}}
+    ty2._save(gs, 2, st)
+    ty2.contact_attacks(gs, DiceStub([]), "t")
+    assert gs.get_ship_by_id("t").boarding_target_id == "e"
+    gs.rule_boarding = False                       # an optional rule switched off
+    t2 = make_ship(id="t", player=2, x=0.0, y=0.0, special_rules=["tyranid"])
+    gs2 = make_gs([t2, e])
+    st = ty2._state(gs2, 2)
+    st["instinct"] = {"t": {"action": "board", "order": "", "target": "e"}}
+    ty2._save(gs2, 2, st)
+    ty2.contact_attacks(gs2, DiceStub([]), "t")
+    assert not gs2.get_ship_by_id("t").boarding_target_id
+
+
+def test_ai_controls_the_unit_whose_instinct_costs_most_first():
+    # one bio-ship in range of its prey (instinct: Lock On, what it would do
+    # anyway) gains little from control; one 45cm off (instinct: drift at half
+    # speed) gains more; the gain is never negative
+    from tests.conftest import make_ship, make_gs
+    from src.ai_player import synapse_control_gain
+    import src.tyranids as ty2
+    guns = [{"name": "Pyro-acid", "weapon_type": "battery", "range_cm": 30, "strength": 6,
+             "arcs": ["front"], "pyro_acid": True}]
+    near = make_ship(id="a", player=2, x=30.0, y=60.0, heading=90.0, speed=15,
+                     turn_angle=45, special_rules=["tyranid"], weapons=guns)
+    far = make_ship(id="b", player=2, x=90.0, y=40.0, heading=90.0, speed=15,
+                    turn_angle=45, special_rules=["tyranid"], weapons=guns)
+    foe1 = make_ship(id="e1", player=1, x=30.0, y=82.0, heading=0.0, points_value=200,
+                     hits_max=8, hits_remaining=8)
+    foe2 = make_ship(id="e2", player=1, x=90.0, y=85.0, heading=0.0, points_value=200,
+                     hits_max=8, hits_remaining=8)
+    gs = make_gs([near, far, foe1, foe2])
+    assert ty2.instinct(gs, gs.get_ship_by_id("a"))["action"] == "lock_on"
+    assert ty2.instinct(gs, gs.get_ship_by_id("b"))["action"] in ("drift", "close")
+    ga = synapse_control_gain(gs, [gs.get_ship_by_id("a")])
+    gb = synapse_control_gain(gs, [gs.get_ship_by_id("b")])
+    assert ga >= 0.0 and gb > ga
+    pick = ty2.default_control_order(gs, None, [gs.get_ship_by_id("a"), gs.get_ship_by_id("b")])
+    assert pick.id == "b"

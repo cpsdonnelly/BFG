@@ -296,12 +296,15 @@ Done: To do 2, 3, 6; most of 7.
    `tenacity_full` (in the order halving of batteries and lances);
    `tests/test_tyranid_biomorphs.py`; Massive Haemorrhage, the Catastrophic table, spore
    clouds as blast markers, Spore Fields and Orbital Defence Spores, see below.)
-   STILL OPEN in 19 (checked against the code 2026-12-02): the AI valuing which units its
-   synapse creatures control (today the dearest first) and planning with Instinctive
-   Behaviour in its move values; boarding declared after an instinctive "board" move
-   (contact weapons, slice 3); the Support Assets' unit limits (0-2 minefields...) on
-   defences bought at deployment; the AI anticipating where enemy orbital mines will be
-   laid. (Built so far: TODO_DONE.md 19.)
+   Built 2026-12-02 (the last items): the AI's synapse control order by expected VP
+   (`ai_player.synapse_control_gain`: a unit's free move over its instinct's forced move,
+   via the move score; `tyranids.default_control_order`, also "Auto"); boarding after an
+   instinctive "board" move was already declared (`tyranids.contact_attacks`, now tested);
+   the Support Assets' unit limits on bought defences and in the scenario fleet check
+   (`scenario_fleets.support_limit_errors`, Pelucidar's four minefields); the AI deploying
+   out of reach of enemy mines already on the table (`ai_deployment._mine_risk`).
+   Not built (a design choice, not a gap): valuing next turn's Instinctive Behaviour in
+   this turn's move scores. (Built so far: TODO_DONE.md 19.)
    Built since (2026-12-01): Living Barrier (`tyranids.living_barrier`: a Tyranid capital
    ship behind the base of a ship with the rule within 15cm, on the line of fire, reading;
    target priority at -1 Ld via `command_check_ld(ld_mod=)`, in the Fire dialog and the AI;
