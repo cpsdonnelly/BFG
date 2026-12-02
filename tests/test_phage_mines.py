@@ -33,3 +33,20 @@ def test_glands_lay_phage_mines_and_hits_are_fires():
     t = gs.get_ship_by_id("t")
     assert t.hits_remaining == 8                 # no damage...
     assert sum(1 for c in t.critical_damage if c["crit_type"] == "fire") == 3   # ...fires
+
+
+def test_the_ai_values_phage_mines_as_fires():
+    """The AI prices a phage mine by the fires it starts (fire_value), not as
+    hull damage."""
+    from src.ai_hazards import mine_value, fire_value
+    hive = make_ship(id="h", player=2, x=0.0, y=0.0, special_rules=["tyranid"])
+    foe = make_ship(id="t", player=1, x=12.0, y=0.0, heading=180.0, hits_max=8,
+                    turrets=0, points_value=200)
+    gun = make_ship(id="g", player=2, x=40.0, y=0.0, weapons=[{
+        "name": "Guns", "weapon_type": "battery", "range_cm": 30, "strength": 8,
+        "arcs": ["left", "front", "right"]}])
+    gs = make_gs([hive, foe, gun])
+    phage = mine_value(0.0, 0.0, gs, 2, 1, phage=True)
+    plain = mine_value(0.0, 0.0, gs, 2, 1)
+    assert phage > 0 and plain > 0 and abs(phage - plain) > 1e-9
+    assert fire_value(gs.get_ship_by_id("t"), gs, 1) > 0

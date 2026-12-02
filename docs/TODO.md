@@ -297,8 +297,9 @@ Done: To do 2, 3, 6; most of 7.
    shooting); phage mines (`fleet_loader._phage_launchers`: one mine launcher per gland set,
    sharing the glands' load in `Ship.mark_launched`; mines carry "phage"; each hull hit a
    Fire critical, Brace's 4+ saving a hit, reading) (`tests/test_tyranid_barrier.py`,
-   `tests/test_phage_mines.py`). Not yet: the AI valuing phage mines as fires (it values
-   them as damage), Spore Fields and Orbital Defence Spores.
+   `tests/test_phage_mines.py`). The AI values phage mines as fires (`ai_hazards.mine_value(phage=)`,
+   the exact hit count's `fire_value`; enemy phage mines in the move hazard as
+   hit-equivalents, `marker_hits`). Not yet: Spore Fields and Orbital Defence Spores.
    Also built: the Tyranid Catastrophic Damage Table (`tables.TYRANID_CATASTROPHIC_DAMAGE`,
    `lookup_catastrophic(roll, ship)`: 2-7 drifting carcass and 8-9 death throes as drifting
    / burning hulks (they drift 4D6cm and leave blast markers as hulks do; death throes

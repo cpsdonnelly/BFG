@@ -429,6 +429,13 @@ def marker_hits(ship: Ship, m: OrdnanceMarker, end: Point, pts: Sequence[Point],
                       for s in my_ships if s.id != ship.id)
         if on_path or (d_end <= 20.0 and nearest):
             h = mine_attack_dice(ship) * ph
+            if "phage" in (m.special_rules or []) and gs is not None:
+                # a Tyranid phage mine: Fire criticals, not damage (Xenos p.103),
+                # as hit-equivalents on the hull-hit scale
+                pmf = binomial_pmf(max(1, round(mine_attack_dice(ship))), ph)
+                vp = sum(q * fire_value(ship, gs, k) for k, q in enumerate(pmf) if k)
+                h = min(float(ship.hits_remaining), vp / max(1e-6, value_per_hit(ship, gs)))
+                return h, f"phage mine ({h:.1f} hit-equivalents)"
             return h, f"mine ({h:.1f} hits)"
         return 0.0, ""
     if "torpedo" in otype and otype != "torpedo_bomber":
@@ -2422,7 +2429,7 @@ def enemy_move_samples(ship):
 MINE_PHASES = 4      # ordnance phases a laid mine is followed (to the end of the next game turn)
 
 
-def mine_value(x: float, y: float, gs, player: int, n: int = 1) -> float:
+def mine_value(x: float, y: float, gs, player: int, n: int = 1, phage: bool = False) -> float:
     """Expected VP of `n` mines laid at (x, y) by `player` (s.17, owner:
     computed, not half a hit): each moves exactly 10cm straight at the nearest
     enemy vessel in every ordnance phase (ours first, then the enemy's after
@@ -2469,10 +2476,18 @@ def mine_value(x: float, y: float, gs, player: int, n: int = 1) -> float:
         if hit_k is not None:
             p_contact[hit_k] += w
     hits = mine_attack_dice(t) * p_hit(t.armor_vs(x, y))
+    reach = sum(phase_weight(k) * p for k, p in enumerate(p_contact))
+    if phage:
+        # Tyranid phage mines: each hull hit a Fire critical, not damage
+        # (Xenos p.103): the exact number of hits over the dice, each count's
+        # fires valued by the burn model (fire_value)
+        dice_n = max(1, round(mine_attack_dice(t)))
+        pmf = binomial_pmf(dice_n, p_hit(t.armor_vs(x, y)))
+        per_mine = sum(q * fire_value(t, gs, k) for k, q in enumerate(pmf) if k)
+        return n * reach * per_mine
     value = 0.0
     for i in range(n):
-        value += sum(phase_weight(k) * p for k, p in enumerate(p_contact)) \
-            * hull_hits_vp(t, gs, i * hits, hits)
+        value += reach * hull_hits_vp(t, gs, i * hits, hits)
     return value
 
 

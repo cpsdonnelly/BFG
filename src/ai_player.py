@@ -2700,7 +2700,8 @@ class AIPlayer:
             n = sum(w.get("strength", 1) or 1 for w in ship.weapons
                     if w.get("weapon_type") == "mine_launcher")
             if n:
-                v += mine_value(ship.x, ship.y, self.gs, self.player, n) * phase_weight(2)
+                v += mine_value(ship.x, ship.y, self.gs, self.player, n,
+                                "phage_mines" in ship.special_rules) * phase_weight(2)
         if "armageddon_spent" in ship.special_rules:
             try:
                 v += max(0.0, self._armageddon_value(ship))
@@ -3959,7 +3960,8 @@ class AIPlayer:
                 # ordnance phase and stay active until destroyed: lay them when
                 # they can reach an enemy within the horizon (mine_value > 0)
                 from .ai_hazards import mine_value
-                if mine_value(ship.x, ship.y, gs, self.player, weapon.get("strength", 1) or 1) > 0.0:
+                if mine_value(ship.x, ship.y, gs, self.player, weapon.get("strength", 1) or 1,
+                              "phage_mines" in ship.special_rules) > 0.0:
                     actions.lay_ship_mines(gs, ship.id, w_i)
                     ship = gs.get_ship_by_id(ship.id)
 
