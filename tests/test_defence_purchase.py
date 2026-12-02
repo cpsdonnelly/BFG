@@ -84,3 +84,21 @@ def test_auto_is_the_same_for_the_same_game():
         gs.game_seed = 7
         picks.append(dp.auto_pick(gs, 120))
     assert picks[0] == picks[1]
+
+
+def test_support_limits_on_bought_defences():
+    # 06_support-assets.md Limits: 0-2 Minefields (Pelucidar: 4), Blackstones of
+    # one type, an Activated one per full 750pts of other ships
+    from src.scenario_fleets import support_limit_errors
+    assert support_limit_errors(["Minefield"] * 2, 1000) == []
+    assert support_limit_errors(["Minefield"] * 3, 1000)
+    assert support_limit_errors(["Minefield"] * 4, 1000, "pelucidar") == []
+    assert support_limit_errors(["Blackstone Fortress", "Activated Blackstone Fortress"], 2000)
+    assert support_limit_errors(["Activated Blackstone Fortress"], 700)
+    gs = _gs()
+    for _ in range(2):
+        st = dict(gs.scenario_state or {})
+        st[dp.KEY] = {"points": 500, "spent": 0, "ids": list((st.get(dp.KEY) or {}).get("ids", []))}
+        gs.scenario_state = st
+        assert dp.buy(gs, "Minefield")
+    assert "Minefield" not in [e.ship_class for e in dp.choices(gs, 500)]

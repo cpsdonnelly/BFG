@@ -54,15 +54,22 @@ def _faction(gs) -> str:
 
 def choices(gs, left: int) -> List:
     """Catalog entries the defender may buy with `left` points."""
-    from .scenario_fleets import catalog_units, kind_of_class
+    from .scenario_fleets import catalog_units, kind_of_class, ships_support_errors
     out = []
+    mine = [s for s in gs.get_ships() if s.player == _defender(gs)]
+    before = set(ships_support_errors(mine, gs.scenario_mode))
     for e in catalog_units(_faction(gs)):
         if not e.playable or "immobile" not in e.special_rules:
             continue
         if kind_of_class(e.ship_class, e.special_rules) not in ("defence", "minefield"):
             continue
-        if 0 < e.points_cost <= left:
-            out.append(e)
+        if not 0 < e.points_cost <= left:
+            continue
+        # the Support Assets' limits (0-2 minefields, 0-3 Blackstones...)
+        trial = mine + [{"ship_class": e.ship_class, "points_value": e.points_cost}]
+        if set(ships_support_errors(trial, gs.scenario_mode)) - before:
+            continue
+        out.append(e)
     return sorted(out, key=lambda e: (-e.points_cost, e.ship_class))
 
 

@@ -240,6 +240,7 @@ def fleet_errors(data: dict, mode: str, side: str, agreed: int = 1000) -> List[s
                         f"a third of {limit}pts.")
     if mode == "cruiser_clash":
         errs += _cruiser_clash_errors(ships)
+    errs += ships_support_errors(ships, mode)
     errs += _list_errors(data, unit_ids)
     errs += _force_errors(data, mode, side, agreed)
     return errs
@@ -356,3 +357,48 @@ def game_fleet_errors(files: Dict[int, Optional[str]], mode: str, agreed: int,
         out.append(f"Cruiser Clash: both sides take the same number of cruisers "
                    f"({counts[1]} and {counts[2]}).")
     return out
+
+
+# ── The Support Assets' limits (06_support-assets.md, "Limits") ─────────────────
+SUPPORT_LIMITS = {"Air Base": 4, "Defence Laser Silo": 8, "Missile Silo": 8, "Minefield": 2,
+                  "Fire Ship": 6}
+BLACKSTONES = ("Blackstone Fortress", "Activated Blackstone Fortress")
+# scenarios that set their own count (Pelucidar: "up to four minefields")
+SCENARIO_LIMITS = {"pelucidar": {"Minefield": 4}}
+
+
+def support_limit_errors(classes: List[str], other_points: int, mode: str = "") -> List[str]:
+    """"0-4 Air Bases, 0-8 Defence Laser Silos, 0-8 Missile Silos, 0-2
+    Minefields, 0-6 Fire Ships, and 0-3 Blackstone Fortresses (all must be the
+    same type, with at most one Activated Blackstone Fortress per full 750
+    points of other ships)". classes: the fleet's classes (one per ship);
+    other_points: the points of its ships other than Blackstone Fortresses."""
+    errs = []
+    limits = dict(SUPPORT_LIMITS)
+    limits.update(SCENARIO_LIMITS.get(mode, {}))
+    for cls, most in limits.items():
+        n = classes.count(cls)
+        if n > most:
+            errs.append(f"At most {most} {cls}{'s' if most > 1 else ''} ({n} taken).")
+    bs = [c for c in classes if c in BLACKSTONES]
+    if len(bs) > 3:
+        errs.append(f"At most 3 Blackstone Fortresses ({len(bs)} taken).")
+    if len(set(bs)) > 1:
+        errs.append("Blackstone Fortresses must all be the same type.")
+    act = bs.count("Activated Blackstone Fortress")
+    if act > other_points // 750:
+        errs.append(f"At most one Activated Blackstone Fortress per full 750pts of other ships "
+                    f"({other_points // 750}).")
+    return errs
+
+
+def ships_support_errors(ships, mode: str = "") -> List[str]:
+    """support_limit_errors for ship dicts or Ship objects."""
+    def cls(s):
+        return s.get("ship_class", "") if isinstance(s, dict) else s.ship_class
+
+    def pts(s):
+        return int((s.get("points_value") if isinstance(s, dict) else s.points_value) or 0)
+    classes = [cls(s) for s in ships]
+    other = sum(pts(s) for s in ships if cls(s) not in BLACKSTONES)
+    return support_limit_errors(classes, other, mode)
