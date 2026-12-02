@@ -827,9 +827,8 @@ def explosion_odds(ship: Ship):
         return 0.0, 0.0
     if "tyranid" in (ship.special_rules or []):
         # the Tyranid table (Xenos p.107): 10-11 biological eruption, 12
-        # bio-plasma detonation; valued as the two explosions below (an
-        # approximation: the eruption is a gunnery attack, the detonation
-        # ignores shields; neither removes ordnance)
+        # bio-plasma detonation (blast_kinds names them; blast_hull_pmf
+        # values each as it is resolved)
         return 5 / 36, 1 / 36
     if "catastrophic_3d6" in ship.special_rules:
         p = [0.0] * 19
@@ -841,6 +840,64 @@ def explosion_odds(ship: Ship):
         warp = sum(p[12:])
         return plasma, warp
     return 9 / 36, 1 / 36
+
+
+def blast_kinds(ship) -> List[Tuple[float, str]]:
+    """[(chance, kind)] of the blasts a capital ship makes when destroyed:
+    "plasma" / "warp" on the standard table, "eruption" / "detonation" for a
+    Tyranid bio-ship (Xenos p.107; combat._tyranid_explosion). `ship` may be
+    a Ship or the search's SimShip (its own odds and a `tyranid` flag)."""
+    if hasattr(ship, "p_plasma"):
+        pp, pw = ship.p_plasma, ship.p_warp
+        tyr = getattr(ship, "tyranid", False)
+    else:
+        pp, pw = explosion_odds(ship)
+        tyr = "tyranid" in (ship.special_rules or [])
+    if tyr:
+        return [(pp, "eruption"), (pw, "detonation")]
+    return [(pp, "plasma"), (pw, "warp")]
+
+
+def blast_hull_pmf(kind: str, hits_max: int, dist: float, shields: int,
+                   ttype: str = "capital", aspect: str = "abeam",
+                   armour: int = 5) -> List[float]:
+    """P(k hull hits), k = 0.., on a ship `dist` cm from a dying ship's blast
+    that reaches it, exactly as the engine resolves it: plasma drive overload
+    half its starting hits, warp implosion all of them, as 4+ shots less the
+    shields (s.34); a Tyranid biological eruption a gunnery attack at
+    firepower = its starting hits (the Gunnery table at the target's type
+    `ttype` and `aspect` from the blast, no shifts, each die on `armour`, less
+    the shields); a bio-plasma detonation half its starting hits as 4+ shots
+    (only a 6 beyond 15cm) that shields don't stop."""
+    if kind == "eruption":
+        from .tables import get_gunnery_column, lookup_gunnery_dice
+        n, p = lookup_gunnery_dice(hits_max, get_gunnery_column(ttype, aspect)), p_hit(armour)
+    elif kind == "detonation":
+        n, p, shields = hits_max // 2, (0.5 if dist <= 15 else 1 / 6), 0
+    else:
+        n, p = (hits_max // 2 if kind == "plasma" else hits_max), 0.5
+    sh = max(0, int(shields or 0))
+    out = [0.0] * (max(0, n - sh) + 1)
+    for k, q in enumerate(binomial_pmf(n, p)):
+        out[max(0, k - sh)] += q
+    return out
+
+
+def _blast_aspect(target: Ship, cx: float, cy: float) -> str:
+    """The aspect `target` shows a blast at (cx, cy) (Ship.get_target_orientation)."""
+    from .models import Arc
+    arc = target.get_arc_for_bearing(target.bearing_to(cx, cy))
+    return "closing" if arc == Arc.FRONT else "moving_away" if arc == Arc.REAR else "abeam"
+
+
+def ship_blast_pmf(kind: str, hits_max: int, centre, target: Ship, shields: int) -> List[float]:
+    """blast_hull_pmf for a real ship `target` and a blast at `centre`."""
+    from .combat import gunnery_target_type
+    d = math.hypot(target.x - centre[0], target.y - centre[1])
+    if kind != "eruption":
+        return blast_hull_pmf(kind, hits_max, d, shields)
+    return blast_hull_pmf(kind, hits_max, d, shields, gunnery_target_type(target),
+                          _blast_aspect(target, *centre), target.armor_vs(*centre))
 
 
 def death_explosion_vp(ship: Ship, gs, player: int, at=None) -> float:
@@ -868,10 +925,15 @@ def _death_explosion_vp(ship, gs, player, at, pp, pw):
     _BOOM_GUARD.on = True
     try:
         centre = at or (ship.x, ship.y)
-        swept = 0.0 if "tyranid" in (ship.special_rules or []) \
-            else plasma_ordnance_vp(centre, gs, player)
-        return (pp * (explosion_vp(centre, ship.hits_max // 2, gs, player, ship.id) + swept)
-                + pw * explosion_vp(centre, ship.hits_max, gs, player, ship.id))
+        total = 0.0
+        for p, kind in blast_kinds(ship):
+            if p:
+                # a plasma overload also sweeps the ordnance in its radius;
+                # the Tyranid blasts don't (the table doesn't say so)
+                swept = plasma_ordnance_vp(centre, gs, player) if kind == "plasma" else 0.0
+                total += p * (blast_vp(centre, kind, ship.hits_max, gs, player, ship.id)
+                              + swept)
+        return total
     finally:
         _BOOM_GUARD.on = False
 
@@ -1396,10 +1458,18 @@ def intercept_gain(gs, player: int, target: OrdnanceMarker, already: int = 0) ->
 
 
 def explosion_vp(centre, strength: int, gs, player: int, exclude_id: str = "") -> float:
-    """Net expected VP for `player` of a ship exploding at `centre` (s.34,
-    combat.resolve_explosion): every ship within a 3D6cm radius takes
-    `strength` lance shots hitting on 4+, less its shields; enemy losses count
-    for us, our own against us. Finishing a ship off adds part of its value."""
+    """Net expected VP for `player` of a standard explosion of `strength` 4+
+    shots at `centre` (s.34): blast_vp with a warp implosion's model."""
+    return blast_vp(centre, "warp", strength, gs, player, exclude_id)
+
+
+def blast_vp(centre, kind: str, hits_max: int, gs, player: int, exclude_id: str = "") -> float:
+    """Net expected VP for `player` of a dying ship's blast of `kind`
+    (blast_kinds) at `centre`, the ship having `hits_max` starting hits (for
+    "warp", the shots): every ship within the 3D6cm radius takes the hull hits
+    blast_hull_pmf gives; enemy losses count for us, our own against us. Each
+    count of hull hits by its exact value (hits_vp: the thresholds and the
+    next turn's finishing chance)."""
     import math as _m
     from .geometry import current_shields
     total = 0.0
@@ -1411,15 +1481,9 @@ def explosion_vp(centre, strength: int, gs, player: int, exclude_id: str = "") -
         p_in = 1.0 - p_sum_at_most(3, max(0, _m.ceil(d) - 1))
         if p_in <= 0:
             continue
-        # `strength` lance shots on 4+, exactly: the hull hits past the shields
-        # (capped at what it has left) and the chance they finish it
-        sh = current_shields(s, bms)
-        pmf = binomial_pmf(strength, 0.5)
-        # each count of hull hits by its exact value (hits_vp: the thresholds
-        # and the next turn's finishing chance; it was a flat share a hit and
-        # 0.3 of the ship for a kill)
-        v = sum(q * hits_vp(s, gs, min(max(0, k - sh), s.hits_remaining))
-                for k, q in enumerate(pmf) if k > sh)
+        pmf = ship_blast_pmf(kind, hits_max, centre, s, current_shields(s, bms))
+        v = sum(q * hits_vp(s, gs, min(k, s.hits_remaining))
+                for k, q in enumerate(pmf) if k > 0)
         if v <= 0:
             continue
         total += p_in * v * (1 if s.player != player else -1)
@@ -1434,16 +1498,22 @@ def hulk_shot_vp(hulk: Ship, gs, player: int) -> float:
     them), 7-8 a burning hulk that may blow up at its next re-roll (10 in 36,
     at half value), 2-6 a drifting hulk (nothing). Explosions hurt whoever is near:
     with our own ships close by, the value goes negative. Not counted: the
-    Holding the Field points a removed hulk no longer gives."""
+    Holding the Field points a removed hulk no longer gives. A Tyranid hulk
+    re-rolls on its own table (Xenos p.107): 10-11 biological eruption, 12
+    bio-plasma detonation, 8-9 death throes (a burning hulk), which explode 6
+    in 36 (blast_vp)."""
     centre = (hulk.x, hulk.y)
-    plasma = explosion_vp(centre, hulk.hits_max // 2, gs, player, hulk.id)
-    warp = explosion_vp(centre, hulk.hits_max, gs, player, hulk.id)
-    p_plasma, p_warp, p_burn = 9 / 36, 1 / 36, 11 / 36
-    now = p_plasma * plasma + p_warp * warp
-    # A new burning hulk re-rolls in its next movement phase (explodes 10 in
-    # 36); half value, as ships will have moved by then
-    if_explodes = now / (p_plasma + p_warp)
-    later = 0.0 if hulk.status == "burning_hulk" else p_burn * (10 / 36) * 0.5 * if_explodes
+    tyr = "tyranid" in (hulk.special_rules or [])
+    if tyr:
+        odds, p_burn = [(5 / 36, "eruption"), (1 / 36, "detonation")], 9 / 36
+    else:
+        odds, p_burn = [(9 / 36, "plasma"), (1 / 36, "warp")], 11 / 36
+    now = sum(p * blast_vp(centre, kind, hulk.hits_max, gs, player, hulk.id)
+              for p, kind in odds)
+    # A new burning hulk re-rolls in its next movement phase (explodes as
+    # often as now); half value, as ships will have moved by then
+    p_boom = sum(p for p, _ in odds)
+    later = 0.0 if hulk.status == "burning_hulk" else p_burn * p_boom * 0.5 * (now / p_boom)
     return now + later
 
 
@@ -2050,6 +2120,7 @@ def explosion_position_vp(ship: Ship, x: float, y: float, gs, enemy_plan: Dict[s
     import math as _m
     from .geometry import current_shields
     shields = current_shields(ship, gs.get_blast_markers())
+    probe = ship if (ship.x, ship.y) == (x, y) else _dc_replace(ship, x=x, y=y)
     risk = 0.0
     for o in gs.get_ships():
         if o.id == ship.id or o.is_destroyed or o.is_disengaged:
@@ -2065,13 +2136,14 @@ def explosion_position_vp(ship: Ship, x: float, y: float, gs, enemy_plan: Dict[s
         p_in = 1.0 - p_sum_at_most(3, max(0, _m.ceil(d) - 1))
         if p_in <= 0:
             continue
-        # plasma: half its starting hits as lance shots, warp: all of them (4+),
-        # exactly, the hull hits past our shields capped at what we have left
-        def hull_vp(n):
-            # each count of hull hits past our shields by its value (hits_vp)
-            return sum(q * hits_vp(ship, gs, min(max(0, k - shields), ship.hits_remaining))
-                       for k, q in enumerate(binomial_pmf(n, 0.5)) if k > shields)
-        risk += pd * p_in * (pp * hull_vp(o.hits_max // 2) + pw * hull_vp(o.hits_max))
+        # each blast it may make (blast_kinds), exactly: the hull hits past
+        # our shields (or not, for a bio-plasma detonation), capped at what
+        # we have left, each count by its value (hits_vp)
+        def hull_vp(kind):
+            pmf = ship_blast_pmf(kind, o.hits_max, (o.x, o.y), probe, shields)
+            return sum(q * hits_vp(ship, gs, min(k, ship.hits_remaining))
+                       for k, q in enumerate(pmf) if k > 0)
+        risk += pd * p_in * sum(p * hull_vp(kind) for p, kind in blast_kinds(o) if p)
     lam_me = enemy_plan.get(ship.id, 0.0)
     pd_me = poisson_at_least(lam_me, max(1, ship.hits_remaining))
     bonus = 0.0

@@ -18,6 +18,19 @@ flake8`) and Tk (`apt-get install -y python3-tk`; the GUI checks run with
 Next for this branch (docs/CLAIMS.md): finish To do 19 (its last paragraph in TODO.md),
 then 14, 33; To do 35 is unclaimed.
 
+## 2026-12-02: Tyranid death blasts in the AI; torpedoes at a hidden Mimic ship (To do 19)
+
+- The AI values a Tyranid bio-ship's death as the engine resolves it (`ai_hazards.blast_kinds`,
+  `blast_hull_pmf`, `blast_vp`): the biological eruption a gunnery attack at its starting
+  hits against each target's type, aspect and Armour, past the shields; the bio-plasma
+  detonation half its starting hits at 4+ (a 6 beyond 15cm) ignoring shields; no ordnance
+  swept. Used in kill values, hulk shots (the Tyranid re-roll table), explosion positioning
+  and the search's sim (`SimShip.tyranid`). Other factions' values unchanged.
+- A human's torpedo launch whose straight path first meets a Mimic-hidden ship is refused in
+  the launch dialog before anything is rolled (`dark_eldar.mimic_launch_blocked`, reading).
+- Tests: 1938 pass. Checked: Gothic v Tyranid Hive (seed 1, normal, every advanced rule),
+  with its replay: result pending (added when the run ends).
+
 ## 2026-12-02: a replay risk found and fixed (AI search time guard)
 
 A Gothic v Dark Eldar check game (seed 1, normal) replayed differently (roll 78). Cause: each

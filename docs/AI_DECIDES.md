@@ -65,8 +65,11 @@ Values:
   `value_per_hit` one hit's worth. Ordnance never loses hits to shields (s.11 / s.15).
 - `damage_vp` adds the threat removed (owner): a kill removes the target's next turn of fire
   (`ship_threat_vp`), a cripple halves it; and a kill may explode (`death_explosion_vp`,
-  Catastrophic Damage 9-11 plasma / 12 warp, Mercury 3D6, escorts never), good near enemies,
-  bad near our own ships.
+  Catastrophic Damage 9-11 plasma / 12 warp, Mercury 3D6, escorts never; a Tyranid 10-11
+  biological eruption, a gunnery attack at its starting hits past the shields, 12 bio-plasma
+  detonation, half its starting hits at 4+ (6 beyond 15cm) ignoring shields, no ordnance swept;
+  every blast's hull hits exactly, `blast_kinds` / `blast_hull_pmf` / `blast_vp`, also in
+  hulk shots, positioning and the search's sim), good near enemies, bad near our own ships.
 - Air power (owner: carrier doctrine). `ship_threat_vp` (so every kill / cripple value)
   includes a carrier's bays (`bay_threat_vp`): its strike squadrons at a bomber squadron's
   value against its enemies, plus its fighters denying the enemy's strikes (one squadron

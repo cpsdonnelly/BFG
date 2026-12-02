@@ -1050,6 +1050,18 @@ class OrdnancePanel(OrdnanceMovementMixin):
                         heading2 = float(hv2.get())
                     except ValueError:
                         heading2 = None
+                    # The Mimic Engine: no launch at a hidden ship unless the
+                    # path first contacts another enemy (checked before rolling)
+                    from .dark_eldar import mimic_launch_blocked
+                    split = strength is not None and strength < effective_str
+                    for hd in [heading] + ([heading2] if split and heading2 is not None else []):
+                        hidden = mimic_launch_blocked(self.ctx.gs, ship, hd)
+                        if hidden:
+                            messagebox.showerror(
+                                "Mimic Engine",
+                                f"Heading {hd:.0f}° would reach {hidden} first, which its "
+                                f"mimic engine hides: torpedoes can't be launched at it.")
+                            return
                     res = launch_torpedo_volley(self.ctx.gs, self.ctx.dice, ship.id,
                                                 _weapon_index(ship, w), heading, strength,
                                                 heading2, kv.get(), effective_str,

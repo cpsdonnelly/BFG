@@ -306,15 +306,19 @@ Done: To do 2, 3, 6; most of 7.
    torpedo targets pick it; revealed for good by firing (`resolve_batteries / lances`),
    turrets (`ordnance.turret_dice`) or launching (`Ship.mark_launched`);
    `tests/test_mimic_engine.py`). Not yet: its free 15cm move after deployment, a human's
-   torpedo launch aimed at a hidden ship (not checked). Superstructure Damaged's turn roll
+   torpedo launch aimed at a hidden ship (built 2026-12-02: `dark_eldar.mimic_launch_blocked`,
+   checked in the launch dialog before any roll: barred when the straight path's first enemy
+   contact is a hidden ship, reading; `tests/test_mimic_engine.py`). Superstructure Damaged's turn roll
    was already built (`dark_eldar.superstructure_strain`).
    Still open in 19 (2026-12-02): the Mimic Engine's free 15cm move after deployment (a
    pre-turn-1 step in `GameFlow._begin_turn1_steps`, the AI's move and a small Tk move
-   window); a human's torpedo launch at a hidden ship; the Tormentor Spire; Spore Fields and
-   Orbital Defence Spores; the AI's death-explosion damage for Tyranid ships (its odds use
-   the Tyranid table since 2026-12-02, `ai_hazards.explosion_odds`: 5/36 eruption, 1/36
-   detonation, no ordnance swept; the damage is still the plasma / warp lance model, an
-   approximation: the eruption is a gunnery attack, the detonation ignores shields).
+   window); the Tormentor Spire; Spore Fields and
+   Orbital Defence Spores. Built 2026-12-02: the AI's death-blast value for Tyranid ships,
+   exactly as resolved (`ai_hazards.blast_kinds`, `blast_hull_pmf`, `blast_vp`: the eruption
+   a gunnery attack at the target's type, aspect and Armour past its shields, the detonation
+   4+ / a 6 beyond 15cm ignoring shields, no ordnance swept), in kill values, hulk shots
+   (the Tyranid re-roll table), positioning and the search's sim
+   (`tests/test_tyranid_blast_ai.py`).
    Also built: the Tyranid Catastrophic Damage Table (`tables.TYRANID_CATASTROPHIC_DAMAGE`,
    `lookup_catastrophic(roll, ship)`: 2-7 drifting carcass and 8-9 death throes as drifting
    / burning hulks (they drift 4D6cm and leave blast markers as hulks do; death throes

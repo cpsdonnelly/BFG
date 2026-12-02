@@ -434,6 +434,35 @@ def mimic_hidden(gs, target, by_player: int) -> bool:
                if e.player == by_player and not e.is_destroyed and not e.is_disengaged)
 
 
+def mimic_launch_blocked(gs, launcher, heading: float, reach: float = 240.0) -> Optional[str]:
+    """The Mimic Engine (Xenos p.4) bars launching torpedoes at a hidden ship
+    "unless the path of the marker would first contact a different enemy
+    target": the name of the hidden ship a torpedo launched from `launcher`
+    along `heading` would contact first among the enemy ships, else None.
+    Reading: the path is the straight line from the launcher (torpedoes fly
+    straight, s.15), out to `reach`."""
+    import math
+    from .geometry import torpedo_first_contact
+    if gs is None:
+        return None
+    x1 = launcher.x + reach * math.cos(math.radians(heading))
+    y1 = launcher.y + reach * math.sin(math.radians(heading))
+    first, first_d = None, None
+    for e in gs.get_ships():
+        if e.player == launcher.player or e.is_destroyed or e.is_disengaged:
+            continue
+        hit = torpedo_first_contact(e.x, e.y, e.base_radius, launcher.x, launcher.y,
+                                    x1, y1, heading, step=0.5)
+        if hit is None:
+            continue
+        d = math.hypot(hit[0] - launcher.x, hit[1] - launcher.y)
+        if first_d is None or d < first_d:
+            first, first_d = e, d
+    if first is not None and mimic_hidden(gs, first, launcher.player):
+        return first.name
+    return None
+
+
 def mimic_reveal(gs, ship_id: str) -> None:
     """A mimicking ship that attacks in any way, uses its turrets or launches
     ordnance is revealed for good."""

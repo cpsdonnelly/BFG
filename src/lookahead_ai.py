@@ -45,6 +45,7 @@ class SimShip:
     base_radius: float = 1.6
     p_plasma: float = 0.0       # Catastrophic Damage odds when destroyed (s.34)
     p_warp: float = 0.0
+    tyranid: bool = False       # dies on the Tyranid table (ai_hazards.blast_kinds)
     turn_dist: float = -1.0     # movement before a turn (movement.turn_distance); -1: by type
 
     @property
@@ -68,6 +69,7 @@ class SimShip:
             armor_rear=self.armor_rear, turrets=self.turrets,
             torps_loaded=self.torps_loaded, base_radius=self.base_radius,
             p_plasma=self.p_plasma, p_warp=self.p_warp, turn_dist=self.turn_dist,
+            tyranid=self.tyranid,
         )
 
     @classmethod
@@ -79,6 +81,7 @@ class SimShip:
             torps_loaded=bool(ship.ordnance_loaded_torps) and any(
                 w.get("weapon_type") == "torpedo" for w in ship.weapons),
             base_radius=ship.base_radius, p_plasma=p_plasma, p_warp=p_warp,
+            tyranid="tyranid" in (ship.special_rules or []),
             turn_dist=_turn_distance(ship),
             id=ship.id, player=ship.player, x=ship.x, y=ship.y,
             heading=ship.heading, speed=ship.speed,
@@ -367,26 +370,30 @@ def _apply_hits(state: SimState, t: SimShip, hits: float, shields: bool = True) 
 
 
 def _explode(state: SimState, dead: SimShip) -> None:
-    """Expected Catastrophic Damage (s.34): a plasma drive overload (half its
-    starting hits) or warp drive implosion (all of them) as 4+ lance shots at
-    every ship the 3D6cm radius may reach, at its chance of reaching it. No
-    chains."""
-    if dead.p_plasma <= 0 and dead.p_warp <= 0:
+    """Expected Catastrophic Damage (s.34): each blast the dead ship may make
+    (ai_hazards.blast_kinds: plasma drive overload or warp implosion; a
+    Tyranid's biological eruption or bio-plasma detonation) at every ship the
+    3D6cm radius may reach, at its chance of reaching it, the expected hull
+    hits as the engine resolves them (ai_hazards.blast_hull_pmf). No chains."""
+    from .ai_hazards import blast_hull_pmf, blast_kinds, p_sum_at_most
+    kinds = [(p, k) for p, k in blast_kinds(dead) if p > 0]
+    if not kinds:
         return
-    from .ai_hazards import binomial_past_shields, p_sum_at_most
     for s in state.ships:
         if s is dead or not s.is_alive:
             continue
-        # the 3D6cm radius reaching it (P(3D6 >= d)), then the lance shots on 4+
-        # past its shields, exactly (plasma: half the dead ship's starting hits,
-        # warp: all of them)
         d = math.hypot(s.x - dead.x, s.y - dead.y) - s.base_radius
         p_in = 1.0 - p_sum_at_most(3, max(0, math.ceil(d) - 1))
         if p_in <= 0:
             continue
         sh = int(s.shields_remaining)
-        h = p_in * (dead.p_plasma * binomial_past_shields(dead.hits_max // 2, 0.5, sh)
-                    + dead.p_warp * binomial_past_shields(dead.hits_max, 0.5, sh))
+        aspect = {"front": "closing", "rear": "moving_away"}.get(
+            s.get_arc(dead.x, dead.y), "abeam")
+        ttype = {"escort": "escort", "defense": "defense"}.get(s.ship_type, "capital")
+        armour = _armor_facing(s, dead.x, dead.y)
+        h = p_in * sum(p * sum(k * q for k, q in enumerate(
+            blast_hull_pmf(kind, dead.hits_max, d, sh, ttype, aspect, armour)))
+            for p, kind in kinds)
         s.hits_remaining = max(0, s.hits_remaining - h)
         if s.hits_remaining <= 0:
             s.is_destroyed = True
