@@ -71,3 +71,64 @@ def test_solar_flare_skips_a_polarized_tormentor():
     gs = make_gs([tor])
     _solar_flare(gs, DiceStub([]))
     assert gs.get_blast_markers() == [] and gs.get_ship_by_id("t").hits_remaining == 10
+
+
+def _docking_gs(**ship_kw):
+    tor = _tor(x=50.0, y=50.0)
+    base = dict(id="c", player=2, x=50.0 + tor.base_radius * 2, y=50.0, leadership=8,
+                special_rules=["dark_eldar", "shadowfield"])
+    base.update(ship_kw)
+    cru = make_ship(**base)
+    foe = make_ship(id="f", player=1, x=110.0, y=110.0)
+    gs = make_gs([tor, cru, foe])
+    gs.active_player, gs.turn_number = 2, 3
+    return gs
+
+
+def test_dock_and_undock_by_leadership_test():
+    from src.dark_eldar import dock_step, docked_to
+    from src.scenarios import on_standby
+    gs = _docking_gs()
+    dice = DiceStub([7])                              # 2D6 = 7 against Ld 8: passed
+    dock_step(gs, dice, 2, lambda g, s, st, docking: True)
+    assert dice._idx == 1
+    c = gs.get_ship_by_id("c")
+    assert docked_to(c) == "t" and on_standby(gs, c)   # held: no moving, attacks, launches
+    assert f"tdock_used:{gs.turn_number}" in gs.get_ship_by_id("t").special_rules
+    dice = DiceStub([11])                             # undocking failed
+    dock_step(gs, dice, 2, lambda g, s, st, docking: True)
+    assert docked_to(gs.get_ship_by_id("c")) == "t"
+    dice = DiceStub([5])
+    dock_step(gs, dice, 2, lambda g, s, st, docking: True)
+    assert docked_to(gs.get_ship_by_id("c")) is None
+
+
+def test_docked_all_turn_repairs_and_reloads():
+    from src.dark_eldar import dock_repair_dice, dock_reloads, DOCK_RULE
+    from src.end_phase import get_repair_info
+    gs = _docking_gs(special_rules=["dark_eldar", "shadowfield", DOCK_RULE + "t"],
+                     hits_remaining=4, ordnance_loaded_torps=False,
+                     weapons=[{"name": "Torps", "weapon_type": "torpedo", "strength": 4,
+                               "range_cm": 30, "arcs": ["front"]}],
+                     critical_damage=[{"crit_type": "fire", "repairable": True,
+                                       "description": "Fire!"}])
+    c = gs.get_ship_by_id("c")
+    assert dock_repair_dice(gs, c) == 2
+    dice = DiceStub([1, 1, 1, 1, 1, 6])              # 4 hits + 2 docked dice
+    info = get_repair_info(c, dice, gs)
+    assert info["num_dice"] == 6 and info["sixes"] == 1 and dice._idx == 6
+    dock_reloads(gs, 2)
+    assert gs.get_ship_by_id("c").ordnance_loaded_torps
+    # the station: +2 only in a turn no ship was docked with it
+    t = gs.get_ship_by_id("t")
+    assert dock_repair_dice(gs, t) == 2
+    t.special_rules = list(t.special_rules) + [f"tdock_used:{gs.turn_number}"]
+    assert dock_repair_dice(gs, t) == 0
+
+
+def test_ai_docks_a_damaged_ship_far_from_the_enemy():
+    from src.dark_eldar import ai_dock_wanted
+    gs = _docking_gs(hits_max=8, hits_remaining=5, points_value=180, critical_damage=[
+        {"crit_type": "fire", "repairable": True, "description": "Fire!"}])
+    c, t = gs.get_ship_by_id("c"), gs.get_ship_by_id("t")
+    assert ai_dock_wanted(gs, c, t, True)            # no guns: nothing given up

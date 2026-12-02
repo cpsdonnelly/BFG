@@ -324,8 +324,15 @@ Done: To do 2, 3, 6; most of 7.
    turns, reading, `dark_eldar.tormentor_turn_start`), Night Shields (+10cm range for enemy
    shooting and teleports, `combat.shooting_distance`), Polarization Field (no solar flare
    effects, no blast marker / gas cloud damage; replaces Spectral Plating);
-   `tests/test_tormentor.py`). Not yet: docking, the Webway Portal reserves, the Hidden
-   Base battlezone check, the AI's use of the Night Shields in its expected hits (it sees
+   `tests/test_tormentor.py`). Docking built 2026-12-02 (`dark_eldar.dock_step`: at the
+   start of the owner's turn, readings, a Dark Eldar ship touching a friendly Tormentor may
+   test Ld to dock, a docked one to undock; docked ships are held like standby ships, no
+   moving, attacks or launches, `scenarios.on_standby`; docked all turn: +2D6 repairs and a
+   free reload in its end phase; the station +2D6 in a turn no ship was docked with it;
+   the AI by expected VP, `ai_dock_wanted`: the repairs' exact gain and the reload against
+   the turn of attacks given up, and a move-score term towards the station when that is
+   positive; a player through the recorded prompt, `GameFlow._dock_hook`). Not yet: the
+   Webway Portal reserves, the Hidden Base battlezone check, the AI's use of the Night Shields in its expected hits (it sees
    the range limit, not the extra column shift).
    Still open in 19 (2026-12-02): the rest of the Tormentor Spire (above); Spore Fields and
    Orbital Defence Spores. Built 2026-12-02: the AI's death-blast value for Tyranid ships,

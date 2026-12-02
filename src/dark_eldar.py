@@ -640,3 +640,157 @@ def tormentor_turn_start(gs, dice, player: int) -> None:
             gs.update_ship(ship)
             gs.add_log(f"{ship.name}: polarization field offline, drifts {step:g}cm "
                        f"towards {near.phenomenon_type}")
+
+
+# ── Docking with a Tormentor (Xenos p.12) ─────────────────────────────────────
+# "Dark Eldar ships can dock (or undock) with a Tormentor Spire in base contact
+# by passing a leadership test. Ships that are docked cannot attack or launch
+# ordnance, though shadowfields continue to work normally, and they can attempt
+# special orders if desired. Vessels that remain docked with the station for
+# one full turn gain +2D6 to repair critical damage in the end phase, and are
+# considered to have reloaded ordnance for free. The station may also apply its
+# repair bonus to itself if there are no ships docked with it at any point
+# during its turn."
+# Readings: the tests are taken at the start of the owner's turn, before
+# moving (a docked ship stays where it is; one undocked moves normally); a ship
+# docked at the start of its turn and still docked in its end phase has
+# remained docked for one full turn.
+
+DOCK_RULE = "tdock:"          # tdock:<station id>
+DOCK_REPAIR_DICE = 2
+
+
+def is_tormentor(ship) -> bool:
+    return "tormentor_crits" in (getattr(ship, "special_rules", None) or [])
+
+
+def docked_to(ship) -> Optional[str]:
+    for r in getattr(ship, "special_rules", None) or []:
+        if r.startswith(DOCK_RULE):
+            return r[len(DOCK_RULE):]
+    return None
+
+
+def stations_in_contact(gs, ship) -> list:
+    """Friendly Tormentors in base contact with `ship` (bases touching, the
+    contact margin allowed)."""
+    margin = getattr(gs, "contact_margin_cm", 0.5) or 0.5
+    return [t for t in gs.get_ships()
+            if is_tormentor(t) and t.player == ship.player and t.id != ship.id
+            and not t.is_destroyed and not t.is_disengaged
+            and ship.distance_to(t) <= ship.base_radius + t.base_radius + margin]
+
+
+def _mark_station_used(gs, station_id: str) -> None:
+    st = gs.get_ship_by_id(station_id)
+    if st is None:
+        return
+    tag = f"tdock_used:{gs.turn_number}"
+    if tag not in st.special_rules:
+        st.special_rules = list(st.special_rules) + [tag]
+        gs.update_ship(st)
+
+
+def dock_step(gs, dice, player: int, hook=None) -> None:
+    """The start of `player`'s turn: each docked ship may test to undock, each
+    Dark Eldar ship touching a friendly Tormentor may test to dock.
+    hook(ship, station, docking: bool) -> bool says whether to try (None: the
+    AI's choice, `ai_dock_wanted`)."""
+    from .movement import do_command_check
+    if hook is None:
+        hook = ai_dock_wanted
+    for s in gs.get_ships():
+        if s.player != player or "dark_eldar" not in (s.special_rules or []) or is_tormentor(s) \
+                or s.is_destroyed or s.is_disengaged or s.status == "reserve":
+            continue
+        sid = docked_to(s)
+        if sid is not None:
+            station = gs.get_ship_by_id(sid)
+            if station is None or station.is_destroyed:
+                _set_docked(gs, s.id, None)
+                continue
+            _mark_station_used(gs, sid)                 # docked at the start of its turn
+            if hook(gs, s, station, False):
+                if do_command_check(s, "undock", dice, False, False, gs=gs)["passed"]:
+                    _set_docked(gs, s.id, None)
+                    gs.add_log(f"[Tormentor] {s.name} undocks from {station.name}")
+                else:
+                    gs.add_log(f"[Tormentor] {s.name} fails to undock")
+            continue
+        here = stations_in_contact(gs, s)
+        if not here:
+            continue
+        station = here[0]
+        if hook(gs, s, station, True):
+            if do_command_check(s, "dock", dice, False, False, gs=gs)["passed"]:
+                _set_docked(gs, s.id, station.id)
+                _mark_station_used(gs, station.id)
+                gs.add_log(f"[Tormentor] {s.name} docks with {station.name}")
+            else:
+                gs.add_log(f"[Tormentor] {s.name} fails to dock")
+
+
+def _set_docked(gs, ship_id: str, station_id: Optional[str]) -> None:
+    s = gs.get_ship_by_id(ship_id)
+    if s is None:
+        return
+    rules = [r for r in s.special_rules if not r.startswith(DOCK_RULE)]
+    if station_id:
+        rules.append(DOCK_RULE + station_id)
+    s.special_rules = rules
+    gs.update_ship(s)
+
+
+def dock_repair_dice(gs, ship) -> int:
+    """Extra damage-control dice in the end phase: +2 for a ship docked all
+    turn; +2 for a Tormentor no ship was docked with during its turn."""
+    if docked_to(ship) is not None:
+        return DOCK_REPAIR_DICE
+    if is_tormentor(ship) and f"tdock_used:{gs.turn_number}" not in (ship.special_rules or []):
+        return DOCK_REPAIR_DICE
+    return 0
+
+
+def dock_reloads(gs, player: int) -> None:
+    """In the end phase: each docked ship of `player` has reloaded its ordnance."""
+    from .ordnance import reload_ship_ordnance
+    for s in gs.get_ships():
+        if s.player == player and docked_to(s) is not None and not s.is_destroyed:
+            lines = reload_ship_ordnance(s)
+            gs.update_ship(s)
+            for line in lines:
+                gs.add_log(f"[Tormentor] {line}")
+
+
+def ai_dock_wanted(gs, ship, station, docking: bool) -> bool:
+    """The AI's choice (expected VP): dock (or stay docked) when the extra
+    repairs and the free reload are worth more than the ship's next turn of
+    attacks (`ai_hazards.ship_threat_vp`) it gives up. The repairs: the
+    exact gain of two more damage-control dice on its repairable crits, each
+    by `repair_value`; the reload: the ordnance it has spent, by
+    `AIPlayer._reload_value`. Returns True to dock (docking) or to undock."""
+    from .ai_hazards import ship_threat_vp
+    gain = dock_gain(gs, ship)
+    cost = ship_threat_vp(ship, gs)
+    stay = gain > cost
+    return stay if docking else not stay
+
+
+def dock_gain(gs, ship) -> float:
+    from .ai_hazards import repair_value, binomial_pmf
+    crits = sorted((repair_value(ship, c, gs) for c in ship.critical_damage
+                    if c.get("repairable", False)), reverse=True)
+    need = 4 if ("mad_meks" in ship.special_rules or "necron" in ship.special_rules) else 6
+    p = (7 - need) / 6.0
+    base = max(0, ship.hits_remaining)
+
+    def ev(n):
+        return sum(q * sum(crits[:k]) for k, q in enumerate(binomial_pmf(n, p)))
+    gain = ev(base + DOCK_REPAIR_DICE) - ev(base) if crits else 0.0
+    if not ship.ordnance_loaded_torps or not ship.ordnance_loaded_craft:
+        try:
+            from .ai_player import AIPlayer
+            gain += AIPlayer(ship.player, None, gs, None, "normal")._reload_value(ship)
+        except Exception:                 # noqa: BLE001 (a value never stops play)
+            pass
+    return gain

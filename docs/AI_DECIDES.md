@@ -107,6 +107,10 @@ Movement:
 - Set-up choices: the Mimic Engine's free 15cm move (`mimic_free_move_pick`): the option with
   the best move score, a hidden ship kept more than 30cm from every enemy (judgement); torpedo
   launches whose path reaches a hidden ship are skipped (`dark_eldar.mimic_launch_blocked`).
+  Tormentor docking (`dark_eldar.ai_dock_wanted`): dock or stay docked when the two extra
+  repair dice (exact, by `repair_value`) and the free reload (`_reload_value`) are worth more
+  than the ship's next turn of attacks (`ship_threat_vp`); the move score's `_dock_term`
+  steers towards the station by that net value.
   Planetary defences bought with rolled points (`defence_purchase.auto_pick`, owner: a
   strategic choice, not expected VP): random among the defences that keep the most points
   spendable.

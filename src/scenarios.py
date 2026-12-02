@@ -263,7 +263,11 @@ def _place_planet(gs, kind: str, r: float, x: float, y: float) -> None:
 def on_standby(gs, ship) -> bool:
     """Surprise Attack: a defending ship still on standby can't move, shoot,
     launch ordnance, board or teleport (it may brace, repair and use its
-    turrets against ordnance)."""
+    turrets against ordnance). A ship docked with a Tormentor is held the
+    same way (Xenos p.12: it can't attack or launch ordnance; it stays docked)."""
+    from .dark_eldar import docked_to
+    if docked_to(ship) is not None:
+        return True
     if getattr(gs, "scenario_mode", "") == "craftworld_assault":
         from .craftworld import held_back
         return held_back(gs, ship)     # docked at the forges / just through the Gates

@@ -325,8 +325,11 @@ class TurnController:
                            getattr(self.gs, "synapse_hook", None))
             # Dark Eldar Impalers left on the table at the start of the owner's
             # turn are removed (lack of fuel, Xenos p.5)
-            from .dark_eldar import remove_spent_impalers
+            from .dark_eldar import remove_spent_impalers, dock_step
             remove_spent_impalers(self.gs, self.gs.active_player)
+            # Tormentor docking tests (Xenos p.12), before moving
+            dock_step(self.gs, self.dice, self.gs.active_player,
+                      getattr(self.gs, "dock_hook", None))
             # Booklet scenarios' start-of-turn effects (The Raiders' alert)
             from .scenarios import turn_start as _scenario_turn_start
             _scenario_turn_start(self.gs, self.dice)

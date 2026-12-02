@@ -31,6 +31,16 @@ def resolve_fire_damage(ship: Ship, dice: DiceRoller, gs: GameState) -> List[str
     return logs
 
 
+def _dock_bonus(ship: Ship, gs: GameState) -> int:
+    """Tormentor docking (Xenos p.12): +2D6 to repairs in the owner's end
+    phase for a ship docked all turn, or for the station itself when no ship
+    was docked with it that turn (dark_eldar.dock_repair_dice)."""
+    if getattr(gs, "turn_system", "igougo") != "aa" and ship.player != gs.active_player:
+        return 0
+    from .dark_eldar import dock_repair_dice
+    return dock_repair_dice(gs, ship)
+
+
 def _forge(ship: Ship, gs: GameState) -> bool:
     """Craftworld Assault: a ship docked at the forges (+4D6, blast markers
     ignored, hits back on 6s when nothing is repairable)."""
@@ -80,7 +90,7 @@ def resolve_damage_control(ship: Ship, dice: DiceRoller, gs: GameState,
     if not repairable_crits:
         return forge_hit_recovery(ship, dice, gs) if forge else logs
 
-    num_dice = ship.hits_remaining + (4 if forge else 0)
+    num_dice = ship.hits_remaining + (4 if forge else 0) + _dock_bonus(ship, gs)
 
     # Check if ship is touching blast markers (halves dice; not at the forges)
     touching_blast = 0 if forge else count_blast_markers_touching(ship, gs.get_blast_markers())
@@ -173,7 +183,7 @@ def get_repair_info(ship: Ship, dice: DiceRoller, gs: GameState) -> Dict:
                 gs.add_log(line)
         return {"sixes": 0, "repairable": [], "num_dice": 0}
 
-    num_dice = ship.hits_remaining + (4 if forge else 0)
+    num_dice = ship.hits_remaining + (4 if forge else 0) + _dock_bonus(ship, gs)
     touching_blast = 0 if forge else count_blast_markers_touching(ship, gs.get_blast_markers())
     if touching_blast > 0:
         num_dice = (num_dice + 1) // 2
@@ -329,6 +339,11 @@ def resolve_end_phase(gs: GameState, dice: DiceRoller,
             continue  # hulks don't repair
         dc_logs = resolve_damage_control(ship, dice, gs)
         all_logs.extend(dc_logs)
+
+    # 1b. Ships docked with a Tormentor all turn have reloaded (Xenos p.12)
+    from .dark_eldar import dock_reloads
+    for p in ((1, 2) if getattr(gs, "turn_system", "igougo") == "aa" else (active_player,)):
+        dock_reloads(gs, p)
 
     # 2. Fires not extinguished by damage control each deal 1 damage
     for ship in gs.get_ships():

@@ -107,6 +107,8 @@ class AATurn:
             from .tyranids import start_turn as _tyranid_start
             _tyranid_start(self.gs, self.tc, self.tc.dice, p,
                            getattr(self.gs, "synapse_hook", None))
+            from .dark_eldar import dock_step          # Tormentor docking tests
+            dock_step(self.gs, self.tc.dice, p, getattr(self.gs, "dock_hook", None))
         self.gs.active_player = keep
         self.tc.ships_moved.clear()
         self.tc.ships_fired.clear()

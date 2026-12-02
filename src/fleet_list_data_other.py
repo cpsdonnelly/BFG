@@ -458,7 +458,7 @@ DE_LISTS = [
      "unenforced": [
          "Escort squadrons of two to six vessels: not checked.",
          "The Tormentor Spire is a high orbit defence, taken by scenario (scenario units); "
-         "its docking and Webway Portal reserves aren't built yet.",
+         "its Webway Portal reserves aren't built yet.",
          "Only the Strong May Lead (optional rule) isn't built.",
          "Attack rating 4. Never gives or takes reserves."]},
 ]

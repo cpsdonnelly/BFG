@@ -47,6 +47,7 @@ class GameFlow(AAPanelMixin):
         tc.gs.slave_hook = self._slave_hook
         tc.gs.impaler_hook = self._impaler_hook
         tc.gs.synapse_hook = self._synapse_hook
+        tc.gs.dock_hook = self._dock_hook
         tc.gs.ld_reroll_hook = self._ld_reroll_hook
         tc.gs.undivided_hook = self._undivided_hook
         tc.gs.crit_reroll_hook = self._crit_reroll_hook
@@ -266,6 +267,26 @@ class GameFlow(AAPanelMixin):
             f"A failed command check ends its synaptic control this turn; uncontrolled units "
             f"act on Instinctive Behaviour.", opts, best.id if best else None)
         return next((c for c in candidates if c.id == pick), None)
+
+    def _dock_hook(self, gs, ship, station, docking: bool) -> bool:
+        """GameState.dock_hook (Tormentor docking, Xenos p.12): whether `ship`
+        tests to dock with `station` (or, docked, to undock). A human player is
+        asked through the recorded prompt, "Auto" the AI's choice; the AI
+        decides by dark_eldar.ai_dock_wanted."""
+        import threading
+        from .dark_eldar import ai_dock_wanted
+        best = ai_dock_wanted(gs, ship, station, docking)
+        if (threading.current_thread() is not threading.main_thread()
+                or self.ctx.is_ai_controlled(ship.player, ship)):
+            return best
+        if docking:
+            text = (f"{ship.name} touches {station.name}: test Leadership to dock? Docked, it "
+                    f"can't attack or launch ordnance; docked all turn it gets +2D6 to "
+                    f"repairs and reloads its ordnance in the end phase.")
+        else:
+            text = (f"{ship.name} is docked with {station.name}: test Leadership to undock "
+                    f"(and move this turn)?")
+        return self.ctx.prompt.yes_no("Tormentor docking", text, best)
 
     def _is_ai_turn(self) -> bool:
         gs = self.ctx.gs
@@ -630,6 +651,14 @@ class GameFlow(AAPanelMixin):
                     self.ctx.log(f"  {ship.name}: no repairs applied")
             elif info["num_dice"] > 0:
                 self.ctx.log(f"{ship.name}: {info['num_dice']} dice, no 6s rolled")
+
+        # 1b. Ships docked with a Tormentor all turn have reloaded (Xenos p.12)
+        from .dark_eldar import dock_reloads
+        n_log = len(gs.log)
+        for p in ((1, 2) if getattr(gs, "turn_system", "igougo") == "aa" else (active,)):
+            dock_reloads(gs, p)
+        for line in gs.log[n_log:]:
+            self.ctx.log(line)
 
         # 2. Fires not extinguished by damage control each deal 1 damage
         self._resolve_unextinguished_fires()

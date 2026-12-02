@@ -1126,7 +1126,38 @@ class AIPlayer:
         score += self._coherency_term(ship, fx, fy, enemy)
         score += self._massed_turret_term(ship, fx, fy, enemy)
         score += self._buff_term(ship, fx, fy, enemy)
+        score += self._dock_term(ship, fx, fy, enemy)
         return score
+
+    def _dock_term(self, ship: Ship, x: float, y: float, target: Ship) -> float:
+        """Tormentor docking (Xenos p.12): ending in base contact with a
+        friendly Tormentor lets the ship dock at its next turn's start; worth
+        the docking value net of the turn of attacks it gives up
+        (dark_eldar.dock_gain - ship_threat_vp, as ai_dock_wanted decides),
+        in the planner's firepower units (as `_explosion_term`)."""
+        if "dark_eldar" not in ship.special_rules or self.difficulty == "very_easy":
+            return 0.0
+        from .dark_eldar import is_tormentor, docked_to
+        if is_tormentor(ship) or docked_to(ship) is not None:
+            return 0.0
+        margin = getattr(self.gs, "contact_margin_cm", 0.5) or 0.5
+        near = [t for t in self.gs.get_ships()
+                if is_tormentor(t) and t.player == ship.player and not t.is_destroyed
+                and math.hypot(t.x - x, t.y - y) <= ship.base_radius + t.base_radius + margin]
+        if not near:
+            return 0.0
+        memo = self.__dict__.setdefault("_dock_net", {})
+        from .ai_hazards import _state_stamp
+        key = (_state_stamp(self.gs), ship.id)
+        if key not in memo:
+            from .dark_eldar import dock_gain
+            from .ai_hazards import ship_threat_vp
+            memo[key] = dock_gain(self.gs, ship) - ship_threat_vp(ship, self.gs)
+        net = memo[key]
+        if net <= 0:
+            return 0.0
+        from .ai_hazards import value_per_hit
+        return net / (FP_HITS * max(1.0, value_per_hit(target, self.gs)))
 
     def _buff_term(self, ship: Ship, x: float, y: float, enemy: Ship) -> float:
         """Owner: ships that help friends in range (Tyranid synapse, Tau
