@@ -1,5 +1,17 @@
 # Session status and history
 
+
+## 2026-12-02: a replay risk found and fixed (AI search time guard)
+
+A Gothic v Dark Eldar check game (seed 1, normal) replayed differently (roll 78). Cause: each
+AI search decision also had a time guard (`lookahead_ai.TIME_BUDGET_FOR`, 2s at normal)
+besides its deterministic node budget; on a slow machine decisions took 2.0-2.2s
+(`BFG_SEARCH_STATS=1`), so where the guard cut depended on timing and the replay chose
+differently. Fix: the guard is now only a last resort (30s normal / hard, 60s expert, 150s
+master), so the node budget always decides. Re-check: the same game (same final state),
+replay identical. Built the same day: Living Barrier, spore clouds as blast markers, phage
+mines (engine and AI), the Tyranid Catastrophic Damage table, Massive Haemorrhage, the
+Mimic Engine's protection (To do 19, see docs/TODO.md).
 Moved out of CLAUDE.md (owner: keep CLAUDE.md small, it is read every session). The latest session first; CLAUDE.md keeps a short summary.
 
 ### Session status (details in docs/HANDOFF.md)
