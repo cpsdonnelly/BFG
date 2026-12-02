@@ -142,15 +142,22 @@ def _place_positions(gs, state: DeploymentState, player: int, group: List[Ship],
             spacing = rng.choice(["contact", "loose"])
             log(f"[AI] deploys {group[0].name}'s squadron of {len(group)} in a {shape}"
                 f"{', in base contact' if spacing == 'contact' else ', loose'}")
+    mines = _enemy_mines(gs, player)
     best, best_key = None, None
+    safe_best, safe_risk = None, None
     for ax, ay in _anchors(zone, toward):
         heading = placement_heading(gs, state, player, ax, ay)
         offs = _formation(group, shape, spacing, heading) if shape else [(0.0, 0.0)]
         pos = [(ax + ox, ay + oy) for ox, oy in offs]
         if not _clear(pos, zone, state.placed_ships):
             continue
+        risk = _mine_risk(gs, group, pos, mines) if mines else 0.0
         if not reach:
-            return pos                         # nearest the zone's centre
+            if risk <= 0.0:
+                return pos                     # nearest the zone's centre, out of mines' reach
+            if safe_risk is None or risk < safe_risk:
+                safe_best, safe_risk = pos, risk
+            continue
         # the help it gives friends not yet covered by another helper
         # (buffs.buff_value), then the friends in reach as a tie-break
         val = 0.0
@@ -158,13 +165,42 @@ def _place_positions(gs, state: DeploymentState, player: int, group: List[Ship],
             val += buff_value(s, x, y, friends)
         covered = sum(1 for f in friends
                       if min(math.hypot(f.x - x, f.y - y) for x, y in pos) <= reach)
-        key = (-val, -covered)
+        key = (round(risk, 6), -val, -covered)
         if best_key is None or key < best_key:
             best, best_key = pos, key
     if best is not None and reach:
-        log(f"[AI] places {group[0].name} last, with {-best_key[1]} friend(s) in its "
+        log(f"[AI] places {group[0].name} last, with {-best_key[2]} friend(s) in its "
             f"{reach:.0f}cm reach")
-    return best or grid_positions(group, zone, state.placed_ships)
+    return best or safe_best or grid_positions(group, zone, state.placed_ships)
+
+
+def _enemy_mines(gs, player: int) -> list:
+    """The enemy's mine markers already on the table at deployment (orbital
+    mines, Orbital Defence Spores, Deathseed Mines; src/minefields.py)."""
+    return [o for o in gs.ordnance if o.get("owner_player") != player
+            and o.get("ordnance_type") == "mine_field"]
+
+
+def _mine_risk(gs, group, pos, mines) -> float:
+    """Expected VP the enemy's mines take off the group deployed at `pos`:
+    each ship within a mine's first 10cm move (it goes straight for the
+    nearest enemy, s.17) takes its attack, `ai_hazards.mine_attack_dice` dice
+    against its Armour facing the mine, each hull hit by `hull_hits_vp`
+    (phage: a Fire each, `fire_value`). Later moves aren't counted."""
+    from .ai_hazards import mine_attack_dice, p_hit, hull_hits_vp, fire_value
+    from .models import ship_copy
+    risk = 0.0
+    for s, (x, y) in zip(group, pos):
+        probe = ship_copy(s, x=x, y=y)
+        for m in mines:
+            if math.hypot(m["x"] - x, m["y"] - y) - s.base_radius > 10.0:
+                continue
+            hits = mine_attack_dice(probe) * p_hit(probe.armor_vs(m["x"], m["y"]))
+            if "phage" in (m.get("special_rules") or []):
+                risk += hits * fire_value(probe, gs, 1)
+            else:
+                risk += hull_hits_vp(probe, gs, 0.0, hits)
+    return risk
 
 
 def ai_deploy(gs, state: DeploymentState, player: int,

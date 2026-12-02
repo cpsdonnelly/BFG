@@ -191,3 +191,22 @@ def test_orbital_defence_spores_as_antibodies():
     assert len(kinds) == 2
     gs.ordnance = [mine]                                   # the antibodies are gone
     assert mf.orbital_mine_vp(gs, 1) == 10
+
+
+def test_ai_deploys_out_of_reach_of_enemy_mines():
+    from src.deployment import deployment_state
+    from src.ai_deployment import ai_deploy_all
+    from src.models import OrdnanceMarker
+    me = make_ship(id="m", player=1, x=0.0, y=0.0, hits_max=8, hits_remaining=8,
+                   points_value=180)
+    foe = make_ship(id="f", player=2, x=0.0, y=0.0, hits_max=8, hits_remaining=8,
+                    points_value=180)
+    gs = make_gs([me, foe])
+    # an enemy orbital mine right where player 1 would otherwise deploy (its
+    # zone's centre, the bottom 30cm)
+    gs.add_ordnance(OrdnanceMarker(id="om", ordnance_type="mine_field", owner_player=2,
+                                   launched_by="", x=gs.table_width / 2.0, y=15.0, strength=1,
+                                   speed=10, special_rules=["orbital_mine_vp"]))
+    assert ai_deploy_all(gs, deployment_state(gs)) == []
+    m = gs.get_ship_by_id("m")
+    assert ((m.x - gs.table_width / 2.0) ** 2 + (m.y - 15.0) ** 2) ** 0.5 - m.base_radius > 10.0
