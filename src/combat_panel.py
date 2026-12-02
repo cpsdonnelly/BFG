@@ -344,7 +344,7 @@ class CombatPanel(CombatDialogMixin):
                 if avail <= 0:
                     continue
                 if not any(check_weapon_in_arc(member, w, t.x, t.y)
-                           and check_weapon_in_range(member, w, t.x, t.y) for t in t_group):
+                           and check_weapon_in_range(member, w, t.x, t.y, t) for t in t_group):
                     continue
                 eff_fp = effective_battery_firepower(member,
                                                      dict(w, strength=avail))

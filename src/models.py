@@ -91,6 +91,16 @@ COMMAND_CRITS = ("bridge_smashed", "commanders_slain", "infinity_circuit_smashed
                  "monument", "synapse_severed")
 
 
+def armament_halved(ship) -> bool:
+    """All weapons (batteries, lances, ordnance) at half strength: Navigate
+    the Storm's failed recovery test ("half_armament") or the Tormentor
+    Spire's Solar Collector Scarred crit (Xenos p.12: "All weapons systems are
+    reduced to 50% effectiveness until the damage has been repaired")."""
+    return ("half_armament" in (getattr(ship, "special_rules", None) or [])
+            or any(c.get("crit_type") == "solar_collector"
+                   for c in (getattr(ship, "critical_damage", None) or [])))
+
+
 def commander_dead(ship) -> bool:
     """The commander aboard has been killed by a critical hit (kept after a
     repair: the Necron and Tyranid results can be repaired, the loss can't)."""

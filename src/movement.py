@@ -680,8 +680,9 @@ def _blast_marker_damage(ship: Ship, gs: GameState, dice: DiceRoller) -> bool:
     per move). Returns True if the ship was destroyed."""
     if ship.effective_shields > 0 or "necron" in ship.special_rules:
         return False             # Necrons: immune to blast marker damage (Xenos p.40)
-    if "dark_eldar" in ship.special_rules:
-        return False             # Dark Eldar Spectral Plating (Xenos p.5)
+    from .dark_eldar import spectral_or_polarized
+    if spectral_or_polarized(ship):
+        return False             # Spectral Plating (Xenos p.5) / a Polarization Field
     from .craftworld import forge_fields
     if forge_fields(ship):
         return False             # docked at a forge: polarisation field

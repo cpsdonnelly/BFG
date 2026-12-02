@@ -162,7 +162,8 @@ class _FireDialog:
 
             target_options = []
             for e in self.enemies:
-                dist = attacker.distance_to(e)
+                from .combat import shooting_distance
+                dist = shooting_distance(attacker, e)   # Night Shields +10cm
                 arc = attacker.get_target_arc(e.x, e.y)
                 in_arc = arc.value in weapon.get("arcs", []) or not weapon.get("arcs")
                 eff_range = min(weapon_range(attacker, weapon) or 999,

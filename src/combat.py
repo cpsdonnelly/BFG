@@ -3,7 +3,7 @@ import math
 import random  # noqa: F401 (tests patch it)
 import re
 from typing import List, Dict, Tuple, Optional
-from .models import Ship, BlastMarker, Arc, SpecialOrder
+from .models import Ship, BlastMarker, Arc, SpecialOrder, armament_halved
 from .game_state import GameState
 from .tables import (lookup_gunnery_dice, get_gunnery_column, CRITICAL_HITS,  # noqa: F401 (re-exported)
                      lookup_catastrophic)
@@ -45,10 +45,34 @@ def check_weapon_in_arc(ship: Ship, weapon: Dict, target_x: float, target_y: flo
     return target_arc.value in weapon_arcs
 
 
+NIGHT_SHIELD_CM = 10.0
+
+
+def night_shield_extra(attacker, target) -> float:
+    """Dark Eldar Tormentor Night Shields (Xenos p.11): "Any enemy ship
+    targeting a Tormentor counts as being 10cm further away than it actually is
+    for the purposes of determining range and effects of all shooting and
+    teleport attacks"."""
+    if target is None or attacker is None:
+        return 0.0
+    if "night_shields" in (getattr(target, "special_rules", None) or []) \
+            and getattr(attacker, "player", None) != getattr(target, "player", None):
+        return NIGHT_SHIELD_CM
+    return 0.0
+
+
+def shooting_distance(attacker, target) -> float:
+    """The range from `attacker` to `target` for shooting and teleports
+    (Night Shields add 10cm)."""
+    return attacker.distance_to(target) + night_shield_extra(attacker, target)
+
+
 def check_weapon_in_range(ship: Ship, weapon: Dict,
-                          target_x: float, target_y: float) -> bool:
-    """Check if target is within weapon range."""
-    dist = math.sqrt((ship.x - target_x)**2 + (ship.y - target_y)**2)
+                          target_x: float, target_y: float, target=None) -> bool:
+    """Check if target is within weapon range (`target`, the ship, adds its
+    Night Shields)."""
+    dist = math.sqrt((ship.x - target_x)**2 + (ship.y - target_y)**2) \
+        + night_shield_extra(ship, target)
     from .chapter_tactics import weapon_range
     w_range = weapon_range(ship, weapon)     # Dark Age Plasma Batteries: 45cm
     if w_range == 0:
@@ -63,7 +87,7 @@ def get_column_shifts(ship: Ship, target_ship: Ship,
                       weapon: Optional[Dict] = None) -> int:
     """Calculate gunnery column shifts for weapons batteries."""
     from .chapter_tactics import dark_age_batteries, siege_alone_shift
-    dist = ship.distance_to(target_ship)
+    dist = shooting_distance(ship, target_ship)
     shifts = 0
 
     # Range modifiers (Dark Age Plasma Batteries: no shift beyond 30cm).
@@ -369,7 +393,7 @@ def battery_base_firepower(attacker: Ship, weapon: Dict,
     first at 15cm or more, the second (in brackets, "strength_close") within
     15cm (Ork faction rules). Range is measured as for the gunnery range shift."""
     close = weapon.get("strength_close")
-    if close is not None and target is not None and attacker.distance_to(target) < 15:
+    if close is not None and target is not None and shooting_distance(attacker, target) < 15:
         return close
     return weapon["strength"]
 
@@ -395,7 +419,7 @@ def effective_battery_firepower(attacker: Ship, weapon: Dict,
             fp = reduce_for_movement_order(attacker, fp, gunnery=True)
     if attacker.special_order == SpecialOrder.BRACE_FOR_IMPACT.value:
         fp = (fp + 1) // 2
-    if "half_armament" in attacker.special_rules:
+    if armament_halved(attacker):
         fp = (fp + 1) // 2         # Navigate the Storm: recovering from the warp
     if target is not None and _in_field_together(attacker, target):
         fp = (fp + 1) // 2         # s.39: firing inside an asteroid field, half firepower
@@ -691,7 +715,7 @@ def resolve_lances(attacker: Ship, target: Ship, weapon: Dict,
     # Lances hit on 4+ regardless of armor (Ork Zzapp Gunz on 5+); Tyranid
     # bio-plasma hits targets more than 15cm away only on a 6 (Xenos p.106)
     need = weapon.get("hits_on", 4)
-    if weapon.get("bio_plasma") and attacker.distance_to(target) > 15:
+    if weapon.get("bio_plasma") and shooting_distance(attacker, target) > 15:
         need = 6
     result.dice_rolled = dice.roll_d6(
         strength, f"{attacker.name} lances vs {target.name} (need {need}+)")
@@ -765,7 +789,7 @@ def lance_strength(attacker: Ship, target: Ship, weapon: Dict, strength: int,
     a shot next turn (the AI's threat estimates), crippling only (this
     turn's orders will have ended)."""
     if weapon.get("cutting_beam"):
-        strength = cutting_beam_firepower(attacker, attacker.distance_to(target))
+        strength = cutting_beam_firepower(attacker, shooting_distance(attacker, target))
     if attacker.is_crippled:
         strength = attacker.crippled_value(strength)
     if not now:
@@ -778,7 +802,7 @@ def lance_strength(attacker: Ship, target: Ship, weapon: Dict, strength: int,
         strength = (strength + 1) // 2
     if attacker.special_order == SpecialOrder.BRACE_FOR_IMPACT.value:
         strength = (strength + 1) // 2
-    if "half_armament" in attacker.special_rules:
+    if armament_halved(attacker):
         strength = (strength + 1) // 2     # Navigate the Storm: recovering from the warp
     if _in_field_together(attacker, target):
         strength = (strength + 1) // 2     # s.39: firing inside an asteroid field
@@ -818,7 +842,7 @@ def lance_expected(attacker: Ship, weapon: Dict, target: Ship,
     text = weapon.get("strength_dice")
     outcomes = (dice_distribution(text) if text and is_dice_value(text)
                 else [(weapon.get("strength", 0) or 0, 1.0)])
-    dist = attacker.distance_to(target)
+    dist = shooting_distance(attacker, target)
     need = weapon.get("hits_on") or 4
     if weapon.get("bio_plasma") and dist > 15:
         need = 6
@@ -862,7 +886,7 @@ def _holofield(attacker: Ship, target: Ship, hits: int, dice: DiceRoller) -> int
     if hits <= 0 or "holofield" not in (target.special_rules or []):
         return 0
     from .eldar import holofield_saves
-    return holofield_saves(dice, hits, attacker.distance_to(target),
+    return holofield_saves(dice, hits, shooting_distance(attacker, target),
                            f"{target.name} holofield")
 
 

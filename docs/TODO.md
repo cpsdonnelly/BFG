@@ -315,7 +315,19 @@ Done: To do 2, 3, 6; most of 7.
    special orders; the AI by its move score, keeping a hidden ship more than 30cm from
    every enemy (judgement); a player through the recorded prompt; none against Necrons or
    Tyranids; `tests/test_mimic_engine.py`).
-   Still open in 19 (2026-12-02): the Tormentor Spire; Spore Fields and
+   Tormentor Spire, slice 1 built 2026-12-02 (playable: immobile high orbit defence,
+   Ld 8, its torpedo launcher (plasma, leech, boarding) and 2-module Impaler bay all round,
+   the Dread Archon may lead from it (reading: +2 on its 8), its own crit table
+   (`tables.TORMENTOR_CRITICAL_HITS`: Solar Collector halves every weapon,
+   `models.armament_halved`; Superstructure a D6 at the start of its turns, 1 = 1 damage;
+   Polarization Field Offline drifts it 5cm towards the nearest phenomenon each of its
+   turns, reading, `dark_eldar.tormentor_turn_start`), Night Shields (+10cm range for enemy
+   shooting and teleports, `combat.shooting_distance`), Polarization Field (no solar flare
+   effects, no blast marker / gas cloud damage; replaces Spectral Plating);
+   `tests/test_tormentor.py`). Not yet: docking, the Webway Portal reserves, the Hidden
+   Base battlezone check, the AI's use of the Night Shields in its expected hits (it sees
+   the range limit, not the extra column shift).
+   Still open in 19 (2026-12-02): the rest of the Tormentor Spire (above); Spore Fields and
    Orbital Defence Spores. Built 2026-12-02: the AI's death-blast value for Tyranid ships,
    exactly as resolved (`ai_hazards.blast_kinds`, `blast_hull_pmf`, `blast_vp`: the eruption
    a gunnery attack at the target's type, aspect and Armour past its shields, the detonation

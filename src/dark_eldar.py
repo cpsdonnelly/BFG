@@ -574,3 +574,69 @@ def run_free_moves(gs, dice, choose) -> None:
         opts = free_move_options(gs, ids)
         cmds = choose(player, ids, opts)
         do_free_move(gs, dice, ids, cmds or [])
+
+
+# ── The Tormentor Spire (Xenos pp.11-12) ──────────────────────────────────────
+
+TORMENTOR_DRIFT_CM = 5.0
+
+
+def spectral_or_polarized(ship) -> bool:
+    """Never harmed by blast markers or gas clouds touched: Dark Eldar Spectral
+    Plating (Xenos p.5), or the Tormentor's Polarization Field, which replaces
+    it (lost while its crit 8 is unrepaired)."""
+    rules = getattr(ship, "special_rules", None) or []
+    if "polarization_field" in rules:
+        return polarization_field(ship)
+    return "dark_eldar" in rules
+
+
+def polarization_field(ship) -> bool:
+    """The Tormentor's Polarization Field (Xenos p.11): no hit for touching
+    blast markers, no effect from solar flares; off while its crit 8
+    (Polarization Field Offline) is unrepaired."""
+    return ("polarization_field" in (getattr(ship, "special_rules", None) or [])
+            and not any(c.get("crit_type") == "polarization_offline"
+                        for c in (getattr(ship, "critical_damage", None) or [])))
+
+
+def tormentor_turn_start(gs, dice, player: int) -> None:
+    """At the start of each of its owner's turns, each Tormentor with
+    Superstructure Damaged rolls a D6: on a 1 it suffers 1 point of damage;
+    with Polarization Field Offline it "drifts 5cm toward the nearest
+    celestial phenomena" (reading: each of its turns, towards the nearest
+    phenomenon's centre; none on the table, no drift)."""
+    import math
+    if dice is None:
+        from .dice import DiceRoller
+        dice = DiceRoller(mode="auto")
+    for s in gs.get_ships():
+        if s.player != player or "tormentor_crits" not in (s.special_rules or []) \
+                or s.is_destroyed or s.is_disengaged:
+            continue
+        crits = {c.get("crit_type") for c in s.critical_damage}
+        if "tormentor_superstructure" in crits:
+            if dice.roll_d6(1, f"{s.name} superstructure damaged (1: 1 damage)")[0] == 1:
+                from .combat import apply_damage
+                from .actions import resolve_kill
+                gs.add_log(f"{s.name}: superstructure damaged, 1 damage")
+                apply_damage(gs.get_ship_by_id(s.id), 1, dice, gs, ignores_shields=True,
+                             rolled_to_hit=False)
+                resolve_kill(gs, dice, s.id)
+        if "polarization_offline" in crits:
+            ship = gs.get_ship_by_id(s.id)
+            if ship is None or ship.is_destroyed:
+                continue
+            ph = [p for p in gs.get_phenomena()]
+            if not ph:
+                continue
+            near = min(ph, key=lambda p: (math.hypot(p.x - ship.x, p.y - ship.y), p.id))
+            d = math.hypot(near.x - ship.x, near.y - ship.y)
+            if d <= 1e-6:
+                continue
+            step = min(TORMENTOR_DRIFT_CM, d)
+            ship.x += step * (near.x - ship.x) / d
+            ship.y += step * (near.y - ship.y) / d
+            gs.update_ship(ship)
+            gs.add_log(f"{ship.name}: polarization field offline, drifts {step:g}cm "
+                       f"towards {near.phenomenon_type}")

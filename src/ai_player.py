@@ -58,7 +58,7 @@ def _brace_hull_hits(gs: GameState, target: Ship, incoming_hits: int,
                 continue
             if not check_weapon_in_arc(enemy, weapon, target.x, target.y):
                 continue
-            if not check_weapon_in_range(enemy, weapon, target.x, target.y):
+            if not check_weapon_in_range(enemy, weapon, target.x, target.y, target):
                 continue
             if not check_los_clear(enemy, target, phenomena, blast_markers).get("clear", True):
                 continue
@@ -240,7 +240,7 @@ def lock_on_estimate(gs: GameState, ship: Ship) -> float:
         if kind not in ("battery", "lance"):
             continue
         cands = [e for e in enemies if check_weapon_in_arc(ship, w, e.x, e.y)
-                 and check_weapon_in_range(ship, w, e.x, e.y)]
+                 and check_weapon_in_range(ship, w, e.x, e.y, e)]
         if not cands:
             continue
         e = min(cands, key=lambda t: (t.x - ship.x) ** 2 + (t.y - ship.y) ** 2)
@@ -1797,9 +1797,9 @@ class AIPlayer:
             if weapon_disabled_by_crit(ship, w):
                 continue
             if check_weapon_in_arc(at, w, target.x, target.y) and \
-                    check_weapon_in_range(at, w, target.x, target.y):
+                    check_weapon_in_range(at, w, target.x, target.y, target):
                 continue
-            if any(check_weapon_in_arc(at, w, e.x, e.y) and check_weapon_in_range(at, w, e.x, e.y)
+            if any(check_weapon_in_arc(at, w, e.x, e.y) and check_weapon_in_range(at, w, e.x, e.y, e)
                    for e in others):
                 total += w.get("strength", 0) or 0
         return total
@@ -2641,7 +2641,7 @@ class AIPlayer:
                     if weapon.get("weapon_type") not in ("battery", "lance"):
                         continue
                     if (check_weapon_in_arc(ship, weapon, enemy.x, enemy.y) and
-                            check_weapon_in_range(ship, weapon, enemy.x, enemy.y)):
+                            check_weapon_in_range(ship, weapon, enemy.x, enemy.y, enemy)):
                         return SpecialOrder.LOCK_ON.value
             if self._ordnance_spent(ship):
                 return SpecialOrder.RELOAD_ORDNANCE.value
@@ -3364,7 +3364,7 @@ class AIPlayer:
             weapons = [w for w in ship.weapons
                        if w.get("weapon_type") in ("battery", "lance")
                        and check_weapon_in_arc(ship, w, target.x, target.y)
-                       and check_weapon_in_range(ship, w, target.x, target.y)]
+                       and check_weapon_in_range(ship, w, target.x, target.y, target)]
         expected = sum(expected_hits(ship, w, target, self.gs) for w in weapons
                        if w.get("weapon_type") in ("battery", "lance"))
         fn(ship, target, expected, group)
@@ -3569,7 +3569,7 @@ class AIPlayer:
         for e in enemies:
             if not check_weapon_in_arc(ship, weapon, e.x, e.y):
                 continue
-            if not check_weapon_in_range(ship, weapon, e.x, e.y):
+            if not check_weapon_in_range(ship, weapon, e.x, e.y, e):
                 continue
             los = check_los_clear(ship, e, self.gs.get_phenomena(),
                                   self.gs.get_blast_markers(), self.gs.ships)
@@ -3588,7 +3588,7 @@ class AIPlayer:
         for e in enemies:
             if not check_weapon_in_arc(ship, weapon, e.x, e.y):
                 continue
-            if not check_weapon_in_range(ship, weapon, e.x, e.y):
+            if not check_weapon_in_range(ship, weapon, e.x, e.y, e):
                 continue
             los = check_los_clear(ship, e,
                                   self.gs.get_phenomena(),

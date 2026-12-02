@@ -1541,7 +1541,11 @@ def dark_eldar_options(row: dict) -> List[Dict]:
         opts.append(_opt(f"Kabal Variant: {vname}",
                          (f"+{cost}pts." if cost else "Free.") + " One Kabal Variant required.",
                          cost, eff, ["group:kabal_variant", "required_group:kabal_variant"]))
-    if _ship_type(row) in ("cruiser", "battleship"):
+    capital = _ship_type(row) in ("cruiser", "battleship")
+    # the Tormentor: "a fleet's commander may lead the battle aboard the
+    # Tormentor ... allowing it to use his or her leadership instead" (Xenos
+    # p.11; reading: the Archon's +2 on the station's nominal 8, max 10)
+    if capital or name == "Tormentor Class Spire":
         opts.append({"name": "Dread Archon (+2 Ld)",
                      "description": "Fleet commander, 50pts: +2 Ld (max 10); no free re-roll.",
                      "points_cost": 50,
@@ -1552,6 +1556,7 @@ def dark_eldar_options(row: dict) -> List[Dict]:
                   "description": f"{cost}pts.", "points_cost": cost, "effect": {"rerolls": k},
                   "restrictions": ["group:commander_rerolls", "requires:Dread Archon (+2 Ld)"]}
                  for k, cost in DE_ARCHON_REROLLS]
+    if capital:
         opts += [_opt(n, f"+{c}pts. {d}", c,
                       {"add_special_rules": rules,
                        **({"stat_delta": {"hits_max": 1}} if n == "Haemonculi Coven" else {})},

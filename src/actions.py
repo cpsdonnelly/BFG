@@ -22,6 +22,11 @@ from .movement import (MovementResult, MoveCommand, execute_movement,
                        record_staged_move)
 
 
+def _shoot_dist(ship, target) -> float:
+    from .combat import shooting_distance
+    return shooting_distance(ship, target)      # Night Shields +10cm
+
+
 def _result_data(result: MovementResult) -> dict:
     return {k: v for k, v in vars(result).items()}
 
@@ -367,7 +372,7 @@ def fire_weapons(gs, dice, ship_id: str, target_id: str, w_idxs, lock_on: bool,
     weapons = [ship.weapons[i] for i in w_idxs]
     shots = []
     for i, w in zip(w_idxs, weapons):
-        pool, _mode, _err = weapon_fire_pool(ship, w, i, ship.distance_to(target), dice, gs)
+        pool, _mode, _err = weapon_fire_pool(ship, w, i, _shoot_dist(ship, target), dice, gs)
         if w.get("strength_dice"):
             log(f"{tag}{ship.name} {w['name']}: rolled {w['strength_dice']} = {pool}")
         shots.append(shot_weapon(w, pool))
@@ -413,7 +418,7 @@ def fire_siege_cannons(gs, dice, ship_id: str, target_id: str, macro, bc, lock_o
     shots = {}
     for i in list(macro) + list(bc):
         w = ship.weapons[i]
-        pool, _m, _e = weapon_fire_pool(ship, w, i, ship.distance_to(target), dice)
+        pool, _m, _e = weapon_fire_pool(ship, w, i, _shoot_dist(ship, target), dice)
         shots[i] = shot_weapon(w, pool)
     m_res, b_res = resolve_siege_cannons(
         ship, target, [shots[i] for i in macro], [shots[i] for i in bc], dice,
@@ -673,7 +678,7 @@ def fire_combined(panel, primary_id: str, target_id: str, rows, aspects=(), log=
         log, group=t_group, attacker=primary)
     selected = []
     for m, w_idx, w, _avail in chosen:
-        pool, _mode, err = weapon_fire_pool(m, w, w_idx, m.distance_to(target), ctx.dice)
+        pool, _mode, err = weapon_fire_pool(m, w, w_idx, _shoot_dist(m, target), ctx.dice)
         if err:
             log(f"  {m.name}: {err}")
             continue

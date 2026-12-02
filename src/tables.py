@@ -200,6 +200,27 @@ SPACE_STATION_CRITICAL_HITS = {
 }
 
 
+# Tormentor Spire Critical Hits Table (Xenos p.12; 08_dark-eldar.md), used
+# instead of the Dark Eldar table. The station's weapon results reuse the
+# Space Station crit types (batteries, phantom lances, ordnance by weapon type);
+# Solar Collector Scarred halves every weapon (models.armament_halved);
+# Superstructure and Polarization Field Offline act at the start of its turns
+# (dark_eldar.tormentor_turn_start)
+TORMENTOR_CRITICAL_HITS = {
+    2:  {"name": "Control Circuit Damaged", "extra_damage": 0, "crit_type": "control_circuit", "repairable": True},
+    3:  {"name": "Weapon Batteries Damaged", "extra_damage": 0, "crit_type": "station_batteries", "repairable": True},
+    4:  {"name": "Phantom Lances Damaged", "extra_damage": 0, "crit_type": "station_lances", "repairable": True},
+    5:  {"name": "Ordnance Bays Damaged", "extra_damage": 0, "crit_type": "station_bays", "repairable": True},
+    6:  {"name": "Solar Collector Scarred", "extra_damage": 0, "crit_type": "solar_collector", "repairable": True},
+    7:  {"name": "Superstructure Damaged", "extra_damage": 1, "crit_type": "tormentor_superstructure", "repairable": True},
+    8:  {"name": "Polarization Field Offline", "extra_damage": 0, "crit_type": "polarization_offline", "repairable": True},
+    9:  {"name": "Bridge Smashed", "extra_damage": 1, "crit_type": "bridge_smashed", "repairable": False},
+    10: {"name": "Shadowfield Generators Destroyed", "extra_damage": 0, "crit_type": "shadowfield_destroyed", "repairable": False},
+    11: {"name": "Hull Breach", "extra_damage": "D3", "crit_type": "hull_breach", "repairable": False},
+    12: {"name": "Bulkhead Collapse", "extra_damage": "D6", "crit_type": "bulkhead_collapse", "repairable": False},
+}
+
+
 # Tyranid Critical Hits Table (Appendix 3, Xenos p.107). Deep Wound "functions
 # exactly like a Fire critical hit"; Massive Haemorrhage's 2D6cm bio-plasma
 # spray isn't built yet (its D6 damage is)
@@ -220,6 +241,8 @@ TYRANID_CRITICAL_HITS = {
 
 def crit_table_for(ship) -> dict:
     """The critical hits table a ship rolls on (Appendix 3 / 5)."""
+    if "tormentor_crits" in (getattr(ship, "special_rules", None) or []):
+        return TORMENTOR_CRITICAL_HITS
     if "space_station_crits" in (getattr(ship, "special_rules", None) or []):
         return SPACE_STATION_CRITICAL_HITS
     if "eldar_mms" in (getattr(ship, "special_rules", None) or []):

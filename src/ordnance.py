@@ -2,7 +2,7 @@
 import math
 from typing import List, Dict, Optional, Tuple
 from .models import (Ship, OrdnanceMarker, BlastMarker, OrdnanceType,
-                     SpecialOrder, signed_angle_diff)
+                     SpecialOrder, signed_angle_diff, armament_halved)
 from .game_state import GameState
 from . import recorder as _rec
 from .geometry import (BASE_CONTACT_MARGIN_CM, circle_touches_torpedo,
@@ -1430,7 +1430,7 @@ def mine_launch_strength(ship: Ship, weapon: Dict) -> int:
         n = ship.crippled_value(n)
     if ship.special_order == "brace_for_impact":
         n = (n + 1) // 2
-    if "half_armament" in ship.special_rules:
+    if armament_halved(ship):
         n = (n + 1) // 2         # Navigate the Storm: armaments at half strength (answer 14)
     return n
 
@@ -1538,7 +1538,7 @@ def torpedo_launch_strength(ship: Ship, weapon: Dict,
         strength = ship.crippled_value(strength)
     if ship.special_order == SpecialOrder.BRACE_FOR_IMPACT.value:
         strength = (strength + 1) // 2
-    if "half_armament" in ship.special_rules:
+    if armament_halved(ship):
         strength = (strength + 1) // 2   # Navigate the Storm (sign-off answer 14)
     return strength, rolled
 
@@ -1950,7 +1950,7 @@ def bay_launch_capacity(ship: Ship, bay_weapons: List[Dict],
         total = ship.crippled_value(total)
     if ship.special_order == SpecialOrder.BRACE_FOR_IMPACT.value:
         total = (total + 1) // 2
-    if "half_armament" in ship.special_rules:
+    if armament_halved(ship):
         total = (total + 1) // 2         # Navigate the Storm (sign-off answer 14)
     return total, log
 

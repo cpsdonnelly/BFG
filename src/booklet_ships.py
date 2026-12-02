@@ -405,7 +405,8 @@ def convert_row(row: dict) -> dict:
     notes0 = row.get("notes") or ""
     immobile = (ship_type == "defense" and row.get("speed_raw") == "-"
                 and (notes0.startswith("Immobile")
-                     or row["name"] in ("Blackstone Fortress", "Infested Space Station")))
+                     or row["name"] in ("Blackstone Fortress", "Infested Space Station",
+                                        "Tormentor Class Spire")))
     if eldar_speeds or immobile:
         pass                          # MMS movement (src/eldar.py); immobile defences
     elif row.get("speed_cm") is None or row.get("turn_deg") is None:
@@ -469,8 +470,26 @@ def convert_row(row: dict) -> dict:
         # Tyranid weapons are built by src/tyranids.py (finish_profile): the
         # export leaves tendrils, glands and ducts as raw text
         rows_w = []
+    tormentor_extra = []
+    if row["name"] == "Tormentor Class Spire":
+        # its two weapons the export keeps as raw text (parse_report.md):
+        # "Torpedo Launcher 30cm S4 (All Round), plasma, leech and boarding
+        # torpedoes" and "Impaler Bay 2 Modules (Impalers 30cm)", built as the
+        # Dark Eldar ships' own (booklet_options), all round
+        from .booklet_options import _de_torps, _de_impaler
+        keep = []
+        for w in rows_w:
+            raw = w.get("raw", "")
+            if w.get("kind") == "unparsed" and raw.startswith("Torpedo Launcher 30cm S4"):
+                tormentor_extra.append(dict(_de_torps("", 4), name="Torpedo Launcher",
+                                            arcs=["front", "left", "right", "rear"]))
+            elif w.get("kind") == "unparsed" and raw.startswith("Impaler Bay 2 Modules"):
+                tormentor_extra.append(dict(_de_impaler(2), name="Impaler Bay", arcs=[]))
+            else:
+                keep.append(w)
+        rows_w = keep
     weapons = [d for w in rows_w for d in _convert_weapon(w, craft_map, problems)]
-    weapons += necron_extra
+    weapons += necron_extra + tormentor_extra
     if row["faction"] == "Necrons":
         for d in weapons:
             for k, flag in _NECRON_WEAPON_FLAGS.items():
@@ -540,6 +559,8 @@ def convert_row(row: dict) -> dict:
         # an orbital station (Support Assets: Ld 7, not rolled), and the
         # Tyranids' nominal Ld 7 alike (Xenos pp.104, 116)
         ld_table, fixed_ld = "", 7
+    elif row["name"] == "Tormentor Class Spire":
+        ld_table, fixed_ld = "", 8     # "a nominal leadership value of 8" (Xenos p.11)
     m = re.search(r"Automated Ld (\d+)", notes)
     if m and "demiurg" in (row.get("roster_group") or "").lower() + group_notes.lower():
         # Demiurg commerce vessels: fixed Ld, -1 per point of damage (min 5)
@@ -578,6 +599,11 @@ def convert_row(row: dict) -> dict:
         # Dark Eldar (Xenos p.4-6): shadowfields instead of shields, their own
         # weapons rules (flags below), crit table, movement, ordnance flickerfields
         special_rules += ["dark_eldar", "shadowfield"]
+        if row["name"] == "Tormentor Class Spire":
+            # Xenos pp.11-12: its own crit table, Night Shields, a Polarization
+            # Field (replacing Spectral Plating), leech torpedoes as well
+            special_rules += ["tormentor_crits", "night_shields", "polarization_field",
+                              "torpedo_type:leech"]
         for d in weapons:
             if d.get("weapon_type") == "battery":
                 d["de_battery"] = True
