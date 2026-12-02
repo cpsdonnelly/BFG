@@ -464,6 +464,31 @@ class GameFlow(AAPanelMixin):
                     self.ctx.log(f"[Sub-plot] {line}")
         self.ctx.board.redraw()
 
+    def _mimic_free_moves(self):
+        """Dark Eldar Mimic Engines (Xenos p.4): after deployment, before
+        either player's first turn, each ship (a squadron together) may make
+        one basic move up to 15cm. The AI's pick (AIPlayer.mimic_free_move_pick)
+        or the player's, from the options through the recorded prompt."""
+        from .dark_eldar import run_free_moves
+        from .ai_player import AIPlayer
+        gs, tc = self.ctx.gs, self.ctx.tc
+
+        def choose(player, ids, options):
+            ai = AIPlayer(player, tc, gs, self.ctx.dice, gs.difficulty_for(player))
+            best = ai.mimic_free_move_pick(ids, options)
+            if self.ctx.is_ai_controlled(player):
+                return best
+            names = ", ".join(gs.get_ship_by_id(i).name for i in ids)
+            return self.ctx.prompt.choose(
+                "Mimic Engine", f"Player {player}: {names} may make a free move of up to "
+                f"15cm before the first turn (no special orders).", options, best)
+        n = len(gs.log)
+        run_free_moves(gs, self.ctx.dice, choose)
+        for line in gs.log[n:]:
+            if "[Mimic Engine]" in line:
+                self.ctx.log(line)
+        self.ctx.board.redraw()
+
     def _begin_turn1(self):
         with recorder.flow():                 # the flow's own steps (recorder)
             return self._begin_turn1_steps()
@@ -481,6 +506,7 @@ class GameFlow(AAPanelMixin):
             return self.ctx.prompt.pick_ship(
                 f"Kill the Admiral: player {player}, designate your flagship", ships, best)
         designate_flagships(gs, _pick_flag)
+        self._mimic_free_moves()
         # Meteor Storm wrecks: catastrophic damage where they stand, once
         # deployment is finished (owner ruling)
         from .subplots import deployed_wrecks

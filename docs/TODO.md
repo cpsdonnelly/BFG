@@ -309,9 +309,13 @@ Done: To do 2, 3, 6; most of 7.
    checked in the launch dialog before any roll: barred when the straight path's first enemy
    contact is a hidden ship, reading; `tests/test_mimic_engine.py`). Superstructure Damaged's turn roll
    was already built (`dark_eldar.superstructure_strain`).
-   Still open in 19 (2026-12-02): the Mimic Engine's free 15cm move after deployment (a
-   pre-turn-1 step in `GameFlow._begin_turn1_steps`, the AI's move and a small Tk move
-   window); the Tormentor Spire; Spore Fields and
+   Built 2026-12-02: the Mimic Engine's free 15cm move after deployment
+   (`dark_eldar.run_free_moves`, `GameFlow._mimic_free_moves`: each ship, a squadron
+   together (reading), picks stay or a turn of 0 / 45 / 90 each way and 5 / 10 / 15cm, no
+   special orders; the AI by its move score, keeping a hidden ship more than 30cm from
+   every enemy (judgement); a player through the recorded prompt; none against Necrons or
+   Tyranids; `tests/test_mimic_engine.py`).
+   Still open in 19 (2026-12-02): the Tormentor Spire; Spore Fields and
    Orbital Defence Spores. Built 2026-12-02: the AI's death-blast value for Tyranid ships,
    exactly as resolved (`ai_hazards.blast_kinds`, `blast_hull_pmf`, `blast_vp`: the eruption
    a gunnery attack at the target's type, aspect and Armour past its shields, the detonation

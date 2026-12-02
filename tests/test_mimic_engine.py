@@ -2,7 +2,7 @@
 Dark Eldar ship more than 30cm from every enemy can't be targeted; attacking,
 turrets or launching reveal it; no effect against Necrons or Tyranids."""
 from src.dark_eldar import mimic_hidden, mimic_reveal
-from tests.conftest import make_ship, make_gs
+from tests.conftest import make_ship, make_gs, DiceStub
 
 
 def _gs(dist=40.0, enemy_rules=None):
@@ -71,3 +71,48 @@ def test_a_targetable_ship_first_on_the_path_allows_the_launch():
     gs = make_gs([lunar, far])
     gs.turn_number = 1
     assert mimic_launch_blocked(gs, gs.get_ship_by_id("f"), 0.0) == far.name
+
+
+def test_free_move_movers_options_and_move():
+    # Xenos p.4: after deployment, before the first turn, each ship with a
+    # mimic engine may make one basic move up to 15cm; none against Tyranids
+    from src.dark_eldar import (mimic_free_movers, free_move_options, do_free_move,
+                                FREE_MOVE_CM)
+    de = make_ship(id="d", player=2, x=60.0, y=60.0, heading=0.0, speed=30, turn_angle=90,
+                   special_rules=["dark_eldar"])
+    sq1 = make_ship(id="e1", player=2, x=20.0, y=20.0, ship_type="escort", speed=30,
+                    turn_angle=90, squadron_id="sq", special_rules=["dark_eldar"])
+    sq2 = make_ship(id="e2", player=2, x=24.0, y=20.0, ship_type="escort", speed=30,
+                    turn_angle=90, squadron_id="sq", special_rules=["dark_eldar"])
+    foe = make_ship(id="f", player=1, x=110.0, y=110.0)
+    gs = make_gs([de, sq1, sq2, foe])
+    assert sorted(map(sorted, mimic_free_movers(gs))) == [["d"], ["e1", "e2"]]
+    opts = free_move_options(gs, ["d"])
+    assert opts[0] == ("Stay", [])
+    assert all(sum(v for a, v in c if a == "forward") <= FREE_MOVE_CM for _l, c in opts)
+    assert len(opts) == 1 + 5 * 3
+    do_free_move(gs, DiceStub([]), ["d"], [["forward", 15.0]])
+    moved = gs.get_ship_by_id("d")
+    assert abs(moved.x - 75.0) < 1e-6 and moved.distance_moved_this_turn == 0.0
+    tyr = make_ship(id="t", player=1, x=110.0, y=10.0, special_rules=["tyranid"])
+    assert mimic_free_movers(make_gs([de, tyr])) == []
+
+
+def test_ai_free_move_keeps_a_hidden_ship_hidden():
+    from src.dark_eldar import free_move_options, mimic_hidden
+    from src.ai_player import AIPlayer
+    de = make_ship(id="d", player=2, x=60.0, y=60.0, heading=0.0, speed=30, turn_angle=90,
+                   special_rules=["dark_eldar"])
+    foe = make_ship(id="f", player=1, x=100.0, y=60.0, heading=180.0)   # 40cm ahead
+    gs = make_gs([de, foe])
+    gs.turn_number = 1
+    ai = AIPlayer(2, None, gs, DiceStub([]), "normal")
+    cmds = ai.mimic_free_move_pick(["d"], free_move_options(gs, ["d"]))
+    fwd = sum(v for a, v in cmds if a == "forward")
+    turn = sum(v for a, v in cmds if a == "turn_left") - sum(
+        v for a, v in cmds if a == "turn_right")
+    import math
+    fx = 60.0 + fwd * math.cos(math.radians(turn))
+    fy = 60.0 + fwd * math.sin(math.radians(turn))
+    assert math.hypot(fx - 100.0, fy - 60.0) > 30.0
+    assert mimic_hidden(gs, gs.get_ship_by_id("d"), 1)

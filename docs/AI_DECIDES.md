@@ -104,6 +104,12 @@ Movement:
   both broadsides busy (8 b), kiting (8 c), teleport reach / exposure (8 j) and boarding (8 h).
 - Explosions (`explosion_position_vp`): keep out of the 3D6cm radius of ships likely to die; a
   ship of ours likely to die ends next to enemies.
+- Set-up choices: the Mimic Engine's free 15cm move (`mimic_free_move_pick`): the option with
+  the best move score, a hidden ship kept more than 30cm from every enemy (judgement); torpedo
+  launches whose path reaches a hidden ship are skipped (`dark_eldar.mimic_launch_blocked`).
+  Planetary defences bought with rolled points (`defence_purchase.auto_pick`, owner: a
+  strategic choice, not expected VP): random among the defences that keep the most points
+  spendable.
 - Special orders (To do 10, partly rebuilt): Burn Retros by expected VP
   (`_burn_retros_worth_it`); Lock On by value (`_lock_on_gain`, 10 a: the best straight move
   under Lock On with each battery / lance counted by what re-rolling its misses adds, 1 - p a

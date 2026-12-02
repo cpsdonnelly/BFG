@@ -18,6 +18,16 @@ flake8`) and Tk (`apt-get install -y python3-tk`; the GUI checks run with
 Next for this branch (docs/CLAIMS.md): finish To do 19 (its last paragraph in TODO.md),
 then 14, 33; To do 35 is unclaimed.
 
+## 2026-12-02: the Mimic Engine's free move (To do 19)
+
+After deployment, before the first turn, each Dark Eldar ship (a squadron together) may
+make a basic move up to 15cm: stay, or turn 0 / 45 / 90 either way and move 5 / 10 / 15cm.
+The AI picks by its move score and keeps a hidden ship hidden; a player picks through the
+recorded prompt. The AI's free defence purchase (owner): random valid defences spending as
+much of the rolled points as possible. Checked: Gothic v Dark Eldar (seed 1, normal, every
+advanced rule): free moves made, Gothic won 810-48 in 6 turns, replay identical. Tests:
+1961 pass.
+
 ## 2026-12-02: owner rulings C1, C3, C4, C6; Surprise Attack deployment fix
 
 - C1 Mimic Engine: a launch is allowed when the first enemy ship on the path may be

@@ -807,6 +807,44 @@ class AIPlayer:
             aaf_bonus = self._aaf_bonus(ship)
         return order, aaf_bonus
 
+    def mimic_free_move_pick(self, ship_ids, options):
+        """The Mimic Engine's free 15cm move (Xenos p.4, dark_eldar.run_free_moves):
+        the option with the best move score (`_move_score`, summed over a
+        squadron), the same score the movement phase uses. While a ship is
+        hidden, only moves that keep it more than 30cm from every enemy
+        (judgement: the move mustn't give the protection away); "Stay" is
+        scored where the ship stands. Returns the option's commands."""
+        from .dark_eldar import mimic_hidden, MIMIC_RANGE
+        gs = self.gs
+        ships = [s for s in (gs.get_ship_by_id(i) for i in ship_ids) if s is not None]
+        if not ships or self.difficulty == "very_easy":
+            return []
+        mine = [s for s in gs.get_ships() if s.player == self.player
+                and not s.is_destroyed and not s.is_disengaged]
+        self._movement_setup(mine, orders=False)
+        foes = [e for e in gs.get_ships() if e.player != self.player
+                and not e.is_destroyed and not e.is_disengaged]
+        best, best_cmds = None, []
+        for _label, cmds in options:
+            turn = sum(v for a, v in cmds if a == "turn_left") - sum(
+                v for a, v in cmds if a == "turn_right")
+            dist = sum(v for a, v in cmds if a == "forward")
+            total, ok = 0.0, True
+            for ship in ships:
+                fx, fy, _fh = self._simulate_final_pos(ship, turn, dist, 0.0)
+                if mimic_hidden(gs, ship, 3 - self.player) and any(
+                        math.hypot(fx - e.x, fy - e.y) <= MIMIC_RANGE for e in foes):
+                    ok = False
+                    break
+                enemy = self._nearest_enemy(ship)
+                if enemy is None:
+                    continue
+                self._move_nearest = enemy
+                total += self._move_score(ship, enemy, "", turn, dist, 0.0)
+            if ok and (best is None or total > best + 1e-9):
+                best, best_cmds = total, cmds
+        return best_cmds
+
     def _move_ship_planned(self, ship: Ship, order: str, aaf_bonus: int):
         gs, tc = self.gs, self.tc
         if "immobile" in ship.special_rules:

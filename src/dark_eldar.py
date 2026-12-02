@@ -482,3 +482,95 @@ def mimic_reveal(gs, ship_id: str) -> None:
     s.special_rules = list(s.special_rules) + ["mimic_revealed"]
     gs.update_ship(s)
     gs.add_log(f"{s.name}'s mimic engine is revealed")
+
+
+# ── The Mimic Engine's free move (Xenos p.4) ─────────────────────────────────
+
+FREE_MOVE_CM = 15.0
+
+
+def mimic_free_movers(gs) -> list:
+    """[[ship ids]] of the ships that may make the free move "after
+    deployment, but before either player has taken their first turn": every
+    Dark Eldar ship (all carry a mimic engine) on the table, a squadron as one
+    group (reading: it moves together, keeping its formation); none against
+    Necron or Tyranid fleets ("before deployment or otherwise")."""
+    groups, seen = [], {}
+    for s in gs.get_ships():
+        if "dark_eldar" not in (s.special_rules or []) or s.is_destroyed or s.is_disengaged \
+                or s.status == "reserve" or mimic_blind(gs, 3 - s.player):
+            continue
+        key = s.squadron_id or s.id
+        if key not in seen:
+            seen[key] = len(groups)
+            groups.append([])
+        groups[seen[key]].append(s.id)
+    return groups
+
+
+def free_move_options(gs, ship_ids) -> list:
+    """[(label, [[action, value], ...])]: stay, or turn 0 / 45 / 90 degrees
+    either way (the ship's turn angle at most) and move 5, 10 or 15cm, each
+    valid for every ship of the group (movement.validate_movement: a basic
+    move, no special orders)."""
+    from .movement import validate_movement, MoveCommand
+    ships = [gs.get_ship_by_id(i) for i in ship_ids]
+    ships = [s for s in ships if s is not None]
+    out = [("Stay", [])]
+    if not ships:
+        return out
+    ta = min(s.turn_angle or 0 for s in ships)
+    for turn in (0, 45, -45, 90, -90):
+        if abs(turn) > ta:
+            continue
+        for dist in (5.0, 10.0, 15.0):
+            cmds = ([["turn_left", float(turn)]] if turn > 0 else
+                    [["turn_right", float(-turn)]] if turn < 0 else []) + [["forward", dist]]
+            mc = [MoveCommand(a, v) for a, v in cmds]
+            if all(not validate_movement(s, mc, "none", table_width=gs.table_width,
+                                         table_height=gs.table_height).errors for s in ships):
+                side = "left" if turn > 0 else "right"
+                out.append((f"Turn {abs(turn)} {side}, {dist:g}cm" if turn
+                            else f"Straight {dist:g}cm", cmds))
+    return out
+
+
+def do_free_move(gs, dice, ship_ids, cmds) -> None:
+    """Make the free move (each ship of the group the same commands), then
+    clear the movement it counted: the first turn hasn't begun."""
+    from .movement import validate_movement, MoveCommand
+    from . import actions
+    if not cmds:
+        return
+    mc = [MoveCommand(a, v) for a, v in cmds]
+    for sid in ship_ids:
+        ship = gs.get_ship_by_id(sid)
+        if ship is None:
+            continue
+        res = validate_movement(ship, mc, "none", table_width=gs.table_width,
+                                table_height=gs.table_height)
+        if res.errors:
+            continue
+        actions.apply_move(gs, dice, ship, res, mc, False)
+        ship = gs.get_ship_by_id(sid)
+        if ship is None:
+            continue
+        ship.distance_moved_this_turn = 0.0
+        ship.turns_used_this_turn = 0
+        ship.net_rotation_this_turn = 0.0
+        ship.distance_since_last_turn = 0.0
+        ship.crossed_blast_this_turn = False
+        ship.moved_this_turn = False
+        gs.update_ship(ship)
+    gs.add_log(f"[Mimic Engine] {', '.join(gs.get_ship_by_id(i).name for i in ship_ids if gs.get_ship_by_id(i))}"
+               f": free move ({', '.join(f'{a} {v:g}' for a, v in cmds)})")
+
+
+def run_free_moves(gs, dice, choose) -> None:
+    """Every group's free move: choose(player, ship ids, options) -> the
+    commands (an option's second item)."""
+    for ids in mimic_free_movers(gs):
+        player = gs.get_ship_by_id(ids[0]).player
+        opts = free_move_options(gs, ids)
+        cmds = choose(player, ids, opts)
+        do_free_move(gs, dice, ids, cmds or [])
