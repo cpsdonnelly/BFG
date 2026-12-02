@@ -5523,10 +5523,19 @@ def synapse_control_gain(gs, unit) -> float:
     if not unit:
         return 0.0
     player = unit[0].player
-    ai = AIPlayer(player, None, gs, None, gs.difficulty_for(player))
-    mine = [s for s in gs.get_ships() if s.player == player
-            and not s.is_destroyed and not s.is_disengaged]
-    ai._movement_setup(mine, orders=False)
+    # the AI and its movement set-up (most of the cost) once per game state
+    # (keyed on the state stamp: a pure function of the state, replays exact)
+    from .ai_hazards import _state_stamp
+    memo = gs.__dict__.setdefault("_synapse_ai", {})
+    key = (_state_stamp(gs), player)
+    ai = memo.get(key)
+    if ai is None:
+        memo.clear()
+        ai = AIPlayer(player, None, gs, None, gs.difficulty_for(player))
+        mine = [s for s in gs.get_ships() if s.player == player
+                and not s.is_destroyed and not s.is_disengaged]
+        ai._movement_setup(mine, orders=False)
+        memo[key] = ai
     act = instinct(gs, unit[0])
     total = 0.0
     for ship in unit:
