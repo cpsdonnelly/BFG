@@ -150,6 +150,9 @@ class AATurn:
         if self.phase == "movement":
             from .navigate_storm import aa_movement_end
             aa_movement_end(self.gs, self.tc.dice)
+            from .dark_eldar import webway_arrivals     # Webway Portal reserves
+            for p in (1, 2):
+                webway_arrivals(self.gs, self.tc.dice, p, getattr(self.gs, "webway_hook", None))
         if self.phase_index < len(self.phases) - 1:
             self.phase_index += 1
             self._begin_phase()

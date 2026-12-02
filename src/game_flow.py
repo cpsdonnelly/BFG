@@ -48,6 +48,7 @@ class GameFlow(AAPanelMixin):
         tc.gs.impaler_hook = self._impaler_hook
         tc.gs.synapse_hook = self._synapse_hook
         tc.gs.dock_hook = self._dock_hook
+        tc.gs.webway_hook = self._webway_hook
         tc.gs.ld_reroll_hook = self._ld_reroll_hook
         tc.gs.undivided_hook = self._undivided_hook
         tc.gs.crit_reroll_hook = self._crit_reroll_hook
@@ -287,6 +288,17 @@ class GameFlow(AAPanelMixin):
             text = (f"{ship.name} is docked with {station.name}: test Leadership to undock "
                     f"(and move this turn)?")
         return self.ctx.prompt.yes_no("Tormentor docking", text, best)
+
+    def _webway_hook(self, player, options, best):
+        """GameState.webway_hook (Webway Portal, Xenos p.12): which reserve
+        unit arrives ("owner's choice"); a human through the recorded prompt,
+        "Auto" the AI's (the dearest unit)."""
+        import threading
+        if (threading.current_thread() is not threading.main_thread()
+                or self.ctx.is_ai_controlled(player)):
+            return best
+        return self.ctx.prompt.choose("Webway Portal", f"Player {player}: a reserve unit "
+                                      f"arrives through the Webway. Which one?", options, best)
 
     def _is_ai_turn(self) -> bool:
         gs = self.ctx.gs

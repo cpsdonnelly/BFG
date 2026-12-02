@@ -79,6 +79,11 @@ def fleet_to_ships(fleet_data: dict, player: int, seat: str = "",
                 d["special_rules"] = rules + [f"fleet_list:{main_list}"]
         if "phage_mines" in (d.get("special_rules") or []):
             _phage_launchers(d)
+        if (raw.get("fleet_list") or "").startswith("webway:"):
+            # a Webway Portal reserve (Xenos p.12): starts off the table and
+            # arrives through the Tormentor's portal (dark_eldar.webway_arrivals)
+            d["status"], d["is_disengaged"] = "reserve", True
+            d["special_rules"] = list(d.get("special_rules") or []) + ["webway_reserve"]
         ships.append(Ship(**d))
 
     return ships

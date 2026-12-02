@@ -380,6 +380,10 @@ class TurnController:
             # Convoy (narrative): contact markers the defender came near
             from .convoy_narrative import end_of_defender_movement as _cn_moved
             _cn_moved(self.gs, self.gs.active_player, self.dice)
+            # Dark Eldar Webway Portal reserves, after the fleet moves (Xenos p.12)
+            from .dark_eldar import webway_arrivals
+            webway_arrivals(self.gs, self.dice, self.gs.active_player,
+                            getattr(self.gs, "webway_hook", None))
         if current == "end":
             # Booklet scenarios scoring at the end of a player's turn (Domination)
             from .scenarios import score_end_of_turn

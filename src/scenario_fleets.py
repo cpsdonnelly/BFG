@@ -273,7 +273,11 @@ def _list_errors(data: dict, unit_ids) -> List[str]:
     if not rows:
         return []
     dets = data.get("detachments") or [""]
-    return [e for e in validate_fleet(rows, lk, dets[0], limit=10 ** 9)]
+    from .fleet_lists import NEED_TORMENTOR
+    tormentor = any(s.get("ship_class") == "Tormentor Class Spire"
+                    for s in data.get("ships", []))
+    return [e for e in validate_fleet(rows, lk, dets[0], limit=10 ** 9)
+            if not (tormentor and e == NEED_TORMENTOR)]   # a scenario unit, set aside
 
 
 def _force_errors(data: dict, mode: str, side: str, agreed: int) -> List[str]:

@@ -401,8 +401,8 @@ def bait_unit(gs) -> Optional[str]:
 def reserve_units(gs, player: int) -> Dict[str, list]:
     out: Dict[str, list] = {}
     for s in gs.get_ships():
-        if s.player == player and is_reserve(s):
-            out.setdefault(_group_key(s), []).append(s)
+        if s.player == player and is_reserve(s) and "webway_reserve" not in s.special_rules:
+            out.setdefault(_group_key(s), []).append(s)     # (Webway reserves: their own)
     return out
 
 

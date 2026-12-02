@@ -606,6 +606,10 @@ def option_allowed(option_name: str, list_keys: List[str]) -> bool:
                for o in LISTS[k].get("list_options", []))
 
 
+WEBWAY = "webway:"        # a row's list key: a Webway Portal reserve (Xenos p.12)
+NEED_TORMENTOR = "Webway reserves need a Tormentor Spire in the fleet."
+
+
 def _hull(entry) -> str:
     return {"battleship": "battleship", "cruiser": "cruiser", "escort": "escort"}.get(
         entry.ship_type, "other")
@@ -633,8 +637,11 @@ def fleet_list_errors(main_key: Optional[str], rows: List[Dict], fleet_points: i
     for r in rows:
         by_list.setdefault(r.get("list") or main_key, []).append(r)
 
+    webway = by_list.get(WEBWAY + main_key, [])
     for fl in [main] + dets:
         mine = by_list.get(fl["key"], [])
+        if fl is main:
+            mine = mine + webway       # reserves count towards the list's limits (s.4)
         errors += _list_errors(fl, mine, points_limit, rows)
 
     errors += commander_placement_errors(main_key, rows)          # To do 29
@@ -658,13 +665,26 @@ def fleet_list_errors(main_key: Optional[str], rows: List[Dict], fleet_points: i
     # Ships not in any of the fleet's lists
     known = {main_key} | {d["key"] for d in dets}
     for key, rs in by_list.items():
-        if key in known or key.startswith("reserve:"):
+        if key in known or key.startswith("reserve:") or (
+                key == WEBWAY + main_key and main.get("webway")):
             continue
         for r in rs:
             errors.append(f"{r['entry'].ship_class} isn't in {main['name']}.")
 
     # Reserves (s.4): one per n battleships / cruisers / escorts of the list
     own = by_list.get(main_key, [])
+    if webway:
+        # Webway Portal reserves (Xenos p.12): only with a Tormentor in the
+        # fleet; one per three of the matching type taken from the list (s.4)
+        if not any(r["entry"].ship_class == "Tormentor Class Spire" for r in rows):
+            errors.append(NEED_TORMENTOR)
+        for hull, label in (("battleship", "battleships"), ("cruiser", "cruisers"),
+                            ("escort", "escorts")):
+            n_own = sum(1 for r in own if _hull(r["entry"]) == hull)
+            n_res = sum(1 for r in webway if _hull(r["entry"]) == hull)
+            if n_res > n_own // 3:
+                errors.append(f"Webway reserves: {n_res} {label}, at most one per 3 {label} "
+                              f"from the fleet list ({n_own // 3}).")
     ratio = main.get("reserve_ratio", 3)
     for key, rs in by_list.items():
         if not key.startswith("reserve:"):

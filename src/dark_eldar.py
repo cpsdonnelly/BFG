@@ -794,3 +794,72 @@ def dock_gain(gs, ship) -> float:
         except Exception:                 # noqa: BLE001 (a value never stops play)
             pass
     return gain
+
+
+# ── The Webway Portal (Xenos p.12) ───────────────────────────────────────────
+# "Beginning on turn 2, after the Dark Eldar fleet moves, roll a D6. On a 5+,
+# one reserve capital ship or escort squadron (owner's choice) appears along
+# the table edge closest to the Tormentor Spire. These reserve ships cannot
+# move in the same turn they arrive, and do not benefit from their mimic
+# engines." Readings: game turns; the portal is the Tormentor's, so none
+# arrive while no Tormentor of the player's is on the table.
+
+WEBWAY_NEED = 5
+
+
+def webway_units(gs, player: int) -> dict:
+    """{unit key: [ships]} of `player`'s Webway reserves still waiting."""
+    out: dict = {}
+    for s in gs.get_ships():
+        if s.player == player and s.status == "reserve" and "webway_reserve" in s.special_rules:
+            out.setdefault(s.squadron_id or s.id, []).append(s)
+    return out
+
+
+def webway_arrivals(gs, dice, player: int, choose=None) -> Optional[str]:
+    """After `player`'s movement (from game turn 2): a D6, on a 5+ one unit
+    arrives at the table edge closest to a Tormentor. choose(player, options
+    [(label, key)], best key) -> key picks it (None: the AI's, the dearest
+    unit, reading). Returns the names that arrived, or None."""
+    units = webway_units(gs, player)
+    if not units:
+        return None
+    game_turn = gs.turn_number if getattr(gs, "turn_system", "igougo") == "aa" \
+        else (gs.turn_number + 1) // 2
+    if game_turn < 2:
+        return None
+    stations = [t for t in gs.get_ships() if t.player == player and is_tormentor(t)
+                and not t.is_destroyed and not t.is_disengaged]
+    if not stations:
+        return None
+    if dice is None:
+        from .dice import DiceRoller
+        dice = DiceRoller(mode="auto")
+    r = dice.roll_d6(1, f"Webway Portal ({WEBWAY_NEED}+: a reserve unit arrives)")[0]
+    if r < WEBWAY_NEED:
+        gs.add_log(f"[Webway Portal] no reserves arrive (rolled {r})")
+        return None
+    keys = sorted(units, key=lambda k: (-sum(s.points_value or 0 for s in units[k]), k))
+    best = keys[0]
+    if choose is not None:
+        opts = [(", ".join(s.name for s in units[k]) + f" ({sum(s.points_value or 0 for s in units[k])}pts)", k)
+                for k in keys]
+        pick = choose(player, opts, best)
+        if pick in units:
+            best = pick
+    ships = units[best]
+    st = stations[0]
+    w, h = gs.table_width, gs.table_height
+    edge = min((("left", st.x), ("right", w - st.x), ("bottom", st.y), ("top", h - st.y)),
+               key=lambda t: t[1])[0]
+    from .scenarios import place_arrival_at
+    place_arrival_at(gs, ships, edge)
+    for s0 in ships:
+        s = gs.get_ship_by_id(s0.id)
+        s.special_rules = [x for x in s.special_rules if x != "webway_reserve"] + [
+            "mimic_revealed", "webway_arrived"]
+        s.moved_this_turn = True
+        gs.update_ship(s)
+    names = ", ".join(s.name for s in ships)
+    gs.add_log(f"[Webway Portal] {names} arrive from the {edge} edge (rolled {r})")
+    return names

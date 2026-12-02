@@ -226,6 +226,17 @@ def list_catalog(list_key: str, detachment: str = "") -> List[tuple]:
                 out.extend(rows)
 
     add_list(main, list_key)
+    if main.get("webway"):
+        # the Tormentor's Webway Portal (Xenos p.12): "If the fleet includes a
+        # Tormentor, it may take Dark Eldar vessels as reserves at 50% of their
+        # normal cost" (the hull's cost halved, reading; options at full cost)
+        from .fleet_lists import WEBWAY
+        out.append((None, "", 0, "Webway reserves (50%, with a Tormentor)"))
+        for sec in main["sections"]:
+            for c, cost in sec["ships"].items():
+                e = find_ship_class(c)
+                if e is not None:
+                    out.append((e, WEBWAY + list_key, cost // 2, "Webway"))
     if detachment:
         det = LISTS[detachment]
         add_list(det, detachment, f"{det['name'].split(' (')[0]}: ")

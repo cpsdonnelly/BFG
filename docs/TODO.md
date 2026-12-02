@@ -331,8 +331,17 @@ Done: To do 2, 3, 6; most of 7.
    free reload in its end phase; the station +2D6 in a turn no ship was docked with it;
    the AI by expected VP, `ai_dock_wanted`: the repairs' exact gain and the reload against
    the turn of attacks given up, and a move-score term towards the station when that is
-   positive; a player through the recorded prompt, `GameFlow._dock_hook`). Not yet: the
-   Webway Portal reserves, the Hidden Base battlezone check, the AI's use of the Night Shields in its expected hits (it sees
+   positive; a player through the recorded prompt, `GameFlow._dock_hook`). Webway Portal
+   built 2026-12-02: the Raiders list's own ships as reserves at half the hull cost
+   (reading: options at full cost; `fleet_model.list_catalog`, key `webway:`), one per three
+   of the matching type taken from the list (s.4), counted against the list's limits, only
+   with a Tormentor (`fleet_lists.fleet_list_errors`); loaded off the table
+   (`webway_reserve`); from game turn 2, after the owner's movement, a D6, 5+: one unit
+   arrives at the table edge nearest a Tormentor, its mimic engine gone
+   (`dark_eldar.webway_arrivals`; the AI the dearest unit, reading; a player through the
+   recorded prompt; none without a Tormentor on the table, reading); `tests/test_webway.py`.
+   Owner question: a Webway reserve's VP is the half cost paid (as built: "points value")?
+   Not yet: the Hidden Base battlezone check, the AI's use of the Night Shields in its expected hits (it sees
    the range limit, not the extra column shift).
    Still open in 19 (2026-12-02): the rest of the Tormentor Spire (above); Spore Fields and
    Orbital Defence Spores. Built 2026-12-02: the AI's death-blast value for Tyranid ships,

@@ -110,6 +110,7 @@ class ListBuilder:
         self._allowed = lambda name: option_allowed(name, [list_key])
         self.catalog = [(e, key, cost) for e, key, cost, _sec in list_catalog(list_key)
                         if e is not None and not key.startswith("reserve:")
+                        and not key.startswith("webway:")      # needs a Tormentor
                         and e.playable and e.ship_type != "defense"
                         and "immobile" not in e.special_rules]
         self.personality = ""

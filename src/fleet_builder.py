@@ -1156,6 +1156,9 @@ class FleetBuilderWindow:
         n_units = len(self._fleet) - len(ships)
         errors = validate_fleet(ships, self._list_key or "", self._detachment_key or "",
                                 limit) if ships else ["Fleet is empty."]
+        from .fleet_lists import NEED_TORMENTOR
+        if any(r["entry"].ship_class == "Tormentor Class Spire" for r in self._fleet):
+            errors = [e for e in errors if e != NEED_TORMENTOR]
         self._unit_note = (f"{n_units} scenario unit(s) not counted: choose a scenario to "
                            f"check them." if n_units else "")
         return len(errors) == 0, errors

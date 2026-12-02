@@ -442,6 +442,9 @@ RT_LISTS = [
 DE_LISTS = [
     {"key": "dark_eldar_raiders", "faction": "dark_eldar",
      "name": "Dark Eldar Raiders (Xenos p.13)",
+     # the Tormentor's Webway Portal (Xenos p.12): its own ships as reserves at
+     # 50% of their cost (fleet_lists: WEBWAY, fleet_model.list_catalog)
+     "webway": True,
      # A Dread Archon always leads (booklet_options.dark_eldar_options)
      "commander": {"options": ["Dread Archon (+2 Ld)"], "required_at": 0},
      # "at least three escorts for every capital ship in the fleet"
@@ -457,8 +460,7 @@ DE_LISTS = [
      "reserves": [],
      "unenforced": [
          "Escort squadrons of two to six vessels: not checked.",
-         "The Tormentor Spire is a high orbit defence, taken by scenario (scenario units); "
-         "its Webway Portal reserves aren't built yet.",
+         "The Tormentor Spire is a high orbit defence, taken by scenario (scenario units).",
          "Only the Strong May Lead (optional rule) isn't built.",
          "Attack rating 4. Never gives or takes reserves."]},
 ]
