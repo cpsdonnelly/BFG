@@ -127,6 +127,10 @@ def get_column_shifts(ship: Ship, target_ship: Ship,
     # Targeting matrix upgrade (Imperial Mars)
     if "targeting_matrix" in ship.special_rules:
         shifts -= 1
+    # Tyranid Vanguard Link (Xenos p.103): pyro-acid batteries shift left near
+    # a vessel with Pheromone Sprayers
+    from .tyranids import vanguard_link_shift
+    shifts += vanguard_link_shift(ship, weapon, all_ships)
 
     # Eldar (MMS p.4): holofields force a right shift, not under 15cm; Eldar
     # weapons batteries gain a left shift
@@ -414,8 +418,10 @@ def effective_battery_firepower(attacker: Ship, weapon: Dict,
     ):
         # Lightning Thrusters: a vanguard cruiser on All Ahead Full fires its
         # macrobatteries at full effectiveness unless it turned this move
+        from .tyranids import tenacity_full      # Tyranid Tenacity: full strength
         if not (attacker.special_order == SpecialOrder.ALL_AHEAD_FULL.value
-                and lightning_vanguard(attacker) and attacker.turns_used_this_turn == 0):
+                and lightning_vanguard(attacker) and attacker.turns_used_this_turn == 0) \
+                and not tenacity_full(attacker, weapon):
             fp = reduce_for_movement_order(attacker, fp, gunnery=True)
     if attacker.special_order == SpecialOrder.BRACE_FOR_IMPACT.value:
         fp = (fp + 1) // 2
@@ -794,11 +800,12 @@ def lance_strength(attacker: Ship, target: Ship, weapon: Dict, strength: int,
         strength = attacker.crippled_value(strength)
     if not now:
         return strength
+    from .tyranids import tenacity_full
     if attacker.special_order in (
         SpecialOrder.ALL_AHEAD_FULL.value,
         SpecialOrder.BURN_RETROS.value,
         SpecialOrder.COME_TO_NEW_HEADING.value,
-    ):
+    ) and not tenacity_full(attacker, weapon):      # Tyranid Tenacity: full strength
         strength = (strength + 1) // 2
     if attacker.special_order == SpecialOrder.BRACE_FOR_IMPACT.value:
         strength = (strength + 1) // 2

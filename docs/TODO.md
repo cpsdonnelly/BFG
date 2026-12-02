@@ -280,10 +280,12 @@ Done: To do 2, 3, 6; most of 7.
 18. Code structure. nothing listed open. (Built so far: TODO_DONE.md 18.)
 
 19. Dark Eldar and Tyranids. Not yet: ordnance swarms, escort squadrons' same weapon and
-   sizes, Pheromone Rage, Spore Field and Orbital Defence Spores. Not yet: Massive Haemorrhage's 2D6cm spray, the Tyranid
-   Catastrophic Damage table, enemy ships in contact treating a spore cloud base as a blast
-   marker, Mucous Membrane / Vanguard Link / Tenacity / Psychic Scream / Accelerated Healing
-   effects, the AI's boarding value with 2D6. Not yet: the AI valuing which units to control
+   sizes, Pheromone Rage, the AI's boarding value with 2D6. (Built 2026-12-02: the
+   biomorph effects, `tyranids.psychic_scream_penalty` (in `subplots.leadership`, every
+   Ld test), `extra_repair_dice`, `vanguard_link_shift` (in `get_column_shifts`),
+   `tenacity_full` (in the order halving of batteries and lances);
+   `tests/test_tyranid_biomorphs.py`; Massive Haemorrhage, the Catastrophic table, spore
+   clouds as blast markers, Spore Fields and Orbital Defence Spores, see below.) Not yet: the AI valuing which units to control
    (dearest first) and planning with instinct in its move values, boarding declared after a
    "board" move (contact weapons, slice 3), Living Barrier, Psychic Scream. (Built so far:
    TODO_DONE.md 19.)

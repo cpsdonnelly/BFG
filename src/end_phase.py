@@ -31,6 +31,12 @@ def resolve_fire_damage(ship: Ship, dice: DiceRoller, gs: GameState) -> List[str
     return logs
 
 
+def _extra_dice(ship: Ship) -> int:
+    """Tyranid Accelerated Healing: two more damage-control dice (Xenos p.103)."""
+    from .tyranids import extra_repair_dice
+    return extra_repair_dice(ship)
+
+
 def _dock_bonus(ship: Ship, gs: GameState) -> int:
     """Tormentor docking (Xenos p.12): +2D6 to repairs in the owner's end
     phase for a ship docked all turn, or for the station itself when no ship
@@ -90,7 +96,8 @@ def resolve_damage_control(ship: Ship, dice: DiceRoller, gs: GameState,
     if not repairable_crits:
         return forge_hit_recovery(ship, dice, gs) if forge else logs
 
-    num_dice = ship.hits_remaining + (4 if forge else 0) + _dock_bonus(ship, gs)
+    num_dice = ship.hits_remaining + (4 if forge else 0) + _dock_bonus(ship, gs) \
+        + _extra_dice(ship)
 
     # Check if ship is touching blast markers (halves dice; not at the forges)
     touching_blast = 0 if forge else count_blast_markers_touching(ship, gs.get_blast_markers())
@@ -183,7 +190,8 @@ def get_repair_info(ship: Ship, dice: DiceRoller, gs: GameState) -> Dict:
                 gs.add_log(line)
         return {"sixes": 0, "repairable": [], "num_dice": 0}
 
-    num_dice = ship.hits_remaining + (4 if forge else 0) + _dock_bonus(ship, gs)
+    num_dice = ship.hits_remaining + (4 if forge else 0) + _dock_bonus(ship, gs) \
+        + _extra_dice(ship)
     touching_blast = 0 if forge else count_blast_markers_touching(ship, gs.get_blast_markers())
     if touching_blast > 0:
         num_dice = (num_dice + 1) // 2

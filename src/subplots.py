@@ -341,9 +341,15 @@ def leadership(gs, ship) -> int:
     Experience (within 30cm of the commander's ship it may use the
     commander's Ld: the better, reading) and Blood Bond (+1 for the turn after
     a capital ship of the fleet was crippled or destroyed, max 10)."""
-    ld = ship.leadership
     if gs is None:
-        return ld
+        return ship.leadership
+    # Tyranid Psychic Scream (Xenos p.103): -1 Ld within 30cm of each, at most -3
+    from .tyranids import psychic_scream_penalty
+    return max(0, _sp_leadership(gs, ship) - psychic_scream_penalty(gs, ship))
+
+
+def _sp_leadership(gs, ship) -> int:
+    ld = ship.leadership
     sp = has(gs, ship.player, "fleet_experience") or has(gs, ship.player, "blood_bond")
     if not sp:
         return ld

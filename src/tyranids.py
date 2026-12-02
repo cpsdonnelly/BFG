@@ -1232,3 +1232,50 @@ def living_barrier(gs, shooter, target) -> bool:
         if ((b.x - px) ** 2 + (b.y - py) ** 2) ** 0.5 <= b.base_radius:
             return True
     return False
+
+
+# ── Biomorph effects (Xenos p.103) ─────────────────────────────────────────────
+
+PSYCHIC_SCREAM_RANGE = 30.0
+VANGUARD_LINK_RANGE = 15.0
+
+
+def psychic_scream_penalty(gs, ship) -> int:
+    """Psychic Scream: "Every enemy vessel within 30cm suffers a -1Ld penalty.
+    A ship may be affected by up to three psychic screams at one time, for a
+    total of -3Ld." (reading: measured centre to centre, as other ranges here)."""
+    n = 0
+    for s in gs.get_ships():
+        if s.player != ship.player and "psychic_scream" in (s.special_rules or []) \
+                and not s.is_destroyed and not s.is_disengaged \
+                and s.distance_to(ship) <= PSYCHIC_SCREAM_RANGE:
+            n += 1
+    return min(3, n)
+
+
+def vanguard_link_shift(ship, weapon, all_ships) -> int:
+    """Vanguard Link: "an automatic left column-shift for its pyro-acid
+    batteries while it is within 15cm of a vessel with Pheromone Sprayers"
+    (reading: another friendly vessel). -1 (left) or 0."""
+    if not weapon or not weapon.get("pyro_acid") \
+            or "vanguard_link" not in (getattr(ship, "special_rules", None) or []):
+        return 0
+    for s in all_ships or []:
+        if s.id != ship.id and s.player == ship.player and not s.is_destroyed \
+                and "pheromone_sprayers" in (s.special_rules or []) \
+                and s.distance_to(ship) <= VANGUARD_LINK_RANGE:
+            return -1
+    return 0
+
+
+def tenacity_full(ship, weapon) -> bool:
+    """Tenacity: on All Ahead Full, Burn Retros or Come to New Heading, its
+    pyro-acid and bio-plasma weapons fire at full effectiveness, not half."""
+    return ("tenacity" in (getattr(ship, "special_rules", None) or [])
+            and bool(weapon) and bool(weapon.get("pyro_acid") or weapon.get("bio_plasma")))
+
+
+def extra_repair_dice(ship) -> int:
+    """Accelerated Healing ("repair_dice:2"): extra damage-control dice."""
+    return sum(int(r.split(":")[1]) for r in (getattr(ship, "special_rules", None) or [])
+               if r.startswith("repair_dice:"))
