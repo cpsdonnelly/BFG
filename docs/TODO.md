@@ -311,8 +311,10 @@ Done: To do 2, 3, 6; most of 7.
    Still open in 19 (2026-12-02): the Mimic Engine's free 15cm move after deployment (a
    pre-turn-1 step in `GameFlow._begin_turn1_steps`, the AI's move and a small Tk move
    window); a human's torpedo launch at a hidden ship; the Tormentor Spire; Spore Fields and
-   Orbital Defence Spores; the AI's death-explosion odds and damage for Tyranid ships
-   (`ai_hazards.explosion_odds` / `_death_explosion_vp` still use the standard table).
+   Orbital Defence Spores; the AI's death-explosion damage for Tyranid ships (its odds use
+   the Tyranid table since 2026-12-02, `ai_hazards.explosion_odds`: 5/36 eruption, 1/36
+   detonation, no ordnance swept; the damage is still the plasma / warp lance model, an
+   approximation: the eruption is a gunnery attack, the detonation ignores shields).
    Also built: the Tyranid Catastrophic Damage Table (`tables.TYRANID_CATASTROPHIC_DAMAGE`,
    `lookup_catastrophic(roll, ship)`: 2-7 drifting carcass and 8-9 death throes as drifting
    / burning hulks (they drift 4D6cm and leave blast markers as hulks do; death throes

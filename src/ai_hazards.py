@@ -825,6 +825,12 @@ def explosion_odds(ship: Ship):
     from .combat import becomes_blast_marker
     if becomes_blast_marker(ship):
         return 0.0, 0.0
+    if "tyranid" in (ship.special_rules or []):
+        # the Tyranid table (Xenos p.107): 10-11 biological eruption, 12
+        # bio-plasma detonation; valued as the two explosions below (an
+        # approximation: the eruption is a gunnery attack, the detonation
+        # ignores shields; neither removes ordnance)
+        return 5 / 36, 1 / 36
     if "catastrophic_3d6" in ship.special_rules:
         p = [0.0] * 19
         for a in range(1, 7):
@@ -862,8 +868,9 @@ def _death_explosion_vp(ship, gs, player, at, pp, pw):
     _BOOM_GUARD.on = True
     try:
         centre = at or (ship.x, ship.y)
-        return (pp * (explosion_vp(centre, ship.hits_max // 2, gs, player, ship.id)
-                      + plasma_ordnance_vp(centre, gs, player))
+        swept = 0.0 if "tyranid" in (ship.special_rules or []) \
+            else plasma_ordnance_vp(centre, gs, player)
+        return (pp * (explosion_vp(centre, ship.hits_max // 2, gs, player, ship.id) + swept)
                 + pw * explosion_vp(centre, ship.hits_max, gs, player, ship.id))
     finally:
         _BOOM_GUARD.on = False
