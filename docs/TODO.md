@@ -294,10 +294,13 @@ Done: To do 2, 3, 6; most of 7.
    Ld test), `extra_repair_dice`, `vanguard_link_shift` (in `get_column_shifts`),
    `tenacity_full` (in the order halving of batteries and lances);
    `tests/test_tyranid_biomorphs.py`; Massive Haemorrhage, the Catastrophic table, spore
-   clouds as blast markers, Spore Fields and Orbital Defence Spores, see below.) Not yet: the AI valuing which units to control
-   (dearest first) and planning with instinct in its move values, boarding declared after a
-   "board" move (contact weapons, slice 3), Living Barrier, Psychic Scream. (Built so far:
-   TODO_DONE.md 19.)
+   clouds as blast markers, Spore Fields and Orbital Defence Spores, see below.)
+   STILL OPEN in 19 (checked against the code 2026-12-02): the AI valuing which units its
+   synapse creatures control (today the dearest first) and planning with Instinctive
+   Behaviour in its move values; boarding declared after an instinctive "board" move
+   (contact weapons, slice 3); the Support Assets' unit limits (0-2 minefields...) on
+   defences bought at deployment; the AI anticipating where enemy orbital mines will be
+   laid. (Built so far: TODO_DONE.md 19.)
    Built since (2026-12-01): Living Barrier (`tyranids.living_barrier`: a Tyranid capital
    ship behind the base of a ship with the rule within 15cm, on the line of fire, reading;
    target priority at -1 Ld via `command_check_ld(ld_mod=)`, in the Fire dialog and the AI;
@@ -309,13 +312,13 @@ Done: To do 2, 3, 6; most of 7.
    Fire critical, Brace's 4+ saving a hit, reading) (`tests/test_tyranid_barrier.py`,
    `tests/test_phage_mines.py`). The AI values phage mines as fires (`ai_hazards.mine_value(phage=)`,
    the exact hit count's `fire_value`; enemy phage mines in the move hazard as
-   hit-equivalents, `marker_hits`). Not yet: Spore Fields and Orbital Defence Spores.
+   hit-equivalents, `marker_hits`). Spore Fields and Orbital Defence Spores: built (below).
    Dark Eldar: the Mimic Engine's protection built (`dark_eldar.mimic_hidden`: until the
    end of the first game turn, more than 30cm from every enemy vessel, not revealed, not
    against Necron / Tyranid fleets, so neither the Fire dialog, the AI's targets nor its
    torpedo targets pick it; revealed for good by firing (`resolve_batteries / lances`),
    turrets (`ordnance.turret_dice`) or launching (`Ship.mark_launched`);
-   `tests/test_mimic_engine.py`). Not yet: its free 15cm move after deployment, a human's
+   `tests/test_mimic_engine.py`). Its free 15cm move after deployment (built, below); a human's
    torpedo launch aimed at a hidden ship (built 2026-12-02: `dark_eldar.mimic_launch_blocked`,
    checked in the launch dialog before any roll: barred when the straight path's first enemy
    contact is a hidden ship, reading; `tests/test_mimic_engine.py`). Superstructure Damaged's turn roll
