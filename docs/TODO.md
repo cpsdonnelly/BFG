@@ -349,8 +349,9 @@ Done: To do 2, 3, 6; most of 7.
    scenario fixes; unknown for demo / blank / edited terrain). The AI's expected hits include the Night Shields
    (`get_column_shifts`, `lance_expected` and its range checks use `shooting_distance`);
    not yet the look-ahead search's sim (`lookahead_ai._expected_weapon_hits`, plain range).
-   Still open in 19 (2026-12-02): Spore Fields and Orbital Defence Spores (they need
-   minefields, To do 9 / Support Assets, which aren't playable yet). Built 2026-12-02: the AI's death-blast value for Tyranid ships,
+   Still open in 19 (2026-12-02): Spore Fields and Orbital Defence Spores. They build on
+   the Support Assets' Minefield and Orbital Mine (06_support-assets.md), which aren't
+   playable yet and have no To do item of their own. Built 2026-12-02: the AI's death-blast value for Tyranid ships,
    exactly as resolved (`ai_hazards.blast_kinds`, `blast_hull_pmf`, `blast_vp`: the eruption
    a gunnery attack at the target's type, aspect and Armour past its shields, the detonation
    4+ / a 6 beyond 15cm ignoring shields, no ordnance swept), in kill values, hulk shots
