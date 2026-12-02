@@ -476,7 +476,6 @@ _TYR_UNENFORCED = [
     "points) aren't in the fleet builder yet.",
     "Escort squadrons of 1-12 in any mix (Kraken count two, at most 4 a squadron), and every "
     "escort of a squadron armed with the same weapon: not checked.",
-    "Pheromone Rage (attack rating 3, +10pts) isn't offered; attack rating 2.",
     "Never gives or takes reserves or allies."]
 TYR_LISTS = [
     {"key": "tyranid_hive", "faction": "tyranids", "tyranid": "hive",
@@ -498,6 +497,7 @@ TYR_LISTS = [
      "unenforced": ["Escort squadrons of 6-12 (Kraken count two, at most 4 a squadron): not "
                     "checked."] + _TYR_UNENFORCED[2:]},
     {"key": "tyranid_gestating", "faction": "tyranids", "tyranid": "gestating",
+     "list_excludes": ["Pheromone Rage"],          # only the Hive and Vanguard lists
      "name": "Tyranid Gestating Fleet (Xenos p.120)",
      "sections": [
          {"name": "Primary hive ships",

@@ -12,6 +12,7 @@ import copy
 import math
 from typing import Dict, List, Optional, Tuple
 
+PHEROMONE_RAGE = "Pheromone Rage (attack rating 3)"
 ANTIBODY = "antibody"          # ordnance.CRAFT_STATS: multi-role fighter / assault boat, 15cm
 
 LR = ["left", "front", "right"]
@@ -511,6 +512,14 @@ def other_options(row: dict) -> List[Dict]:
         opts.append(_o("Alpha Synapse Node (Ld9)", "+40pts: Ld9.", 40,
                        {"add_special_rules": ["synapse:9:45"],
                         "remove_special_rules": ["synapse:8:45"], "set": {"leadership": 9}}))
+    from .booklet_ships import _ship_type
+    if _ship_type(row) in ("battleship", "cruiser", "defense"):
+        # Hive and Vanguard lists (Xenos pp.118-119): "Pheromone Rage (attack
+        # rating 3) +10 points, bought before determining attackers and
+        # defenders" (a fleet option, taken on one capital ship; not in the
+        # Gestating list, which doesn't offer it: list_excludes)
+        opts.append(_o(PHEROMONE_RAGE, "+10pts (the fleet's): attack rating 3 instead of 2.",
+                       10, {"add_special_rules": ["pheromone_rage"]}, ["fleet_unique"]))
     if row.get("gene_template") == "Scylla":
         req = [] if row.get("synapse_node") else ["requires:Minor Synapse Node (Ld7, 30cm)"]
         for k, cost in ((1, 15), (2, 30)):

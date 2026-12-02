@@ -51,3 +51,21 @@ def test_vanguard_link_and_tenacity():
     assert effective_battery_firepower(plain, w, t) == 2
     bp = bio_plasma("Dorsal", 30, 3, ["front"])
     assert lance_strength(a2, t, bp, 3) == 3 and lance_strength(plain, t, bp, 3) == 2
+
+
+def test_pheromone_rage_attack_rating_three():
+    from src.ship_catalog import get_ship_class, get_upgrades_for_ship
+    from src.scenarios import attack_rating
+    from src.fleet_lists import option_allowed
+    e = get_ship_class("tyranids", "Charybdis Class Hive Ship")
+    names = [u.name for u in get_upgrades_for_ship(e)]
+    assert "Pheromone Rage (attack rating 3)" in names
+    assert option_allowed("Pheromone Rage (attack rating 3)", ["tyranid_hive"])
+    assert not option_allowed("Pheromone Rage (attack rating 3)", ["tyranid_gestating"])
+    hive = make_ship(id="h", player=2, faction="tyranids", points_value=200,
+                     special_rules=["tyranid"])
+    gs = make_gs([hive])
+    assert attack_rating(gs, 2) == 2
+    rage = make_ship(id="h", player=2, faction="tyranids", points_value=200,
+                     special_rules=["tyranid", "pheromone_rage"])
+    assert attack_rating(make_gs([rage]), 2) == 3

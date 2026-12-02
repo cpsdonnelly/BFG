@@ -799,8 +799,7 @@ def attack_rating(gs, player: int) -> int:
     fleets: a Grey Knights banisher fleet 3, 2 when more than half its ships
     aren't Grey Knights (p.84); a Rogue Trader or Inquisition detachment
     doesn't change the fleet it joins; support assets don't count. A fleet of
-    Rogue Traders alone has 3 (both their lists). Tyranids' Pheromone Rage (3)
-    waits for the Tyranid rules."""
+    Rogue Traders alone has 3 (both their lists). Tyranids with Pheromone Rage 3."""
     ships = [s for s in gs.get_ships() if s.player == player]
     pts: Dict[str, int] = {}
     for s in ships:
@@ -809,6 +808,9 @@ def attack_rating(gs, player: int) -> int:
     main = [f for f in pts if f not in ("rogue_traders", "inquisition_grey_knights")]
     if main:
         top = max(main, key=pts.get)
+        if top == "tyranids" and any("pheromone_rage" in (s.special_rules or [])
+                                     for s in ships):
+            return 3                     # Pheromone Rage (Xenos pp.118-119)
         lists = {(getattr(s, "fleet_list", "") or "").lower() for s in ships if s.faction == top}
         for key, rating in LIST_ATTACK_RATINGS.items():
             if any(key in fl for fl in lists):
