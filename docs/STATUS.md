@@ -29,7 +29,9 @@ then 14, 33; To do 35 is unclaimed.
   side's limit is warned of at the game's start. The headless runner plays booklet scenarios
   (`--scenario`, `--points`, `--attacker`, `--fleetN random|none`).
 - Checked: Pelucidar headless (no Ork fleet; Orks arrived each turn, D6 + turn); the set-up
-  window under xvfb (Navigate the Storm shows 750 / 1000). Tests: 1944 pass.
+  window under xvfb (Navigate the Storm shows 750 / 1000); Navigate the Storm headless, a
+  random 750pt attacker v Gothic 1000 plus 10 transport capacity (seed 4, every advanced
+  rule, 6 turns): played to the end, replay identical. Tests: 1944 pass.
 - Infested Space Station playable (To do 19); checked in a Hive fleet game, replay identical.
 
 ## 2026-12-02: Tyranid death blasts in the AI; torpedoes at a hidden Mimic ship (To do 19)
