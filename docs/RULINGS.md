@@ -862,3 +862,23 @@ The Tormentor's Webway Portal reserves cost 50% including their refits and upgra
 ("refits and upgrades change the cost of the ship, so they should be discounted too";
 `fleet_model.priced`, an odd total rounding up, reading). Their VP: kept at the half cost
 paid for now, pinned as needing confirmation (CLAUDE.md open question 4, docs/TODO.md 19).
+
+### Owner rulings: minefields (2026-12-02)
+
+Minefield (06_support-assets.md, Rulebook p.67): it counts as an asteroid field; a ship
+moving through it only takes the asteroid navigation test; it releases mines only in its
+owner's ordnance phase (detection 5+ for each enemy ship within 30cm of an edge, a mine
+placed touching its edge per detected ship; an enemy ship inside hit by a mine on 5+;
++1 vs All Ahead Full, -1 vs escorts / Burn Retros, -1 while a blast marker touches it).
+Owner answers:
+1. Mines placed in an ordnance phase move in that same phase.
+2. The hit on a ship inside the field is a normal mine attack, turrets included (8D6, 4D6
+   if a turret scores 4+).
+3. A "tabletop feature" for placement is any celestial phenomenon, planets included; the
+   field stays out of gravity wells, but mines may be placed inside one.
+4. The AI places each mine at the edge point nearest the detected ship.
+5. Players place their minefields at deployment (candidate spots, minimal window). The AI
+   takes a minefield only when there is an objective, and places it between the objective
+   and the enemy's deployment zone; with no objective it takes none (they are defensive).
+6. A minefield scores no VP (it can't be destroyed).
+7. The -1 applies while any blast marker touches the field.
