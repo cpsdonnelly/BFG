@@ -511,7 +511,8 @@ Done: To do 2, 3, 6; most of 7.
    kept).  (Built so far: TODO_DONE.md 32.)
 
 33. Guessed values to compute. Not yet: the squadron brace's gain from the hits on the other
-   members. - Boarding crits on the target's own table: `hit_and_run.boarding_crit_value`
+   members; which planetary defences to buy with rolled points (`defence_purchase.auto_pick`:
+   the dearest that fits, To do 36). - Boarding crits on the target's own table: `hit_and_run.boarding_crit_value`
    (as `boarding._boarding_crit_check` rolls it: an escort 1 damage, else a D6 at least 2 on
    the raid table after the cascade; a Haemonculi ship's crit a Fire; Pain Frenzy's re-roll
    of a weaker result), used for all four crits in `ai_hazards.boarding_vp`. (Built so far:
@@ -562,13 +563,10 @@ Done: To do 2, 3, 6; most of 7.
    the check for that scenario, Save (over its own file) and Save As New; loading a fleet
    keeps its Support Assets. Set-up: "Edit..." per fleet, "Show fleets with scenario units"
    (off) and "Only fleets valid for the chosen scenario" (each player's side).
-   Booklet update 63 answers (2026-12-02, bfgxr/CHANGES.md 63): (1) the D6x10 extra defence
-   points (Surprise Attack, Planetary Assault, Exterminatus) are never assumed: they count
-   once rolled (recommended: the defender rolls before choosing fleets; the fleet builder's
-   "Rolled extra pts", saved in the fleet file as `rolled_extra_points`); owner deciding.
-   (2) "a scenario with a planet (present)": reading kept (scenarios that always place one);
-   owner call on random battlezone planets. (3) Tau: all five orbital stations barred (Space
-   Station, Orbital Dock, the three platforms; Rulebook p.75). (4) Planetary Assault counts
-   the attacker's own fleet (`planet_scenarios.force_errors`); owner deciding.
-   Not yet: rolling those extra points in the set-up; the selector's filters don't cover
-   team games.
+   Owner rulings (2026-12-02, docs/RULINGS.md): (1) the D6x10 extra defence points are
+   rolled and bought at deployment (`src/defence_purchase.py`), never in a fleet file;
+   (2) "a scenario with a planet (present)": the scenarios that always place one;
+   (3) Tau: all five orbital stations barred (Rulebook p.75); (4) Planetary Assault counts
+   the attacker's own fleet (both sides share the limit).
+   Not yet: the AI's defence pick in expected VP (today the dearest that fits, To do 33);
+   the selector's filters don't cover team games.

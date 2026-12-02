@@ -1128,6 +1128,9 @@ def fixed_placements(gs) -> Dict[str, Tuple[float, float, float]]:
     """Ships the scenario places itself (not deployed by the player): Rescue's
     flagship at the exact centre, pointing at the defender's short edge (the
     left edge, x = 0, here)."""
+    from .defence_purchase import applies as _bought, placements as _bought_at
+    if _bought(gs):
+        return _bought_at(gs)       # defences bought at deployment (C3), in the gravity well
     if getattr(gs, "scenario_mode", "") == "rescue":
         flag = rescue_flagship(gs)
         if flag is not None:

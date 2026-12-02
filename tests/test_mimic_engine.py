@@ -55,17 +55,19 @@ def test_a_human_launch_at_a_hidden_ship_is_barred_unless_another_enemy_is_first
     assert mimic_launch_blocked(gs, foe, at) is None             # after game turn 1
 
 
-def test_another_enemy_first_within_30cm_allows_the_launch():
-    # booklet update 63 (C1): "a different enemy target within 30cm" of the
-    # launching ship, met first on the path
+def test_a_targetable_ship_first_on_the_path_allows_the_launch():
+    # owner ruling (C1): a Dark Eldar ship 5cm from a Lunar is a target (it is
+    # within 30cm of an enemy); torpedoes at it may go on to a hidden Dark
+    # Eldar ship 50cm away on the same line. Alone, the far one can't be.
     from src.dark_eldar import mimic_launch_blocked
-    de = make_ship(id="d", player=2, x=0.0, y=0.0, special_rules=["dark_eldar"])
-    near = make_ship(id="s", player=2, x=75.0, y=0.0)            # no mimic engine
-    foe = make_ship(id="f", player=1, x=100.0, y=0.0, heading=180.0)
-    gs = make_gs([de, near, foe])
+    lunar = make_ship(id="f", player=1, x=0.0, y=0.0, heading=0.0)
+    near = make_ship(id="n", player=2, x=5.0, y=0.0, special_rules=["dark_eldar"])
+    far = make_ship(id="d", player=2, x=50.0, y=0.0, special_rules=["dark_eldar"])
+    gs = make_gs([lunar, near, far])
     gs.turn_number = 1
-    assert mimic_launch_blocked(gs, gs.get_ship_by_id("f"), 180.0) is None
-    far = make_ship(id="s", player=2, x=50.0, y=0.0)             # met first, but 50cm off
-    gs = make_gs([de, far, foe])
+    assert not mimic_hidden(gs, gs.get_ship_by_id("n"), 1)
+    assert mimic_hidden(gs, gs.get_ship_by_id("d"), 1)
+    assert mimic_launch_blocked(gs, gs.get_ship_by_id("f"), 0.0) is None
+    gs = make_gs([lunar, far])
     gs.turn_number = 1
-    assert mimic_launch_blocked(gs, gs.get_ship_by_id("f"), 180.0) == de.name
+    assert mimic_launch_blocked(gs, gs.get_ship_by_id("f"), 0.0) == far.name

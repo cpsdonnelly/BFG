@@ -881,6 +881,7 @@ class GamePanel(GameFlow):
             if pts_errs:
                 messagebox.showwarning("Fleets for this scenario", "\n".join(pts_errs[:15]))
             setup_scenario(self.ctx.gs)       # e.g. the Domination deployment D6
+            self._buy_rolled_defences()
             from .scenarios import force_errors
             errs = force_errors(self.ctx.gs)
             if errs:
@@ -896,6 +897,29 @@ class GamePanel(GameFlow):
             on_complete=self._begin_turn1,
             mode="sequential",
         )
+
+    def _buy_rolled_defences(self):
+        """Surprise Attack, Planetary Assault, Exterminatus (owner ruling, C3):
+        the defender's D6 x 10 per 500pts rolled now and spent on planetary
+        defences, one pick at a time (the prompt records each answer; an AI
+        defender, or "Auto", takes defence_purchase.auto_pick)."""
+        from .defence_purchase import applies, run
+        from .scenarios import defender
+        gs = self.ctx.gs
+        if not applies(gs):
+            return
+        ai = self.ctx.is_ai_controlled(defender(gs))
+
+        def choose(options, best, left):
+            if ai:
+                return best
+            return self.ctx.prompt.choose(
+                "Planetary defences", f"{left}pts of rolled defence points left: buy one, "
+                "or Done.", options + [("Done", "")], best or "") or None
+        n = len(gs.log)
+        run(gs, self.ctx.dice, choose)
+        for line in gs.log[n:]:
+            self.ctx.log(line)
 
     # ── Disengagement ─────────────────────────────────────────────────────────
 

@@ -17,11 +17,12 @@ extra points first, then from the fleet's limit where allowed), the scenario
 units allowed, the fleet list's own rules for the rest of the fleet, Cruiser
 Clash's cruisers and the scenario's force rules (scenarios.force_errors).
 
-Booklet update 63 answers (docs/TODO.md 36): dice-based extra points (D6x10
-per 500pts) are never assumed: they count only once rolled (the defender rolls
-before choosing fleets, recommended; `rolled_extra`); "a third of the points
-limit on planetary defences in any scenario with a planet" applies to the
-scenarios that always place a planet (reading kept; "planet present")."""
+Owner rulings (2026-12-02, docs/TODO.md 36): dice-based extra points (D6x10
+per 500pts) are rolled and spent at deployment, not in the fleet
+(src/defence_purchase.py); "a third of the points limit on planetary
+defences in any scenario with a planet (present)" means the scenarios that
+always place a planet (Macharia's End is the one that lists no defences of
+its own)."""
 from functools import lru_cache
 from typing import Dict, List, Optional, Tuple
 
@@ -117,8 +118,7 @@ def has_scenario_units(data: dict) -> bool:
 # limit may go on planetary defences (a scenario that always has a planet);
 # "no_low_orbit" ground facilities barred.
 
-ROLLED = "rolled"   # "extra": D6 x 10 per 500pts (or part), only once rolled (update 63, C3)
-ROLLED_KEY = "rolled_extra_points"   # a fleet file's rolled extra points, if any
+ROLLED = "rolled"   # "extra": D6 x 10 per 500pts (or part), rolled and spent at deployment (C3)
 
 
 _PLANET = {"kinds": {"defence", "minefield"}, "third": True}
@@ -170,8 +170,8 @@ def rules_text(mode: str, agreed: int = 1000) -> str:
         if a.get("max"):
             bits.append("at most " + ", ".join(f"{n} {c}" for c, n in a["max"].items()))
         if a.get("extra") == ROLLED:
-            bits.append("plus D6x10pts per 500pts of its fleet (or part) extra on planetary "
-                        "defences, rolled before choosing fleets (enter the roll)")
+            bits.append("plus D6x10pts per 500pts of its fleet (or part) on planetary "
+                        "defences, rolled and bought at deployment (not in the fleet)")
         elif a.get("extra"):
             bits.append(f"plus up to {a['extra'](agreed, agreed)}pts extra on planetary "
                         f"defences (at {agreed}pts)")
@@ -187,13 +187,12 @@ def _points(s: dict) -> int:
     return int(s.get("points_value") or 0)
 
 
-def fleet_errors(data: dict, mode: str, side: str, agreed: int = 1000,
-                 rolled_extra: Optional[int] = None) -> List[str]:
+def fleet_errors(data: dict, mode: str, side: str, agreed: int = 1000) -> List[str]:
     """Why a saved fleet (its file's contents) can't be `side` ("attacker" /
     "defender") in scenario `mode` at the agreed points limit; [] if it can.
-    rolled_extra: the D6 x 10 extra defence points rolled (Surprise Attack,
-    Planetary Assault, Exterminatus); None reads the fleet file's own
-    (ROLLED_KEY), else none are counted (never assumed, update 63)."""
+    The D6 x 10 extra defence points (Surprise Attack, Planetary Assault,
+    Exterminatus) aren't the fleet's: they are rolled and spent at deployment
+    (owner ruling C3, src/defence_purchase.py)."""
     errs: List[str] = []
     lim = side_limits(mode, agreed)[side]
     ships = data.get("ships", [])
@@ -227,7 +226,7 @@ def fleet_errors(data: dict, mode: str, side: str, agreed: int = 1000,
     other_units = sum(_points(s) for s, k in units if k == "transport")
     if limit is not None:
         if a.get("extra") == ROLLED:
-            extra = int(data.get(ROLLED_KEY) or 0) if rolled_extra is None else rolled_extra
+            extra = 0                     # bought at deployment, not in the fleet
         else:
             extra = a["extra"](agreed, ships_pts + other_units) if a.get("extra") else 0
         from_limit = max(0, defs - extra)

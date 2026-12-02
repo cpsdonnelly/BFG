@@ -116,6 +116,8 @@ def play(args) -> dict:
                                         gs.scenario_mode, gs.points_limit,
                                         gs.scenario_attacker))
         setup_scenario(gs, dice)
+        from src.defence_purchase import run as _buy_defences
+        _buy_defences(gs, dice, lambda options, best, left: best)   # C3: rolled, AI buys
         errors.extend(force_errors(gs))
         unplaced = True
     if unplaced:

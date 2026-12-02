@@ -438,11 +438,13 @@ def mimic_launch_blocked(gs, launcher, heading: float, reach: float = 240.0) -> 
     """The Mimic Engine (Xenos p.4) bars launching torpedoes at a hidden ship
     "unless the path of the marker would first contact a different enemy
     target within 30cm": the name of the hidden ship a torpedo launched from
-    `launcher` along `heading` would reach, unless another enemy ship within
-    30cm of the launcher (one torpedo move; booklet update 63, C1, the leading
-    reading, owner deciding) is the first contact. Else None. The path is the
-    straight line from the launcher (torpedoes fly straight, s.15) out to
-    `reach`."""
+    `launcher` along `heading` would reach, unless the first enemy ship on the
+    path is one that may be targeted. Owner ruling (2026-12-02, C1): the 30cm
+    is the hidden rule's own ("more than 30cm from every enemy vessel"), so a
+    Dark Eldar ship within 30cm of an enemy is a target, and a launch at it
+    may go on to hit a hidden ship behind it; a revealed ship counts too.
+    Else None. The path is the straight line from the launcher (torpedoes fly
+    straight, s.15) out to `reach`."""
     import math
     from .geometry import torpedo_first_contact
     if gs is None:
@@ -463,9 +465,8 @@ def mimic_launch_blocked(gs, launcher, heading: float, reach: float = 240.0) -> 
     hidden = [e for _d, e in contacts if mimic_hidden(gs, e, launcher.player)]
     if not hidden:
         return None
-    first = contacts[0][1]
-    if first is not hidden[0] and launcher.distance_to(first) <= MIMIC_RANGE:
-        return None                     # a different target within 30cm is met first
+    if contacts[0][1] is not hidden[0]:
+        return None                     # a targetable enemy is met first
     return hidden[0].name
 
 

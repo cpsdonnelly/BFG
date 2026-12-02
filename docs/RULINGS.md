@@ -825,12 +825,31 @@ designates one from the leader's own ships (`teams.is_admiral`, `scenario.check_
 - The four "Free" transports (Conventional Transport, Dark Eldar, Eldar and Tau Courier
   Transports) are free in the sources: 0pts, confirmed.
 - Pelucidar's four minefields override the 0-2 limit (as built).
-- Mimic Engine (C1): the 30cm is measured from the launching ship (leading reading, owner
-  deciding): a torpedo launch whose path reaches a hidden ship is barred unless another
-  enemy ship within 30cm of the launcher is met first (`dark_eldar.mimic_launch_blocked`,
-  the launch window and the AI).
+- Mimic Engine (C1, owner ruling 2026-12-02): the 30cm is the hidden rule's own ("more
+  than 30cm from every enemy vessel"). Owner's example: a Dark Eldar ship 50cm from a Lunar
+  can't be torpedoed by it; but with another Dark Eldar ship 5cm from the Lunar on the same
+  line, both may be targeted. So a launch whose path reaches a hidden ship is allowed when
+  the first enemy ship on the path may be targeted (a revealed ship counts too, reading);
+  `dark_eldar.mimic_launch_blocked`, the launch window and the AI.
 - Infested Space Station: Ld 7, never rolled, never synapse (as built).
 - Commander's VPs scored once (A3): a ship whose commander was killed scores its commander's
   cost and then the rest of its points (crippled 25% of the rest); destroyed, the whole ship
   once (as built; `tests/test_commander_vp_once.py`).
 - Scenario fleets (C3-C6): docs/TODO.md 36.
+
+### Owner rulings: scenario fleet readings (2026-12-02, C3, C4, C6)
+
+- **C3, the D6 x 10 extra defence points** (Surprise Attack, Planetary Assault,
+  Exterminatus): rolled at deployment and bought then, never part of a fleet file
+  (`src/defence_purchase.py`: rolled at the scenario's start, one D6 per 500pts or part of
+  the defender's fleet; the defender picks planetary defences one at a time through the
+  recorded prompt; placed evenly round the planet in its gravity well, judgement). The AI's
+  pick (and "Auto") is the dearest defence that fits, a placeholder until it is valued in
+  expected VP (docs/TODO.md 33).
+- **C4, "a scenario with a planet (present)"** means the scenarios that always place a
+  planet: Macharia's End is the only one of them that lists no defences of its own, so the
+  rule is what lets its defender take them (owner's reasoning). Random battlezone planets
+  don't count.
+- **C6, Planetary Assault's transports:** both players have the same points limit in this
+  scenario, so "the players' fleets" is counted per fleet: the attacker needs 2 transport
+  capacity per 500pts (or part) of its own fleet (`planet_scenarios.force_errors`).
