@@ -358,8 +358,9 @@ Done: To do 2, 3, 6; most of 7.
    blast markers cleared each end phase; placed at deployment (D3x5 by D3x5cm, an edge
    within 15cm of any phenomenon, gravity wells allowed (owner); a player through the recorded
    prompt from ranked spots, the AI between its objective and the enemy's zone); Orbital
-   Mine, Orbital Defence Spores (phage), Deathseed Mine as mine markers evenly round the
-   largest planet in its gravity well, 5 VP each to the opponent when removed
+   Mine, Orbital Defence Spores (phage), Deathseed Mine as mine markers in a planet's
+   gravity well, between the objective and the enemy's zone as far as the well allows
+   (owner), 5 VP each to the opponent when removed
    (`orbital_mine_vp`). The board labels minefields in their owner's colour.
    Still open in 19: the AI valuing an enemy minefield's mine risk in its moves (today it
    sees only the asteroid navigation test); Orbital Defence Spores' Antibodies upgrade

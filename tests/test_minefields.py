@@ -115,7 +115,12 @@ def test_orbital_mines_laid_in_the_well_and_scored_when_removed():
     mf.deploy_mine_units(gs, DiceStub([]))
     assert len(gs.ordnance) == 2 and gs.orbital_mines_laid == {"1": 2}
     for o in gs.ordnance:
-        assert ((o["x"] - 60.0) ** 2 + (o["y"] - 60.0) ** 2) ** 0.5 <= 20.0
+        assert 5.0 < ((o["x"] - 60.0) ** 2 + (o["y"] - 60.0) ** 2) ** 0.5 <= 20.0
+        # owner: between the objective (none here: its own zone, the bottom) and
+        # the enemy's zone (the top), so on that line through the planet's well
+        assert abs(o["x"] - 60.0) <= 1e-6
+    a, b = gs.ordnance
+    assert abs(a["y"] - b["y"]) >= 4.0
     gs.ordnance = gs.ordnance[:1]                              # one removed
     assert calculate_victory_points(gs)[2]["total"] >= 5
     assert mf.orbital_mine_vp(gs, 2) == 5

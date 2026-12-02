@@ -884,3 +884,6 @@ Owner answers:
    and the enemy's deployment zone; with no objective it takes none (they are defensive).
 6. A minefield scores no VP (it can't be destroyed).
 7. The -1 applies while any blast marker touches the field.
+8. Orbital mines (and Orbital Defence Spores, Deathseed Mines) are also placed between an
+   objective and the enemy deployment zone if possible: inside a planet's gravity well,
+   at the points nearest that line (`minefields.orbital_mine_spots`; 4cm apart, reading).

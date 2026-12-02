@@ -317,8 +317,9 @@ def deploy_mine_units(gs, dice, choose=None) -> List[str]:
     a minefield (D3x5 by D3x5cm, rolled now) at a spot its owner picks
     (choose(player, name, options [(label, (x, y))], best) -> (x, y); None:
     the AI's, `ranked_spots`); each orbital mine unit becomes a mine marker in a
-    planet's gravity well, active at once (evenly round the largest planet,
-    halfway out in its well, judgement). The units leave the ship list."""
+    planet's gravity well, active at once, between its objective and the
+    enemy's deployment zone as far as the well allows (`orbital_mine_spots`,
+    owner ruling). The units leave the ship list."""
     from .models import Phenomenon, OrdnanceMarker, OrdnanceType
     logs: List[str] = []
     if dice is None:
@@ -364,17 +365,16 @@ def deploy_mine_units(gs, dice, choose=None) -> List[str]:
             logs.append(f"[Orbital mines] player {player}: no planet on the table, so its "
                         f"{len(kinds)} orbital mine(s) can't be laid")
             continue
-        pl = max(planets, key=lambda q: q.radius or 0)
-        r = (pl.radius or 0) + 0.5 * max(0.0, pl.gravity_well_radius - (pl.radius or 0))
+        spots = orbital_mine_spots(gs, player, len(kinds), planets)
         k0 = laid.get(str(player), 0)
         for i, kind in enumerate(kinds):
-            ang = 2 * math.pi * (i + 0.5) / len(kinds) + (0.3 if player == 2 else 0.0)
+            mx, my = spots[i]
             rules = ["orbital_mine_vp"] + (["phage"] if kind == "phage" else
                                            ["deathseed"] if kind == "deathseed" else [])
             gs.add_ordnance(OrdnanceMarker(
                 id=f"om_{player}_{k0 + i}", ordnance_type=OrdnanceType.MINE_FIELD.value,
-                owner_player=player, launched_by="", x=pl.x + r * math.cos(ang),
-                y=pl.y + r * math.sin(ang), heading=0.0, strength=1, speed=10,
+                owner_player=player, launched_by="", x=mx, y=my, heading=0.0, strength=1,
+                speed=10,
                 launched_turn=0, special_rules=rules))
         laid[str(player)] = k0 + len(kinds)
         logs.append(f"[Orbital mines] player {player}: {len(kinds)} laid in the gravity well")
@@ -383,6 +383,56 @@ def deploy_mine_units(gs, dice, choose=None) -> List[str]:
     for line in logs:
         gs.add_log(line)
     return logs
+
+
+MINE_SPACING = 4.0        # orbital mines 4cm apart, centre to centre (a 20mm marker; reading)
+MINE_GRID = 1.0
+
+
+def orbital_mine_spots(gs, player: int, n: int, planets) -> List[Tuple[float, float]]:
+    """Where `player`'s n orbital mines go (owner ruling 2026-12-02: "placed
+    between an objective and the enemy deployment zone if possible"): points
+    inside a planet's gravity well (not on the planet, on the table), nearest
+    the line from its objective (else its own deployment zone) to the enemy's
+    zone, nearest its middle on ties; at least MINE_SPACING apart. If the well
+    lacks room, the rest go at the spacing nearest the line anyway."""
+    a = objective_point(gs, player) or _zone_centre(gs, player)
+    b = _zone_centre(gs, 3 - player)
+    pts = []
+    for pl in planets:
+        rw, rp = pl.gravity_well_radius, (pl.radius or 0)
+        k = int(rw // MINE_GRID) + 1
+        for i in range(-k, k + 1):
+            for j in range(-k, k + 1):
+                x, y = pl.x + i * MINE_GRID, pl.y + j * MINE_GRID
+                d = math.hypot(x - pl.x, y - pl.y)
+                if rp + MINE_MARKER_HALF < d <= rw and 0 < x < gs.table_width \
+                        and 0 < y < gs.table_height:
+                    pts.append((x, y))
+    if not pts:
+        return []
+    if a is None or b is None:
+        a = b = (gs.table_width / 2.0, gs.table_height / 2.0)
+    ax, ay = a
+    bx, by = b
+    L2 = (bx - ax) ** 2 + (by - ay) ** 2
+
+    def score(pt):
+        if L2 <= 0:
+            return (math.hypot(pt[0] - ax, pt[1] - ay), pt)
+        t = max(0.0, min(1.0, ((pt[0] - ax) * (bx - ax) + (pt[1] - ay) * (by - ay)) / L2))
+        px, py = ax + t * (bx - ax), ay + t * (by - ay)
+        return (round(math.hypot(pt[0] - px, pt[1] - py), 6), round(abs(t - 0.5), 6), pt)
+    ranked = sorted(pts, key=score)
+    out: List[Tuple[float, float]] = []
+    for pt in ranked:
+        if all(math.hypot(pt[0] - q[0], pt[1] - q[1]) >= MINE_SPACING for q in out):
+            out.append(pt)
+            if len(out) == n:
+                break
+    while len(out) < n:                 # no room left at the spacing: double up
+        out.append(out[len(out) % max(1, len(out))])
+    return out
 
 
 ORBITAL_MINE_VP = 5
