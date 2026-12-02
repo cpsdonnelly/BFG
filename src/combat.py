@@ -442,6 +442,8 @@ def resolve_batteries(attacker: Ship, target: Ship, weapon: Dict,
                       all_ships: list = None,
                       no_column_shifts: bool = False) -> ShotResult:
     """Resolve a weapons battery attack."""
+    from .dark_eldar import mimic_reveal
+    mimic_reveal(_rec.current_gs(), attacker.id)       # firing reveals a mimic engine
     result = ShotResult(weapon["name"], "battery")
     firepower = effective_battery_firepower(attacker, weapon, target)
 
@@ -670,6 +672,8 @@ def cutting_beam_firepower(ship: Ship, dist: float) -> int:
 def resolve_lances(attacker: Ship, target: Ship, weapon: Dict,
                    dice: DiceRoller, lock_on: bool = False) -> ShotResult:
     """Resolve a lance weapon attack."""
+    from .dark_eldar import mimic_reveal
+    mimic_reveal(_rec.current_gs(), attacker.id)
     result = ShotResult(weapon["name"], "lance")
     strength = lance_strength(attacker, target, weapon, weapon["strength"])
     # Low orbit (s.39): lances need a 4+ to fire at all

@@ -343,6 +343,8 @@ class Ship:
         other each ordnance phase (owner ruling), and mines are a third mode of
         the same bays when bought (Xenos, Bastion), so launching any uses all
         of them up."""
+        if "dark_eldar" in self.special_rules and "mimic_revealed" not in self.special_rules:
+            self.special_rules = list(self.special_rules) + ["mimic_revealed"]   # Mimic Engine
         modular = "modular_bays" in self.special_rules
         # Tyranid phage mines: the launch glands are the mine launchers too
         glands = "phage_mines" in self.special_rules and kind in ("craft", "mines")

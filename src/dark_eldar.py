@@ -402,3 +402,47 @@ def superstructure_strain(gs, dice, ship_id: str, commands) -> int:
         from .actions import resolve_kill
         resolve_kill(gs, dice, ship_id)
     return hits
+
+
+MIMIC_RANGE = 30.0     # cm
+
+
+def _first_game_turn(gs) -> bool:
+    """Up to the end of the first game turn: both players' first turns in
+    IGOUGO (turn_number counts player turns), the first round in AA."""
+    last = 1 if getattr(gs, "turn_system", "igougo") == "aa" else 2
+    return gs.turn_number <= last
+
+
+def mimic_blind(gs, player: int) -> bool:
+    """Necron and Tyranid fleets can't be fooled by mimic engines (Xenos p.4)."""
+    return any(("necron" in (s.special_rules or []) or "tyranid" in (s.special_rules or []))
+               for s in gs.get_ships() if s.player == player)
+
+
+def mimic_hidden(gs, target, by_player: int) -> bool:
+    """The Mimic Engine (Xenos p.4): until the end of the first game turn a Dark
+    Eldar ship more than 30cm from every enemy vessel can't be targeted by
+    enemy shooting (torpedo launches included) unless it has revealed itself
+    (fired, used its turrets, launched ordnance or attacked in any way)."""
+    rules = getattr(target, "special_rules", None) or []
+    if gs is None or "dark_eldar" not in rules or "mimic_revealed" in rules:
+        return False
+    if not _first_game_turn(gs) or mimic_blind(gs, by_player):
+        return False
+    return all(target.distance_to(e) > MIMIC_RANGE for e in gs.get_ships()
+               if e.player == by_player and not e.is_destroyed and not e.is_disengaged)
+
+
+def mimic_reveal(gs, ship_id: str) -> None:
+    """A mimicking ship that attacks in any way, uses its turrets or launches
+    ordnance is revealed for good."""
+    if gs is None:
+        return
+    s = gs.get_ship_by_id(ship_id)
+    if s is None or "dark_eldar" not in (s.special_rules or []) \
+            or "mimic_revealed" in s.special_rules:
+        return
+    s.special_rules = list(s.special_rules) + ["mimic_revealed"]
+    gs.update_ship(s)
+    gs.add_log(f"{s.name}'s mimic engine is revealed")

@@ -508,6 +508,9 @@ def turret_dice(dice, ship: Ship, n: int, need: int, label: str,
     spore cysts (Xenos p.105): for each blast marker the ship touches one
     turret attack hits only on a 6 (a separate group: those dice are listed
     first, a result below 6 among them returned as a miss, 1)."""
+    if game_state is not None:
+        from .dark_eldar import mimic_reveal
+        mimic_reveal(game_state, ship.id)          # turrets defending reveal a mimic engine
     rolls = dice.roll_d6(n, label)
     if turret_reroll(ship, game_state):
         misses = [r for r in rolls if r < need]

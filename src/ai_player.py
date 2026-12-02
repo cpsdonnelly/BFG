@@ -31,6 +31,7 @@ from .combat import (
     squadron_group, weapon_disabled_by_crit,
 )
 from .chapter_tactics import shadow_engines_hidden
+from .dark_eldar import mimic_hidden
 from .ordnance import ship_torpedo_types, SHORT_BURN_SPEED, unused_once_torpedoes
 from .ordnance import (fleet_craft_slots, fleet_craft_excess, ai_craft_to_recall, impaler_bays,
                        TORPEDO_SPEED_DEFAULT)
@@ -3538,6 +3539,8 @@ class AIPlayer:
                 continue
             if shadow_engines_hidden(ship, e, enemies):
                 continue
+            if mimic_hidden(self.gs, e, ship.player):
+                continue                  # the Mimic Engine (Xenos p.4)
             valid.append(e)
         return valid
 
@@ -3558,6 +3561,8 @@ class AIPlayer:
             # Shadow Engines: escorts beyond 30cm that aren't the closest target
             if shadow_engines_hidden(ship, e, enemies):
                 continue
+            if mimic_hidden(self.gs, e, ship.player):
+                continue                  # the Mimic Engine (Xenos p.4)
             valid.append(e)
         valid = self._veil_filter(ship, valid)
         if not valid:
@@ -5283,6 +5288,8 @@ class AIPlayer:
         torp_range = weapon.get("torpedo_speed", TORPEDO_SPEED_DEFAULT) * 3  # rough 3-turn intercept range
         candidates = []
         for e in enemies:
+            if mimic_hidden(self.gs, e, ship.player):
+                continue          # the Mimic Engine: torpedoes may not be launched at it
             # Check current position in arc
             current_in_arc = check_weapon_in_arc(ship, weapon, e.x, e.y)
             # Check predicted position in arc

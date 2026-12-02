@@ -3,6 +3,7 @@ from .tk_compat import tk, messagebox
 
 from .models import Ship, SpecialOrder
 from .chapter_tactics import weapon_range, shadow_engines_hidden
+from .dark_eldar import mimic_hidden
 from .combat import check_los_clear, squadron_group, squadron_fire_preview
 
 
@@ -179,6 +180,8 @@ class _FireDialog:
                 elif wtype in ("battery", "lance") and shadow_engines_hidden(
                         attacker, e, self.enemies):
                     status = " [HIDDEN: Shadow Engines]"
+                elif mimic_hidden(self.ctx.gs, e, attacker.player):
+                    status = " [HIDDEN: Mimic Engine]"
                 target_options.append(
                     f"{e.name} ({dist:.0f}cm {arc.value})"
                     f"{'' if status else self._squadron_note(weapon, e, ast_range_cap)}"
