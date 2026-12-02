@@ -805,7 +805,11 @@ DEPTH_FOR = {"very_easy": 0, "easy": 0, "normal": 1, "hard": 3, "expert": 5, "ma
 # its 5 turns with some lines cut, as before)
 NODE_BUDGET_FOR = {"normal": 450, "hard": 550, "expert": 1100, "master": 2800}
 BEAM_FOR = {"normal": (4,), "hard": (4, 3), "expert": (4, 3, 2), "master": (4, 3, 2, 1)}
-TIME_BUDGET_FOR = {"normal": 2.0, "hard": 2.0, "expert": 4.0, "master": 10.0}
+# Only a last-resort guard against a runaway search: a cut by time depends on
+# the machine's speed, so a game and its replay could differ (found by a check
+# game on a slow machine, 2026-12-02); set far above where the node budget stops
+# (normal ~1.4s a decision) so the node budget always decides
+TIME_BUDGET_FOR = {"normal": 30.0, "hard": 30.0, "expert": 60.0, "master": 150.0}
 
 
 class LookaheadAI(AIPlayer):
