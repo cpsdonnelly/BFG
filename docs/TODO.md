@@ -311,8 +311,7 @@ Done: To do 2, 3, 6; most of 7.
    was already built (`dark_eldar.superstructure_strain`).
    Still open in 19 (2026-12-02): the Mimic Engine's free 15cm move after deployment (a
    pre-turn-1 step in `GameFlow._begin_turn1_steps`, the AI's move and a small Tk move
-   window); the Tormentor Spire; the Tyranid fleet lists offering the Infested Space Station
-   (owner question: the lists have no planetary-defence section, nor does any list); Spore Fields and
+   window); the Tormentor Spire; Spore Fields and
    Orbital Defence Spores. Built 2026-12-02: the AI's death-blast value for Tyranid ships,
    exactly as resolved (`ai_hazards.blast_kinds`, `blast_hull_pmf`, `blast_vp`: the eruption
    a gunnery attack at the target's type, aspect and Armour past its shields, the detonation
@@ -336,7 +335,8 @@ Done: To do 2, 3, 6; most of 7.
    Ld 7 (orbital station; the Tyranid nominal Ld alike, reading), "Lance Battery" as lances,
    rule `genestealers`: troops doubled and 2D6 highest in boarding (`boarding._rolls_2d6`),
    +1 to its raids and -1 to enemy raids; no Tyranid rule, no options;
-   `tests/test_infested_station.py`). Not yet in the Tyranid fleet lists (above). Checked:
+   `tests/test_infested_station.py`). Not in the fleet lists (owner: defence stations are
+   left to scenarios, docs/RULINGS.md). Checked:
    Gothic v the Hive fleet plus the station (seed 2, 6 turns, every advanced rule), replay
    identical.
    Checked: a Gothic v Tyranid Hive game (seed 1, normal, every advanced rule) to the end

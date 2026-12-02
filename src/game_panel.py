@@ -865,6 +865,12 @@ class GamePanel(GameFlow):
                 self.ctx.log(self.ctx.gs.log[-1])
             if self.ctx.gs.scenario_mode == "fleet_engagement":
                 self._fleet_engagement_formations()
+            # each side's points limit (scenario_forces; before the scenario
+            # adds its free units): warnings only
+            from .scenario_forces import fleet_points_warnings
+            pts_errs = fleet_points_warnings(self.ctx.gs)
+            if pts_errs:
+                messagebox.showwarning("Scenario points limits", "\n".join(pts_errs))
             setup_scenario(self.ctx.gs)       # e.g. the Domination deployment D6
             from .scenarios import force_errors
             errs = force_errors(self.ctx.gs)

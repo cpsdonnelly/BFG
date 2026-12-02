@@ -31,7 +31,7 @@ def _apply_rules(gs, setup):
                  "turn_limit", "ftl_available_turn", "scenario_mode",
                  "scenario_attacker", "attacker_by_rating", "artefact_submode",
                  "ai_player", "ai_difficulty", "ai_spectator", "ai_difficulty_p1",
-                 "spectator_auto"):
+                 "spectator_auto", "points_limit"):
         if key in setup:
             setattr(gs, key, setup[key])
     # Place artefact token at board centre for race mode
@@ -49,9 +49,37 @@ def _choose_gift(root, ship_dict) -> int:
                   f"{ship_dict['name']} rolled a 6: choose a Gift", opts, 4) or 4
 
 
+def _fleet_info(path):
+    """get_fleet_info, or a blank one for no fleet (a scenario side whose
+    forces arrive during the game)."""
+    if not path:
+        return {"fleet_name": "No fleet", "faction": "", "description": "", "total_points": "0"}
+    return get_fleet_info(path)
+
+
+def _resolve_scenario_fleets(setup: dict, seed: int) -> None:
+    """The set-up's fleet choices made into files (src/scenario_forces.py):
+    "random" built by the AI list builder at the side's points limit (seeded
+    by the game's seed), "none" no fleet. Changes setup in place."""
+    import random as _random
+    from .scenario_forces import resolve_choices
+    from .scenarios import SCENARIOS
+    from .demo import random_fleet_file
+    mode = setup.get("scenario_mode", "standard")
+    att = None if setup.get("attacker_by_rating") else setup.get("scenario_attacker", 1)
+    rng = _random.Random(seed)
+    files = resolve_choices(mode if mode in SCENARIOS else "standard",
+                            setup.get("points_limit", 1000), att,
+                            {1: setup.get("p1_fleet"), 2: setup.get("p2_fleet")},
+                            lambda pts: random_fleet_file(rng, pts))
+    setup["p1_fleet"], setup["p2_fleet"] = files[1], files[2]
+
+
 def _load_fleet_checked(path: str, player: int, root):
     """Load fleet and warn via messagebox if any ship classes are not in the catalog."""
     from tkinter import messagebox
+    if not path:
+        return []                       # no fleet (scenario_forces.FLEET_NONE)
     fleet_data = load_fleet_file(path)
     unofficial = find_unofficial_ships(fleet_data)
     if unofficial:
@@ -81,12 +109,14 @@ def main():
     from .dice import start_game_dice
     seed = setup.get("seed") or secrets.randbits(31)
     start_game_dice(seed)
+    if not setup.get("teams") and setup.get("mode") in ("demo", "blank", "editor"):
+        _resolve_scenario_fleets(setup, seed)
     from .recorder import start_recording
     start_recording()                            # and every player's decisions
 
     if setup["mode"] == "demo":
-        p1_info = get_fleet_info(setup["p1_fleet"])
-        p2_info = get_fleet_info(setup["p2_fleet"])
+        p1_info = _fleet_info(setup["p1_fleet"])
+        p2_info = _fleet_info(setup["p2_fleet"])
         gs = GameState(
             game_name="fleet_battle",
             table_width=setup.get("width", 120),
@@ -135,8 +165,8 @@ def main():
         # else: blank board
 
     elif setup["mode"] == "blank":
-        p1_info = get_fleet_info(setup["p1_fleet"])
-        p2_info = get_fleet_info(setup["p2_fleet"])
+        p1_info = _fleet_info(setup["p1_fleet"])
+        p2_info = _fleet_info(setup["p2_fleet"])
         gs = GameState(
             game_name="custom_game",
             table_width=setup.get("width", 120),
@@ -176,8 +206,8 @@ def main():
             return
 
         # Create game with editor map
-        p1_info = get_fleet_info(setup["p1_fleet"])
-        p2_info = get_fleet_info(setup["p2_fleet"])
+        p1_info = _fleet_info(setup["p1_fleet"])
+        p2_info = _fleet_info(setup["p2_fleet"])
         gs = GameState(
             game_name="custom_game",
             table_width=map_settings["table_width"],
@@ -335,14 +365,21 @@ def _show_setup_dialog(root) -> Optional[dict]:
     available_fleets = favs + get_available_fleets("data/fleets")
     fleet_labels = {p: ("\u2605 " if p in favs else "") + get_fleet_info(p)["fleet_name"]
                     for p in available_fleets}
+    # Scenario fleets (src/scenario_forces.py): a random fleet built at the
+    # side's points limit, or no fleet (a side whose forces arrive in game)
+    from .scenario_forces import FLEET_RANDOM, FLEET_NONE
+    saved_fleets = list(available_fleets)
+    available_fleets = available_fleets + [FLEET_RANDOM, FLEET_NONE]
+    fleet_labels[FLEET_RANDOM] = "Random (AI list builder, the side's points limit)"
+    fleet_labels[FLEET_NONE] = "No fleet (forces arrive during the game)"
 
     # The demo: the owner's 1000pt Gothic Sector fleet against his Tau Merchant
     # fleet (the old 800pt demo fleets are gone)
     def _default(name, fallback):
         return next((p for p in available_fleets if os.path.basename(p) == name), fallback)
-    _imp_default = _default("owner_gothic_1000.json", available_fleets[0] if available_fleets else "")
+    _imp_default = _default("owner_gothic_1000.json", saved_fleets[0] if saved_fleets else "")
     _tau_default = _default("owner_tau_merchant_1000.json",
-                            available_fleets[-1] if available_fleets else "")
+                            saved_fleets[-1] if saved_fleets else "")
 
     p1_fleet_var = tk.StringVar(value=_imp_default)
     p2_fleet_var = tk.StringVar(value=_tau_default)
@@ -537,6 +574,29 @@ def _show_setup_dialog(root) -> Optional[dict]:
                    value="2", font=("Consolas", 7)).pack(side=tk.LEFT)
     tk.Radiobutton(att_row, text="Attack ratings (roll)", variable=scenario_attacker_var,
                    value="rating", font=("Consolas", 7)).pack(side=tk.LEFT)
+    # The agreed points limit and each side's limit (scenario_forces)
+    pts_row = tk.Frame(scen_frame)
+    pts_row.pack(anchor=tk.W, padx=10)
+    tk.Label(pts_row, text="Points limit (agreed):", font=("Consolas", 7)).pack(side=tk.LEFT)
+    points_var = tk.StringVar(value="1000")
+    tk.Entry(pts_row, textvariable=points_var, width=6,
+             font=("Consolas", 8)).pack(side=tk.LEFT, padx=4)
+    sides_label = tk.Label(scen_frame, text="", font=("Consolas", 7), fg="#446688",
+                           justify=tk.LEFT, wraplength=470)
+    sides_label.pack(anchor=tk.W, padx=10)
+
+    def _agreed() -> int:
+        v = points_var.get().strip()
+        return int(v) if v.isdigit() and int(v) > 0 else 1000
+
+    def _show_sides(*_a):
+        from .scenario_forces import describe
+        from .scenarios import SCENARIOS
+        mode = scenario_var.get()
+        sides_label.config(text=describe(mode, _agreed()) if mode in SCENARIOS else "")
+    scenario_var.trace_add("write", _show_sides)
+    points_var.trace_add("write", _show_sides)
+    _show_sides()
 
     # AI opponent
     ai_frame = tk.LabelFrame(body, text="AI Opponent", font=("Consolas", 9, "bold"),
@@ -601,6 +661,7 @@ def _show_setup_dialog(root) -> Optional[dict]:
         rules["attacker_by_rating"] = att == "rating"
         rules["scenario_attacker"] = 1 if att == "rating" else int(att)
         rules["artefact_submode"] = artefact_submode_var.get()
+        rules["points_limit"] = _agreed()
         # In carrier_escape mode, enforce FTL charge of at least 3 if not set
         if (rules["scenario_mode"] == "capture_artefact"
                 and rules["artefact_submode"] == "carrier_escape"
@@ -627,7 +688,17 @@ def _show_setup_dialog(root) -> Optional[dict]:
         from .fleet_loader import load_fleet_file, fleet_to_ships
         enabled = {k: v.get() for k, v in rule_vars.items()}
         found = {}
+        from .scenario_forces import choice_errors
+        att = scenario_attacker_var.get()
+        errs = choice_errors(scenario_var.get(), _agreed(), None if att == "rating" else int(att),
+                             {1: p1_fleet_var.get(), 2: p2_fleet_var.get()})
+        if errs:
+            from tkinter import messagebox
+            messagebox.showerror("Fleets", "\n".join(errs), parent=dialog)
+            return False
         for p, var in ((1, p1_fleet_var), (2, p2_fleet_var)):
+            if var.get() in (FLEET_RANDOM, FLEET_NONE):
+                continue
             try:
                 ships = fleet_to_ships(load_fleet_file(var.get()), p)
             except Exception:
@@ -707,7 +778,7 @@ def _show_setup_dialog(root) -> Optional[dict]:
         dlg.transient(dialog)
         tk.Label(dlg, text="Cruiser Clash on random terrain", font=("Consolas", 10, "bold")
                  ).pack(padx=10, pady=6)
-        choices = [RANDOM] + list(available_fleets)
+        choices = [RANDOM] + saved_fleets
         names = {RANDOM: "Random fleet (AI list builder, 1000pts)",
                  **{p: fleet_labels.get(p, os.path.basename(p)) for p in available_fleets}}
         picks = []
@@ -763,7 +834,7 @@ def _show_setup_dialog(root) -> Optional[dict]:
         fleet, AI or human (src/team_setup_ui.py); the board, dice and rules
         come from the set-up above."""
         from .team_setup_ui import ask_teams
-        teams = ask_teams(dialog, available_fleets)
+        teams = ask_teams(dialog, saved_fleets)
         if not teams:
             return
         result[0] = {

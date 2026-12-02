@@ -84,13 +84,37 @@ def play(args) -> dict:
         unplaced = True
         for sh in load_team_fleets(gs, lambda f: load_fleet_file(os.path.join(ROOT, f))):
             gs.add_ship(sh)
+    # booklet scenarios (--scenario): each side's points limit (--points, the
+    # agreed limit); "random" builds a fleet at the side's limit, "none"
+    # brings no fleet (a side whose forces arrive during the game)
+    from src.scenario_forces import resolve_choices
+    gs.points_limit = int(os.environ.get("BFG_POINTS") or 1000)
+    gs.scenario_attacker = int(os.environ.get("BFG_ATTACKER") or 1)
+    if not gs.teams:
+        def _random_fleet(points, _rng=random.Random(seed)):
+            from src.demo import random_fleet_file
+            return os.path.abspath(random_fleet_file(_rng, points, out_dir="."))
+        files = resolve_choices(gs.scenario_mode, gs.points_limit, gs.scenario_attacker,
+                                {1: fleet1, 2: fleet2}, _random_fleet)
+        fleet1, fleet2 = files[1], files[2]
     for p, f in (() if gs.teams else ((1, fleet1), (2, fleet2))):
+        if f is None:
+            continue
         data = load_fleet_file(os.path.join(ROOT, f))
         unplaced |= any("spawn_x" not in r and "x" not in r for r in data.get("ships", []))
         for sh in fleet_to_ships(data, p):
             gs.add_ship(sh)
     dice = DiceRoller(mode="auto")
     roll_starting_leadership(gs, dice, ai_dice=dice)   # pre-battle step 6, before deploying
+    from src.scenarios import is_booklet_scenario, setup_scenario, force_errors
+    if is_booklet_scenario(gs):
+        # as the window's GamePanel._start_game: the points limits checked,
+        # the scenario's own set-up (free units, removed fleets, terrain)
+        from src.scenario_forces import fleet_points_warnings
+        errors.extend(fleet_points_warnings(gs))
+        setup_scenario(gs, dice)
+        errors.extend(force_errors(gs))
+        unplaced = True
     if unplaced:
         # Fleets saved by the fleet builder carry no positions: deploy both
         # fleets as the AI does in the window (ai_deployment, To do 28)
@@ -174,7 +198,9 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--fleet1", default="data/fleets/owner_gothic_1000.json",
                     help="player 1's fleet; a comma-separated list plays a team, one fleet a member")
-    ap.add_argument("--fleet2", default="data/fleets/owner_tau_merchant_1000.json")
+    ap.add_argument("--fleet2", default="data/fleets/owner_tau_merchant_1000.json",
+                    help="a fleet file; 'random' (built at the side's points limit) or "
+                         "'none' (no fleet: forces that arrive during the game)")
     ap.add_argument("--games", type=int, default=4)
     ap.add_argument("--procs", type=int, default=max(1, (os.cpu_count() or 2) - 1))
     ap.add_argument("--difficulty", default="normal", help="Player 2's AI (and Player 1's)")
@@ -192,6 +218,10 @@ def main():
     ap.add_argument("--json", help="write the results to this file")
     ap.add_argument("--no-display", action="store_true",
                     help="play with no window and no Tk (headless_game.HeadlessGame)")
+    ap.add_argument("--points", type=int, default=1000,
+                    help="the agreed points limit (booklet scenarios: each side's limit "
+                         "follows from it, src/scenario_forces.py)")
+    ap.add_argument("--attacker", type=int, default=1, help="the scenario's attacker (1 or 2)")
     ap.add_argument("--replay-check", action="store_true",
                     help="replay each game from its recorded dice and check the final state matches")
     a = ap.parse_args()
@@ -199,6 +229,8 @@ def main():
         os.environ["BFG_DIFFICULTY1"] = a.difficulty1   # inherited by the workers
     if a.scenario:
         os.environ["BFG_SCENARIO"] = a.scenario
+    os.environ["BFG_POINTS"] = str(a.points)
+    os.environ["BFG_ATTACKER"] = str(a.attacker)
     rules = {"all": ",".join(ADVANCED_RULES), "none": ""}.get(a.rules, a.rules)
     os.environ["BFG_RULES"] = rules
     print(f"optional rules on: {rules or 'none'}", flush=True)

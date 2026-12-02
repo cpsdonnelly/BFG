@@ -18,6 +18,20 @@ flake8`) and Tk (`apt-get install -y python3-tk`; the GUI checks run with
 Next for this branch (docs/CLAIMS.md): finish To do 19 (its last paragraph in TODO.md),
 then 14, 33; To do 35 is unclaimed.
 
+## 2026-12-02: scenario points limits per side; Infested Space Station (owner)
+
+- Owner rulings (docs/RULINGS.md): defence stations are left to scenarios (no fleet list
+  offers them); scenarios where the sides have different points limits must be handled.
+- Built: `src/scenario_forces.py`, each booklet scenario's attacker / defender limits from its
+  Forces paragraph and the agreed limit (`GameState.points_limit`); the set-up has "Points
+  limit (agreed)" and shows both sides' limits; fleet choices "Random (AI list builder, the
+  side's points limit)" and "No fleet (forces arrive during the game)"; a fleet over its
+  side's limit is warned of at the game's start. The headless runner plays booklet scenarios
+  (`--scenario`, `--points`, `--attacker`, `--fleetN random|none`).
+- Checked: Pelucidar headless (no Ork fleet; Orks arrived each turn, D6 + turn); the set-up
+  window under xvfb (Navigate the Storm shows 750 / 1000). Tests: 1944 pass.
+- Infested Space Station playable (To do 19); checked in a Hive fleet game, replay identical.
+
 ## 2026-12-02: Tyranid death blasts in the AI; torpedoes at a hidden Mimic ship (To do 19)
 
 - The AI values a Tyranid bio-ship's death as the engine resolves it (`ai_hazards.blast_kinds`,

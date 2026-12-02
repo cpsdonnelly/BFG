@@ -789,3 +789,22 @@ member's admiral doesn't end Kill the Admiral, and a team without a leader's fla
 designates one from the leader's own ships (`teams.is_admiral`, `scenario.check_scenario_end`,
 `scenarios.admiral_bonus_vp / chance_flagship / rescue_flagship / designate_flagships`,
 `tests/test_teams.py`). Team-wide choices go to the leader too (owner, To do 22).
+
+
+### Owner rulings: defence stations and scenario points limits (2026-12-02)
+
+- **Defence stations are left to scenarios.** No faction includes defence stations in its
+  fleet lists, so the Tyranid lists don't offer the Infested Space Station either (it is
+  playable, `tests/test_infested_station.py`; a scenario that gives planetary defences
+  supplies it).
+- **Scenarios with different points limits per side** (owner: e.g. Navigate the Storm, the
+  attacker 750 and the defender 1000; the Defence of Pelucidar, the defender 1500 while the
+  Ork attacker's forces are generated during the game, not at deployment). Built
+  (`src/scenario_forces.py`): each booklet scenario's limits from its Forces paragraph, from
+  the agreed points limit (the set-up's "Points limit"; `GameState.points_limit`); the
+  set-up shows them; a fleet over its side's limit is warned of at the game's start; a fleet
+  choice may be "Random" (the AI list builder at the side's limit) or "No fleet" (only a
+  side whose forces arrive during the game). Pelucidar's Ork arrivals (D6 + turn each Ork
+  turn) were already built (`campaign_scenarios.pelucidar_arrivals`). The headless runner
+  plays booklet scenarios too (`--scenario`, `--points`, `--attacker`, a fleet `random` or
+  `none`).
