@@ -1763,6 +1763,13 @@ def auto_heading(gs, player: int, x: float, y: float) -> Optional[float]:
         return 270.0 if y > gs.table_height / 2 else 90.0
     if mode == "gauntlet" and player == defender(gs):
         return 0.0                      # facing the opposite (right) short edge
+    if mode == "surprise_attack" and player == defender(gs):
+        # standby ships lie within 15cm of the planet, abeam of it (side on):
+        # the radial from the planet plus 90 degrees (placement_errors'
+        # check); a full-alert ship placed that close takes it too (harmless)
+        pl = next((p for p in gs.get_phenomena() if p.id == "scenario_planet"), None)
+        if pl is not None and math.hypot(x - pl.x, y - pl.y) <= pl.radius + 15.0:
+            return (math.degrees(math.atan2(y - pl.y, x - pl.x)) + 90.0) % 360.0
     return None
 
 

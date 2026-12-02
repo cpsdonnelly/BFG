@@ -18,6 +18,18 @@ flake8`) and Tk (`apt-get install -y python3-tk`; the GUI checks run with
 Next for this branch (docs/CLAIMS.md): finish To do 19 (its last paragraph in TODO.md),
 then 14, 33; To do 35 is unclaimed.
 
+## 2026-12-02: owner rulings C1, C3, C4, C6; Surprise Attack deployment fix
+
+- C1 Mimic Engine: a launch is allowed when the first enemy ship on the path may be
+  targeted (the 30cm is the hidden rule's own). C3: the D6x10 defence points are rolled and
+  bought at deployment (`src/defence_purchase.py`, recorded prompt, AI: dearest that fits,
+  placeholder in To do 33). C4 / C6 recorded (as built). docs/RULINGS.md.
+- Found and fixed: Surprise Attack's standby ships had no default heading, so the AI's and
+  Auto-Place's deployment failed the "abeam of the planet" check and stopped
+  (`scenarios.auto_heading`). Checked: Surprise Attack headless (Gothic v Chaos, seed 5,
+  4 turns): defences rolled (80pts) and bought, deployment clean, replay identical.
+  Tests: 1957 pass.
+
 ## 2026-12-02: booklet export 19 (update 63) installed
 
 The answers to docs/BOOKLET_ISSUES.txt. Catalog diff: only the Deathseed Minefield (50 ->
