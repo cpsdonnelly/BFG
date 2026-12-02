@@ -346,10 +346,11 @@ Done: To do 2, 3, 6; most of 7.
    Hidden Base built 2026-12-02 (`dark_eldar.hidden_base_errors`: a warning at the game's
    start when a Tormentor is on the table in the Flare Region, Mercurial Zone or Inner
    Biosphere; the battlezone is the random terrain's, `GameState.battlezone`, or the one a
-   scenario fixes; unknown for demo / blank / edited terrain). Not yet: the AI's use of the Night Shields in its expected hits (it sees
-   the range limit, not the extra column shift).
-   Still open in 19 (2026-12-02): the rest of the Tormentor Spire (above); Spore Fields and
-   Orbital Defence Spores. Built 2026-12-02: the AI's death-blast value for Tyranid ships,
+   scenario fixes; unknown for demo / blank / edited terrain). The AI's expected hits include the Night Shields
+   (`get_column_shifts`, `lance_expected` and its range checks use `shooting_distance`);
+   not yet the look-ahead search's sim (`lookahead_ai._expected_weapon_hits`, plain range).
+   Still open in 19 (2026-12-02): Spore Fields and Orbital Defence Spores (they need
+   minefields, To do 9 / Support Assets, which aren't playable yet). Built 2026-12-02: the AI's death-blast value for Tyranid ships,
    exactly as resolved (`ai_hazards.blast_kinds`, `blast_hull_pmf`, `blast_vp`: the eruption
    a gunnery attack at the target's type, aspect and Armour past its shields, the detonation
    4+ / a 6 beyond 15cm ignoring shields, no ordnance swept), in kill values, hulk shots
