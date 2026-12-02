@@ -2402,10 +2402,12 @@ class AIPlayer:
                     p = p_hit(target.armor_vs(final_x, final_y))
                 strength *= (1.0 - p)
             w_range  = weapon.get("range_cm", 0)
-            if w_range == 0 or dist <= w_range:
+            from .combat import night_shield_extra       # Tormentor: +10cm for guns
+            gdist = dist + night_shield_extra(ship, target)
+            if w_range == 0 or gdist <= w_range:
                 score += strength
             elif not in_range_only:
-                score += strength * (w_range / dist) * 0.5  # closing bonus
+                score += strength * (w_range / gdist) * 0.5  # closing bonus
         return score
 
     def _simulate_path(self, ship: Ship, turn_deg: float, total_dist: float,

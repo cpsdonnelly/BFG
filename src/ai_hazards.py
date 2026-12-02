@@ -76,6 +76,12 @@ def lance_p(w: dict) -> float:
     return lance_die_hits(w)
 
 
+def _ns(attacker, target) -> float:
+    """The Tormentor's Night Shields: +10cm on the range to it (combat.night_shield_extra)."""
+    from .combat import night_shield_extra
+    return night_shield_extra(attacker, target)
+
+
 def p_hit(armour: int) -> float:
     """One die against Armour N+ (a 6 always hits)."""
     return max(1, 7 - armour) / 6.0
@@ -1539,7 +1545,9 @@ def _mount_bears(e: Ship, w: dict, t: Ship) -> bool:
     mounts count within their arc after a turn of up to its turn angle."""
     import math as _m
     from .combat import check_weapon_in_arc
-    if _m.hypot(e.x - t.x, e.y - t.y) > (w.get("range_cm") or 0) + (e.speed or 0):
+    from .combat import night_shield_extra
+    if _m.hypot(e.x - t.x, e.y - t.y) + night_shield_extra(e, t) > \
+            (w.get("range_cm") or 0) + (e.speed or 0):
         return False
     arcs = w.get("arcs") or []
     h = _m.radians(e.heading)
@@ -2095,7 +2103,7 @@ def fleet_hits_on(gs, player: int) -> Dict[str, float]:
             continue
         hits = 0.0
         for s in ours:
-            d = _m.hypot(s.x - e.x, s.y - e.y)
+            d = _m.hypot(s.x - e.x, s.y - e.y) + _ns(s, e)      # Night Shields
             for w in s.weapons:
                 wt = w.get("weapon_type")
                 if wt not in ("battery", "lance") or d > (w.get("range_cm") or 0) + (s.speed or 0):
@@ -2170,7 +2178,7 @@ def fleet_focus_targets(gs, player: int) -> list:
             continue
         hits = 0.0
         for s in ours:
-            d = _m.hypot(s.x - e.x, s.y - e.y)
+            d = _m.hypot(s.x - e.x, s.y - e.y) + _ns(s, e)      # Night Shields
             for w in s.weapons:
                 wt = w.get("weapon_type")
                 if wt not in ("battery", "lance") or d > (w.get("range_cm") or 0) + (s.speed or 0):
@@ -2187,7 +2195,7 @@ def _ship_hits_on(s: Ship, e: Ship) -> float:
     """Expected hits ship `s`'s batteries / lances could put on enemy `e` next
     turn (within range + its move), as fleet_focus_targets counts them."""
     import math as _m
-    d = _m.hypot(s.x - e.x, s.y - e.y)
+    d = _m.hypot(s.x - e.x, s.y - e.y) + _ns(s, e)          # Night Shields
     hits = 0.0
     for w in s.weapons:
         wt = w.get("weapon_type")
@@ -3083,7 +3091,7 @@ def ship_bracket_raw(a: Ship, b: Ship, dist: float, heading_b: float, heading_a:
             if not ta.is_crippled:
                 hits += nova_expected_hits(dist, tb)
             continue
-        if dist > (w.get("range_cm") or 0):
+        if dist + _ns(ta, tb) > (w.get("range_cm") or 0):       # Night Shields
             continue
         hits += expected_hits(ta, w, tb, gs)
     return hits

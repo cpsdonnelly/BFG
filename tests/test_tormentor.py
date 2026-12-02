@@ -144,3 +144,19 @@ def test_hidden_base_battlezones():
     assert hidden_base_errors(gs) == []
     gs.battlezone, gs.scenario_mode = 0, "planet_strike"   # the Primary Biosphere
     assert hidden_base_errors(gs) == []
+
+
+def test_ai_estimates_respect_night_shields():
+    # owner: a 30cm lance 25cm away counts as 35cm: no shot, in the AI's
+    # estimates as in the game
+    from src.ai_hazards import _mount_bears
+    from src.lookahead_ai import SimShip, _expected_weapon_hits
+    lance = {"name": "Lance", "weapon_type": "lance", "range_cm": 30, "strength": 2,
+             "arcs": ["front", "left", "right", "rear"]}
+    tor = _tor(x=25.0, y=0.0)
+    lunar = make_ship(id="l", player=1, x=0.0, y=0.0, heading=0.0, speed=0, weapons=[lance])
+    assert not _mount_bears(lunar, lance, tor)
+    plain = make_ship(id="p", player=2, x=25.0, y=0.0)
+    assert _mount_bears(lunar, lance, plain)
+    assert _expected_weapon_hits(SimShip.from_ship(lunar), lance, SimShip.from_ship(tor)) == 0.0
+    assert _expected_weapon_hits(SimShip.from_ship(lunar), lance, SimShip.from_ship(plain)) > 0.0

@@ -346,9 +346,10 @@ Done: To do 2, 3, 6; most of 7.
    Hidden Base built 2026-12-02 (`dark_eldar.hidden_base_errors`: a warning at the game's
    start when a Tormentor is on the table in the Flare Region, Mercurial Zone or Inner
    Biosphere; the battlezone is the random terrain's, `GameState.battlezone`, or the one a
-   scenario fixes; unknown for demo / blank / edited terrain). The AI's expected hits include the Night Shields
-   (`get_column_shifts`, `lance_expected` and its range checks use `shooting_distance`);
-   not yet the look-ahead search's sim (`lookahead_ai._expected_weapon_hits`, plain range).
+   scenario fixes; unknown for demo / blank / edited terrain). The AI's estimates include the Night Shields everywhere a range to a
+   target is taken (owner: a 30cm lance 25cm away is out of range): `get_column_shifts`,
+   `lance_expected`, the range checks, `ai_hazards._mount_bears` / fleet hits / focus /
+   matchups, the move score's arc score and the search's sim (`SimShip.night_shields`).
    Still open in 19 (2026-12-02): Spore Fields and Orbital Defence Spores. They build on
    the Support Assets' Minefield and Orbital Mine (06_support-assets.md), which aren't
    playable yet and have no To do item of their own. Built 2026-12-02: the AI's death-blast value for Tyranid ships,

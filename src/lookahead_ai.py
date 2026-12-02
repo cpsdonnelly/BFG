@@ -45,6 +45,7 @@ class SimShip:
     base_radius: float = 1.6
     p_plasma: float = 0.0       # Catastrophic Damage odds when destroyed (s.34)
     p_warp: float = 0.0
+    night_shields: bool = False  # the Tormentor (Xenos p.11): +10cm for enemy guns
     tyranid: bool = False       # dies on the Tyranid table (ai_hazards.blast_kinds)
     turn_dist: float = -1.0     # movement before a turn (movement.turn_distance); -1: by type
 
@@ -69,7 +70,7 @@ class SimShip:
             armor_rear=self.armor_rear, turrets=self.turrets,
             torps_loaded=self.torps_loaded, base_radius=self.base_radius,
             p_plasma=self.p_plasma, p_warp=self.p_warp, turn_dist=self.turn_dist,
-            tyranid=self.tyranid,
+            tyranid=self.tyranid, night_shields=self.night_shields,
         )
 
     @classmethod
@@ -82,6 +83,7 @@ class SimShip:
                 w.get("weapon_type") == "torpedo" for w in ship.weapons),
             base_radius=ship.base_radius, p_plasma=p_plasma, p_warp=p_warp,
             tyranid="tyranid" in (ship.special_rules or []),
+            night_shields="night_shields" in (ship.special_rules or []),
             turn_dist=_turn_distance(ship),
             id=ship.id, player=ship.player, x=ship.x, y=ship.y,
             heading=ship.heading, speed=ship.speed,
@@ -219,6 +221,8 @@ def _expected_weapon_hits(attacker: SimShip, weapon: Dict,
     if arcs and arc not in arcs:
         return 0.0
     dist = math.hypot(target.x - attacker.x, target.y - attacker.y)
+    if target.night_shields and target.player != attacker.player:
+        dist += 10.0                     # Night Shields: range and effects (Xenos p.11)
     w_range = weapon.get("range_cm", 0)
     if w_range and dist > w_range:
         return 0.0
@@ -554,7 +558,8 @@ def _arc_score_sim(ship: SimShip, fx: float, fy: float, fh: float,
                    target: SimShip) -> float:
     dx = target.x - fx
     dy = target.y - fy
-    dist = math.hypot(dx, dy)
+    dist = math.hypot(dx, dy) + (10.0 if target.night_shields and target.player != ship.player
+                                 else 0.0)        # Night Shields
     bearing = math.degrees(math.atan2(dy, dx)) % 360
     relative = (bearing - fh + 360) % 360
     if relative <= 45 or relative > 315:
