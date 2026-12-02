@@ -391,11 +391,19 @@ MINE_GRID = 1.0
 
 def orbital_mine_spots(gs, player: int, n: int, planets) -> List[Tuple[float, float]]:
     """Where `player`'s n orbital mines go (owner ruling 2026-12-02: "placed
-    between an objective and the enemy deployment zone if possible"): points
-    inside a planet's gravity well (not on the planet, on the table), nearest
-    the line from its objective (else its own deployment zone) to the enemy's
-    zone, nearest its middle on ties; at least MINE_SPACING apart. If the well
-    lacks room, the rest go at the spacing nearest the line anyway."""
+    between an objective and the enemy deployment zone if possible")."""
+    return well_spots(gs, player, n, planets, MINE_SPACING, MINE_MARKER_HALF)
+
+
+def well_spots(gs, player: int, n: int, planets, spacing: float,
+               clearance: float) -> List[Tuple[float, float]]:
+    """n points inside a planet's gravity well (`clearance` off the planet, on
+    the table), nearest the line from `player`'s objective (else its own
+    deployment zone) to the enemy's zone, nearest its middle on ties, at least
+    `spacing` apart (owner rulings: orbital mines and high orbit defences go
+    between the objective and the enemy deployment zone). If the well lacks
+    room, the rest double up on the spots found."""
+    MINE_MARKER_HALF_ = clearance
     a = objective_point(gs, player) or _zone_centre(gs, player)
     b = _zone_centre(gs, 3 - player)
     pts = []
@@ -406,7 +414,7 @@ def orbital_mine_spots(gs, player: int, n: int, planets) -> List[Tuple[float, fl
             for j in range(-k, k + 1):
                 x, y = pl.x + i * MINE_GRID, pl.y + j * MINE_GRID
                 d = math.hypot(x - pl.x, y - pl.y)
-                if rp + MINE_MARKER_HALF < d <= rw and 0 < x < gs.table_width \
+                if rp + MINE_MARKER_HALF_ < d <= rw and 0 < x < gs.table_width \
                         and 0 < y < gs.table_height:
                     pts.append((x, y))
     if not pts:
@@ -426,12 +434,45 @@ def orbital_mine_spots(gs, player: int, n: int, planets) -> List[Tuple[float, fl
     ranked = sorted(pts, key=score)
     out: List[Tuple[float, float]] = []
     for pt in ranked:
-        if all(math.hypot(pt[0] - q[0], pt[1] - q[1]) >= MINE_SPACING for q in out):
+        if all(math.hypot(pt[0] - q[0], pt[1] - q[1]) >= spacing for q in out):
             out.append(pt)
             if len(out) == n:
                 break
     while len(out) < n:                 # no room left at the spacing: double up
         out.append(out[len(out) % max(1, len(out))])
+    return out
+
+
+# Scenarios that place their defences by their own rules (Destroy the Docks,
+# Line Breaker, Space Assault); elsewhere high orbit defences deploy in a
+# planet's gravity well (Support Assets; Planet Strike says so too)
+OWN_DEFENCE_PLACEMENT = ("destroy_docks", "line_breaker", "space_assault")
+
+
+def defence_placements(gs) -> dict:
+    """{ship id: (x, y, heading)} for each player's high orbit defences
+    (immobile stations, platforms, fortresses, the Tormentor...): inside a
+    planet's gravity well, between the objective and the enemy's deployment
+    zone (owner ruling, `well_spots`), their bases not overlapping (reading:
+    centres their two radii and 0.5cm apart). None in the scenarios that place
+    defences their own way, nor without a planet (they deploy normally)."""
+    from .scenario_fleets import kind_of_class
+    if getattr(gs, "scenario_mode", "") in OWN_DEFENCE_PLACEMENT:
+        return {}
+    planets = [p for p in gs.get_phenomena() if _is_planet(p) and (p.radius or 0) > 0]
+    if not planets:
+        return {}
+    out = {}
+    for player in (1, 2):
+        defs = [s for s in gs.get_ships() if s.player == player and s.status != "reserve"
+                and "immobile" in (s.special_rules or [])
+                and kind_of_class(s.ship_class, s.special_rules) == "defence"]
+        if not defs:
+            continue
+        r = max(s.base_radius for s in defs)
+        spots = well_spots(gs, player, len(defs), planets, 2 * r + 0.5, r)
+        for s, (x, y) in zip(sorted(defs, key=lambda q: q.id), spots):
+            out[s.id] = (x, y, 90.0)
     return out
 
 

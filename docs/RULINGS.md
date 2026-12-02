@@ -887,3 +887,9 @@ Owner answers:
 8. Orbital mines (and Orbital Defence Spores, Deathseed Mines) are also placed between an
    objective and the enemy deployment zone if possible: inside a planet's gravity well,
    at the points nearest that line (`minefields.orbital_mine_spots`; 4cm apart, reading).
+9. High orbit defences (stations, platforms, fortresses, the Tormentor, the Infested Space
+   Station) too: in a planet's gravity well (the Support Assets' default; Planet Strike
+   says so too), between the objective and the enemy's zone (`defence_placements`, bases
+   not overlapping). Destroy the Docks, Line Breaker and Space Assault keep their own
+   placement rules; with no planet on the table they deploy normally. Owner: the rules as
+   written usually force this anyway, as the planet tends to be the objective.

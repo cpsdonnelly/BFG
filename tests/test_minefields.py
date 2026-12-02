@@ -138,3 +138,28 @@ def test_ai_prices_ending_in_or_near_an_enemy_minefield():
     assert inside > 0 and near > 0 and far_off == 0.0 and away == 0.0
     own = _gs(make_ship(id="c", player=1, x=100.0, y=100.0))
     assert minefield_risk_vp(own.get_ship_by_id("c"), 52.0, 50.0, own) == 0.0
+
+
+def test_high_orbit_defences_between_the_objective_and_the_enemy():
+    # owner: stations and platforms in the planet's gravity well, between the
+    # objective (the planet) and the enemy's deployment zone
+    from src.scenarios import fixed_placements
+    st = _unit("Space Station", player=1, sid="st")
+    pf = _unit("Orbital Weapons Platform", player=1, sid="pf")
+    gs = make_gs([st, pf, make_ship(id="e", player=2, x=60.0, y=110.0)])
+    gs.scenario_mode, gs.scenario_attacker = "planetary_assault", 2
+    gs.add_phenomenon(Phenomenon(id="assault_planet", phenomenon_type="planet_medium",
+                                 x=60.0, y=60.0, width=10.0, height=10.0, radius=5.0))
+    fp = fixed_placements(gs)
+    assert set(fp) >= {"st", "pf"}
+    enemy = mf._zone_centre(gs, 2)
+    pl = next(p for p in gs.get_phenomena() if p.id == "assault_planet")
+    for sid in ("st", "pf"):
+        x, y, _h = fp[sid]
+        d = ((x - 60.0) ** 2 + (y - 60.0) ** 2) ** 0.5
+        assert 5.0 < d <= pl.gravity_well_radius
+        # on the enemy's side of the planet
+        assert (x - 60.0) * (enemy[0] - 60.0) + (y - 60.0) * (enemy[1] - 60.0) > 0
+    # the scenarios with their own placement keep it
+    gs.scenario_mode = "line_breaker"
+    assert "st" not in fixed_placements(gs)

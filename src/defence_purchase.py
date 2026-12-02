@@ -12,9 +12,9 @@ its defences (fleet files hold none of these points).
 - `buy(gs, ship_class)`: adds one, paid from the rolled points.
 - `run(gs, dice, choose)`: the whole step; choose(options, best, left) picks
   a class or None (done); best is `auto_pick`.
-- `placements(gs)`: where the bought defences go (deployment.fixed placements):
-  evenly round the planet, inside its gravity well (Support Assets: high orbit
-  defences deploy "within the gravity well of a planet"; the spots: judgement).
+- Where they go: as every high orbit defence, in the planet's gravity well
+  between the objective and the enemy's zone (`minefields.defence_placements`,
+  owner ruling), through `scenarios.fixed_placements`.
 
 `auto_pick` (the AI and the prompts' "Auto"; owner ruling 2026-12-02: which
 defences to buy is a strategic choice beyond the tactical expected-VP values):
@@ -22,7 +22,6 @@ a random valid defence among those that still let the rest of the points be
 spent as fully as possible, so the purchase ends on the largest total the
 costs can reach, in a random mix (the game's seeded generator: replays stay
 exact)."""
-import math
 from typing import Callable, List, Optional
 
 SCENARIOS = ("surprise_attack", "planetary_assault", "exterminatus")
@@ -134,25 +133,3 @@ def run(gs, dice, choose: Callable) -> None:
                       auto_pick(gs, left), left)
         if not pick or buy(gs, pick) is None:
             return
-
-
-def _planet(gs):
-    planets = [p for p in gs.get_phenomena() if str(p.phenomenon_type).startswith("planet")]
-    return max(planets, key=lambda p: p.radius or 0) if planets else None
-
-
-def placements(gs) -> dict:
-    """{ship id: (x, y, heading)} for the bought defences: evenly round the
-    planet, halfway out in its gravity well (judgement)."""
-    ids = ((gs.scenario_state or {}).get(KEY) or {}).get("ids") or []
-    pl = _planet(gs)
-    if not ids or pl is None:
-        return {}
-    r = (pl.radius or 0) + 0.5 * max(0.0, pl.gravity_well_radius - (pl.radius or 0))
-    out = {}
-    for i, sid in enumerate(ids):
-        a = 2 * math.pi * i / len(ids) + math.pi / 2
-        x = min(max(2.0, pl.x + r * math.cos(a)), gs.table_width - 2.0)
-        y = min(max(2.0, pl.y + r * math.sin(a)), gs.table_height - 2.0)
-        out[sid] = (x, y, 90.0)
-    return out
