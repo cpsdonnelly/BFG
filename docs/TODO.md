@@ -300,6 +300,14 @@ Done: To do 2, 3, 6; most of 7.
    `tests/test_phage_mines.py`). The AI values phage mines as fires (`ai_hazards.mine_value(phage=)`,
    the exact hit count's `fire_value`; enemy phage mines in the move hazard as
    hit-equivalents, `marker_hits`). Not yet: Spore Fields and Orbital Defence Spores.
+   Dark Eldar: the Mimic Engine's protection built (`dark_eldar.mimic_hidden`: until the
+   end of the first game turn, more than 30cm from every enemy vessel, not revealed, not
+   against Necron / Tyranid fleets, so neither the Fire dialog, the AI's targets nor its
+   torpedo targets pick it; revealed for good by firing (`resolve_batteries / lances`),
+   turrets (`ordnance.turret_dice`) or launching (`Ship.mark_launched`);
+   `tests/test_mimic_engine.py`). Not yet: its free 15cm move after deployment, a human's
+   torpedo launch aimed at a hidden ship (not checked). Superstructure Damaged's turn roll
+   was already built (`dark_eldar.superstructure_strain`).
    Also built: the Tyranid Catastrophic Damage Table (`tables.TYRANID_CATASTROPHIC_DAMAGE`,
    `lookup_catastrophic(roll, ship)`: 2-7 drifting carcass and 8-9 death throes as drifting
    / burning hulks (they drift 4D6cm and leave blast markers as hulks do; death throes
