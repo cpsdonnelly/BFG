@@ -17,6 +17,18 @@ def _lists():
     return LISTS
 
 
+def webway_row(row: dict) -> bool:
+    """A Webway Portal reserve (Xenos p.12): "at 50% of their normal cost"."""
+    return (row.get("list") or "").startswith("webway:")
+
+
+def priced(row: dict, full: int) -> int:
+    """A row's points from its full cost (hull + options): a Webway reserve
+    pays half, refits and options too (owner ruling 2026-12-02: they change the
+    ship's cost), an odd total rounding up (reading)."""
+    return -(-full // 2) if webway_row(row) else full
+
+
 def make_fleet_row(entry: ShipClassEntry, custom_name: str = "",
                    upgrades: Optional[List[str]] = None,
                    is_flagship: bool = False,
@@ -29,7 +41,7 @@ def make_fleet_row(entry: ShipClassEntry, custom_name: str = "",
     upgrade_cost = sum(upgrade_map[u].points_cost
                        for u in (upgrades or []) if u in upgrade_map)
     base = entry.points_cost if base_cost is None else base_cost
-    return {
+    row = {
         "list":        list_key,
         "base_cost":   base,
         "entry":       entry,
@@ -40,13 +52,16 @@ def make_fleet_row(entry: ShipClassEntry, custom_name: str = "",
         "points":      base + upgrade_cost,
         "damage":      damage or {},
     }
+    row["points"] = priced(row, base + upgrade_cost)
+    return row
 
 
 def reprice_row(row: dict) -> None:
     """The row's points from its base cost and options (after a change)."""
     upgrade_map = {u.name: u for u in get_upgrades_for_ship(row["entry"])}
-    row["points"] = row["base_cost"] + sum(upgrade_map[u].points_cost
-                                           for u in row["upgrades"] if u in upgrade_map)
+    row["points"] = priced(row, row["base_cost"] + sum(upgrade_map[u].points_cost
+                                                       for u in row["upgrades"]
+                                                       if u in upgrade_map))
 
 
 def fleet_total(rows: List[dict]) -> int:
@@ -147,6 +162,8 @@ def fleet_data(rows: List[dict], faction: str, list_key: str = "", detachment: s
         storable["squadron_id"] = row.get("squadron_id", "")
         # The ship's cost in its fleet list (Bakka's premium, for example)
         storable["points_value"] += row.get("base_cost", entry.points_cost) - entry.points_cost
+        if webway_row(row):
+            storable["points_value"] = priced(row, storable["points_value"])   # 50%
         if row_i in notable_first:              # the Notable Xenos squadron's +30
             storable["points_value"] += NOTABLE_XENOS_SQUADRON
         from .fleet_lists import no_tactical_flexibility as _no_tf
@@ -199,7 +216,10 @@ def rows_from_fleet_data(data: dict) -> List[dict]:
         ups = list(s.get("upgrades", []))
         upgrade_map = {u.name: u for u in get_upgrades_for_ship(entry)}
         opt = sum(upgrade_map[u].points_cost for u in ups if u in upgrade_map)
-        base = int(s.get("points_value", entry.points_cost) or 0) - opt
+        saved = int(s.get("points_value", entry.points_cost) or 0)
+        if (s.get("fleet_list") or "").startswith("webway:"):
+            saved = entry.points_cost + opt        # the full price; the row halves it again
+        base = saved - opt
         rows.append(make_fleet_row(entry, s.get("name", sc), ups, s.get("is_flagship", False),
                                    s.get("squadron_id", ""), None, s.get("fleet_list", ""),
                                    base_cost=base))
@@ -229,14 +249,14 @@ def list_catalog(list_key: str, detachment: str = "") -> List[tuple]:
     if main.get("webway"):
         # the Tormentor's Webway Portal (Xenos p.12): "If the fleet includes a
         # Tormentor, it may take Dark Eldar vessels as reserves at 50% of their
-        # normal cost" (the hull's cost halved, reading; options at full cost)
+        # normal cost" (hull and options, owner ruling; fleet_model.priced)
         from .fleet_lists import WEBWAY
         out.append((None, "", 0, "Webway reserves (50%, with a Tormentor)"))
         for sec in main["sections"]:
             for c, cost in sec["ships"].items():
                 e = find_ship_class(c)
                 if e is not None:
-                    out.append((e, WEBWAY + list_key, cost // 2, "Webway"))
+                    out.append((e, WEBWAY + list_key, cost, "Webway"))   # halved by priced()
     if detachment:
         det = LISTS[detachment]
         add_list(det, detachment, f"{det['name'].split(' (')[0]}: ")

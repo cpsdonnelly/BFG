@@ -332,15 +332,17 @@ Done: To do 2, 3, 6; most of 7.
    the AI by expected VP, `ai_dock_wanted`: the repairs' exact gain and the reload against
    the turn of attacks given up, and a move-score term towards the station when that is
    positive; a player through the recorded prompt, `GameFlow._dock_hook`). Webway Portal
-   built 2026-12-02: the Raiders list's own ships as reserves at half the hull cost
-   (reading: options at full cost; `fleet_model.list_catalog`, key `webway:`), one per three
+   built 2026-12-02: the Raiders list's own ships as reserves at half cost, refits and
+   options halved too (owner ruling: they change the ship's cost; an odd total rounds up,
+   reading; `fleet_model.priced`, key `webway:`), one per three
    of the matching type taken from the list (s.4), counted against the list's limits, only
    with a Tormentor (`fleet_lists.fleet_list_errors`); loaded off the table
    (`webway_reserve`); from game turn 2, after the owner's movement, a D6, 5+: one unit
    arrives at the table edge nearest a Tormentor, its mimic engine gone
    (`dark_eldar.webway_arrivals`; the AI the dearest unit, reading; a player through the
    recorded prompt; none without a Tormentor on the table, reading); `tests/test_webway.py`.
-   Owner question: a Webway reserve's VP is the half cost paid (as built: "points value")?
+   PINNED, needs the owner's confirmation: a Webway reserve's VP. As built (owner,
+   2026-12-02: keep it for now) it scores the half cost paid, its "points value".
    Not yet: the Hidden Base battlezone check, the AI's use of the Night Shields in its expected hits (it sees
    the range limit, not the extra column shift).
    Still open in 19 (2026-12-02): the rest of the Tormentor Spire (above); Spore Fields and

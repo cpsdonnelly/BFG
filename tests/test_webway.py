@@ -18,15 +18,25 @@ def _row(cls, key=DE, cost=None):
     return make_fleet_row(e, list_key=key, base_cost=cost)
 
 
-def test_catalog_offers_half_price_webway_reserves():
-    web = [(e.ship_class, cost) for e, key, cost, _n in list_catalog(DE)
-           if e is not None and key == WEBWAY + DE]
-    assert ("Torture Class Cruiser", 115) in web and ("Corsair Class Frigate", 30) in web
+def test_catalog_offers_half_price_webway_reserves_options_too():
+    # owner ruling: refits and upgrades change the ship's cost, so they are
+    # halved too (an odd total rounds up, reading)
+    web = {e.ship_class: cost for e, key, cost, _n in list_catalog(DE)
+           if e is not None and key == WEBWAY + DE}
+    assert web["Torture Class Cruiser"] == 230                 # the full price; the row halves
+    row = _row("Torture Class Cruiser", WEBWAY + DE, 230)
+    assert row["points"] == 115
+    e = row["entry"]
+    paid = next(u for u in e.upgrades_available if u.points_cost and u.points_cost % 2)
+    row = make_fleet_row(e, upgrades=[paid.name], list_key=WEBWAY + DE, base_cost=230)
+    assert row["points"] == -(-(230 + paid.points_cost) // 2)
+    data = fleet_data([row], "dark_eldar", DE)
+    assert data["ships"][0]["points_value"] == row["points"] == data["total_points"]
 
 
 def test_one_per_three_and_a_tormentor_needed():
     ships = [_row("Torture Class Cruiser")] * 3 + [_row("Corsair Class Frigate")] * 9
-    web1 = _row("Torture Class Cruiser", WEBWAY + DE, 115)
+    web1 = _row("Torture Class Cruiser", WEBWAY + DE, 230)
     tor = _row("Tormentor Class Spire", "")
     errs = validate_fleet(ships + [web1], DE, "", 10 ** 6)
     assert any("Tormentor" in e for e in errs)
@@ -37,7 +47,7 @@ def test_one_per_three_and_a_tormentor_needed():
 
 
 def test_loaded_off_the_table_and_arrive_on_a_five_plus():
-    rows = [_row("Torture Class Cruiser", WEBWAY + DE, 115)]
+    rows = [_row("Torture Class Cruiser", WEBWAY + DE, 230)]
     ships = fleet_to_ships(fleet_data(rows, "dark_eldar", DE), 2)
     assert ships[0].status == "reserve" and "webway_reserve" in ships[0].special_rules
     tor = make_ship(id="t", player=2, x=100.0, y=60.0, special_rules=["tormentor_crits"])

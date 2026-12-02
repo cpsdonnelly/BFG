@@ -849,8 +849,10 @@ class FleetBuilderWindow:
                 r["list"] = self._list_key
             r["base_cost"] = list_cost(fl, r["entry"].ship_class, r["entry"].points_cost)
             upgrade_map = {u.name: u for u in get_upgrades_for_ship(r["entry"])}
-            r["points"] = r["base_cost"] + sum(upgrade_map[u].points_cost
-                                               for u in r["upgrades"] if u in upgrade_map)
+            from .fleet_model import priced
+            r["points"] = priced(r, r["base_cost"] + sum(upgrade_map[u].points_cost
+                                                         for u in r["upgrades"]
+                                                         if u in upgrade_map))
         self._refresh_fleet_list()
 
     def _populate_catalog(self, faction: str):
@@ -977,7 +979,9 @@ class FleetBuilderWindow:
             upgrade_map = {u.name: u for u in get_upgrades_for_ship(row["entry"])}
             upgrade_cost = sum(upgrade_map[u].points_cost
                                for u in upgrades if u in upgrade_map)
-            row["points"] = row.get("base_cost", row["entry"].points_cost) + upgrade_cost
+            from .fleet_model import priced
+            row["points"] = priced(row, row.get("base_cost", row["entry"].points_cost)
+                                   + upgrade_cost)
             self._refresh_fleet_list()
 
         _ShipEditDialog(self.win, row["entry"], row["custom_name"],

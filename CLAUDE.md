@@ -98,6 +98,8 @@ systems (13); the small gaps incl. the Decoy (7, 9); the replay standard and gol
 
 3. Answered and built: with teams, only the team leader's flagship counts as the admiral
    (Kill the Admiral, Chance Encounter, Rescue; see docs/RULINGS.md).
+4. **Pinned: a Dark Eldar Webway Portal reserve's VP** (bought at 50%, options included).
+   For now it scores the half cost paid (owner, 2026-12-02); needs confirmation.
 
 ## Running and testing
 

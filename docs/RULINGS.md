@@ -855,3 +855,10 @@ designates one from the leader's own ships (`teams.is_admiral`, `scenario.check_
 - **C6, Planetary Assault's transports:** both players have the same points limit in this
   scenario, so "the players' fleets" is counted per fleet: the attacker needs 2 transport
   capacity per 500pts (or part) of its own fleet (`planet_scenarios.force_errors`).
+
+### Owner ruling: Webway Portal reserves (2026-12-02)
+
+The Tormentor's Webway Portal reserves cost 50% including their refits and upgrades
+("refits and upgrades change the cost of the ship, so they should be discounted too";
+`fleet_model.priced`, an odd total rounding up, reading). Their VP: kept at the half cost
+paid for now, pinned as needing confirmation (CLAUDE.md open question 4, docs/TODO.md 19).
