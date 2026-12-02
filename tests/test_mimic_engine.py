@@ -55,11 +55,17 @@ def test_a_human_launch_at_a_hidden_ship_is_barred_unless_another_enemy_is_first
     assert mimic_launch_blocked(gs, foe, at) is None             # after game turn 1
 
 
-def test_another_enemy_first_on_the_path_allows_the_launch():
+def test_another_enemy_first_within_30cm_allows_the_launch():
+    # booklet update 63 (C1): "a different enemy target within 30cm" of the
+    # launching ship, met first on the path
     from src.dark_eldar import mimic_launch_blocked
     de = make_ship(id="d", player=2, x=0.0, y=0.0, special_rules=["dark_eldar"])
-    screen = make_ship(id="s", player=2, x=50.0, y=0.0)          # no mimic engine
+    near = make_ship(id="s", player=2, x=75.0, y=0.0)            # no mimic engine
     foe = make_ship(id="f", player=1, x=100.0, y=0.0, heading=180.0)
-    gs = make_gs([de, screen, foe])
+    gs = make_gs([de, near, foe])
     gs.turn_number = 1
     assert mimic_launch_blocked(gs, gs.get_ship_by_id("f"), 180.0) is None
+    far = make_ship(id="s", player=2, x=50.0, y=0.0)             # met first, but 50cm off
+    gs = make_gs([de, far, foe])
+    gs.turn_number = 1
+    assert mimic_launch_blocked(gs, gs.get_ship_by_id("f"), 180.0) == de.name

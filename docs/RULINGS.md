@@ -814,3 +814,23 @@ designates one from the leader's own ships (`teams.is_admiral`, `scenario.check_
   a fleet list's own transports (the Rogue Trader convoy ships) are list ships. Fleets can
   be built for a scenario (e.g. Planet Strike's defender spending the extra 20% on
   defences) and are then invalid for others (Cruiser Clash). See docs/TODO.md 36.
+
+
+### Booklet update 63 (export 19, 2026-12-02): answers to docs/BOOKLET_ISSUES.txt
+
+- Mines ignore shields, all mines (standing ruling, `bfgxr/CLAUDE.md`); the engine already
+  did (`ordnance.resolve_mine_contact`, `tests/test_ordnance_mines.py`); minefield attacks
+  on detected ships follow when minefields are built.
+- Deathseed Minefield 40pts (from ships.json; nothing hard-coded).
+- The four "Free" transports (Conventional Transport, Dark Eldar, Eldar and Tau Courier
+  Transports) are free in the sources: 0pts, confirmed.
+- Pelucidar's four minefields override the 0-2 limit (as built).
+- Mimic Engine (C1): the 30cm is measured from the launching ship (leading reading, owner
+  deciding): a torpedo launch whose path reaches a hidden ship is barred unless another
+  enemy ship within 30cm of the launcher is met first (`dark_eldar.mimic_launch_blocked`,
+  the launch window and the AI).
+- Infested Space Station: Ld 7, never rolled, never synapse (as built).
+- Commander's VPs scored once (A3): a ship whose commander was killed scores its commander's
+  cost and then the rest of its points (crippled 25% of the rest); destroyed, the whole ship
+  once (as built; `tests/test_commander_vp_once.py`).
+- Scenario fleets (C3-C6): docs/TODO.md 36.

@@ -17,10 +17,11 @@ extra points first, then from the fleet's limit where allowed), the scenario
 units allowed, the fleet list's own rules for the rest of the fleet, Cruiser
 Clash's cruisers and the scenario's force rules (scenarios.force_errors).
 
-Readings (owner questions, docs/TODO.md 36): dice-based extra points (D6x10
-per 500pts) are checked at their maximum, as a fleet built beforehand can't
-know the roll; "a third of the points limit on planetary defences in any
-scenario with a planet" applies to the scenarios that always place a planet."""
+Booklet update 63 answers (docs/TODO.md 36): dice-based extra points (D6x10
+per 500pts) are never assumed: they count only once rolled (the defender rolls
+before choosing fleets, recommended; `rolled_extra`); "a third of the points
+limit on planetary defences in any scenario with a planet" applies to the
+scenarios that always place a planet (reading kept; "planet present")."""
 from functools import lru_cache
 from typing import Dict, List, Optional, Tuple
 
@@ -31,6 +32,8 @@ MINEFIELDS = {"Minefield", "Orbital Mine", "Spore Field", "Orbital Defence Spore
 PLATFORMS = {"Orbital Weapons Platform", "Orbital Defence Laser Platform",
              "Orbital Torpedo Launcher"}
 LOW_ORBIT_GROUP = "Low Orbit Defences (Ground Facilities)"
+# the Rulebook's (p.75) "Orbital Stations", barred to Tau (booklet update 63, C5)
+TAU_BARRED = {"Space Station", "Orbital Dock"} | PLATFORMS
 _DEFENCE_GROUPS = {"Defences", "Planetary Defences", "Orbital Defences"}
 
 
@@ -114,8 +117,8 @@ def has_scenario_units(data: dict) -> bool:
 # limit may go on planetary defences (a scenario that always has a planet);
 # "no_low_orbit" ground facilities barred.
 
-def _d6x10_per_500(agreed: int, fleet_pts: int) -> int:
-    return 60 * max(1, -(-fleet_pts // 500))        # D6 x 10 per 500pts (or part), at most
+ROLLED = "rolled"   # "extra": D6 x 10 per 500pts (or part), only once rolled (update 63, C3)
+ROLLED_KEY = "rolled_extra_points"   # a fleet file's rolled extra points, if any
 
 
 _PLANET = {"kinds": {"defence", "minefield"}, "third": True}
@@ -128,12 +131,12 @@ SCENARIO_UNITS: Dict[str, Dict[str, dict]] = {
     "gauntlet": {"defender": {"kinds": {"transport"}}},
     "convoy_matched": {"defender": {"kinds": {"transport"}}},
     "destroy_docks": {"defender": dict(_PLANET)},
-    "exterminatus": {"defender": dict(_PLANET, extra=_d6x10_per_500),
+    "exterminatus": {"defender": dict(_PLANET, extra=ROLLED),
                      "attacker": {"kinds": {"defence"},
                                   "only": {"Activated Blackstone Fortress"},
                                   "max": {"Activated Blackstone Fortress": 1}}},
-    "surprise_attack": {"defender": dict(_PLANET, extra=_d6x10_per_500)},
-    "planetary_assault": {"defender": dict(_PLANET, extra=_d6x10_per_500),
+    "surprise_attack": {"defender": dict(_PLANET, extra=ROLLED)},
+    "planetary_assault": {"defender": dict(_PLANET, extra=ROLLED),
                           "attacker": {"kinds": {"transport"}}},
     "craftworld_assault": {"attacker": {"kinds": {"transport"}}},
     "pelucidar": {"defender": {"kinds": {"minefield"}, "only": {"Minefield"},
@@ -166,7 +169,10 @@ def rules_text(mode: str, agreed: int = 1000) -> str:
         bits = [f"{side.capitalize()} may take: {what}"]
         if a.get("max"):
             bits.append("at most " + ", ".join(f"{n} {c}" for c, n in a["max"].items()))
-        if a.get("extra"):
+        if a.get("extra") == ROLLED:
+            bits.append("plus D6x10pts per 500pts of its fleet (or part) extra on planetary "
+                        "defences, rolled before choosing fleets (enter the roll)")
+        elif a.get("extra"):
             bits.append(f"plus up to {a['extra'](agreed, agreed)}pts extra on planetary "
                         f"defences (at {agreed}pts)")
         if a.get("third"):
@@ -181,9 +187,13 @@ def _points(s: dict) -> int:
     return int(s.get("points_value") or 0)
 
 
-def fleet_errors(data: dict, mode: str, side: str, agreed: int = 1000) -> List[str]:
+def fleet_errors(data: dict, mode: str, side: str, agreed: int = 1000,
+                 rolled_extra: Optional[int] = None) -> List[str]:
     """Why a saved fleet (its file's contents) can't be `side` ("attacker" /
-    "defender") in scenario `mode` at the agreed points limit; [] if it can."""
+    "defender") in scenario `mode` at the agreed points limit; [] if it can.
+    rolled_extra: the D6 x 10 extra defence points rolled (Surprise Attack,
+    Planetary Assault, Exterminatus); None reads the fleet file's own
+    (ROLLED_KEY), else none are counted (never assumed, update 63)."""
     errs: List[str] = []
     lim = side_limits(mode, agreed)[side]
     ships = data.get("ships", [])
@@ -216,7 +226,10 @@ def fleet_errors(data: dict, mode: str, side: str, agreed: int = 1000) -> List[s
     defs = sum(_points(s) for s, k in units if k in ("defence", "minefield"))
     other_units = sum(_points(s) for s, k in units if k == "transport")
     if limit is not None:
-        extra = a["extra"](agreed, ships_pts + other_units) if a.get("extra") else 0
+        if a.get("extra") == ROLLED:
+            extra = int(data.get(ROLLED_KEY) or 0) if rolled_extra is None else rolled_extra
+        else:
+            extra = a["extra"](agreed, ships_pts + other_units) if a.get("extra") else 0
         from_limit = max(0, defs - extra)
         total = ships_pts + other_units + from_limit
         if total > limit:
@@ -293,14 +306,15 @@ def valid_sides(data: dict, mode: str, agreed: int = 1000) -> List[str]:
 def support_allowed(faction: str, ship_class: str) -> bool:
     """Support Assets' "Who may use them": any fleet but Necrons and Tyranids
     the defences and system ships; convoy ships not Eldar or Dark Eldar either;
-    Tau no orbital stations but their own (reading: the high orbit stations,
-    i.e. Space Station and Orbital Dock)."""
+    Tau no orbital stations but their own: the Rulebook's (p.75) "Orbital
+    Stations" heading covers all five, the Space Station, Orbital Dock and the
+    three platforms (booklet update 63, C5)."""
     if faction in ("necrons", "tyranids"):
         return False
     group = _groups().get(ship_class, ("", ""))[1]
     if group == "Convoy Ships" and faction in ("eldar", "dark_eldar"):
         return False
-    if faction.startswith("tau") and ship_class in ("Space Station", "Orbital Dock"):
+    if faction.startswith("tau") and ship_class in TAU_BARRED:
         return False
     return True
 

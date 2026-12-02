@@ -90,6 +90,12 @@ Ciarán has ruled on these. They override any reading of the rule text alone. `C
   missile 45° turn is redundant. It is removed at the end of the ordnance phase in which it is
   fired, so the Tau missile strength-loss roll never applies. 4+ resilient, speed 20cm, treated
   as bombers versus other ordnance.
+- **Mines ignore shields** (standing ruling, confirmed 2 Dec 2026 by an Andy Chambers email: "Mines don't
+  hit shields, never have because they are ordnance"). This applies to all mines: ship-launched mines,
+  orbital mines, and minefield attacks on detected ships. XR p.27's "damage from mines may be blocked by
+  shields" is wrong; booklet s.17 already says so. Deathseed mines therefore gain nothing extra from their
+  shield rule, so the Deathseed Minefield is repriced from XR's 50 to 40 points, the same as a standard
+  minefield (Ciarán, update 63). Deathseed mines stay at 5 points.
 - **Ordnance in gas/dust clouds** (update 55): ordnance, attack craft included, moving through a gas or
   dust cloud tests as if moving through a blast marker (destroyed on a 6; seeking torpedoes on 5+;
   Thunderhawks exempt as for blast markers). XR's description says clouds "may destroy ordnance" but its

@@ -562,13 +562,13 @@ Done: To do 2, 3, 6; most of 7.
    the check for that scenario, Save (over its own file) and Save As New; loading a fleet
    keeps its Support Assets. Set-up: "Edit..." per fleet, "Show fleets with scenario units"
    (off) and "Only fleets valid for the chosen scenario" (each player's side).
-   Readings for the owner: (1) dice-based extra points (D6x10 per 500pts: Surprise Attack,
-   Planetary Assault, Exterminatus) are checked at their maximum, 60 per 500; (2) "a third
-   of the points limit on planetary defences in any scenario with a planet" applies to the
-   scenarios that always place one (Destroy the Docks, Exterminatus, Surprise Attack,
-   Planetary Assault, Macharia's End, Planet Strike), not where a random battlezone may;
-   (3) Tau "no orbital stations but their own": the Space Station and Orbital Dock barred;
-   (4) Planetary Assault's attacker transport need (2 per 500pts of both fleets) is checked
-   per fleet from its own points, and in full at the game's start.
-   Not yet: the dice rolled for those extra points at the game's start; the selector's
-   filters don't cover team games.
+   Booklet update 63 answers (2026-12-02, bfgxr/CHANGES.md 63): (1) the D6x10 extra defence
+   points (Surprise Attack, Planetary Assault, Exterminatus) are never assumed: they count
+   once rolled (recommended: the defender rolls before choosing fleets; the fleet builder's
+   "Rolled extra pts", saved in the fleet file as `rolled_extra_points`); owner deciding.
+   (2) "a scenario with a planet (present)": reading kept (scenarios that always place one);
+   owner call on random battlezone planets. (3) Tau: all five orbital stations barred (Space
+   Station, Orbital Dock, the three platforms; Rulebook p.75). (4) Planetary Assault counts
+   the attacker's own fleet (`planet_scenarios.force_errors`); owner deciding.
+   Not yet: rolling those extra points in the set-up; the selector's filters don't cover
+   team games.

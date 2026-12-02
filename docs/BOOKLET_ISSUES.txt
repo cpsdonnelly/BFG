@@ -15,7 +15,9 @@ There are three groups:
   C. Gaps: the booklet is silent or ambiguous. Not errors, but booklet wording could settle
      them. The simulator has made a reading (noted) until the owner decides.
 
-Nothing here has been changed in the booklet. Each item needs the owner's decision.
+ANSWERED in booklet export 19 (update 63, 2026-12-02): see bfgxr/CHANGES.md update 63 and
+the zip's CHANGELOG_AT_A_GLANCE.md. Still open there: A2 and A3 wording, B3 (exporter),
+C1, C3, C4 and C6 (owner deciding), C7's remaining sign-off items.
 
 
 A. LIKELY ERRORS

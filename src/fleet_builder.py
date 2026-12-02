@@ -658,6 +658,13 @@ class FleetBuilderWindow:
                                         state="readonly", font=_FONT_BODY, width=9)
         self._side_combo.current(1)
         self._side_combo.pack(side=tk.LEFT, padx=3)
+        # update 63 (C3): D6 x 10 extra defence points count only once rolled
+        tk.Label(sbar, text="Rolled extra pts:", font=_FONT_BODY, bg=_BG, fg=_FG).pack(
+            side=tk.LEFT, padx=(6, 2))
+        self._rolled_var = tk.StringVar(value="")
+        tk.Entry(sbar, textvariable=self._rolled_var, width=5, font=_FONT_BODY, bg=_SEL_BG,
+                 fg=_FG, insertbackground=_FG).pack(side=tk.LEFT)
+        self._rolled_var.trace_add("write", lambda *_: self._live_check())
         self._show_rules_var = tk.BooleanVar(value=False)
         tk.Checkbutton(sbar, text="Show its rules", variable=self._show_rules_var,
                        font=_FONT_BODY, bg=_BG, fg=_FG, selectcolor=_SEL_BG,
@@ -1116,6 +1123,10 @@ class FleetBuilderWindow:
         side = "attacker" if self._side_combo.current() == 0 else "defender"
         return key, side
 
+    def _rolled(self) -> int:
+        v = self._rolled_var.get().strip() if hasattr(self, "_rolled_var") else ""
+        return int(v) if v.isdigit() else 0
+
     def _on_scenario(self):
         key, _side = self._scenario()
         if key and self._show_rules_var.get():
@@ -1144,7 +1155,7 @@ class FleetBuilderWindow:
         if key:
             data = fleet_data(self._fleet, self._faction or "", self._list_key or "",
                               self._detachment_key or "")
-            errors = fleet_errors(data, key, side, limit or 1000)
+            errors = fleet_errors(data, key, side, limit or 1000, self._rolled())
             return len(errors) == 0, errors
 
         def is_unit(r):
@@ -1201,6 +1212,9 @@ class FleetBuilderWindow:
                           self._detachment_key or "",
                           self._fleet_name_var.get().strip() or "My Fleet", limit)
 
+        from .scenario_fleets import ROLLED_KEY
+        if self._rolled():
+            data[ROLLED_KEY] = self._rolled()       # the D6 x 10 extra defence points rolled
         os.makedirs(os.path.dirname(path) if os.path.dirname(path) else ".", exist_ok=True)
         with open(path, "w", encoding="utf-8") as f:
             json.dump(data, f, indent=2)
@@ -1243,6 +1257,8 @@ class FleetBuilderWindow:
             self._status_var.set(f"Warning: unknown faction '{faction}'.")
 
         self._fleet_name_var.set(data.get("fleet_name", "My Fleet"))
+        from .scenario_fleets import ROLLED_KEY
+        self._rolled_var.set(str(data.get(ROLLED_KEY) or ""))
         self._pts_limit_var.set(str(data.get("points_limit", 1000)))
         self._fleet.clear()
 

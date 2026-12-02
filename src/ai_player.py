@@ -3951,6 +3951,9 @@ class AIPlayer:
                         # expected VP (owner: the AI must know its torpedo types)
                         kind = self._torpedo_kind_by_value(ship, weapon, target)
                     aim = self._torpedo_aim_heading(ship, aim_weapon, target)
+                    from .dark_eldar import mimic_launch_blocked
+                    if mimic_launch_blocked(gs, ship, aim):
+                        continue          # the path meets a hidden mimic ship (update 63, C1)
                     # its in-flight turns follow the plan (torp_target_id)
                     m = actions.launch_salvo(gs, self.dice, ship.id, w_i, aim, kind, target.id)
                     if m is not None:

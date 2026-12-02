@@ -437,30 +437,36 @@ def mimic_hidden(gs, target, by_player: int) -> bool:
 def mimic_launch_blocked(gs, launcher, heading: float, reach: float = 240.0) -> Optional[str]:
     """The Mimic Engine (Xenos p.4) bars launching torpedoes at a hidden ship
     "unless the path of the marker would first contact a different enemy
-    target": the name of the hidden ship a torpedo launched from `launcher`
-    along `heading` would contact first among the enemy ships, else None.
-    Reading: the path is the straight line from the launcher (torpedoes fly
-    straight, s.15), out to `reach`."""
+    target within 30cm": the name of the hidden ship a torpedo launched from
+    `launcher` along `heading` would reach, unless another enemy ship within
+    30cm of the launcher (one torpedo move; booklet update 63, C1, the leading
+    reading, owner deciding) is the first contact. Else None. The path is the
+    straight line from the launcher (torpedoes fly straight, s.15) out to
+    `reach`."""
     import math
     from .geometry import torpedo_first_contact
     if gs is None:
         return None
     x1 = launcher.x + reach * math.cos(math.radians(heading))
     y1 = launcher.y + reach * math.sin(math.radians(heading))
-    first, first_d = None, None
+    contacts = []
     for e in gs.get_ships():
         if e.player == launcher.player or e.is_destroyed or e.is_disengaged:
             continue
         hit = torpedo_first_contact(e.x, e.y, e.base_radius, launcher.x, launcher.y,
                                     x1, y1, heading, step=0.5)
-        if hit is None:
-            continue
-        d = math.hypot(hit[0] - launcher.x, hit[1] - launcher.y)
-        if first_d is None or d < first_d:
-            first, first_d = e, d
-    if first is not None and mimic_hidden(gs, first, launcher.player):
-        return first.name
-    return None
+        if hit is not None:
+            contacts.append((math.hypot(hit[0] - launcher.x, hit[1] - launcher.y), e))
+    if not contacts:
+        return None
+    contacts.sort(key=lambda c: c[0])
+    hidden = [e for _d, e in contacts if mimic_hidden(gs, e, launcher.player)]
+    if not hidden:
+        return None
+    first = contacts[0][1]
+    if first is not hidden[0] and launcher.distance_to(first) <= MIMIC_RANGE:
+        return None                     # a different target within 30cm is met first
+    return hidden[0].name
 
 
 def mimic_reveal(gs, ship_id: str) -> None:

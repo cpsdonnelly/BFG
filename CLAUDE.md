@@ -54,9 +54,12 @@ follow its rules (own branch, pull requests, own lines only in the shared status
 - Victory points and scenario win conditions matter more than pure elimination.
 - Before the Rust port, only minimal Tk versions of new windows; the full ones are built
   once, in the browser.
+- Mines ignore shields: every mine (ship-launched, orbital, minefield attacks on detected
+  ships); see `bfgxr/CLAUDE.md` ("Mines ignore shields", update 63).
 
 ## Current status (details in docs/STATUS.md)
 
+- Booklet: export 19 (update 63) installed 2026-12-02.
 - Ten factions playable plus Dark Eldar and Tyranids; 31 booklet scenarios; both turn
   systems (IGOUGO and alternate activation); the expected-VP AI at six difficulties
   (search depth 0 / 0 / 2 / 3 / 5 / 10 turns); every phase recorded and replayable.

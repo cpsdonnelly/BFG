@@ -115,7 +115,7 @@ Necron ships have no shields; the Sh column shows the reactive hull save (RH), w
 |---|---|---|---|---|---|---|---|---|---|---|
 | Necron Tomb Complex *Ground* | 175 | Special | Special | \- | \- | RH 4+ | 6+ | 3 | Lightning Arc 30cm FP10 (All Round); Launch Bays S6 (Night Scythes AB 30cm, Doom Scythes BMR 20cm, Night Shrouds TB 20cm) | 0-1. Ld 7. Cannot be destroyed. Rules: see Necron Ship Special Rules |
 | Necron Pylon *Ground* | 25 | 1 | 32mm | \- | \- | RH 6+ | 6+ | \- | Particle Whip 45cm FP3 (L/F/R) | Ground facility; may overlap a tomb complex |
-| Deathseed Minefield | 50 |  | 32mm | \- | \- | \- | \- | \- |  | Area terrain-defence; generates deathseed mines. Rules: see Necron Ship Special Rules |
+| Deathseed Minefield | 40 |  | 32mm | \- | \- | \- | \- | \- |  | Area terrain-defence; generates deathseed mines. Rules: see Necron Ship Special Rules |
 | Deathseed Mine | 5 |  | 32mm | \- | \- | \- | \- | \- |  | Ignores shields. Rules: see Necron Ship Special Rules |
 
 ### Necron Ship Special Rules
@@ -145,6 +145,8 @@ A Dirge class raider may be used as a convoy or system ship in any scenario wher
 #### Deathseed Minefield and Deathseed Mine (Xenos p.47)
 
 A deathseed minefield follows all the normal rules for minefields as described in the main rulebook, except that in all cases it will generate deathseed mines rather than normal mines, including when it attacks a detected ship inside the field. Deathseed mines follow all the normal rules for orbital mines as described in the main rulebook and the standard Fleet Support list, with the exception that damage from deathseed mines will ignore a target's shields in the same manner as other ordnance such as torpedoes, bombers, etc.
+
+*XR (Xenos p.47) prices the deathseed minefield at 50 points. All mines ignore shields in this booklet (s.17), so the deathseed rule gives no extra effect, and the minefield costs 40 points, the same as a standard minefield.*
 
 #### Necron Pylon (Xenos p.48)
 

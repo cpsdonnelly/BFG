@@ -338,12 +338,15 @@ def force_errors(gs) -> List[str]:
     if mode(gs) != "planetary_assault":
         return []
     att = gs.scenario_attacker
-    pts = sum(s.points_value or 0 for s in gs.get_ships())
+    # "for every 500 points (or portion thereof) in the players' fleets": the
+    # attacker's own fleet, as Remastered says ("in his fleet"; booklet update
+    # 63, C6, recommended)
+    pts = sum(s.points_value or 0 for s in gs.get_ships() if s.player == att)
     need = 2 * (-(-pts // 500)) if pts else 0
     cap = sum(transport(s, building=True) for s in gs.get_ships() if s.player == att)
     if cap < need:
         return [f"Planetary Assault: the attacker must take {need} transport capacity "
-                f"(2 per 500pts or portion of the fleets), has {cap:g}"]
+                f"(2 per 500pts or portion of its fleet), has {cap:g}"]
     return []
 
 

@@ -932,3 +932,33 @@ Booklet: Appendix 3's Eldar table is now XR's (Xenos p.17) instead of MMS's, by 
 removes holofields and shields. A note lists the MMS results. New standing rulings in CLAUDE.md: result 9
 on the Dark Eldar, Eldar, Necron and Tyranid tables counts as Bridge Smashed (commander dies for
 scoring, re-rolls lost). The booklet's core rules (s.5, Fleet Commander Re-rolls) now say so too.
+
+# Sixty-third update: mines ignore shields; Deathseed Minefield 40; answers to BOOKLET_ISSUES.txt
+
+Booklet: the Deathseed Minefield costs 40 points (XR prints 50), with a note under the Deathseed entry. All
+mines ignore shields (s.17, now confirmed by Andy Chambers), so the deathseed rule adds nothing. Deathseed
+mines stay at 5. New standing ruling in CLAUDE.md ("Mines ignore shields").
+
+Answers to BOOKLET_ISSUES.txt (settled):
+- A1: no change. "Free" is what the sources print for the Conventional Transport (Rulebook p.74), Dark
+  Eldar Transport (Xenos p.11), Eldar Transport (Xenos p.31) and Tau Courier (Xenos p.88). Every other
+  convoy or support unit has a price, and the booklet prints them as the sources do. Price the four at 0.
+- B1: no change. Both are verbatim and size different fleets: Convoy rounds the defender's own points
+  limit down; the Gauntlet rounds the Ork attacker's points limit up.
+- B2: no change. Pelucidar sets its own force list (Rulebook p.111), so its four minefields apply there.
+- C2: Ld 7 is right. Fleet support units have a nominal Ld 7 (Rulebook p.61); the Tyranid list's default
+  is also 7 (Xenos p.104). It never rolls and never uses a synapse value.
+
+Still open (owner deciding; keep your current reading until then):
+- A2 (ordnance in clouds) and A3 (Bridge Smashed cross-reference and commander VPs): booklet wording
+  proposed.
+- B3: to be handled in the exporter, not the booklet.
+- C1: the 30cm must not be ignored. Leading reading: measured from the launching ship (one torpedo move).
+- C3: recommended reading is that the defender rolls the D6x10 before choosing fleets. Don't assume the
+  maximum.
+- C4: the source says "any scenario with a planet present"; the booklet will restore "present".
+- C5: on Rulebook p.75 the "Orbital Stations" heading covers all five: Space Station, Orbital Dock,
+  Orbital Weapons Platform, Orbital Defence Laser Platform and Orbital Torpedo Launcher. The change log
+  lets Tau take mines, minefields, ground facilities and Blackstones only. Treat the platforms as barred
+  to Tau.
+- C6: recommended reading is the attacker's own fleet (as Remastered says).

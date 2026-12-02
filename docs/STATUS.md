@@ -18,6 +18,14 @@ flake8`) and Tk (`apt-get install -y python3-tk`; the GUI checks run with
 Next for this branch (docs/CLAIMS.md): finish To do 19 (its last paragraph in TODO.md),
 then 14, 33; To do 35 is unclaimed.
 
+## 2026-12-02: booklet export 19 (update 63) installed
+
+The answers to docs/BOOKLET_ISSUES.txt. Catalog diff: only the Deathseed Minefield (50 ->
+40pts). Built: Tau barred from all five orbital stations; Planetary Assault's transports from
+the attacker's own fleet; rolled D6x10 defence points never assumed (fleet builder box); the
+Mimic Engine's 30cm from the launcher (window and AI); a test that the commander's VPs score
+once. Mines already ignored shields. Details: docs/RULINGS.md "Booklet update 63".
+
 ## 2026-12-02: scenario fleets (To do 36, owner)
 
 Built: scenario units (minefields, defence stations, transports) by scenario, not fleet list
