@@ -29,7 +29,7 @@ then 14, 33; To do 35 is unclaimed.
 - A human's torpedo launch whose straight path first meets a Mimic-hidden ship is refused in
   the launch dialog before anything is rolled (`dark_eldar.mimic_launch_blocked`, reading).
 - Tests: 1938 pass. Checked: Gothic v Tyranid Hive (seed 1, normal, every advanced rule),
-  with its replay: result pending (added when the run ends).
+  to the end in 219s (the Hive won 648-100, 13 turns), its replay identical.
 
 ## 2026-12-02: a replay risk found and fixed (AI search time guard)
 
