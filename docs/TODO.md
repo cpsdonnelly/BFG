@@ -539,3 +539,14 @@ Done: To do 2, 3, 6; most of 7.
    evaluations) is better. (c) Audit the AI and engine for any other time- or
    call-order-dependent choice (only save-file timestamps use the clock today).
 
+
+36. Scenario fleets (owner, 2026-12-02): defence stations, minefields and transports are
+   taken by scenario, not by fleet list (a list's own ones, e.g. the Rogue Trader convoy
+   ships, stay list ships). (a) Every scenario checks the selected fleets are valid for it
+   (points per side, the support units it allows or requires, its force rules). (b) Fleet
+   builder: a toggle (off by default) showing minefields, defence stations and transports;
+   a scenario chooser showing that scenario's rules and checking the fleet against them
+   (e.g. Planet Strike: the defender's extra 20% on planetary defences; such a fleet is
+   then invalid for Cruiser Clash); open a saved fleet, edit it, save it or save it as a new
+   fleet. (c) Fleet selector: a toggle (on by default) hiding fleets with scenario units,
+   and one showing only the fleets valid for the chosen scenario.

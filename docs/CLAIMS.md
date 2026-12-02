@@ -26,7 +26,8 @@ to do next, so no two sessions start the same work. Task numbers are the To do I
 
 | Task | What | Status | Branch | Since |
 | --- | --- | --- | --- | --- |
-| 19 | Dark Eldar and Tyranid gaps | active | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-01 |
+| 36 | Scenario fleets (owner) | active | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-02 |
+| 19 | Dark Eldar and Tyranid gaps | next | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-01 |
 | 14 | Eldar and Necron gaps | next | claude/battlefleet-gothic-simulator-3sUkl | 2026-11-26 |
 | 33 | The remaining guessed AI values | next | claude/battlefleet-gothic-simulator-3sUkl | 2026-11-26 |
 
