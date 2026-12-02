@@ -336,7 +336,9 @@ Done: To do 2, 3, 6; most of 7.
    Ld 7 (orbital station; the Tyranid nominal Ld alike, reading), "Lance Battery" as lances,
    rule `genestealers`: troops doubled and 2D6 highest in boarding (`boarding._rolls_2d6`),
    +1 to its raids and -1 to enemy raids; no Tyranid rule, no options;
-   `tests/test_infested_station.py`). Not yet in the Tyranid fleet lists (above).
+   `tests/test_infested_station.py`). Not yet in the Tyranid fleet lists (above). Checked:
+   Gothic v the Hive fleet plus the station (seed 2, 6 turns, every advanced rule), replay
+   identical.
    Checked: a Gothic v Tyranid Hive game (seed 1, normal, every advanced rule) to the end
    in 167s (the Hive won 558-100), its replay identical.
 
