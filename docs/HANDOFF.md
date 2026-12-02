@@ -618,7 +618,7 @@ re-rolls included; the flagship counts double while the fleet still has re-rolls
 - Navy profile refits with no "one of" wording (Mercury's two, Tyrant's two, Mars / Overlord's
   two) may all be taken together; the grand cruisers' "may buy one of" is one only.
 
-## Booklet export bug to report
+## Booklet export bug to report (both fixed in export update 60, checked 2026-12-02)
 
 - `ships.json` `profile_from` is still cut off for the three Grey Knights escorts
   ("Space Marine Nova (p", "... Gladius (p", "... Hunter (p"). The game doesn't use the field.
