@@ -157,6 +157,9 @@ class AATurn:
         if self.phase == "movement":
             from .navigate_storm import aa_movement_end
             aa_movement_end(self.gs, self.tc.dice)
+            from .space_hulks import set_orbits
+            for p in (1, 2):
+                set_orbits(self.gs, p)                  # stationary orbits round hulks
             from .dark_eldar import webway_arrivals     # Webway Portal reserves
             for p in (1, 2):
                 webway_arrivals(self.gs, self.tc.dice, p, getattr(self.gs, "webway_hook", None))

@@ -181,3 +181,33 @@ def test_warp_rift_catches_ships_at_once():
     assert resolve_catastrophic(gs.get_ship_by_id("h"), dice, gs) == "warp_drive_implosion"
     assert gs.get_phenomena()[0].phenomenon_type == "warp_rift"
     assert gs.get_ship_by_id("n").is_disengaged and dice._idx == 6
+
+
+def test_hulk_gravity_well_and_orbits():
+    """Its own gravity well reaches 5cm from its base and works like a
+    planet's; ships may take a stationary orbit and move with the hulk until
+    they break orbit."""
+    from tests.conftest import make_ship
+    from src.optional_rules import hulk_well, set_ship_source
+    from src.space_hulks import set_orbits, after_move
+    hulk = _hulk()
+    gap = hulk.base_radius + 4.0
+    near = make_ship(id="n", player=2, x=60.0, y=60.0 + gap, heading=0.0, speed=20)
+    far = make_ship(id="far", player=2, x=60.0, y=60.0 + gap + 10, heading=0.0, speed=20)
+    gs = make_gs([hulk, near, far])
+    set_ship_source(gs.get_ships)
+    assert hulk_well(gs.get_ship_by_id("n")).id == "h" and hulk_well(gs.get_ship_by_id("far")) is None
+    assert get_effective_speed(gs.get_ship_by_id("n"), "")[0] == 0     # may stay put
+    set_orbits(gs, 2)                                                    # it didn't move
+    assert "orbiting:h" in gs.get_ship_by_id("n").special_rules
+    h = gs.get_ship_by_id("h")
+    h.x += 10.0
+    gs.update_ship(h)
+    after_move(gs, DiceStub([]), "h", 0.0, (60.0, 60.0))
+    n = gs.get_ship_by_id("n")
+    assert (round(n.x, 6), round(n.y, 6)) == (70.0, round(60.0 + gap, 6))
+    assert gs.get_ship_by_id("far").x == 60.0
+    n.y += 15.0                                                          # it moves off: breaks orbit
+    gs.update_ship(n)
+    after_move(gs, DiceStub([]), "n", 0.0, (70.0, 60.0 + gap))
+    assert not any(r.startswith("orbiting:") for r in gs.get_ship_by_id("n").special_rules)

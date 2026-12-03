@@ -378,6 +378,8 @@ class TurnController:
             # Escort squadrons that lost a ship off the table keep trying to leave
             from .disengage import forced_disengage_tests
             forced_disengage_tests(self.gs, self.dice, self.gs.active_player)
+            from .space_hulks import set_orbits
+            set_orbits(self.gs, self.gs.active_player)     # stationary orbits round hulks
             # Navigate the Storm: materialising ships return to normal
             from .navigate_storm import end_of_movement as _storm_moved
             _storm_moved(self.gs, self.gs.active_player, self.dice)

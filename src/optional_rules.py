@@ -63,6 +63,25 @@ def high_orbit_planet(ship, phen=None):
         gw = getattr(p, "gravity_well_radius", 0) or 0
         if gw and math.hypot(ship.x - p.x, ship.y - p.y) <= gw:
             return p
+    return hulk_well(ship)
+
+
+HULK_WELL_CM = 5.0
+
+
+def hulk_well(ship):
+    """A space hulk's own gravity well (Imperium p.44 / Xenos p.69: "reaching
+    5cm from its base, affecting other ships like a planet's"): the hulk whose
+    well `ship` is in, or None (never its own)."""
+    if _ships_source is None:
+        return None
+    sid = getattr(ship, "id", None)
+    for h in _ships_source():
+        if h.id == sid or "space_hulk" not in (h.special_rules or []) \
+                or h.is_destroyed or h.is_disengaged or h.status != "active":
+            continue
+        if math.hypot(ship.x - h.x, ship.y - h.y) <= h.base_radius + HULK_WELL_CM:
+            return h
     return None
 
 

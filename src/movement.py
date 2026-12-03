@@ -307,7 +307,8 @@ def _signed_turn(cmds) -> float:
                if c.action in ("turn_left", "turn_right"))
 
 
-def free_orbit_turn(x: float, y: float, heading: float, signed: float) -> bool:
+def free_orbit_turn(x: float, y: float, heading: float, signed: float,
+                    ship_id: str = "") -> bool:
     """High orbit (core s.41): "a ship may make a free turn when it begins
     and/or ends its move in high orbit. These free turns must be made towards
     the centre of the planetary template, or up to 45 degrees in that direction
@@ -319,7 +320,7 @@ def free_orbit_turn(x: float, y: float, heading: float, signed: float) -> bool:
         return False
     from .optional_rules import high_orbit_planet
     from types import SimpleNamespace
-    p = high_orbit_planet(SimpleNamespace(x=x, y=y, special_rules=[]))
+    p = high_orbit_planet(SimpleNamespace(x=x, y=y, special_rules=[], id=ship_id))
     if p is None:
         return False
     want = math.degrees(math.atan2(p.y - y, p.x - x)) % 360
@@ -351,7 +352,7 @@ def validate_movement(ship: Ship, commands: List[MoveCommand],
     lead, mid, tail = cmds[:first], cmds[first:last + 1] if fwd else [], cmds[last + 1:] if fwd else []
     start = None
     if lead and distance_already_moved <= 1e-9 and \
-            free_orbit_turn(ship.x, ship.y, ship.heading, _signed_turn(lead)):
+            free_orbit_turn(ship.x, ship.y, ship.heading, _signed_turn(lead), ship.id):
         start = (ship.heading + _signed_turn(lead)) % 360
     if start is None:
         mid, lead = lead + mid, []
@@ -368,7 +369,7 @@ def validate_movement(ship: Ship, commands: List[MoveCommand],
     if tail:
         signed = _signed_turn(tail)
         if result.valid and free_orbit_turn(result.final_x, result.final_y,
-                                            result.final_heading, signed):
+                                            result.final_heading, signed, ship.id):
             result.final_heading = (result.final_heading + signed) % 360
         else:
             result = _validate_movement(probe, mid + tail, special_order, aaf_bonus,

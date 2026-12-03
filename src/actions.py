@@ -52,10 +52,10 @@ def apply_move(gs, dice, ship, result: MovementResult, commands, on_aaf: bool,
     the window pass the same resolver), the asteroid / warp rift / cloud tests it ran into
     (s.39), and its movement this phase is counted (staged moves).
     Returns the ship as it ends."""
-    start_heading = ship.heading
+    start_heading, start_xy = ship.heading, (ship.x, ship.y)
     execute_movement(ship, result, gs, dice)
     from .space_hulks import after_move as _hulk_after_move
-    _hulk_after_move(gs, dice, ship.id, start_heading)
+    _hulk_after_move(gs, dice, ship.id, start_heading, start_xy)
     if contacts is not None:
         contacts()
     from .terrain_effects import resolve_post_move_terrain

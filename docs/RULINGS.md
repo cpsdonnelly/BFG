@@ -1160,3 +1160,13 @@ ship's turns; Roks, Warspheres and space hulks get them too (a hulk's "one 45 de
 toward that body, even if it already turned this phase"). Eldar MMS moves turn freely anyway.
 Not yet: the AI planning moves with them (its candidates don't include them), a space hulk's
 own 5cm gravity well (and so orbits round a hulk).
+
+Space hulk gravity well and orbits (built 2026-12-03, readings): a hulk's own gravity well
+reaches 5cm from its base and works for other ships as a planet's does (`optional_rules.
+hulk_well` inside `high_orbit_planet`: no need to move, the free turn towards it). A ship
+that ends its movement phase without moving inside a hulk's well takes a stationary orbit
+round it (`space_hulks.set_orbits`); when the hulk moves, its orbiting ships move with it,
+keeping their place relative to it and turning with it (`_carry_orbiters`; reading: their
+headings turn too); a ship that moves on its own breaks orbit. Not built: the AI choosing
+to orbit (it may stay put for its own reasons), hulks of other ships drifting into a space
+hulk's base being removed (core rules s.34).

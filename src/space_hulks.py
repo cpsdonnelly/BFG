@@ -6,8 +6,10 @@ above its thruster assembly crits), orders (no Burn Retros or Come to New
 Heading; Ork All Ahead Full +2D6cm, Chaos All Ahead Full no extra speed),
 never crippled, the Space Hulk Critical Hits Table (Appendix 3, p.224) and its
 Catastrophic Damage (a plasma drive overload leaves an asteroid field, a warp
-drive implosion a warp rift). Not built: its own gravity well and orbits, the
-free turn in a planet's gravity well, the Ork commanders' reduced effects."""
+drive implosion a warp rift), its own gravity well (5cm from its base:
+`optional_rules.hulk_well`, high orbit's rules there) and stationary orbits
+round it (`set_orbits`, `_carry_orbiters`)."""
+import math
 from typing import Optional
 
 HULKS = ("Chaos Space Hulk", "Ork Space Hulk")
@@ -251,16 +253,70 @@ def movement_start(gs, player: int) -> None:
             gs.update_ship(s)
 
 
-def after_move(gs, dice, ship_id: str, start_heading: float) -> None:
-    """After a hulk's move: if it turned, the thruster test (back to its old
-    heading on a failure), and the turn remembered for the next phase."""
+ORBIT = "orbiting:"
+
+
+def set_orbits(gs, player: int) -> None:
+    """End of `player`'s movement phase: each of its ships that stayed put in a
+    space hulk's gravity well takes a stationary orbit round it ("ships may
+    take a stationary orbit and move with the hulk until they break orbit");
+    one that moved has broken any orbit (`after_move`)."""
+    from .optional_rules import hulk_well
+    for s in gs.get_ships():
+        if s.player != player or s.is_destroyed or s.is_disengaged or s.status != "active":
+            continue
+        if (s.distance_moved_this_turn or 0) > 1e-9:
+            continue
+        h = hulk_well(s)
+        rules = [r for r in s.special_rules if not r.startswith(ORBIT)]
+        if h is not None:
+            rules.append(f"{ORBIT}{h.id}")
+        if rules != s.special_rules:
+            s.special_rules = rules
+            gs.update_ship(s)
+            if h is not None:
+                gs.add_log(f"  {s.name} holds a stationary orbit round {h.name}")
+
+
+def _carry_orbiters(gs, hulk, x0: float, y0: float, h0: float) -> None:
+    """The hulk moved from (x0, y0) facing h0: the ships orbiting it move with
+    it, keeping their place relative to it (turned with it; reading: their
+    headings turn with it too)."""
+    dh = ((hulk.heading or 0) - (h0 or 0)) % 360
+    r = math.radians(dh)
+    for s in gs.get_ships():
+        if f"{ORBIT}{hulk.id}" not in (s.special_rules or []) or s.status != "active" \
+                or s.is_disengaged:
+            continue
+        dx, dy = s.x - x0, s.y - y0
+        s.x = hulk.x + dx * math.cos(r) - dy * math.sin(r)
+        s.y = hulk.y + dx * math.sin(r) + dy * math.cos(r)
+        s.heading = ((s.heading or 0) + dh) % 360
+        gs.update_ship(s)
+        gs.add_log(f"  {s.name} moves with {hulk.name} (in orbit)")
+
+
+def after_move(gs, dice, ship_id: str, start_heading: float, start_xy=None) -> None:
+    """After a move: a ship that moved breaks any orbit; a hulk takes the
+    thruster test if it turned (back to its old heading on a failure),
+    remembers the turn for the next phase and carries its orbiting ships."""
     s = gs.get_ship_by_id(ship_id)
-    if s is None or not is_hulk_ship(s):
+    if s is None:
         return
-    if abs(((s.heading or 0) - (start_heading or 0) + 180) % 360 - 180) < 1e-6:
+    if not is_hulk_ship(s):
+        if any(r.startswith(ORBIT) for r in s.special_rules) and start_xy is not None \
+                and (abs(s.x - start_xy[0]) > 1e-6 or abs(s.y - start_xy[1]) > 1e-6):
+            s.special_rules = [r for r in s.special_rules if not r.startswith(ORBIT)]
+            gs.update_ship(s)
         return
-    if not turn_test(gs, dice, s):
-        s.heading = start_heading
+    if start_xy is not None:
+        x0, y0 = start_xy
     else:
-        note_turn(gs, s)
-    gs.update_ship(s)
+        x0, y0 = s.x, s.y
+    if abs(((s.heading or 0) - (start_heading or 0) + 180) % 360 - 180) >= 1e-6:
+        if not turn_test(gs, dice, s):
+            s.heading = start_heading
+        else:
+            note_turn(gs, s)
+        gs.update_ship(s)
+    _carry_orbiters(gs, s, x0, y0, start_heading)
