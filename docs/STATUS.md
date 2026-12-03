@@ -1,6 +1,56 @@
 # Session status and history
 
 
+
+## Handoff, 2026-12-03 (read this first; written at the end of a long session)
+
+State: branch claude/battlefleet-gothic-simulator-3sUkl, everything committed and pushed,
+1993 tests pass, booklet export 19 (update 63) installed. Active claim: To do 14 (Eldar /
+Necron gaps), not started yet. Read docs/RULINGS.md's newest sections before touching any of
+the areas below (many owner rulings came in this session).
+
+Finished this session (details in the dated sections below, TODO_DONE.md 19, TODO.md 36):
+- To do 19 closed: Tyranid death blasts in the AI; Infested Space Station; Mimic Engine
+  (free 15cm move, torpedo launch rule C1); the Tormentor Spire (crits, Night Shields in
+  every range check incl. the AI's estimates and search sim, Polarization Field, docking,
+  Webway Portal reserves at 50% incl. options, Hidden Base); Tyranid biomorph effects,
+  Pheromone Rage, ordnance swarms (scored as bought mines), the AI's 2D6 boarding odds and
+  synapse control by expected VP (its set-up cached per state: was ~4s a creature).
+- Minefields (`src/minefields.py`): Minefield / Spore Field / Deathseed as tagged asteroid
+  fields (detection in the owner's ordnance phase, mines move that phase, ships inside hit),
+  placed at deployment (gravity wells allowed); orbital mines / Orbital Defence Spores
+  (+Antibodies) / Deathseed Mines as markers in a gravity well; their VP (cost) when removed;
+  the AI's move score and deployment price enemy minefields / mines.
+- Placement rule (owner): orbital mines and high orbit defences go in a planet's gravity well
+  between the objective and the enemy zone (`minefields.defence_placements`; Destroy the
+  Docks, Line Breaker, Space Assault keep their own).
+- Scenario fleets (To do 36): scenario units, per-side points (`scenario_forces.py`), fleet
+  checks per scenario/side (`scenario_fleets.py`, incl. the Support Assets' unit limits),
+  builder scenario view + Save As New, set-up filters + Edit..., rolled D6x10 defence points
+  bought at deployment (`defence_purchase.py`, AI: random, spend the most).
+- Headless runner plays booklet scenarios (`--scenario --points --attacker`, fleets `random`
+  / `none`). Pelucidar's Ork arrivals and Navigate the Storm checked.
+- docs/BOOKLET_ISSUES.txt went to the booklet session; its answers came back as update 63.
+
+Discovered and fixed on the way: Surprise Attack standby ships had no default heading and
+large standby squadrons (>9) couldn't be placed (AI / Auto-Place deployment stopped);
+loading a fleet in the builder skipped Support Assets as "unknown ships".
+
+Still open (owner questions first):
+- CLAUDE.md open question 4 (pinned): Webway reserves' VP, half or full cost.
+- To do 36 leftovers: the set-up filters don't cover team games.
+- To do 19 leftover: valuing next turn's Instinctive Behaviour in Tyranid move scores.
+- Readings the owner hasn't confirmed: swarm placement (4cm apart at the zone front),
+  Polarization Field Offline drifting each turn, Tormentor docking tests at the turn's
+  start, Archon on the Tormentor = +2 on Ld 8, odd half-costs round up (Webway).
+- Booklet side (pending wording): A2 gas clouds and ordnance, A3 Bridge Smashed cross-
+  reference; B3 is the exporter's.
+- Next by the agreed order: To do 14 (claimed), then 4/5, 13, 7/9, 21; To do 35 unclaimed.
+
+Working notes: don't edit code while a headless check game runs (its replay workers load
+the new code and the replay line vanishes); the headless runner's grep hides tracebacks,
+check the full output when a line is missing. A check game is ~200s, ~400s with replay.
+
 ## Handoff, 2026-12-02 (read this first)
 
 Done this session (each recorded where noted): the four must-fixes (To do 33, docs/TODO.md

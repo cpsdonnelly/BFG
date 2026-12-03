@@ -63,11 +63,8 @@ follow its rules (own branch, pull requests, own lines only in the shared status
 - Ten factions playable plus Dark Eldar and Tyranids; 31 booklet scenarios; both turn
   systems (IGOUGO and alternate activation); the expected-VP AI at six difficulties
   (search depth 0 / 0 / 2 / 3 / 5 / 10 turns); every phase recorded and replayable.
-- Latest: the four must-fixes (To do 33) all back in. (d): Brace and Leadership crits cost
-  the order the ship's own AI last planned (`GameState.planned_orders`, recorded); no plan:
-  the better of Lock On and, when spent, Reload; a squadron its one order and every
-  member's fire; the master AI plans afresh (its replay checked). Plain game: a fleet gone
-  is decided by the mode's condition, else VP.
+- Latest (2026-12-03): To do 19 and 36 done; minefields, orbital mines, the Tormentor Spire,
+  scenario points per side. Handoff: the top of docs/STATUS.md.
 - Team play (To do 22) built: several players a side, each their own fleet, commander and
   re-rolls; mixed human / AI teams; the leader's choices; "Team Game..." in set-up; both
   turn systems; replays checked. Small leftovers in docs/TODO.md 22.
