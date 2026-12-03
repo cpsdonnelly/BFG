@@ -2613,6 +2613,36 @@ def armageddon_ready(ship: Ship) -> Optional[str]:
     return None
 
 
+def armageddon_recharging(ship) -> bool:
+    """A Reload Ordnance check now risks the Armageddon Gun (Imperium p.24,
+    07_chaos.md "Recharge"): the gun is spent and still working (reloading
+    only torpedoes carries no risk)."""
+    rules = getattr(ship, "special_rules", None) or []
+    return "armageddon_spent" in rules and "armageddon_broken" not in rules
+
+
+def armageddon_reload_dice(ship: Ship, d: Tuple[int, int], dice: DiceRoller, gs) -> None:
+    """The Reload Ordnance check's two dice while the gun recharges: "On a
+    double 6 it malfunctions (a critical hit on the Planet Killer, and the gun
+    is useless for the rest of the battle); on any other double it may fire
+    only once more, then shuts down for the battle." Reading: every roll made
+    for the check counts (a re-rolled check too), passed or failed. `ship` is
+    changed in place and written back."""
+    if not armageddon_recharging(ship) or d[0] != d[1]:
+        return
+    if d[0] == 6:
+        ship.special_rules = [r for r in ship.special_rules if r != "armageddon_last"] \
+            + ["armageddon_broken"]
+        gs.report(f"{ship.name}: double 6 recharging the Armageddon Gun: it MALFUNCTIONS "
+                  f"(useless for the battle) and the ship takes a critical hit")
+        roll_critical_hit(ship, dice, gs)
+    elif "armageddon_last" not in ship.special_rules:
+        ship.special_rules = list(ship.special_rules) + ["armageddon_last"]
+        gs.report(f"{ship.name}: a double recharging the Armageddon Gun: it may fire only "
+                  f"once more")
+    gs.update_ship(ship)
+
+
 def armageddon_path(ship: Ship, gs) -> Tuple[float, float, float, float, bool]:
     """(x0, y0, x1, y1, blocked): the template's centre track from the ship's
     stem straight ahead 90cm, stopping where it first meets a phenomenon that
@@ -2688,6 +2718,11 @@ def resolve_armageddon_gun(ship: Ship, gs, dice: DiceRoller) -> Dict:
                      origin=(x0, y0))
     fresh = gs.get_ship_by_id(ship.id)
     fresh.special_rules = list(fresh.special_rules) + ["armageddon_spent"]
+    if "armageddon_last" in fresh.special_rules:
+        # a double on an earlier recharge: this was its last shot
+        fresh.special_rules = [r for r in fresh.special_rules if r != "armageddon_last"] \
+            + ["armageddon_broken"]
+        gs.add_log(f"{ship.name}'s Armageddon Gun shuts down for the battle")
     gs.update_ship(fresh)
     gs.add_log(f"{ship.name} fires the Armageddon Gun"
                + (" (blocked)" if blocked else "") + f": {len(hits)} ship(s) hit")

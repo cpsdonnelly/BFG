@@ -965,8 +965,17 @@ def do_command_check(ship: Ship, order: str, dice: DiceRoller,
     ld, mods = need["needed"], need["mods"]
 
     mod_str = f" ({', '.join(mods)})" if mods else ""
-    roll = dice.roll_2d6(
-        f"{ship.name} command check for {order} (need <= {ld}{mod_str})")
+    from .combat import armageddon_recharging, armageddon_reload_dice
+    if order == SpecialOrder.RELOAD_ORDNANCE.value and gs is not None \
+            and armageddon_recharging(ship):
+        # the Planet Killer recharging: the dice matter, not just the total
+        two = dice.roll_d6(2, f"{ship.name} command check for {order} (need <= {ld}{mod_str}; "
+                              f"doubles risk the Armageddon Gun)")
+        roll = sum(two)
+        armageddon_reload_dice(ship, (two[0], two[1]), dice, gs)
+    else:
+        roll = dice.roll_2d6(
+            f"{ship.name} command check for {order} (need <= {ld}{mod_str})")
     passed = roll <= ld
     if not passed:
         from .orks import own_goal

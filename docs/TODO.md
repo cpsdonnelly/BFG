@@ -160,12 +160,14 @@ Done: To do 2, 3, 6; most of 7.
    built: Elite Daemonhunters, Elite Captains, Bond-Captains, the Grey Knights Grand Master,
    see "Engine notes"), Inquisition Ordos. (Built so far: TODO_DONE.md 4.)
 
-5. Unplayable units. not yet: the reload roll's double / double-6 malfunction (the command
-   check keeps only the total) and exterminating planets): special movement (the AI choosing to orbit a space hulk (the rules and the AI's free
-   turns are built, docs/RULINGS.md), the Activated Blackstone Fortresses combining their Super
-   Mega-Death Shot and its Exterminatus use (the rest is built), the Necron Pylon; moved from To do 14; the Rok / Warsphere rules are
-   built with the Warsphere's scalable hits; its landing isn't), the Necron
-   Tomb Complex's Doom Scythe / Night Scythe / Night Shroud craft (from To do 14), fortress
+5. Unplayable units. Not yet: the Planet Killer exterminating planets; the AI choosing to
+   orbit a space hulk (the rules and the AI's free turns are built, docs/RULINGS.md); the
+   Activated Blackstone Fortresses combining their Super Mega-Death Shot and its Exterminatus
+   use (the rest is built); the Warsphere's landing; **ground facilities** (the Necron Pylon and
+   Tomb Complex, the support assets' Air Base, Defence Laser Silo and Missile Silo): blocked,
+   the booklet points to "the rules for ground facilities found in the main rulebook" and
+   doesn't contain them (docs/OPEN_QUESTIONS.md); the Tomb Complex's Doom Scythe / Night
+   Scythe / Night Shroud craft (from To do 14); fortress
    weapons (Ramilies, Fortress-Monastery), Pthuxutl disruptor cannon, Man O' War
    configuration. (Built so far: TODO_DONE.md 5.)
 

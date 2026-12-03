@@ -36,6 +36,16 @@ What is left is for Ciarán to decide; each item is built as described until the
   also covers the attacker's turn before it (Brace included). The text says only "during the
   defender's first turn".
 
+- **Ground facilities (new, blocks To do 5).** The Necron Pylon "follows all the rules for
+  ground facilities found in the main rulebook" and the Tomb Complex "counts as a ground
+  facility in all respects"; the support assets' Air Base, Defence Laser Silo and Missile Silo
+  are ground facilities too. The booklet doesn't contain those rules (where they stand, low
+  orbit table only or the main table, what they may target, how they are attacked and
+  destroyed, deployment), so none of these units is playable. Can the rules be added to the
+  booklet, or given here?
+- **Planet Killer recharge (new reading).** Every roll made for the Reload Ordnance check
+  counts for the double / double-6 malfunction, a re-rolled check too, passed or failed.
+
 ## Changes from the review (status)
 
 | Item | Change | Status |

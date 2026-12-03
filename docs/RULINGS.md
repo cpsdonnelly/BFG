@@ -1259,3 +1259,16 @@ placement. Readings: a capital squadron formed after Planetary Assault's alert u
 Macharia's End's vanguard or Destroy the Docks' forces were picked ship by ship is on alert /
 in the vanguard when any of its ships is, and deploys with its first ship's force.
 
+### The Planet Killer's recharge (Imperium p.24, 07_chaos.md; built 2026-12-03, readings)
+
+"On a double 6 it malfunctions (a critical hit on the Planet Killer, and the gun is useless for
+the rest of the battle); on any other double it may fire only once more." Built: a Reload
+Ordnance check while the gun is spent and working rolls its two dice
+(`movement.do_command_check`, `combat.armageddon_reload_dice`); reloading only torpedoes is
+the usual 2D6 with no risk. Readings: every roll made for the check counts, a re-rolled one
+too, passed or failed (a double 6 always fails anyway); "once more" marks the gun
+`armageddon_last` and it shuts down (`armageddon_broken`) after that shot. The AI subtracts
+the risk from the reload's value (`AIPlayer._armageddon_reload_risk`: 1/36 of the next shot
+and a critical hit, 6/36 of the later shots, valued as the next one every two of its turns
+to the turn limit; judgement on the later shots).
+

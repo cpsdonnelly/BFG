@@ -274,6 +274,10 @@ Done: To do 2, 3, 6; most of 7.
    Mega-Death Shot (2026-12-03): charge, swept template, centre hole, escorts and ordnance
    destroyed, disruption; human prompts with "Auto", the AI by expected VP, the template a
    move hazard; drawn on the board (`src/blackstone.py`, `tests/test_blackstone_shot.py`).
+   The Planet Killer's recharge malfunction (2026-12-03): a Reload Ordnance check while the
+   Armageddon Gun is spent rolls its two dice; a double 6 breaks the gun and causes a
+   critical hit, any other double makes its next shot the last (`combat.armageddon_reload_dice`;
+   the AI prices the risk, `AIPlayer._armageddon_reload_risk`; `tests/test_armageddon_gun.py`).
 6. Smaller gaps, done: s.40 (`src/celestial.py`): Fighting Sunward doubles the range column
    shifts of gunnery fired at a target in the sunward abeam arc (compass parallel to the
    sunward edge; `optional_rules.set_sunward`, read by `combat.get_column_shifts`, so the AI

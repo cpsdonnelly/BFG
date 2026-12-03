@@ -46,3 +46,39 @@ def test_ai_fires_only_when_worth_it():
                    make_ship(id="f", player=1, x=40.0, y=0.0, points_value=200)])
     ai2 = AIPlayer(1, TurnController(gs2, DiceStub([])), gs2, DiceStub([]))
     assert ai2._armageddon_value(gs2.get_ship_by_id("pk")) <= 0
+
+
+def test_recharging_doubles_risk_the_gun():
+    from src.movement import do_command_check
+    gs = _scene()
+    pk = gs.get_ship_by_id("pk")
+    pk.special_rules = ["armageddon_spent"]
+    pk.leadership = 8
+    gs.update_ship(pk)
+    # a double 3 passes, and the gun may fire only once more
+    dice = DiceStub([3, 3])
+    pk = gs.get_ship_by_id("pk")
+    assert do_command_check(pk, "reload_ordnance", dice, gs=gs)["passed"] and dice._idx == 2
+    pk = gs.get_ship_by_id("pk")
+    assert "armageddon_last" in pk.special_rules
+    reload_ship_ordnance(pk)
+    gs.update_ship(pk)
+    resolve_armageddon_gun(gs.get_ship_by_id("pk"), gs, DiceStub([4] + [1] * 10))
+    pk = gs.get_ship_by_id("pk")
+    assert "armageddon_broken" in pk.special_rules and "shut down" in armageddon_ready(pk)
+    # a double 6: malfunction and a critical hit (its 2D6 total: 7)
+    gs = _scene()
+    pk = gs.get_ship_by_id("pk")
+    pk.special_rules = ["armageddon_spent"]
+    pk.leadership = 8
+    gs.update_ship(pk)
+    dice = DiceStub([6, 6, 7])
+    pk = gs.get_ship_by_id("pk")
+    assert not do_command_check(pk, "reload_ordnance", dice, gs=gs)["passed"]
+    pk = gs.get_ship_by_id("pk")
+    assert "armageddon_broken" in pk.special_rules and pk.critical_damage and dice._idx == 3
+    # torpedoes alone: no risk, the usual 2D6
+    pk.special_rules = []
+    dice = DiceStub([6, 6])
+    do_command_check(pk, "reload_ordnance", dice, gs=gs)
+    assert "armageddon_broken" in gs.get_ship_by_id("pk").special_rules

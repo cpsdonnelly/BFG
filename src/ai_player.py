@@ -2948,9 +2948,10 @@ class AIPlayer:
             if n:
                 v += mine_value(ship.x, ship.y, self.gs, self.player, n,
                                 "phage_mines" in ship.special_rules) * phase_weight(2)
-        if "armageddon_spent" in ship.special_rules:
+        if "armageddon_spent" in ship.special_rules and "armageddon_broken" not in ship.special_rules:
             try:
-                v += max(0.0, self._armageddon_value(ship))
+                shot = max(0.0, self._armageddon_value(ship))
+                v += shot - self._armageddon_reload_risk(ship, shot)
             except Exception:
                 pass
         if "pk_recharging" in ship.special_rules:
@@ -3737,6 +3738,20 @@ class AIPlayer:
             if v > best_v:
                 best, best_v = unit[0].id, v
         return best
+
+    def _armageddon_reload_risk(self, ship: Ship, shot: float) -> float:
+        """What a Reload Ordnance check risks while the Armageddon Gun
+        recharges (combat.armageddon_reload_dice): a double 6 (1/36) loses the
+        gun and gives a critical hit (`critical_hit_value`); any double loses
+        the shots after the next. Each later shot is valued as this one, one
+        every two of its turns to the turn limit (judgement: the geometry
+        repeats)."""
+        from .hit_and_run import critical_hit_value
+        limit = getattr(self.gs, "turn_limit", None)
+        own_left = ((limit - self.gs.turn_number + 1) // 2) if limit else 3
+        later = shot * max(0, own_left // 2 - 1)
+        crit = critical_hit_value(ship, self.gs, 3 - ship.player)
+        return (shot + crit) / 36.0 + later * 6 / 36.0
 
     def _armageddon_value(self, ship: Ship) -> float:
         """Expected VP of firing the Armageddon Gun now: along its track, 3.5
