@@ -1,7 +1,16 @@
 # Session status and history
 
 
-## 2026-12-03 (latest): Nicassar Caravan and Rig, Activated Blackstone (To do 5)
+## 2026-12-03 (latest): owner review of the open questions
+
+- The review's verdicts are in docs/RULINGS.md ("Owner review of the open questions");
+  docs/OPEN_QUESTIONS.md now holds only what is still open plus the list of changes.
+- Blackstone shot reworked: direction chosen when it fires (AI: the best line then); the
+  charging template sits on the fortress (single-fortress placement pending the owner);
+  ordnance meets it anywhere along its move. Check games IGOUGO and AA: replays exact, the
+  shots now hit.
+
+## 2026-12-03: Nicassar Caravan and Rig, Activated Blackstone (To do 5)
 
 - The Nicassar Caravan plays (exactly 10cm in any direction, chosen as a turn before it
   moves; never slowed; no AAF / Burn Retros / CtNH; Distributed Systems like a Rok), the Rig

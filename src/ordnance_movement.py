@@ -963,6 +963,20 @@ class OrdnanceMovementMixin:
                     self.ctx.log(f"  {marker.ordnance_type} destroyed by blast marker")
                     continue
 
+                # A charging Blackstone's template, anywhere along the move
+                from .blackstone import ordnance_path_hit
+                from .ordnance import (TORP_BODY_HALF_W_CM, ATTACK_CRAFT_HALF_SIDE_CM,
+                                       _TORP_LIKE)
+                fort = ordnance_path_hit(
+                    self.ctx.gs, self._ord_path_start.get(marker.id), (marker.x, marker.y),
+                    TORP_BODY_HALF_W_CM if marker.ordnance_type in _TORP_LIKE
+                    else ATTACK_CRAFT_HALF_SIDE_CM)
+                if fort:
+                    to_remove.add(marker.id)
+                    self.ctx.log(f"  {marker.ordnance_type} destroyed by {fort}'s charging "
+                                 f"shot")
+                    continue
+
                 # Terrain check: applies to all ordnance types.
                 # Torpedoes/mines: asteroid/planet/warp rift = auto-destroyed; dust = D6=6.
                 # Attack craft: asteroid = D6=6; warp rift/planet = auto-destroyed.

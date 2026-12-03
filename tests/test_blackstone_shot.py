@@ -12,24 +12,25 @@ def _fort(**kw):
     return Ship.from_dict(d)
 
 
-def test_charge_two_turns_then_fire_along_the_line():
-    centre = make_ship(id="c", player=2, x=70.0, y=60.0, hits_max=8, hits_remaining=8)
-    side = make_ship(id="s", player=2, x=50.0, y=62.0, hits_max=8, hits_remaining=8,
+def test_charge_two_turns_then_fire_in_the_direction_chosen_then():
+    centre = make_ship(id="c", player=2, x=20.0, y=100.0, hits_max=8, hits_remaining=8)
+    side = make_ship(id="s", player=2, x=22.0, y=80.0, hits_max=8, hits_remaining=8,
                      shields_max=2)
-    clear = make_ship(id="x", player=2, x=50.0, y=80.0, hits_max=8, hits_remaining=8)
+    clear = make_ship(id="x", player=2, x=60.0, y=60.0, hits_max=8, hits_remaining=8)
     gs = make_gs([_fort(), centre, side, clear])
-    assert bs.begin_charge(gs, "b", 0.0)
+    assert bs.begin_charge(gs, "b")
     f = gs.get_ship_by_id("b")
-    assert bs.held(f) and bs.charge_state(f) == (1, 0.0)
+    assert bs.held(f) and bs.charge_state(f) == 1
     from src.movement import get_effective_speed
     from src.combat import weapon_disabled_by_crit
     assert get_effective_speed(f, "") == (0, 0) and weapon_disabled_by_crit(f, f.weapons[0])
-    gs.__dict__["mds_charge_hook"] = lambda s: None
+    gs.__dict__["mds_charge_hook"] = lambda s: False
     bs.turn_start(gs, 1)
-    assert bs.charge_state(gs.get_ship_by_id("b")) == (2, 0.0)
+    assert bs.charge_state(gs.get_ship_by_id("b")) == 2
     bs.turn_start(gs, 1)
-    assert bs.charge_state(gs.get_ship_by_id("b")) == (3, 0.0)
-    dice = DiceStub([4, 5, 6, 1, 2, 3, 4, 1] + [1] * 4)   # 4 hits past shields, 4 crit checks
+    assert bs.charge_state(gs.get_ship_by_id("b")) == 3
+    gs.__dict__["mds_fire_hook"] = lambda s: 90.0             # straight up the y axis
+    dice = DiceStub([4, 5, 6, 1, 2, 3, 4, 1] + [1] * 4)        # 4 hits past shields, 4 crit checks
     bs.shooting_start(gs, 1, dice)
     assert gs.get_ship_by_id("c").status == "destroyed"
     assert gs.get_ship_by_id("s").hits_remaining == 4
@@ -40,27 +41,44 @@ def test_charge_two_turns_then_fire_along_the_line():
     assert bs.held(f) and weapon_disabled_by_crit(f, f.weapons[0])   # no cannons as well
 
 
+def test_ai_fires_along_the_best_line_now():
+    ships = [_fort()] + [make_ship(id=f"t{i}", player=2, x=20.0, y=70.0 + 12 * i, hits_max=8,
+                                   hits_remaining=8, points_value=200) for i in range(3)]
+    gs = make_gs(ships)
+    assert bs.ai_fire_direction(gs, gs.get_ship_by_id("b")) == 90.0
+    assert bs.ai_charge_choice(gs, gs.get_ship_by_id("b"))
+
+
 def test_crippled_fortress_cannot_begin():
     gs = make_gs([_fort(hits_remaining=8)])
     assert gs.get_ship_by_id("b").is_crippled
-    assert not bs.begin_charge(gs, "b", 0.0)
+    assert not bs.begin_charge(gs, "b")
 
 
-def test_charging_template_destroys_escorts_and_ordnance():
-    esc = make_ship(id="e", player=2, ship_type="escort", x=40.0, y=61.0, hits_max=1,
+def test_charging_template_sits_on_the_fortress():
+    near = make_ship(id="e", player=2, ship_type="escort", x=26.5, y=60.0, hits_max=1,
+                     hits_remaining=1)
+    far = make_ship(id="f", player=2, ship_type="escort", x=60.0, y=60.0, hits_max=1,
                     hits_remaining=1)
-    gs = make_gs([_fort(), esc])
-    gs.ordnance.append({"id": "o1", "x": 60.0, "y": 60.5, "owner_player": 2})
-    bs.begin_charge(gs, "b", 0.0)
+    gs = make_gs([_fort(), near, far])
+    gs.ordnance.append({"id": "o1", "x": 24.0, "y": 60.5, "owner_player": 2})
+    gs.ordnance.append({"id": "o2", "x": 50.0, "y": 60.0, "owner_player": 2})
+    bs.begin_charge(gs, "b")
+    assert bs.charging_template(gs.get_ship_by_id("b")) == (23.0, 60.0)
     bs.sweep(gs)
-    assert gs.get_ship_by_id("e").status == "destroyed" and not gs.ordnance
+    assert gs.get_ship_by_id("e").status == "destroyed"
+    assert gs.get_ship_by_id("f").status == "active"
+    assert [o["id"] for o in gs.ordnance] == ["o2"]
+    # ordnance crossing it anywhere along its move
+    assert bs.ordnance_path_hit(gs, (23.0, 40.0), (23.0, 80.0), 0.5) == "Fortress"
+    assert bs.ordnance_path_hit(gs, (40.0, 40.0), (40.0, 80.0), 0.5) is None
 
 
 def test_disruption():
-    cap = make_ship(id="k", player=2, x=40.0, y=63.0, hits_max=8, hits_remaining=8,
+    cap = make_ship(id="k", player=2, x=25.5, y=61.0, hits_max=8, hits_remaining=8,
                     shields_max=2)
     gs = make_gs([_fort(), cap])
-    bs.begin_charge(gs, "b", 0.0)
+    bs.begin_charge(gs, "b")
     gs.__dict__["mds_disrupt_hook"] = lambda s: True
     # 8 unbraceable shots: 4 hits past shields (4 crit checks), then the fortress's D6 = 3
     # hits, all on its 6 shields
@@ -70,30 +88,22 @@ def test_disruption():
     f = gs.get_ship_by_id("b")
     assert bs.charge_state(f) is None and bs.STUNNED_NEXT in f.special_rules
     assert f.hits_remaining == 16 and dice._idx == 13
-    gs.__dict__["mds_charge_hook"] = lambda s: 0.0
+    gs.__dict__["mds_charge_hook"] = lambda s: True
     bs.turn_start(gs, 1)                     # its next turn: stunned, can't begin
     f = gs.get_ship_by_id("b")
     assert bs.held(f) and bs.charge_state(f) is None
     bs.turn_start(gs, 1)                     # the turn after: free, may charge again
-    assert bs.charge_state(gs.get_ship_by_id("b")) == (1, 0.0)
+    assert bs.charge_state(gs.get_ship_by_id("b")) == 1
 
 
-def test_ai_charges_at_a_line_of_targets_worth_more_than_its_cannons():
-    ships = [_fort()] + [make_ship(id=f"t{i}", player=2, x=40.0 + 12 * i, y=60.0, hits_max=8,
-                                   hits_remaining=8, points_value=200) for i in range(4)]
-    gs = make_gs(ships)
-    d = bs.ai_charge_choice(gs, gs.get_ship_by_id("b"))
-    assert d == 0.0
-
-
-def test_template_is_a_move_hazard():
+def test_template_is_a_move_hazard_for_escorts():
     from src.ai_hazards import move_hazard_vp
     esc = make_ship(id="e", player=2, ship_type="escort", x=40.0, y=90.0, hits_max=1,
                     hits_remaining=1, points_value=40)
     gs = make_gs([_fort(), esc])
-    bs.begin_charge(gs, "b", 0.0)
+    bs.begin_charge(gs, "b")
     e = gs.get_ship_by_id("e")
-    assert move_hazard_vp(e, (40.0, 61.0), [(40.0, 90.0), (40.0, 61.0)], gs)["vp"] > 0
+    assert move_hazard_vp(e, (25.0, 61.0), [(40.0, 90.0), (25.0, 61.0)], gs)["vp"] > 0
     assert bs.hazard_vp(e, 40.0, 90.0, gs) == 0.0
 
 

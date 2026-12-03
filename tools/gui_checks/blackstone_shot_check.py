@@ -29,13 +29,13 @@ panel = GamePanel(f, tc, board, root)
 asked = []
 def choose(title, text, options, best):
     asked.append(title)
-    return 0.0 if title == "Super Mega-Death Shot" else True
+    return True
 panel.ctx.prompt.choose = choose
 panel.ctx.is_ai_controlled = lambda p, s=None: False
-gs.mds_charge_hook(gs.get_ship_by_id("b")) == 0.0 and bs.begin_charge(gs, "b", 0.0)
+gs.mds_charge_hook(gs.get_ship_by_id("b")) and bs.begin_charge(gs, "b")
 board.redraw(); root.update()
 drawn = len(board.canvas.find_all())
-k = gs.get_ship_by_id("k"); k.y = 61.0; gs.update_ship(k)
+k = gs.get_ship_by_id("k"); k.x, k.y = 21.0, 65.5; gs.update_ship(k)
 bs.after_move(gs, DiceRoller(mode="auto"), "k")
 ok = (asked == ["Super Mega-Death Shot", "Disrupt the charge"]
       and bs.charge_state(gs.get_ship_by_id("b")) is None and drawn > 0)

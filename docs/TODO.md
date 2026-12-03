@@ -443,9 +443,10 @@ Done: To do 2, 3, 6; most of 7.
    kept).  (Built so far: TODO_DONE.md 32.)
 
 33. Guessed values to compute. Not yet: the squadron brace's gain from the hits on the other
-   members; the Blackstone's Super Mega-Death Shot values its targets where they stand when
-   it begins charging (they fire two turns later, and the enemy AI steps out of the line:
-   `blackstone.ai_charge_choice`, `hazard_vp`). - Boarding crits on the target's own table: `hit_and_run.boarding_crit_value`
+   members; whether to begin charging the Blackstone's Super Mega-Death Shot values the best
+   line at the ships as they stand, two turns before it fires (`blackstone.ai_charge_choice`;
+   the direction itself is chosen when it fires, exactly); the AI doesn't move capital ships
+   to disrupt a charge on purpose (it decides only when one ends touching the template). - Boarding crits on the target's own table: `hit_and_run.boarding_crit_value`
    (as `boarding._boarding_crit_check` rolls it: an escort 1 damage, else a D6 at least 2 on
    the raid table after the cascade; a Haemonculi ship's crit a Fire; Pain Frenzy's re-roll
    of a weaker result), used for all four crits in `ai_hazards.boarding_vp`. (Built so far:

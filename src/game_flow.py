@@ -65,6 +65,7 @@ class GameFlow(AAPanelMixin):
         tc.gs.overcharge_hook = self._overcharge_hook
         tc.gs.mds_charge_hook = self._mds_charge_hook
         tc.gs.mds_disrupt_hook = self._mds_disrupt_hook
+        tc.gs.mds_fire_hook = self._mds_fire_hook
 
         self._game_over = False
         self._ai_thinking = False   # expert AI search running on a worker thread
@@ -497,23 +498,37 @@ class GameFlow(AAPanelMixin):
                       f"{ship.name} enters low orbit touching the edge furthest from the "
                       f"planet. Which way does it face?", FACINGS, best)
 
-    def _mds_charge_hook(self, ship):
+    def _mds_charge_hook(self, ship) -> bool:
         """An Activated Blackstone at the start of its turn may begin charging
-        its Super Mega-Death Shot in a direction (degrees) or not (None);
-        "Auto" is the AI's choice (`blackstone.ai_charge_choice`)."""
+        its Super Mega-Death Shot; "Auto" is the AI's choice
+        (`blackstone.ai_charge_choice`)."""
         import threading
-        from .blackstone import ai_charge_choice, DIRECTIONS
+        from .blackstone import ai_charge_choice
         best = ai_charge_choice(self.ctx.gs, ship)
         if self.ctx.is_ai_controlled(ship.player, ship) or \
                 threading.current_thread() is not threading.main_thread():
             return best
-        opts = [(f"Auto ({'not yet' if best is None else f'{best:.0f} deg'})", best),
-                ("Not yet", None)] + [(f"Charge at {d} deg", float(d)) for d in DIRECTIONS]
         return self.ctx.prompt.choose(
             "Super Mega-Death Shot",
             f"{ship.name}: begin charging? It neither moves nor fires for two turns, then "
-            f"fires 90cm in the chosen direction (0 deg = right, 90 deg = up) in the third.",
-            opts, best)
+            f"fires 90cm in a direction you choose then, in the third turn's shooting phase.",
+            [(f"Auto ({'charge' if best else 'not yet'})", best), ("Charge", True),
+             ("Not yet", False)], best)
+
+    def _mds_fire_hook(self, ship) -> float:
+        """The charged Blackstone fires: its direction (degrees); "Auto" is the
+        AI's (`blackstone.ai_fire_direction`)."""
+        import threading
+        from .blackstone import ai_fire_direction, DIRECTIONS
+        best = ai_fire_direction(self.ctx.gs, ship)
+        if self.ctx.is_ai_controlled(ship.player, ship) or \
+                threading.current_thread() is not threading.main_thread():
+            return best
+        return self.ctx.prompt.choose(
+            "Super Mega-Death Shot",
+            f"{ship.name} fires: which direction (0 deg = right, 90 deg = up)?",
+            [(f"Auto ({best:.0f} deg)", best)] + [(f"{d} deg", float(d)) for d in DIRECTIONS],
+            best)
 
     def _mds_disrupt_hook(self, ship) -> bool:
         """A capital ship touching a charging Blackstone's template may

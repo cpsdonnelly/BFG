@@ -13,21 +13,23 @@ taking 8 unbraceable shield-ignoring lance shots per charging Fortress; if it
 does, each Fortress takes D6 hits, cannot move or shoot next turn, and must
 recharge."
 
-Readings (docs/RULINGS.md): the direction is chosen as the charge begins (the
-template lies on the table while charging, so ships can touch it); the template
-is swept along the 90cm line (every point within its radius of the line); the
-charge is begun at the start of the fortress's turn and counts that turn, so it
-charges in two of its turns and fires in the third, at the start of that
-shooting phase; the fortress's own Brace isn't possible (no special orders),
-the targets' existing Brace saves against the shot; ordnance and escorts are
-checked when the charge begins, after every move and at the start of every
-phase; a capital ship that ends a move touching the template may disrupt (its
-controller's choice); the fortress's D6 hits are hits (shields first).
-Not built: several fortresses combining the shot; Exterminatus.
+Answers (owner review 2026-12-03, docs/RULINGS.md "Activated Blackstone
+Fortress"): the direction is chosen when it fires; while charging the template
+sits on the fortress (the rulebook places a combined shot's template over the
+fortresses' bases, clear of their stems; for one fortress, by analogy, reading
+pending the owner: centred on its base edge straight ahead, `charging_template`);
+the shot's template is swept along the 90cm line; the charge is begun at the
+start of the fortress's turn and counts that turn, so it charges in two of its
+turns and fires in the third, at the start of that shooting phase, firing
+nothing else; the targets' existing Brace saves against the shot; ordnance is
+checked along its whole move, escorts after every move and at the start of
+every phase; a capital ship (either side) that ends a move touching the
+template may disrupt (its controller's choice); the fortress's D6 hits are hits
+(shields first). Not built: several fortresses combining the shot; Exterminatus.
 
-State: the ship rule `mds:<stage>:<direction>` (stage 1-2 charging, 3 fires
-this turn), `mds_stunned` (no move or fire this turn) and `mds_stunned_next`.
-Pure logic; the engine and the AI call these."""
+State: the ship rule `mds:<stage>` (stage 1-2 charging, 3 fires this turn),
+`mds_stunned` (no move or fire this turn) and `mds_stunned_next`. Pure logic;
+the engine and the AI call these."""
 from __future__ import annotations
 
 import math
@@ -48,12 +50,11 @@ def has_shot(ship) -> bool:
         "warp_cannons" in (ship.special_rules or [])
 
 
-def charge_state(ship) -> Optional[Tuple[int, float]]:
-    """(stage, direction) while charging or about to fire, else None."""
+def charge_state(ship) -> Optional[int]:
+    """The stage (1-2 charging, 3 fires this turn), else None."""
     for r in getattr(ship, "special_rules", None) or []:
         if r.startswith(TAG):
-            _, st, d = r.split(":")
-            return int(st), float(d)
+            return int(r.split(":")[1])
     return None
 
 
@@ -63,13 +64,26 @@ def held(ship) -> bool:
     return STUNNED in rules or any(r.startswith(TAG) for r in rules)
 
 
-def _set(gs, ship_id: str, stage: Optional[int], direction: float = 0.0) -> None:
+def _set(gs, ship_id: str, stage: Optional[int]) -> None:
     s = gs.get_ship_by_id(ship_id)
     rules = [r for r in s.special_rules if not r.startswith(TAG)]
     if stage:
-        rules.append(f"{TAG}{stage}:{direction % 360:g}")
+        rules.append(f"{TAG}{stage}")
     s.special_rules = rules
     gs.update_ship(s)
+
+
+def _radii():
+    from .geometry import (NOVA_CANNON_TEMPLATE_RADIUS_CM as TR,
+                           NOVA_CANNON_CENTER_HOLE_RADIUS_CM as CR)
+    return TR, CR
+
+
+def charging_template(fort) -> Tuple[float, float]:
+    """The charging template's centre: on the fortress's base edge straight
+    ahead (it overlaps the base and is clear of the stem; reading pending)."""
+    h = math.radians(fort.heading or 0.0)
+    return fort.x + fort.base_radius * math.cos(h), fort.y + fort.base_radius * math.sin(h)
 
 
 def line(ship, direction: float) -> Tuple[float, float, float, float]:
@@ -85,34 +99,45 @@ def _seg(px, py, seg) -> float:
     return math.hypot(px - (x0 + t * dx), py - (y0 + t * dy))
 
 
-def _radii():
-    from .geometry import (NOVA_CANNON_TEMPLATE_RADIUS_CM as TR,
-                           NOVA_CANNON_CENTER_HOLE_RADIUS_CM as CR)
-    return TR, CR
-
-
 def in_shot(target, seg) -> str:
-    """'centre' (destroyed outright), 'template' (8 lance shots) or ''."""
+    """'centre' (destroyed outright), 'template' (8 lance shots) or '' for a
+    ship's stem against the template swept along the line."""
     tr, cr = _radii()
     d = _seg(target.x, target.y, seg)
     return "centre" if d <= cr + 1e-9 else ("template" if d <= tr + 1e-9 else "")
 
 
-def touches(target, seg) -> bool:
-    """A base touching the template."""
-    return _seg(target.x, target.y, seg) <= _radii()[0] + target.base_radius + 1e-9
+def touches(target, centre) -> bool:
+    """A base touching a charging template."""
+    return math.hypot(target.x - centre[0], target.y - centre[1]) <= \
+        _radii()[0] + target.base_radius + 1e-9
 
 
-def templates(gs) -> List[Tuple[object, Tuple[float, float, float, float]]]:
-    """[(fortress, its template line)] for every charging fortress (stages 1-2)."""
+def templates(gs) -> List[Tuple[object, Tuple[float, float]]]:
+    """[(fortress, its charging template's centre)] for every charging
+    fortress (stages 1-2)."""
     if not any(r.startswith(TAG) for sd in gs.ships for r in sd.get("special_rules") or ()):
         return []
     out = []
     for s in gs.get_ships():
         st = charge_state(s)
-        if st and st[0] < 3 and not s.is_destroyed and not s.is_disengaged:
-            out.append((s, line(s, st[1])))
+        if st and st < 3 and not s.is_destroyed and not s.is_disengaged:
+            out.append((s, charging_template(s)))
     return out
+
+
+def ordnance_path_hit(gs, start, end, radius: float) -> Optional[str]:
+    """The name of a fortress whose charging template a marker of `radius`
+    touches anywhere along its move from `start` to `end`, else None."""
+    tps = templates(gs)
+    if not tps:
+        return None
+    seg = (start[0], start[1], end[0], end[1]) if start else (end[0], end[1], end[0], end[1])
+    tr = _radii()[0]
+    for f, c in tps:
+        if _seg(c[0], c[1], seg) <= tr + radius + 1e-9:
+            return f.name
+    return None
 
 
 # ── The turn's steps ─────────────────────────────────────────────────────────
@@ -137,77 +162,77 @@ def _turn_start(gs, player: int, dice=None) -> None:
             gs.update_ship(s)
         st = charge_state(s)
         if st:
-            _set(gs, s.id, min(3, st[0] + 1), st[1])
+            _set(gs, s.id, min(3, st + 1))
             gs.add_log(f"{s.name}: Super Mega-Death Shot "
-                       + ("charging (second turn)" if st[0] == 1 else "fires this turn"))
+                       + ("charging (second turn)" if st == 1 else "fires this turn"))
             continue
         if STUNNED in rules or s.is_crippled or s.status != "active":
             continue
         hook = getattr(gs, "mds_charge_hook", None)
-        d = hook(s) if hook is not None else ai_charge_choice(gs, s)
-        if d is not None:
-            begin_charge(gs, s.id, float(d))
+        want = hook(s) if hook is not None else ai_charge_choice(gs, s)
+        if want:
+            begin_charge(gs, s.id)
     sweep(gs, dice)
 
 
-@_rec.logged("mds_charge", lambda r, A: (A["gs"], dict(ship=A["ship_id"],
-                                                       direction=A["direction"])))
-def begin_charge(gs, ship_id: str, direction: float) -> bool:
+@_rec.logged("mds_charge", lambda r, A: (A["gs"], dict(ship=A["ship_id"])))
+def begin_charge(gs, ship_id: str) -> bool:
     s = gs.get_ship_by_id(ship_id)
     if s is None or not has_shot(s) or s.is_crippled or held(s):
         return False
-    _set(gs, ship_id, 1, direction)
-    gs.report(f"{s.name} begins charging its Super Mega-Death Shot "
-              f"({direction % 360:.0f} deg; 90cm)")
+    _set(gs, ship_id, 1)
+    gs.report(f"{s.name} begins charging its Super Mega-Death Shot")
     return True
 
 
 def sweep(gs, dice=None) -> None:
     """While charging, ordnance and escorts touching the template are
     destroyed (the escort's blast marker as a destroyed escort's)."""
-    for fort, seg in templates(gs):
+    for fort, c in templates(gs):
         tr, _cr = _radii()
-        gone = [o for o in gs.ordnance if _seg(o["x"], o["y"], seg) <= tr + 1e-9]
+        gone = [o for o in gs.ordnance if math.hypot(o["x"] - c[0], o["y"] - c[1]) <= tr + 1e-9]
         if gone:
             ids = {o["id"] for o in gone}
             gs.ordnance = [o for o in gs.ordnance if o["id"] not in ids]
             gs.report(f"{fort.name}'s charging shot destroys {len(gone)} ordnance marker(s)")
         for s in gs.get_ships():
             if s.ship_type == "escort" and s.status == "active" and not s.is_disengaged \
-                    and touches(s, seg):
+                    and touches(s, c):
                 from .combat import replace_with_blast_marker
                 gs.report(f"{s.name} touches {fort.name}'s charging shot")
                 replace_with_blast_marker(gs.get_ship_by_id(s.id), gs)
 
 
 def shooting_start(gs, player: int, dice) -> None:
-    """A fortress at stage 3 fires at the start of `player`'s shooting phase."""
+    """A fortress at stage 3 fires at the start of `player`'s shooting phase,
+    in the direction its player chooses then (`gs.mds_fire_hook`, else
+    `ai_fire_direction`)."""
     with _rec.flow():
         for s in gs.get_ships():
             st = charge_state(s)
-            if s.player == player and st and st[0] >= 3 and not s.is_destroyed \
+            if s.player == player and st and st >= 3 and not s.is_destroyed \
                     and not s.is_disengaged:
-                fire(gs, dice, s.id)
+                hook = getattr(gs, "mds_fire_hook", None)
+                d = hook(s) if hook is not None else ai_fire_direction(gs, s)
+                fire(gs, dice, s.id, float(d))
 
 
-def fire(gs, dice, ship_id: str) -> Dict:
-    """The shot: every other ship whose stem lies within the swept template
-    takes 8 lance shots (4+) past shields and every defence (an existing
-    Brace saves), a stem under the centre hole is destroyed outright."""
+def fire(gs, dice, ship_id: str, direction: float) -> Dict:
+    """The shot along `direction`: every other ship whose stem lies within the
+    swept template takes 8 lance shots (4+) past shields and every defence (an
+    existing Brace saves), a stem under the centre hole is destroyed outright.
+    The shot is the turn's fire: the fortress is held until its next turn."""
     from . import actions
     fort = gs.get_ship_by_id(ship_id)
-    st = charge_state(fort)
     _set(gs, ship_id, None)
-    if st is None:
-        return {}
-    seg = line(fort, st[1])
-    f2 = gs.get_ship_by_id(ship_id)              # the shot is this turn's fire: held
-    f2.special_rules = list(f2.special_rules) + [STUNNED]   # until its next turn starts
+    f2 = gs.get_ship_by_id(ship_id)
+    f2.special_rules = list(f2.special_rules) + [STUNNED]
     gs.update_ship(f2)
-    gs.report(f"{fort.name} fires its SUPER MEGA-DEATH SHOT ({st[1] % 360:.0f} deg)")
+    seg = line(fort, direction)
+    gs.report(f"{fort.name} fires its SUPER MEGA-DEATH SHOT ({direction % 360:.0f} deg)")
     out = {"destroyed": [], "hits": {}}
     for t in gs.get_ships():
-        if t.id == fort.id or t.is_destroyed or t.is_disengaged:
+        if t.id == fort.id or t.is_destroyed or t.is_disengaged or t.status == "reserve":
             continue
         where = in_shot(t, seg)
         if where == "centre":
@@ -233,7 +258,7 @@ def disrupt(gs, dice, ship_id: str) -> Dict:
     takes D6 hits, can't move or shoot in its next turn and must recharge."""
     from .combat import apply_damage, resolve_catastrophic
     ship = gs.get_ship_by_id(ship_id)
-    forts = [f for f, seg in templates(gs) if touches(ship, seg)]
+    forts = [f for f, c in templates(gs) if touches(ship, c)]
     total = 0
     for f in forts:
         rolls = dice.roll_d6(SHOTS, f"{ship.name} disrupts {f.name}'s charge (8 lances, 4+)")
@@ -250,7 +275,7 @@ def disrupt(gs, dice, ship_id: str) -> Dict:
         n = dice.roll_d6(1, f"{f.name} disrupted: D6 hits")[0]
         _set(gs, f.id, None)
         g = gs.get_ship_by_id(f.id)
-        g.special_rules = [r for r in g.special_rules if r not in (STUNNED_NEXT,)] + [STUNNED_NEXT]
+        g.special_rules = [r for r in g.special_rules if r != STUNNED_NEXT] + [STUNNED_NEXT]
         gs.update_ship(g)
         gs.report(f"  {f.name} takes {n} hit(s), can't move or shoot next turn and must "
                   f"recharge")
@@ -262,16 +287,17 @@ def disrupt(gs, dice, ship_id: str) -> Dict:
 
 
 def after_move(gs, dice, ship_id: str) -> None:
-    """After a ship's move: escorts and ordnance in the template go; a capital
-    ship touching one may disrupt it (`gs.mds_disrupt_hook`, else the AI)."""
+    """After a ship's move: escorts and ordnance touching a charging template
+    go; a capital ship touching one may disrupt it (`gs.mds_disrupt_hook`,
+    else the AI)."""
     if not templates(gs):
         return
     sweep(gs, dice)
     ship = gs.get_ship_by_id(ship_id)
-    if ship is None or ship.ship_type == "escort" or ship.status != "active" \
-            or ship.ship_type == "defense" or has_shot(ship):
+    if ship is None or ship.ship_type in ("escort", "defense") or ship.status != "active" \
+            or has_shot(ship):
         return
-    if not any(touches(ship, seg) for _f, seg in templates(gs)):
+    if not any(touches(ship, c) for _f, c in templates(gs)):
         return
     hook = getattr(gs, "mds_disrupt_hook", None)
     want = hook(ship) if hook is not None else ai_disrupt_choice(gs, ship)
@@ -307,85 +333,77 @@ def shot_vp(gs, fort, direction: float) -> float:
     return v
 
 
+def best_direction(gs, fort) -> Tuple[float, float]:
+    """(direction, value) of the shot worth most now, of `DIRECTIONS`."""
+    best, best_d = None, 0.0
+    for d in DIRECTIONS:
+        v = shot_vp(gs, fort, float(d))
+        if best is None or v > best + 1e-9:
+            best, best_d = v, float(d)
+    return best_d, best or 0.0
+
+
+def ai_fire_direction(gs, fort) -> float:
+    """It must fire: the direction worth most expected VP now (the prompt's
+    "Auto")."""
+    return best_direction(gs, fort)[0]
+
+
 def cannon_vp(gs, fort) -> float:
     """One turn of the warp cannons at their best target now (`shot_vp`)."""
     from .ai_hazards import shot_vp as _w_vp
+    from .combat import check_weapon_in_arc, check_weapon_in_range
     best = 0.0
     for w in fort.weapons:
         for t in gs.get_ships():
             if t.player == fort.player or t.is_destroyed or t.is_disengaged or t.status != "active":
                 continue
-            from .combat import check_weapon_in_arc, check_weapon_in_range
             if check_weapon_in_arc(fort, w, t.x, t.y) and check_weapon_in_range(fort, w, t.x, t.y, t):
                 best = max(best, _w_vp(fort, w, t, gs))
     return best
 
 
-def ai_charge_choice(gs, fort) -> Optional[float]:
-    """Begin charging along the direction whose shot is worth most, when it is
-    worth more than the three turns of warp cannon fire it gives up (judgement,
-    To do 33: the targets valued where they stand now, not where they will be
-    two turns on; the move it gives up isn't counted)."""
-    best, best_d = 0.0, None
-    for d in DIRECTIONS:
-        v = shot_vp(gs, fort, float(d))
-        if v > best + 1e-9:
-            best, best_d = v, float(d)
-    if best_d is None or best <= 3 * cannon_vp(gs, fort):
-        return None
-    return best_d
+def ai_charge_choice(gs, fort) -> bool:
+    """Begin charging when the best line now is worth more than the three
+    turns of warp cannon fire it gives up (judgement, To do 33: the targets
+    valued where they stand now, two turns before it fires; the moves it gives
+    up and the chance of a disruption aren't counted)."""
+    _d, v = best_direction(gs, fort)
+    return v > 0 and v > 3 * cannon_vp(gs, fort)
 
 
 def ai_disrupt_choice(gs, ship) -> bool:
-    """Disrupt when the shot it stops (its value to the other side, as aimed,
-    at the ships as they stand) and the fortresses' D6 hits are worth more than
-    the 8 lance shots it takes (each fortress touched)."""
+    """Disrupt when the fortresses' best shot (its value to the other side, at
+    the ships as they stand) and their D6 hits past shields are worth more
+    than the 8 lance shots it takes for each fortress touched."""
     from .ai_hazards import hits_vp, binomial_pmf
-    forts = [(f, seg) for f, seg in templates(gs) if touches(ship, seg)]
+    from .geometry import current_shields
+    forts = [f for f, c in templates(gs) if touches(ship, c)]
     if not forts:
         return False
     gain = 0.0
-    for f, _seg_ in forts:
-        st = charge_state(f)
-        if f.player != ship.player:
-            gain += max(0.0, shot_vp(gs, f, st[1]))
-        else:
-            gain -= max(0.0, shot_vp(gs, f, st[1]))
-        from .geometry import current_shields
+    for f in forts:
+        shot = max(0.0, best_direction(gs, f)[1])
         sh = current_shields(f, gs.get_blast_markers())
         d6 = sum(hits_vp(f, gs, n - sh) for n in range(1, 7) if n > sh) / 6.0
-        gain += d6 if f.player != ship.player else -d6
+        gain += (shot + d6) if f.player != ship.player else -(shot + d6)
     pmf = binomial_pmf(SHOTS * len(forts), 0.5)
     cost = sum(p * hits_vp(ship, gs, k) for k, p in enumerate(pmf) if k)
     return gain > cost
 
 
 def hazard_vp(ship, x: float, y: float, gs) -> float:
-    """What ending a move at (x, y) near a charging template risks (the move
-    score's hazards): an escort touching it is destroyed; a ship whose stem
-    lies in the shot's path takes it when it fires (8 lance shots, the centre
-    its loss), unless it disrupts, which costs its own 8 shots a fortress: the
-    cheaper of the two (judgement: valued where it ends now)."""
+    """What ending a move at (x, y) touching a charging template risks (the
+    move score's hazards): an escort is destroyed. (A capital ship touching
+    one only gets the choice to disrupt.)"""
+    if ship.ship_type != "escort":
+        return 0.0
     tps = templates(gs)
     if not tps:
         return 0.0
     from types import SimpleNamespace
-    from .ai_hazards import hits_vp, lost_ship_vp, binomial_pmf
     at = SimpleNamespace(x=x, y=y, base_radius=ship.base_radius)
-    touched = [(f, seg) for f, seg in tps if f.id != ship.id and touches(at, seg)]
-    if not touched:
-        return 0.0
-    if ship.ship_type == "escort":
+    if any(f.id != ship.id and touches(at, c) for f, c in tps):
+        from .ai_hazards import lost_ship_vp
         return lost_ship_vp(ship, gs)
-    shot = 0.0
-    for f, seg in touched:
-        where = in_shot(at, seg)
-        if where == "centre":
-            shot += lost_ship_vp(ship, gs)
-        elif where == "template":
-            shot += sum(p * hits_vp(ship, gs, k) for k, p in enumerate(_lance_pmf()) if k)
-    if ship.ship_type == "defense":
-        return shot
-    pmf = binomial_pmf(SHOTS * len(touched), 0.5)
-    disrupt_cost = sum(p * hits_vp(ship, gs, k) for k, p in enumerate(pmf) if k)
-    return min(shot, disrupt_cost)
+    return 0.0

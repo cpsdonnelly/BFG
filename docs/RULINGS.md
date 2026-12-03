@@ -1143,21 +1143,23 @@ shot's "unbraceable" wording elsewhere implies hits are normally braceable). Ld 
 support asset. Disengaging passes automatically too; a critical (Engine Room Damaged) doesn't
 stop it choosing its direction (choosing it isn't a turn, as Lock On).
 
-Super Mega-Death Shot (`src/blackstone.py`, built 2026-12-03, readings): begun at the start
-of its turn (not crippled, not stunned), with its direction chosen then: the template lies on
-the table while it charges. It charges in that turn and the next (no move, no fire) and fires
-at the start of the third turn's shooting phase (no other fire that turn). The nova template
-is swept along the 90cm line from its stem: every other ship whose stem lies within the
-template's radius of the line takes 8 lance shots (4+) past shields and every defence (a Brace
-already on saves); a stem within the centre hole's radius is destroyed outright; friend or
-foe. While charging, ordnance and escorts touching the swept template are destroyed, checked
-as the charge begins, after every ship's move and at the start of every phase (not along an
-ordnance marker's path). A capital ship ending a move touching the template may disrupt it
-(its controller's choice): 8 unbraceable lance shots past shields per fortress touched; each
-fortress takes D6 hits (shields first, reading "hits"), can't move or shoot in its next turn,
-and its charge is lost (it may begin again after). Not built: fortresses combining the shot
-(+90cm, +8 shots each), its Exterminatus use. To confirm with the owner: the swept template,
-"D6 hits" against shields, and when the direction is chosen.
+Super Mega-Death Shot (`src/blackstone.py`, built 2026-12-03; reworked after the owner
+review the same day, below): begun at the start of its turn (not crippled, not stunned); it
+charges in that turn and the next (no move, no fire) and fires at the start of the third
+turn's shooting phase (no other fire that turn), **in a direction chosen when it fires**
+(Rulebook: "Trace a straight line 90cm from the stem ... in any direction desired"). The nova
+template is swept along the 90cm line from its stem: every other ship whose stem touches it
+takes 8 lance shots (4+) past shields and every defence (a Brace already on saves); a stem
+under the centre hole is destroyed outright; friend or foe. **While charging, the template
+sits on the fortress** (the combined shot's template overlaps the fortresses' bases clear of
+their stems; for one fortress, by analogy, centred on its base edge straight ahead, reading
+pending the owner, docs/OPEN_QUESTIONS.md): ordnance touching it anywhere along its move, and
+escorts touching it (after every move and at the start of every phase), are destroyed. A
+capital ship of either side ending a move touching it may disrupt (its controller's choice): 8
+unbraceable lance shots past shields per fortress touched; each fortress takes D6 hits
+(shields first: "hits", confirmed literal), can't move or shoot in its next turn, and its
+charge is lost. A fortress crippled mid-charge still fires (literal reading; owner to decide).
+Not built: fortresses combining the shot, its Exterminatus use.
 
 ### Space Hulks, Chaos and Ork (Imperium p.44-45, Xenos p.69-70; core built 2026-12-03)
 
@@ -1217,3 +1219,26 @@ keeping their place relative to it and turning with it (`_carry_orbiters`; readi
 headings turn too); a ship that moves on its own breaks orbit. Not built: the AI choosing
 to orbit (it may stay put for its own reasons), hulks of other ships drifting into a space
 hulk's base being removed (core rules s.34).
+
+### Owner review of the open questions (2026-12-03; docs/OPEN_QUESTIONS.md numbering)
+
+Confirmed as built: A3 (Ork Hulk fixed Ld 6), A4 (the Mechanicus own-hulk rule is a separate
+Imperium paragraph and applies to every Mechanicus ship), B2-B5, B7, B9, B10, B12, B15, C1-C17,
+C19, C20, C22-C25, C27, C28, C31, C33, C40, C41-C49; C21's squadron part, C30's and C32's
+other parts, C35's zone roll and Chance Encounter, C36's D6 game turns.
+Changes (to build, or built): B1 direction chosen when it fires and the charging template on
+the fortress (built); B6 ordnance checked along its whole move (built); C18 Eldar MMS moves lose
+5cm in contact with blast markers like anyone (sign-off 58; blast markers aren't celestial
+phenomena); C21 the Dying Race's flight: the player chooses the nearest celestial phenomenon or
+table edge (MMS p.4, "player discretion"; the AI's nearest edge is judgement); C30 Rescue: the
+defender chooses the short edge (AI: the left); C32 Line Breaker: the defender chooses the long
+edge; C35 Cruiser Clash deploys alternately ("the players alternate deploying ships"); C38 Alien
+Intervention: the controlling player chooses the long edge the allies enter from (AI: the top);
+C36's off-table entry stays a known gap; E: deployment must keep bases apart.
+Still open (owner): A1, A2 (recommend half: s.38 scores the points value, and the reserve was
+bought at 50%), B1's single-fortress template placement, B8, B13 (the reviewer leans to the
+Caravan always moving), B14, C26 (rounding of the +50%), C29.
+Booklet: the Minefield entry's "(not in a planet's gravity well)" should go back to the source
+("rather than in the gravity well of a planet"); Ciarán has ruled a minefield may be placed in
+a gravity well.
+
