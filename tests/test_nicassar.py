@@ -1,0 +1,81 @@
+"""Nicassar (Xenos p.95): the Caravan's movement and Distributed Systems, the
+Rig as a stationary defence, Natural Spacefarers."""
+from tests.conftest import make_gs, DiceStub
+from src.ship_catalog import get_ship_class
+from src.models import Ship
+from src.movement import get_effective_speed, validate_movement, MoveCommand
+
+
+def _caravan(**kw):
+    d = get_ship_class("tau_kororvesh", "Nicassar Caravan").to_ship_dict(
+        name="c", player=1, ship_id="c")
+    d.update(dict(x=60.0, y=60.0, heading=0.0, leadership=7), **kw)
+    return Ship.from_dict(d)
+
+
+def test_the_three_nicassar_units_are_playable():
+    for n in ("Nicassar Caravan", "Nicassar Rig", "Nicassar Dhow"):
+        e = get_ship_class("tau_kororvesh", n)
+        assert e.playable, (n, e.unsupported)
+        assert "ld_bonus:1:10" in e.special_rules          # Natural Spacefarers
+    assert "immobile" in get_ship_class("tau_kororvesh", "Nicassar Rig").special_rules
+
+
+def test_caravan_moves_exactly_ten_in_any_direction():
+    c = _caravan()
+    assert get_effective_speed(c, "") == (10, 10)
+    crippled = _caravan(hits_remaining=2)
+    assert crippled.is_crippled and crippled.effective_speed == 10
+    assert get_effective_speed(c, "", blast_slowdown=True) == (10, 10)
+    assert validate_movement(c, [MoveCommand("forward", 10)], "").valid
+    assert not validate_movement(c, [MoveCommand("forward", 7)], "").valid
+    r = validate_movement(c, [MoveCommand("turn_left", 135), MoveCommand("forward", 10)], "")
+    assert r.valid and round(r.final_heading) == 135
+    r = validate_movement(c, [MoveCommand("turn_right", 180), MoveCommand("forward", 10)],
+                          "lock_on")
+    assert r.valid and round(r.final_x, 6) == 50.0
+    # a turn after it has moved is not its direction: straight only
+    assert not validate_movement(c, [MoveCommand("forward", 5), MoveCommand("turn_left", 30),
+                                     MoveCommand("forward", 5)], "").valid
+
+
+def test_caravan_order_limits():
+    from src.turn_controller import TurnController
+    from src.roks import forbidden_orders
+    c = _caravan()
+    gs = make_gs([c])
+    gs.current_phase = "movement"
+    tc = TurnController(gs, DiceStub([]))
+    for order in ("all_ahead_full", "burn_retros", "come_to_new_heading"):
+        assert order in forbidden_orders(c)
+        res = tc.issue_special_order(gs.get_ship_by_id("c"), order)
+        assert not res["success"] and "Caravan" in res["error"]
+
+
+def test_caravan_crits_are_damage_and_it_breaks_into_four_blast_markers():
+    from src.combat import apply_damage, uses_crit_table, resolve_catastrophic
+    gs = make_gs([_caravan()])
+    assert not uses_crit_table(gs.get_ship_by_id("c"))
+    dice = DiceStub([6])                      # one hit, its crit check a 6: +1 damage
+    apply_damage(gs.get_ship_by_id("c"), 1, dice, gs, ignores_shields=True)
+    assert gs.get_ship_by_id("c").hits_remaining == 6 and dice._idx == 1
+    c = gs.get_ship_by_id("c")
+    c.hits_remaining = 0
+    gs.update_ship(c)
+    assert resolve_catastrophic(gs.get_ship_by_id("c"), DiceStub([]), gs) == "escort_destroyed"
+    assert len(gs.blast_markers) == 4
+
+
+def test_ai_moves_the_caravan_legally_towards_a_target():
+    from tests.test_ai_move_candidates import _ai
+    from tests.conftest import make_ship
+    c = _caravan(heading=0.0)
+    foe = make_ship(id="f", player=2, x=60.0, y=110.0)
+    ai, gs = _ai([c, foe])
+    ship = gs.get_ship_by_id("c")
+    cands = ai._move_candidates(ship, gs.get_ship_by_id("f"), "", 0)
+    assert cands and all(d == 10 for _t, d, _a, _s in cands)
+    assert all(a in (None, 0.0) for _t, _d, a, _s in cands)
+    cmds = ai._plan_move_toward(ship, gs.get_ship_by_id("f"), "", 0)
+    r = validate_movement(ship, cmds, "")
+    assert r.valid and abs(sum(c.value for c in cmds if c.action == "forward") - 10) < 1e-6

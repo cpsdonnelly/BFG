@@ -267,6 +267,8 @@ Done: To do 2, 3, 6; most of 7.
    A hulk's warp rift catches ships at once (`space_hulks._rift_catches`). High orbit's free
    turns for every ship (`movement.free_orbit_turn`; `tests/test_high_orbit_turns.py`). A space
    hulk's own gravity well and stationary orbits round it (docs/RULINGS.md).
+   Nicassar Caravan and Rig playable, Natural Spacefarers (2026-12-03): docs/RULINGS.md,
+   "Nicassar Caravan, Rig, Natural Spacefarers"; `tests/test_nicassar.py`.
 6. Smaller gaps, done: s.40 (`src/celestial.py`): Fighting Sunward doubles the range column
    shifts of gunnery fired at a target in the sunward abeam arc (compass parallel to the
    sunward edge; `optional_rules.set_sunward`, read by `combat.get_column_shifts`, so the AI

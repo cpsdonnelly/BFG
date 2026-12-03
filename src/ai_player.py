@@ -1996,9 +1996,14 @@ class AIPlayer:
         min_td = turn_distance(ship, order)
         ta = ship.turn_angle if max_t > 0 else 0
 
+        from .roks import is_caravan
+        caravan = is_caravan(ship)
+
         def valid(turn_deg, dist, turn_at):
             if dist < 1 or dist < min_spd - 1e-9 or dist > max_spd + 1e-9:
                 return False
+            if caravan and abs(turn_deg) > 0.5 and (turn_at is None or turn_at > 1e-9):
+                return False                  # a Caravan turns only before it moves
             if abs(turn_deg) > 0.5:
                 if abs(turn_deg) > ta + 1e-9 or turn_at is None:
                     return False
@@ -2064,9 +2069,16 @@ class AIPlayer:
             those headings that ends nearest the middle of the range bracket
             where this ship beats the target most, ai_hazards.bracket_matchup;
             none when it beats the target nowhere).
-        Candidates propose, the move score decides (owner: not hard rules)."""
+        Candidates propose, the move score decides (owner: not hard rules).
+        A Nicassar Caravan (src/roks.py): every 15 degrees, turned before it
+        moves, at each legal distance (10cm; 0-10cm in a gravity well)."""
         from .movement import turn_distance
         min_spd, max_spd = get_effective_speed(ship, order, aaf_bonus)
+        from .roks import is_caravan
+        if is_caravan(ship):
+            dists = sorted({d for d in (min_spd, max_spd * 0.5, max_spd) if d >= max(1, min_spd)})
+            return [(float(a), d, 0.0 if a else None, "caravan")
+                    for d in dists for a in range(-165, 181, 15)]
         max_t = get_max_turns(order, ship)
         min_td = turn_distance(ship, order)
         ta = ship.turn_angle if max_t > 0 else 0
@@ -2829,10 +2841,13 @@ class AIPlayer:
         if self._burn_retros_worth_it(ship):
             g = getattr(self, "_retros_saved", {}).get(ship.id, 0.0)
             vals[SO.BURN_RETROS.value] = self._pass_chance(ship, SO.BURN_RETROS.value, g) * g
+        from .roks import forbidden_orders
+        banned = forbidden_orders(ship)
+        vals = {o: v for o, v in vals.items() if o not in banned}
         for order, gain in ((SO.LOCK_ON.value, self._lock_on_gain(ship)),
                             (SO.ALL_AHEAD_FULL.value, self._aaf_gain(ship)),
                             (SO.COME_TO_NEW_HEADING.value, self._ctnh_gain(ship))):
-            if gain > 0:
+            if gain > 0 and order not in banned:
                 vals[order] = gain * FP_HITS * vph
         spent = self._ordnance_spent(ship)
         if spent:

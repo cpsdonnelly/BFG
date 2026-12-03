@@ -1113,6 +1113,22 @@ Assault low-orbit rule). The Warsphere's scalable profile is an option group
 (`booklet_options.warsphere_options`: 6-16 hits at 10pts a hit, battery FP with them; +1
 Shield / +1 Turret / 45cm battery only at 10+ hits).
 
+### Nicassar Caravan, Rig, Natural Spacefarers (Xenos p.95; built 2026-12-03, readings)
+
+Caravan (`src/roks.py`, rule `caravan_movement`): "moves exactly 10cm in any direction ...
+never needs to turn" is built as one turn of any angle before it moves (its direction; no
+minimum distance), then exactly 10cm straight; no turn after it has moved. Never slowed
+(blast markers, celestial phenomena, crippling); no All Ahead Full, Burn Retros or Come to
+New Heading (the AI never picks them, for Roks and hulks too). Distributed Systems as a Rok:
+each critical hit +1 damage, four blast markers at 0, no Catastrophic Damage. Readings: Lock
+On doesn't stop it choosing its direction (choosing it is not a turn); in a gravity well
+(high or low orbit) it may stay put, as a Rok (0-10cm); it may move off the table and
+disengage like any ship. The AI tries every 15 degrees.
+Rig: an immobile defence (the rulebook's stationary defences), deployed like the fleet's
+other units in its zone; its normal defence damage (crit table, Catastrophic Damage at 0, it
+has 4 hits); its gravitic hooks count only in fleet building (the four Dhows a Rig needs).
+Natural Spacefarers: every Nicassar unit +1 starting Ld, at most 10 (`ld_bonus:1:10`).
+
 ### Space Hulks, Chaos and Ork (Imperium p.44-45, Xenos p.69-70; core built 2026-12-03)
 
 Built (`src/space_hulks.py`, rule `space_hulk`): exactly 10cm straight a turn, never slowed;

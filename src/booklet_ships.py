@@ -358,6 +358,7 @@ def faction_special_rules(row: dict) -> List[str]:
         rules.append("kor_vattra")         # always halve troop rating; no teleport
     if group.startswith("Allies: Nicassar"):
         rules.append("frail_crew")         # halve troop rating when boarded
+        rules.append("ld_bonus:1:10")      # Natural Spacefarers: +1 starting Ld (max 10)
     if "Support Assets" in followed:
         # Fleet Support: Ld 7 for all checks and tests; system and convoy ships
         # add only +3D6cm on All Ahead Full
@@ -408,10 +409,10 @@ def convert_row(row: dict) -> dict:
     immobile = (ship_type == "defense" and row.get("speed_raw") == "-"
                 and (notes0.startswith("Immobile")
                      or row["name"] in ("Blackstone Fortress", "Infested Space Station",
-                                        "Tormentor Class Spire")))
-    from .roks import ROK_UNITS
+                                        "Tormentor Class Spire", "Nicassar Rig")))
+    from .roks import ROK_UNITS, CARAVAN_UNITS
     from .space_hulks import HULKS
-    if eldar_speeds or immobile or row["name"] in ROK_UNITS + HULKS:
+    if eldar_speeds or immobile or row["name"] in ROK_UNITS + HULKS + CARAVAN_UNITS:
         pass                          # MMS movement (src/eldar.py); immobile defences;
                                       # Rok / Warsphere movement (src/roks.py)
     elif row.get("speed_cm") is None or row.get("turn_deg") is None:
@@ -622,6 +623,12 @@ def convert_row(row: dict) -> dict:
         special_rules += ["rok_movement", "aaf_2d6"]
         if row["name"] == "Kroot Warsphere":
             special_rules.append("double_troops_max20")
+    from .roks import CARAVAN_UNITS, CARAVAN_RULE
+    if row["name"] in CARAVAN_UNITS:
+        # Nicassar Caravan (Xenos p.95): exactly 10cm in any direction (a free
+        # turn before it moves), never slowed, no AAF / Burn Retros / CtNH;
+        # Distributed Systems as a Rok's damage (src/roks.py)
+        special_rules.append(CARAVAN_RULE)
     if row["faction"] == "Tyranids" and row["name"] != "Infested Space Station":
         from .tyranids import base_rules
         special_rules += base_rules(row)
@@ -666,7 +673,8 @@ def convert_row(row: dict) -> dict:
         "ship_type": ship_type or "cruiser",
         "base_size": "large" if row.get("base") == "60mm" else "small",
         "speed": (max(eldar_speeds) if eldar_speeds else row.get("speed_cm") or 0),
-        "turn_angle": row.get("turn_deg") or (45 if row["name"] in HULKS else 0),
+        "turn_angle": row.get("turn_deg") or (45 if row["name"] in HULKS
+                                              else 180 if row["name"] in CARAVAN_UNITS else 0),
         "shields_max": (holo if holo is not None else row.get("shields") or 0),
         "armor_prow": armour[0] if armour else "",
         "armor_side": armour[1] if armour else "",

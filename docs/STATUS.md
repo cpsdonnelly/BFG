@@ -1,6 +1,16 @@
 # Session status and history
 
 
+## 2026-12-03 (latest): Nicassar Caravan and Rig (To do 5)
+
+- The Nicassar Caravan plays (exactly 10cm in any direction, chosen as a turn before it
+  moves; never slowed; no AAF / Burn Retros / CtNH; Distributed Systems like a Rok), the Rig
+  as an immobile defence, Natural Spacefarers (+1 Ld, max 10) for every Nicassar unit. The AI
+  no longer picks orders a Rok, hulk or Caravan can't use. Readings in docs/RULINGS.md.
+  2087 tests pass; seeded check game (Tau + Caravan + Rig vs Orks, seed 1): replay exact.
+- Next in To do 5: the Activated Blackstone Fortress, the Necron Pylon, the Tomb Complex's
+  craft, the Planet Killer's reload malfunction, fortress and single-ship weapons; then 4.
+
 ## Handoff, 2026-12-03 late (read this first; end of a long session)
 
 State: branch claude/battlefleet-gothic-simulator-3sUkl, everything committed and pushed,

@@ -2288,15 +2288,17 @@ def resolve_ram(rammer: Ship, target: Ship, dice: DiceRoller,
 def uses_crit_table(ship: Ship) -> bool:
     """Escorts and defenses with fewer than 3 starting hits don't roll on the
     Critical Hits table: a critical hit is 1 extra point of damage instead."""
-    if "rok_movement" in ship.special_rules:
-        return False          # Rok / Warsphere: each critical hit +1 damage instead
+    from .roks import breaks_up
+    if breaks_up(ship):
+        return False          # Rok / Warsphere / Caravan: each critical hit +1 damage instead
     return not (ship.ship_type in ("escort", "defense") and ship.hits_max < 3)
 
 
 def becomes_blast_marker(ship: Ship) -> bool:
     """Escorts, and defenses with fewer than 3 starting hits, are replaced by a
     blast marker at 0 hits; they never roll catastrophic damage or become hulks."""
-    return ship.ship_type == "escort" or "rok_movement" in ship.special_rules or (
+    from .roks import breaks_up
+    return ship.ship_type == "escort" or breaks_up(ship) or (
         ship.ship_type == "defense" and ship.hits_max < 3)
 
 
@@ -2307,8 +2309,9 @@ def replace_with_blast_marker(ship: Ship, game_state: GameState) -> None:
     game_state.update_ship(ship)
     game_state.report(f"  {ship.name} DESTROYED (replaced with a blast marker)")
     marker_id = f"wreck_{ship.id}"
-    if "rok_movement" in ship.special_rules:
-        # a Rok / Warsphere breaks up: four blast markers (reading: on the
+    from .roks import breaks_up
+    if breaks_up(ship):
+        # a Rok / Warsphere / Caravan breaks up: four blast markers (reading: on the
         # edge of its base, one each way)
         for i in range(4):
             mid = f"{marker_id}_{i}"

@@ -583,6 +583,12 @@ class TurnController:
             result["error"] = ("Roks, Warspheres and space hulks can't use Burn Retros or Come "
                                "to New Heading")
             return result
+        if "caravan_movement" in ship.special_rules and order in (
+                SpecialOrder.BURN_RETROS.value, SpecialOrder.COME_TO_NEW_HEADING.value,
+                SpecialOrder.ALL_AHEAD_FULL.value):
+            result["error"] = ("A Nicassar Caravan can't use All Ahead Full, Burn Retros or "
+                               "Come to New Heading")
+            return result
         # Check ponderous restriction
         if order == SpecialOrder.COME_TO_NEW_HEADING.value:
             if "ponderous" in ship.special_rules:

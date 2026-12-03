@@ -30,7 +30,8 @@ def turn_distance(ship, special_order: str = "") -> float:
     d = MIN_TURN_DISTANCE.get(getattr(ship, "ship_type", ""), 10)
     if special_order == "all_ahead_full" and "necron" in rules:
         d = 20               # inertialess drive (reading: a turn every further 20cm)
-    if special_order == "burn_retros" or "in_low_orbit" in rules or "dark_eldar" in rules:
+    if special_order == "burn_retros" or "in_low_orbit" in rules or "dark_eldar" in rules \
+            or "caravan_movement" in rules:
         d = 0
     elif "turn_distance_plus5" in rules:
         d += 5
@@ -109,8 +110,8 @@ def get_effective_speed(ship: Ship, special_order: str, aaf_bonus: int = 0,
                 and "aaf_none" not in ship.special_rules:
             return (base + aaf_bonus, base + aaf_bonus)
         return (base, base)
-    if "rok_movement" in ship.special_rules:
-        # Rok / Warsphere: exactly its speed straight (AAF's 2D6cm is a drift
+    if "rok_movement" in ship.special_rules or "caravan_movement" in ship.special_rules:
+        # Rok / Warsphere / Caravan: exactly its speed straight (AAF's 2D6cm is a drift
         # in any direction afterwards, roks.drift); may stay put in a gravity
         # well (high or low orbit)
         from .optional_rules import high_orbit_planet
@@ -148,8 +149,9 @@ def blast_markers_to_slow(ship: Ship) -> int:
     barges with the Tactical Reserves Chapter tactic."""
     from .chapter_tactics import tactical_reserves_barge
     if ("demiurg_commerce" in ship.special_rules or "necron" in ship.special_rules
-            or "rok_movement" in ship.special_rules or "space_hulk" in ship.special_rules):
-        return 10 ** 6       # Absorber fields / Necron hulls / Roks / space hulks: never slowed
+            or "rok_movement" in ship.special_rules or "space_hulk" in ship.special_rules
+            or "caravan_movement" in ship.special_rules):
+        return 10 ** 6       # Absorber fields / Necron hulls / Roks / hulks / Caravans: never slowed
     return 2 if tactical_reserves_barge(ship) else 1
 
 
@@ -222,6 +224,8 @@ def get_max_turns(special_order: str, ship: Ship) -> int:
         return 0       # Macharia's End: the Planet Killer can't turn while charging
     if "rok_movement" in ship.special_rules:
         return 0       # Rok / Warsphere: never turns (high orbit's free turns aside)
+    if "caravan_movement" in ship.special_rules:
+        return 1       # Caravan: its direction, a turn of any angle before it moves
     if "space_hulk" in ship.special_rules:
         # one turn at the end of the move, every second movement phase
         # (`hulk_turn_blocked` set at the start of its movement phase)
@@ -423,6 +427,16 @@ def _validate_movement(ship: Ship, commands: List[MoveCommand],
                 seen_turn = True
             elif c.action == "forward" and c.value > 0 and seen_turn:
                 result.add_error("A space hulk may turn only at the end of its move")
+                return result
+    if "caravan_movement" in (ship.special_rules or []):
+        # the Caravan's direction is chosen before it moves (src/roks.py)
+        moved = distance_already_moved > 1e-9
+        for c in commands:
+            if c.action == "forward" and c.value > 0:
+                moved = True
+            elif c.action in ("turn_left", "turn_right") and c.value and moved:
+                result.add_error("A Caravan chooses its direction before it moves, then "
+                                 "moves straight")
                 return result
 
     # Current position tracking

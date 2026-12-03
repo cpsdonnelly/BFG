@@ -21,6 +21,33 @@ def is_rok(ship) -> bool:
     return RULE in (getattr(ship, "special_rules", None) or [])
 
 
+# The Nicassar Caravan (Xenos p.95, 12_tau-allies.md): "Moves exactly 10cm in
+# any direction each movement phase and never needs to turn; not slowed by
+# blast markers, celestial phenomena, or being crippled; cannot use All Ahead
+# Full, Burn Retros, or Come to New Heading ... Distributed Systems: a critical
+# hit instead inflicts one extra point of damage; at zero hits it is replaced by
+# four blast markers centred on where it was destroyed (no catastrophic damage
+# roll)". Built as one free turn of any angle before it moves (its direction),
+# then exactly 10cm straight.
+CARAVAN_UNITS = ("Nicassar Caravan",)
+CARAVAN_RULE = "caravan_movement"
+
+
+def is_caravan(ship) -> bool:
+    return CARAVAN_RULE in (getattr(ship, "special_rules", None) or [])
+
+
+def breaks_up(ship) -> bool:
+    """Rok / Warsphere / Caravan damage: each critical hit +1 damage, four
+    blast markers at 0 hits, no Catastrophic Damage roll."""
+    return is_rok(ship) or is_caravan(ship)
+
+
+def fixed_ten(ship) -> bool:
+    """Moves exactly its speed, never slowed (Roks, Warspheres, Caravans)."""
+    return is_rok(ship) or is_caravan(ship)
+
+
 @_rec.logged("rok_drift", lambda r, A: (A["gs"], dict(
     ship=A["ship_id"], direction=A["direction"], distance=A["distance"])))
 def drift(gs, ship_id: str, direction: float, distance: float, log=None) -> None:
@@ -41,3 +68,15 @@ def drift(gs, ship_id: str, direction: float, distance: float, log=None) -> None
     gs.update_ship(ship)
     (log or gs.add_log)(f"  {ship.name} drifts {distance:g}cm at {direction % 360:.0f} deg"
                         + (" and faces that way" if turned else ""))
+
+
+def forbidden_orders(ship) -> tuple:
+    """Special orders the unit may never use (Roks / Warspheres / space hulks:
+    Burn Retros and Come to New Heading; the Caravan All Ahead Full too)."""
+    rules = getattr(ship, "special_rules", None) or []
+    out = ()
+    if is_rok(ship) or "space_hulk" in rules or is_caravan(ship):
+        out = ("burn_retros", "come_to_new_heading")
+    if is_caravan(ship):
+        out += ("all_ahead_full",)
+    return out

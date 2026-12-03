@@ -378,8 +378,9 @@ class Ship:
 
     @property
     def effective_speed(self):
-        if "rok_movement" in self.special_rules or "space_hulk" in self.special_rules:
-            return self.speed        # Roks / Warspheres / space hulks: never slowed
+        if ("rok_movement" in self.special_rules or "space_hulk" in self.special_rules
+                or "caravan_movement" in self.special_rules):
+            return self.speed        # Roks / Warspheres / space hulks / Caravans: never slowed
         spd = self.speed
         if self.is_crippled:
             spd -= 5
