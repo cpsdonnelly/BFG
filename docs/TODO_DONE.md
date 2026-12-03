@@ -1652,6 +1652,8 @@ Done: To do 2, 3, 6; most of 7.
    the Fire dialog, launches, the AI's fire and launches and `get_unfired_ships`; the AI's
    `ghost_fail_cost` in its order and Brace choices. Also: alternate activation now counts
    down nightmare-struck (and held) ships at each round's end (it had no countdown).
+   The AI's MMS moves use Come to New Heading's extra turn after the second move
+   (`AIPlayer._eldar_moves`, legal by `validate_movement`).
 
 15. Rules bugs found by the code review (`docs/CODE_REVIEW_PLAN.md` section 3). Done
    (`tests/test_review_fixes.py`):

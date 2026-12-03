@@ -29,6 +29,7 @@
 - Ghostships that fail a special order may only move in their following turn (MMS p.20), the
   AI pricing the risk; AA now counts down nightmare-struck ships each round (they never
   expired there).
+- The AI's Eldar moves on Come to New Heading use its extra turn after the second move.
 
 ## Handoff, 2026-12-03 (read this first; written at the end of a long session)
 

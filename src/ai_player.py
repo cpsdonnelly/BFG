@@ -2933,7 +2933,7 @@ class AIPlayer:
         spot then a move up to the speed for the new heading, no minimum. A
         grid of first turns and lengths, second turns and lengths (no turns on
         Lock On / All Ahead Full, AAF's bonus on the first leg; Come to New
-        Heading's extra turn not used yet), each scored by the move score where
+        Heading's extra turn after the second move), each scored by the move score where
         the second leg ends (both moves are made in the movement phase; its own
         path hazards not counted, judgement).
         Only legal moves (`movement.validate_movement`). [(score, commands,
@@ -2989,6 +2989,22 @@ class AIPlayer:
                             continue
                         sc = self._move_score(leg, enemy, order, 0.0, max(d1 + d2, 0.01), None)
                         out.append((sc, cmds, "eldar mms"))
+                        # Come to New Heading: one extra turn after the second
+                        # move (MMS p.3, eldar.validate_mms_move)
+                        if order != SpecialOrder.COME_TO_NEW_HEADING.value or not d2:
+                            continue
+                        for t3 in turns:
+                            if not t3:
+                                continue
+                            c3 = cmds + [MoveCommand("turn_left" if t3 > 0 else "turn_right",
+                                                     abs(t3))]
+                            if not validate_movement(ship, c3, **kw).valid:
+                                continue
+                            turned = Ship.from_dict(leg.to_dict())
+                            turned.heading = (h2 + t3) % 360
+                            sc = self._move_score(turned, enemy, order, 0.0,
+                                                  max(d1 + d2, 0.01), None)
+                            out.append((sc, c3, "eldar mms"))
         return out
 
     @_scored_on_snapshot

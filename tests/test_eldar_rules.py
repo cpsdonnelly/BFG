@@ -257,6 +257,12 @@ def test_ai_plans_legal_mms_moves():
     assert sum(c.action.startswith("turn") for c in cmds) <= 2
     locked = ai._eldar_moves(me, foe, "lock_on", 0)
     assert locked and all(not c.action.startswith("turn") for _s, cs, _r in locked for c in cs)
+    # Come to New Heading: one extra turn after the second move, only on that order
+    ctnh = ai._eldar_moves(me, foe, "come_to_new_heading", 0)
+    last_turn = [cs for _s, cs, _r in ctnh if cs[-1].action.startswith("turn")]
+    assert last_turn and all(validate_movement(me, cs, "come_to_new_heading", table_width=180,
+                                               table_height=120).valid for cs in last_turn)
+    assert not any(cs[-1].action.startswith("turn") for _s, cs, _r in moves)
 
 
 def test_eldar_slowed_by_blast_markers():

@@ -221,6 +221,9 @@ Ordnance:
   follow the switch (`combat.ram_ld_dice(..., gs)`); Necron portal raids x the save's
   failure chance with the Remastered switch (`raid_squadron_value(portal=True)`). The blast
   markers a save places aren't foreseen. Dark Eldar bombers re-roll as Eldar.
+- Eldar movement (`_eldar_moves`): a grid of MMS two-leg moves (first turn / length, second
+  turn / length; on Come to New Heading also the extra turn after the second move), each legal
+  by `validate_movement` and scored where the second leg ends.
 - Ghostships: an order or Brace is tried only when its pass chance x gain beats the failure's
   cost, which adds the held turn (`ghost_fail_cost`: its next turn's fire and launches,
   `ship_threat_vp`, and its next order) to the later ships' orders (`_choose_special_order`,
