@@ -423,7 +423,9 @@ class OrdnancePanel(OrdnanceMovementMixin):
         f_save = inputs.get("f_save", f_save)
         b_save = inputs.get("b_save", b_save)
         cap_save = inputs.get("cap_save", 0)
-        f, b, ev = plan_wave_against(n, inputs, f_save, b_save)
+        from .waves import bombers_reroll
+        f, b, ev = plan_wave_against(n, inputs, f_save, b_save,
+                                     b_reroll=bombers_reroll(ship.special_rules))
         who = f"vs {target_name}" if target_name else "custom values"
         saves = ", ".join(f"{lbl} {v}+" for lbl, v in (("fighters", f_save), ("bombers", b_save),
                                                        ("CAP", cap_save)) if v)
@@ -773,7 +775,8 @@ class OrdnancePanel(OrdnanceMovementMixin):
         wave size and CAP can be overridden here (the single-ship dialog has
         every field)."""
         from tkinter import ttk
-        from .waves import split_craft_types, wave_plan_inputs, plan_wave_against
+        from .waves import (split_craft_types, wave_plan_inputs, plan_wave_against,
+                            bombers_reroll)
         ref = next((s for s in contributors if split_craft_types(s, available_types)), None)
         types = split_craft_types(ref, available_types) if ref else None
         if not types:
@@ -823,7 +826,8 @@ class OrdnancePanel(OrdnanceMovementMixin):
                 return
             tgt = targets[names.index(tgt_var.get())]
             inputs = dict(wave_plan_inputs(tgt, self.ctx.gs), cap=cap)
-            f, b, ev = plan_wave_against(n, inputs, f_save, b_save)
+            f, b, ev = plan_wave_against(n, inputs, f_save, b_save,
+                                         b_reroll=bombers_reroll(ref.special_rules))
             for ct, v in composition_vars.items():
                 v.set(str({fk: f, bk: b}.get(ct, 0)))
             note.set(f"vs {tgt.name} ({inputs['turrets']} turrets, {inputs['massed']} massed, "

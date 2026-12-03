@@ -4458,11 +4458,12 @@ class AIPlayer:
                 fk, bk, f_save, b_save = types
 
                 def wave(inp, f=0, b=0):
-                    from .waves import wave_split_value
+                    from .waves import wave_split_value, bombers_reroll
                     t = inp["turrets"]
                     pp = craft_turret_p(target, ship.special_rules)
                     ev = wave_split_value(f, b, t, t + inp["massed"], inp["cap"],
-                                          inp["armour"], pp, f_save, b_save, inp["cap_save"])
+                                          inp["armour"], pp, f_save, b_save, inp["cap_save"],
+                                          b_reroll=bombers_reroll(ship.special_rules))
                     return hull_hits_vp(target, self.gs, c, ev), ev
                 # The split against every interception case on the way (owner:
                 # expected interceptors meet the lead, so our fighters may lead)
@@ -4509,14 +4510,15 @@ class AIPlayer:
                     self._strike_phase[(target.id, f, b)] = ph
                     self.__dict__.setdefault("_strike_waves", {})[(target.id, f, b)] = n_waves
             elif bomber:
-                from .waves import best_wave_split
+                from .waves import best_wave_split, bombers_reroll
 
                 def bombers(inp):
                     t = inp["turrets"]
                     pp = craft_turret_p(target, ship.special_rules)
                     _f, _b, ev = best_wave_split(count, t, t + inp["massed"], inp["cap"],
                                                  inp["armour"], pp, 0, stats[bomber][2] or 0,
-                                                 inp["cap_save"])
+                                                 inp["cap_save"],
+                                                 b_reroll=bombers_reroll(ship.special_rules))
                     return hull_hits_vp(target, self.gs, c, ev), ev
                 got = timeline(stats[bomber][1] or 20)
                 if got:
@@ -4826,7 +4828,7 @@ class AIPlayer:
             return 0.0
         from .ai_hazards import air_balance, value_per_hit, _bays
         from .ordnance import craft_roles, craft_stats, bay_launch_capacity
-        from .waves import bomber_squadron_value
+        from .waves import bomber_squadron_value, bombers_reroll
         mine = _bays(ship)
         if not mine:
             return 0.0
@@ -4856,7 +4858,8 @@ class AIPlayer:
             others = sum(1 for f in friends if f.id != ship.id
                          and math.hypot(e.x - f.x, e.y - f.y) <= reach)
             n = bay_launch_capacity(e, bays, None)[0]
-            vp += n * bomber_squadron_value(moved, self.gs) / (1 + others)
+            vp += n * bomber_squadron_value(moved, self.gs,
+                                            reroll=bombers_reroll(e.special_rules)) / (1 + others)
         vp *= self._anticipated_weight() * (1 + share) * doctrine
         per_fp = FP_HITS * max(1.0, value_per_hit(target, self.gs))
         return vp / per_fp
@@ -4873,7 +4876,7 @@ class AIPlayer:
         by launched threats) take the best slots first. Slots are
         (gain, None, None, guard, key, k): CAP only."""
         from .ordnance import craft_roles, craft_stats, bay_launch_capacity
-        from .waves import bomber_squadron_value, raid_squadron_value
+        from .waves import bomber_squadron_value, raid_squadron_value, bombers_reroll
         gs = self.gs
         per_ship = {}                    # ship id -> [(value, squadrons)]
         for e in gs.get_ships():
@@ -4896,7 +4899,7 @@ class AIPlayer:
             for f in near:
                 v = 0.0
                 if roles & {"bomber"}:
-                    v = bomber_squadron_value(f, gs)
+                    v = bomber_squadron_value(f, gs, reroll=bombers_reroll(e.special_rules))
                 if roles & {"assault_boat"} and getattr(gs, "rule_hit_and_run", True):
                     v = max(v, raid_squadron_value(f, gs, e.player, e.special_rules))
                 g = self._anticipated_weight() * v / len(near)

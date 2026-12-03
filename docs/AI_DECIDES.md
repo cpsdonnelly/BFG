@@ -214,6 +214,8 @@ Ordnance:
   `_anticipated_strike_slots`; existing CAP covers its ship's threats first) go to the carriers
   with the weakest strike per squadron, each taking the exact count that maximises strike +
   gains (`_best_defence_count`). Multi-role carriers plan alone.
+- Eldar bombers re-roll their D6 of attacks when a fresh roll is worth more expected VP
+  (`waves.best_bomber_reroll`); every bomber value counts it (`waves.bombers_reroll`).
 - Strikes (`_strike_option`): every enemy within 3 moves, the planner's fighter / bomber wave
   (`waves.plan_wave_against`) or all assault boats (owner idea: by expected VP,
   `waves.raid_squadron_value`), valued when they land (`strike_timeline`: arrival phase,

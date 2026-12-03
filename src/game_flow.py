@@ -46,6 +46,7 @@ class GameFlow(AAPanelMixin):
         tc.gs.raid_reroll_hook = self._raid_reroll_hook
         tc.gs.slave_hook = self._slave_hook
         tc.gs.impaler_hook = self._impaler_hook
+        tc.gs.bomber_reroll_hook = self._bomber_reroll_hook
         tc.gs.synapse_hook = self._synapse_hook
         tc.gs.dock_hook = self._dock_hook
         tc.gs.webway_hook = self._webway_hook
@@ -234,6 +235,20 @@ class GameFlow(AAPanelMixin):
             f"Your Impaler connects with {target.name}. Two hit-and-run raids (a D6 each) "
             f"or one critical hit (2D6)?",
             [("Two hit-and-run raids", "raids"), ("One critical hit", "crit")], best)
+
+    def _bomber_reroll_hook(self, owner, target, roll, best):
+        """GameState.bomber_reroll_hook (Eldar bombers, MMS p.4): ask a human
+        owner whether to re-roll the bombers' D6 of attacks, with "Auto" (the
+        choice worth more expected VP). None lets the engine decide."""
+        import threading
+        if (threading.current_thread() is not threading.main_thread()
+                or self.ctx.is_ai_controlled(owner)):
+            return None
+        return self.ctx.prompt.choose(
+            "Eldar bombers: re-roll attacks?",
+            f"Your bombers rolled {roll} for their attacks on {target.name} (less one per "
+            f"turret). Re-roll it? The second roll stands, even if it is worse.",
+            [("Re-roll", True), ("Keep", False)], best)
 
     def _slave_hook(self, owner, target, what, best):
         """GameState.slave_hook (Dark Eldar slave-taking, Xenos p.4): ask a

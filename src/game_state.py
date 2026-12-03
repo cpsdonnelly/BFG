@@ -57,6 +57,7 @@ class GameState:
     # what, best) -> True / False / None (None: the expected-value choice, best)
     slave_hook = None
     impaler_hook = None        # Dark Eldar Impaler: two raids or a critical hit (human)
+    bomber_reroll_hook = None  # Eldar bombers: re-roll the number of attacks? (human)
 
     # Turn limit and scenario settings
     turn_limit: Optional[int] = None           # None = unlimited turns

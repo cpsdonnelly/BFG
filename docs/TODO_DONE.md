@@ -1617,6 +1617,19 @@ Done: To do 2, 3, 6; most of 7.
    Dynasty / Monument item), star pulse generator and portals as actions, power conservation and awakening in the turn, the inertialess AAF), the tomb
    complex / pylon / Deathseed rules and their craft, the Necron crit table, Without a
    Trace (auto-disengage, firing at own hulks), the AI, then the Eldar gaps above.
+   Eldar bombers (2026-12-03): "may re-roll the attack run dice" (MMS p.4) read as their
+   number of attacks, as s.27 calls bombers "able to re-roll their number of attacks"
+   (4 attacks instead of 3 when a fighter suppresses, XR mode; Remastered mode: the re-roll
+   only). Engine: `ordnance._bomber_attack_reroll` (bombers with the launcher's `eldar_mms`
+   rule; the second roll stands; a human owner is asked through `GameState.bomber_reroll_hook`
+   with "Auto"); the AI and "Auto" re-roll when a fresh D6 is worth more expected VP
+   (`waves.best_bomber_reroll`: `bomber_attacks_vp` over the attack counts, a VP tie broken
+   by attacks). The AI's values count it (`waves.bombers_reroll`: `wave_split_value(b_reroll=)`,
+   `best_wave_split` / `plan_wave_against`, `bomber_squadron_value(reroll=)`, strikes, carrier
+   threat, anticipated CAP, the formation value) (`tests/test_eldar_ordnance.py`). Dropped
+   from the open list: Superstructure Damaged's 3+ turning roll and the second prow crit were
+   the old MMS table, replaced by XR's (update 62, built); stealth in the AI's hazard / strike
+   maths was already built (`_turret_kills`, `craft_turret_p`).
 
 15. Rules bugs found by the code review (`docs/CODE_REVIEW_PLAN.md` section 3). Done
    (`tests/test_review_fixes.py`):

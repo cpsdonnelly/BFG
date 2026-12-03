@@ -799,7 +799,7 @@ def bay_threat_vp(ship: Ship, gs) -> float:
     own side; x AIR_THREAT_WEIGHT. Killing it removes this, crippling halves
     the bays (in ship_threat_vp)."""
     from .ordnance import craft_roles, craft_stats, bay_launch_capacity
-    from .waves import bomber_squadron_value
+    from .waves import bomber_squadron_value, bombers_reroll
     bays = _bays(ship)
     if not bays:
         return 0.0
@@ -816,7 +816,8 @@ def bay_threat_vp(ship: Ship, gs) -> float:
     own = [t for t in live if t.player == ship.player]
     v = 0.0
     if roles & {"bomber", "assault_boat"} and foes:
-        v += n * sum(bomber_squadron_value(t, gs) for t in foes) / len(foes)
+        rr = bombers_reroll(ship.special_rules) and "bomber" in roles
+        v += n * sum(bomber_squadron_value(t, gs, reroll=rr) for t in foes) / len(foes)
     if "fighter" in roles and own:
         enemy_cap = launch_capacity(gs, 3 - ship.player)
         v += min(n, enemy_cap) * sum(bomber_squadron_value(t, gs) for t in own) / len(own)
@@ -1921,7 +1922,8 @@ def torpedo_salvo_pmf(strength: int, target: Ship, gs, from_xy, rules=None,
 
 
 def strike_group_hits(n_fighters: int, n_bombers: int, target: Ship, gs,
-                      f_save: int = 0, b_save: int = 0, extra_cap: int = 0) -> float:
+                      f_save: int = 0, b_save: int = 0, extra_cap: int = 0,
+                      b_reroll: bool = False) -> float:
     """Expected bomber hits of a wave on `target` (waves.wave_split_value with
     the target's turrets, massed turrets, CAP (+ `extra_cap` interceptors met
     on the way) and Armour)."""
@@ -1931,7 +1933,7 @@ def strike_group_hits(n_fighters: int, n_bombers: int, target: Ship, gs,
     t = inp["turrets"]
     return wave_split_value(n_fighters, n_bombers, t, t + inp["massed"],
                             inp["cap"] + extra_cap, inp["armour"], p, f_save, b_save,
-                            inp["cap_save"])
+                            inp["cap_save"], b_reroll=b_reroll)
 
 
 def split_wave_survival(shots, groups: int = 2) -> list:
@@ -2008,7 +2010,7 @@ def plan_strike_targets(gs, player: int) -> dict:
     from .models import OrdnanceMarker
     from .ordnance import craft_roles, attacks_ships
     from .waves import (expected_survivors, raid_squadron_value, bomber_squadron_value,
-                        wave_plan_inputs)
+                        wave_plan_inputs, bombers_reroll)
     own = [OrdnanceMarker.from_dict(o) for o in gs.ordnance
            if o["owner_player"] == player and not o.get("cap_ship_id")]
     groups = {}
@@ -2052,7 +2054,8 @@ def plan_strike_targets(gs, player: int) -> dict:
             hits = v = 0.0
             if b:
                 for w, ec in cases:
-                    h = strike_group_hits(f, b, e, gs, extra_cap=ec)
+                    h = strike_group_hits(f, b, e, gs, extra_cap=ec,
+                                          b_reroll=bombers_reroll(lead.special_rules))
                     hits += w * h
                     v += w * (hull_hits_vp(e, gs, c, h) if h else 0.0)
             if a or mr:

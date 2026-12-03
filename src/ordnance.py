@@ -957,8 +957,11 @@ def resolve_bomber_attack(marker: OrdnanceMarker, target: Ship,
         game_state.add_log(f"  Fighta-Bommerz: D3+1 = {roll + 1} - {turret_reduction} "
                            f"turrets = {total_attacks} attack(s) (minimum 1)")
     elif suppressed_by_fighter:
-        # XR mode: fighter suppression gives this bomber exactly 3 attacks, ignoring turrets
-        total_attacks = 3
+        # XR mode: fighter suppression gives this bomber exactly 3 attacks,
+        # ignoring turrets; 4 for bombers that re-roll their attacks (s.27:
+        # Eldar, MMS p.4)
+        from .waves import bombers_reroll
+        total_attacks = 4 if bombers_reroll(marker.special_rules) else 3
         result["suppressed"] = True
         result["turret_reduction"] = 0
         game_state.add_log(
@@ -970,6 +973,8 @@ def resolve_bomber_attack(marker: OrdnanceMarker, target: Ship,
         mark_turrets_used(target, "craft", game_state)
 
         attack_roll = dice.roll_d6(1, f"Bomber attacks on {target.name}")[0]
+        attack_roll = _bomber_attack_reroll(marker, target, attack_roll, bonus_attacks,
+                                            dice, game_state)
         total_attacks = max(0, attack_roll - turret_reduction)
         if bonus_attacks > 0:
             # Remastered p.82: the wave's fighters add their attacks on top
@@ -1008,6 +1013,27 @@ def resolve_bomber_attack(marker: OrdnanceMarker, target: Ship,
             game_state.add_log(f"Bombers hit {target.name} for {result['hits']} damage")
 
     return result
+
+
+def _bomber_attack_reroll(marker: OrdnanceMarker, target: Ship, roll: int, bonus: int,
+                          dice: DiceRoller, game_state: GameState) -> int:
+    """Eldar bombers may re-roll the attack run dice (MMS p.4: their number of
+    attacks); the second roll stands. A human owner is asked
+    (`GameState.bomber_reroll_hook`, with "Auto"); the AI and "Auto" re-roll
+    when a fresh D6 is worth more expected VP (waves.best_bomber_reroll)."""
+    from .waves import bombers_reroll, best_bomber_reroll
+    if (marker.ordnance_type != OrdnanceType.BOMBER.value
+            or not bombers_reroll(marker.special_rules)):
+        return roll
+    best = best_bomber_reroll(roll, target, game_state, bonus)
+    hook = getattr(game_state, "bomber_reroll_hook", None)
+    answer = hook(marker.owner_player, target, roll, best) if hook is not None else None
+    use = best if answer is None else bool(answer)
+    if not use:
+        return roll
+    new = dice.roll_d6(1, f"Eldar bombers re-roll attacks on {target.name}")[0]
+    game_state.add_log(f"  Eldar bombers re-roll their attacks: {roll} -> {new}")
+    return new
 
 
 def resolve_fighter_intercept(fighter: OrdnanceMarker,
@@ -1871,8 +1897,9 @@ CRAFT_STATS = {
     "torpedo_bomber": (OrdnanceType.TORPEDO_BOMBER.value, 20, 0),
     "tiger_shark": (OrdnanceType.TORPEDO_BOMBER.value, 20, 4),
     # Eldar (MMS p.4): Darkstar / Nightwing fighters, Eagle / Phoenix bombers,
-    # Vampire assault boats (30cm). Their own rules (stealth against turrets,
-    # bombers re-rolling, fighters' save per wave) aren't applied yet (To do 14)
+    # Vampire assault boats (30cm). Stealth against turrets (turret_hit_on) and
+    # bombers re-rolling their attacks (_bomber_attack_reroll) come with the
+    # launcher's eldar_mms rule; fighters' save per wave isn't applied yet (To do 14)
     "eldar_fighter": (OrdnanceType.FIGHTER.value, 30, 0),
     "eldar_bomber": (OrdnanceType.BOMBER.value, 20, 0),
     "vampire_assault_boat": (OrdnanceType.ASSAULT_BOAT.value, 30, 0),

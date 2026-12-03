@@ -324,7 +324,8 @@ def cap_survivors(fighters: int, bombers: int, cap: int, f_save: int = 0,
 
 def wave_split_value(fighters: int, bombers: int, turrets: int, shots: int, cap: int,
                      armour: int, p_turret: float = 0.5, f_save: int = 0,
-                     b_save: int = 0, cap_save: int = 0, remastered: Optional[bool] = None) -> float:
+                     b_save: int = 0, cap_save: int = 0, remastered: Optional[bool] = None,
+                     b_reroll: bool = False) -> float:
     """Expected hits on a ship from a wave of `fighters` then `bombers` (s.25,
     s.27). Enemy CAP fighters intercept first (cap_survivors; resilient saves
     f_save / b_save / cap_save, 0 = none, s.23); then the turrets roll `shots`
@@ -332,7 +333,9 @@ def wave_split_value(fighters: int, bombers: int, turrets: int, shots: int, cap:
     from the front (resilient saves don't work against turrets); each surviving
     fighter gives one bomber exactly 3 attacks, the other bombers make D6
     attacks less one per turret (its own turrets only). Resilient bombers that
-    saved against CAP still attack (s.26)."""
+    saved against CAP still attack (s.26). `b_reroll`: Eldar bombers re-roll
+    a D6 below the average of a fresh one (MMS p.4) and make 4 attacks when
+    suppressed (s.27, XR only)."""
     from math import comb
     if bombers <= 0:
         return 0.0
@@ -341,6 +344,9 @@ def wave_split_value(fighters: int, bombers: int, turrets: int, shots: int, cap:
         remastered = remastered_suppression()
     ph = max(1, 7 - armour) / 6.0
     plain = sum(max(0, k - turrets) for k in range(1, 7)) / 6.0
+    if b_reroll:
+        plain = sum(max(plain, max(0, k - turrets)) for k in range(1, 7)) / 6.0
+    fixed = 4.0 if b_reroll else 3.0
     total = 0.0
     for (f0, b0), pw in cap_survivors(fighters, bombers, cap, f_save, b_save, cap_save).items():
         n = f0 + b0
@@ -356,13 +362,13 @@ def wave_split_value(fighters: int, bombers: int, turrets: int, shots: int, cap:
                 total += pw * pk * (b_left * plain + bonus) * ph
             else:
                 sup = min(f_left, b_left)
-                total += pw * pk * (sup * 3.0 + (b_left - sup) * plain) * ph
+                total += pw * pk * (sup * fixed + (b_left - sup) * plain) * ph
     return total
 
 
 def best_wave_split(slots: int, turrets: int, shots: int, cap: int, armour: int,
                     p_turret: float = 0.5, f_save: int = 0, b_save: int = 0,
-                    cap_save: int = 0):
+                    cap_save: int = 0, b_reroll: bool = False):
     """For fleets without multi-role craft: how many of `slots` squadrons in
     one wave should be fighters and how many bombers against a target with
     `turrets` (and `shots` turret dice incl. massed turrets) and `cap` enemy
@@ -372,7 +378,7 @@ def best_wave_split(slots: int, turrets: int, shots: int, cap: int, armour: int,
     expected hits)."""
     def val(f):
         return wave_split_value(f, slots - f, turrets, shots, cap, armour, p_turret,
-                                f_save, b_save, cap_save)
+                                f_save, b_save, cap_save, b_reroll=b_reroll)
     best = (0, slots, val(0))
     for f in range(1, slots):
         v = val(f)
@@ -412,14 +418,15 @@ def split_craft_types(ship, craft_types):
     return fk, bk, stats[fk][2] or 0, stats[bk][2] or 0
 
 
-def plan_wave_against(slots: int, inputs: dict, f_save: int = 0, b_save: int = 0):
+def plan_wave_against(slots: int, inputs: dict, f_save: int = 0, b_save: int = 0,
+                      b_reroll: bool = False):
     """best_wave_split from wave_plan_inputs-style inputs (any of f_save / b_save
     / cap_save in `inputs` override the arguments)."""
     t = inputs["turrets"]
     p = (7 - (5 if inputs.get("ork") else 4)) / 6.0
     return best_wave_split(slots, t, t + inputs["massed"], inputs["cap"], inputs["armour"], p,
                            inputs.get("f_save", f_save), inputs.get("b_save", b_save),
-                           inputs.get("cap_save", 0))
+                           inputs.get("cap_save", 0), b_reroll=b_reroll)
 
 
 def resolve_cap_vs_group(group, caps, dice, gs) -> dict:
@@ -449,22 +456,66 @@ def resolve_cap_vs_group(group, caps, dice, gs) -> dict:
     return {"survivors": survivors, "removed": removed, "cap_removed": cap_removed}
 
 
-def bomber_squadron_value(target, gs, suppressed: bool = False) -> float:
-    """Expected VP of one bomber squadron that reaches the target (s.20): D6
-    attacks less one per turret (the ship's own, not massed; exactly 3 when a
-    fighter suppresses), each hitting on its lowest Armour."""
+def bombers_reroll(rules) -> bool:
+    """Eldar bombers may re-roll the attack run dice (MMS p.4), i.e. their
+    number of attacks (s.27: "bombers able to re-roll their number of
+    attacks"); Eldar ordnance carries its launcher's `eldar_mms` rule."""
+    return "eldar_mms" in (rules or [])
+
+
+def bomber_attack_counts(target, gs, bonus: int = 0) -> list:
+    """Attacks one bomber squadron makes on `target` for each D6 roll 1-6 (s.20:
+    the roll less one per turret, the ship's own, minimum 0), plus a
+    Remastered fighter `bonus`, less one for a Tyranid Mucous Membrane."""
     from .ordnance import ordnance_turrets
-    from .ai_hazards import hits_vp, binomial_pmf
     t = ordnance_turrets(target, gs)
-    p_hit = max(1, 7 - target.lowest_armor_value) / 6.0
-    counts = [3] if suppressed else [max(0, k - t) for k in range(1, 7)]
+    counts = [max(0, k - t) + bonus for k in range(1, 7)]
     if "mucous_membrane" in target.special_rules:
         counts = [max(0, c - 1) for c in counts]    # Tyranid Mucous Membrane
-    # each D6 of attacks, each count of hits by its value (ai_hazards.hits_vp:
-    # thresholds and the finishing chance; ordnance ignores shields)
+    return counts
+
+
+def bomber_attacks_vp(target, gs, attacks: int) -> float:
+    """Expected VP of `attacks` bomber attacks on `target`, each hitting on its
+    lowest Armour, each count of hits by ai_hazards.hits_vp (thresholds and the
+    finishing chance; ordnance ignores shields)."""
+    from .ai_hazards import hits_vp, binomial_pmf
+    if attacks <= 0:
+        return 0.0
+    p_hit = max(1, 7 - target.lowest_armor_value) / 6.0
     rem = max(1, target.hits_remaining)
-    return sum(sum(q * hits_vp(target, gs, min(k, rem)) for k, q in enumerate(binomial_pmf(a, p_hit)))
-               for a in counts) / len(counts)
+    return sum(q * hits_vp(target, gs, min(k, rem))
+               for k, q in enumerate(binomial_pmf(attacks, p_hit)))
+
+
+def best_bomber_reroll(roll: int, target, gs, bonus: int = 0) -> bool:
+    """Eldar bombers (MMS p.4): re-roll the number of attacks when a fresh D6
+    is worth more expected VP than the roll in hand (the second roll stands)."""
+    counts = bomber_attack_counts(target, gs, bonus)
+    i = max(1, min(6, roll)) - 1
+    vals = [bomber_attacks_vp(target, gs, a) for a in counts]
+    mean = sum(vals) / 6.0
+    if abs(mean - vals[i]) > 1e-9:
+        return mean > vals[i]
+    return sum(counts) / 6.0 > counts[i] + 1e-9    # a tie in VP: more attacks on average
+
+
+def bomber_squadron_value(target, gs, suppressed: bool = False, reroll: bool = False) -> float:
+    """Expected VP of one bomber squadron that reaches the target (s.20): D6
+    attacks less one per turret (the ship's own, not massed; exactly 3 when a
+    fighter suppresses), each hitting on its lowest Armour. `reroll`: Eldar
+    bombers re-roll the D6 when that is worth more (best_bomber_reroll), and
+    make 4 attacks when suppressed (s.27)."""
+    if suppressed:
+        a = 4 if reroll else 3
+        if "mucous_membrane" in target.special_rules:
+            a -= 1
+        return bomber_attacks_vp(target, gs, a)
+    vals = [bomber_attacks_vp(target, gs, a) for a in bomber_attack_counts(target, gs)]
+    if reroll:
+        mean = sum(vals) / 6.0
+        vals = [max(v, mean) for v in vals]
+    return sum(vals) / 6.0
 
 
 def raid_squadron_value(target, gs, owner: int, rules=None, end_phases: int = None,

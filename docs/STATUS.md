@@ -2,6 +2,15 @@
 
 
 
+## 2026-12-03 (later): To do 14 started
+
+- Eldar bombers re-roll their number of attacks (MMS p.4, read through s.27's "bombers able
+  to re-roll their number of attacks": 4 when suppressed, XR mode); human prompt with
+  "Auto", the AI by expected VP, every AI bomber value counts it (TODO_DONE.md 14,
+  `tests/test_eldar_ordnance.py`). To do 14's open list trimmed: the old MMS crit items were
+  replaced by update 62's table (built), stealth in the AI was built.
+- Next in To do 14: Eldar fighters' 4+ save per wave and first interceptions.
+
 ## Handoff, 2026-12-03 (read this first; written at the end of a long session)
 
 State: branch claude/battlefleet-gothic-simulator-3sUkl, everything committed and pushed,

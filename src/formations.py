@@ -73,7 +73,8 @@ def unit_value(launcher, kind: str, target, gs) -> float:
     if kind == "impaler":
         return waves.impaler_value(target, gs, launcher.player, launcher.special_rules, 1)
     if kind == "craft":
-        return waves.bomber_squadron_value(target, gs)
+        return waves.bomber_squadron_value(
+            target, gs, reroll=waves.bombers_reroll(launcher.special_rules))
     return torpedo_p_hit(target.lowest_armor_value, launcher.special_rules) * \
         hull_hits_vp(target, gs, 0.0, 1.0)
 
