@@ -41,7 +41,7 @@ What is left is for Ciarán to decide; each item is built as described until the
 | C21 | Dying Race: the player chooses the nearest celestial phenomenon or table edge | to build |
 | C30 | Rescue: the defender chooses the short edge (AI: left) | built 2026-12-03 (`scenarios.choose_edge`, `defender_edge`) |
 | C32 | Line Breaker: the defender chooses the long edge | built 2026-12-03 (`scenarios.choose_edge`, `defender_edge`) |
-| C35 | Cruiser Clash: alternating deployment | to build |
+| C35 | Cruiser Clash: alternating deployment | built 2026-12-03 (`scenarios.deployment_order`; a tied roll is rolled again) |
 | C36 | The Raiders: off-table entry | known gap (To do 7) |
 | C38 | Alien Intervention: the controlling player chooses the allies' long edge (AI: top) | built 2026-12-03 (`scenarios.choose_edge`, `defender_edge`) |
 | E | Deployment keeps bases apart (a Basha placed 0.5cm from an Onslaught) | to build |

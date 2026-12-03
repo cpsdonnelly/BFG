@@ -673,9 +673,13 @@ def test_cruiser_clash_zones_facing_length_and_damage_points():
     a = make_ship(id="a", player=1, hits_max=8, hits_remaining=8)
     b = make_ship(id="b", player=2, hits_max=8, hits_remaining=8)
     gs = _gs([a, b], mode="cruiser_clash")
-    dice = DiceStub([5])                        # player 1 sets up in Fleet B
-    sc.setup_scenario(gs, dice)
-    assert dice._idx == 1 and gs.scenario_state["fleet_a"] == 2
+    dice = DiceStub([5, 3, 3, 4, 2])            # player 1 sets up in Fleet B; set-up rolls
+    sc.setup_scenario(gs, dice)                 # 3 v 3 again, then 4 v 2: player 2 first
+    assert dice._idx == 5 and gs.scenario_state["fleet_a"] == 2
+    assert sc.deployment_order(gs) == ("alternating", 2)
+    from src.deployment import deployment_state
+    st = deployment_state(gs)
+    assert st.mode == "alternating" and st.active_player == 2
     assert gs.turn_limit == 16                  # eight turns each
     zones = {z.player: z for z in sc.deployment_zones(gs)}
     assert zones[2].contains(90, 110) and not zones[2].contains(30, 110)

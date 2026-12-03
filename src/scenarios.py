@@ -906,6 +906,16 @@ def _domination_layout(n: int, w: float, h: float):
 DEFAULT_EDGES = {"rescue": "left", "line_breaker": "bottom"}
 
 
+def deployment_order(gs) -> Optional[Tuple[str, int]]:
+    """A scenario's own deployment order: ("alternating", first player) for
+    Cruiser Clash (one ship each in turn, the set-up roll's lowest first),
+    else None (the usual order)."""
+    st = gs.scenario_state or {}
+    if getattr(gs, "scenario_mode", "") == "cruiser_clash" and st.get("first_deployer"):
+        return "alternating", int(st["first_deployer"])
+    return None
+
+
 def choose_edge(gs, player: int, title: str, options, best: str) -> str:
     """A player's choice of table edge at set-up: a human through
     `gs.edge_choice_hook(player, title, options, best)` ("Auto" = `best`, the
@@ -1127,6 +1137,17 @@ def setup_scenario(gs, dice=None, layout: Optional[int] = None) -> None:
         r = dice.roll_d6(1, "Cruiser Clash: player 1's zone (1-3 Fleet A, 4-6 Fleet B)")[0]
         gs.scenario_state = {"fleet_a": 1 if r <= 3 else 2}
         gs.add_log(f"[Cruiser Clash] player {gs.scenario_state['fleet_a']} sets up in Fleet A")
+        # "Both players roll a dice. The player with the lowest score sets up
+        # one of his cruisers first ... the players alternate deploying ships"
+        # (owner review C35; reading: a tie is rolled again)
+        while True:
+            a = dice.roll_d6(1, "Cruiser Clash: player 1's set-up roll (lowest first)")[0]
+            b = dice.roll_d6(1, "Cruiser Clash: player 2's set-up roll (lowest first)")[0]
+            if a != b:
+                break
+        gs.scenario_state["first_deployer"] = 1 if a < b else 2
+        gs.add_log(f"[Cruiser Clash] player {gs.scenario_state['first_deployer']} sets up "
+                   f"first ({a} v {b}); the players alternate")
     elif mode == "chance_encounter":
         flag = chance_flagship(gs)
         gs.scenario_state = {"flagship": flag.id if flag else None}

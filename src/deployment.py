@@ -370,10 +370,18 @@ def deployment_state(gs, mode: str = "sequential") -> "DeploymentState":
     ships = {p: [Ship.from_dict(s) for s in gs.ships if s["player"] == p
                  and s["id"] not in fixed and s.get("status") != "reserve"] for p in (1, 2)}
     zones = deployment_zones(gs) or get_default_zones(gs.table_width, gs.table_height)
+    from .scenarios import deployment_order
+    order = deployment_order(gs)
+    if order is not None:
+        mode = order[0]
     state = DeploymentState(
         ships[1], ships[2], zones, mode=mode,
         extra_check=lambda g, pos, hd, placed: placement_errors(gs, g, pos, hd, placed))
     state.placed_ships.extend(Ship.from_dict(s) for s in gs.ships if s["id"] in fixed)
+    if order is not None:
+        state.active_player = order[1]
+        if not state.groups_remaining(order[1]):
+            state.active_player = 3 - order[1]
     return state
 
 
