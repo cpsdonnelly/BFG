@@ -288,3 +288,15 @@ def test_eldar_slowed_by_blast_markers():
                                  table_width=180, table_height=120).valid
     # without markers the full move is fine
     assert validate_movement(e, full, "", table_width=180, table_height=120).valid
+
+
+def test_move_dialog_mms_help():
+    from tests.conftest import make_ship
+    from src.eldar import mms_help, set_sunward_edge
+    set_sunward_edge("north")
+    el = make_ship(heading=90.0, turn_angle=45, special_rules=["eldar_mms", "eldar_speeds:10/20/25"])
+    text = mms_help(el, "come_to_new_heading")
+    assert "into the sun 10 / away 20 / abeam 25cm" in text and "now sun, 10cm" in text
+    assert "extra turn after the second move" in text and "No Burn Retros" in text
+    assert "no turns; +5D6cm" in mms_help(el, "all_ahead_full")
+    assert mms_help(make_ship()) == ""

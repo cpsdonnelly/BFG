@@ -246,8 +246,8 @@ Done: To do 2, 3, 6; most of 7.
 
 14. Eldar and Necrons. Open list re-checked against the code 2026-12-03 (the old list repeated
    items built since; built: TODO_DONE.md 14 and docs/STATUS.md). Still open:
-   - Eldar: the move dialog's MMS help; the Dying Race's flight towards a celestial
-     phenomenon instead of the edge (the player's choice; the edge is used).
+   - Eldar: the Dying Race's flight towards a celestial phenomenon instead of the edge (the
+     player's choice; the edge is used).
    - Necrons (the Tomb Complex's craft and the Pylon moved to To do 5, the Harvest Monument's
      placement to To do 29): the AI's Necron play (it values guns as usual and never plans around power
      conservation or alert levels; ships still leave when the one-turn view says so, see

@@ -357,3 +357,24 @@ def dying_race_turn_start(gs, player: int) -> None:
             s.must_flee = True
             gs.update_ship(s)
             gs.add_log(f"{s.name} is disabled (Dying Race): it may only try to disengage")
+
+
+def mms_help(ship, order: str = "") -> str:
+    """The move dialog's summary of Eldar MMS movement (MMS p.3) for this ship
+    and order; "" for other ships."""
+    speeds = ship_speeds(ship)
+    if speeds is None or "eldar_mms" not in (getattr(ship, "special_rules", None) or []):
+        return ""
+    edge = sunward_edge()
+    here = speed_for(speeds, ship.heading or 0.0, edge)
+    lines = [f"Eldar MMS: two moves, each a turn on the spot (up to {ship.turn_angle} deg) then "
+             f"a move of any length up to the speed for the new heading.",
+             f"Speeds: into the sun {speeds[0]} / away {speeds[1]} / abeam {speeds[2]}cm "
+             f"(sunward edge: {edge}; now {sun_aspect(ship.heading or 0.0, edge)}, {here}cm)."]
+    if order in ("lock_on", "all_ahead_full"):
+        lines.append("Lock On / All Ahead Full: no turns" + (
+            "; +5D6cm on one move." if order == "all_ahead_full" else "."))
+    elif order == "come_to_new_heading":
+        lines.append("Come to New Heading: one extra turn after the second move.")
+    lines.append("No Burn Retros.")
+    return "\n".join(lines)

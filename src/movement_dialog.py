@@ -115,6 +115,10 @@ class _MoveShipDialog:
         )
         if crit_warnings:
             info_text += "\n" + " | ".join(crit_warnings)
+        from .eldar import mms_help
+        mms = mms_help(ship, self.order)          # To do 14: the MMS movement help
+        if mms:
+            info_text += "\n" + mms
         info_label = tk.Label(dialog, text=info_text, font=("Consolas", 8),
                               justify=tk.LEFT)
         info_label.pack(padx=10, anchor=tk.W)
