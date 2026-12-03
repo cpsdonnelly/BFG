@@ -1133,8 +1133,9 @@ plasma drive overload leaves a D3x5 by D3x5cm asteroid field and a warp drive im
 warp rift (sized as the core rules' rifts, D3x5cm by D3x10cm). Readings: the Chaos Hulk's
 "FP12 per face" batteries are its four listed mounts, each at full value; the field and the
 rift are centred where the hulk was, the rift along its heading. Not built yet: the hulk's
-own 5cm gravity well and orbits, the free turn in a planet's gravity well, the rift's
-immediate effect on ships caught. Also built (2026-12-03): the Chaos Hulk's fleet rules
+own 5cm gravity well and orbits, the free turn in a planet's gravity well. The rift's
+immediate effect is built: each ship it touches takes the warp rift test at once, a hulk it
+touches disappears (`space_hulks._rift_catches`). Also built (2026-12-03): the Chaos Hulk's fleet rules
 (`fleet_lists._chaos_hulk_errors`: the fleet commander aboard it, not with the Planet Killer,
 an Activated Blackstone Fortress or the must-be-flagship battle barges (Scion of Prospero,
 Terminus Est, Slaverer; the Wage of Sin needn't be the flagship), no Mark of Chaos, at most
