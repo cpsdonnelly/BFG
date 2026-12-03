@@ -49,6 +49,7 @@
 - The optional Eldar Dying Race built (set-up switch, off by default). The Tomb Complex / Pylon
   moved to To do 5 and the Harvest Monument placement to To do 29.
 - The move dialog shows the Eldar MMS movement help (speeds by the sun, two moves, orders).
+- The AI now values awakened Necron ships at their double VP (as targets and its own).
 - Own-hulk fire: Necrons and Mechanicus only (owner reminder; Mechanicus' Sacred
   Technology), each at its own kind's hulks.
 

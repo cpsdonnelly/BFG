@@ -229,3 +229,11 @@ def test_leaving_moves_the_enemys_guns_onto_the_rest_of_the_fleet():
     g_alone = disengage_gain(alone.get_ship_by_id("me"), alone, 12, 0.0)
     g_pair = disengage_gain(pair.get_ship_by_id("me"), pair, 12, 0.0)
     assert g_pair < g_alone
+
+
+def test_ai_values_an_awakened_necron_ship_double():
+    from src.ai_hazards import ship_value
+    from src.lookahead_ai import SimShip
+    gs = make_gs([_nec(id="c"), _nec(id="a", special_rules=["necron", "necron_awake"])])
+    assert ship_value(gs.get_ship_by_id("a"), gs) == 2 * ship_value(gs.get_ship_by_id("c"), gs)
+    assert SimShip.from_ship(gs.get_ship_by_id("a")).points_value == 550

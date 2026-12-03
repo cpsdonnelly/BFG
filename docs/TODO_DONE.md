@@ -1682,6 +1682,8 @@ Done: To do 2, 3, 6; most of 7.
    Monument's placement to To do 29.
    The move dialog's MMS help (`eldar.mms_help`: the two moves, the ship's three speeds and
    its current one by the sun, the order's limits), checked in the real dialog under xvfb.
+   The AI values an awakened Necron capital ship at its double VP (`ai_hazards.ship_value`,
+   the expert search's `SimShip.points_value`), as a target and as its own.
 
 15. Rules bugs found by the code review (`docs/CODE_REVIEW_PLAN.md` section 3). Done
    (`tests/test_review_fixes.py`):

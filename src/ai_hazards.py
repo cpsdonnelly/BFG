@@ -300,8 +300,11 @@ def ship_value(ship: Ship, gs) -> float:
     """Victory points the ship is worth to its opponent if destroyed (s.38):
     its points (commander and options included), x1.25 for venerable ships;
     the flagship counts double while its fleet still has commander re-rolls
-    to lose (owner guidance: protect the commander's ship)."""
+    to lose (owner guidance: protect the commander's ship). An awakened Necron
+    capital ship scores double (Xenos p.39, `necrons.vp_multiplier`)."""
+    from .necrons import vp_multiplier
     v = float(ship.points_value or 0) * (1.25 if "venerable" in ship.special_rules else 1.0)
+    v *= vp_multiplier(ship)
     if ship.is_flagship and ship.rerolls_remaining > 0:
         v *= 2.0
     return v

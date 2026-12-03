@@ -19,6 +19,11 @@ from .movement import (
 
 # ── Lightweight simulation state ─────────────────────────────────────────────
 
+
+def _vp_mult(ship) -> float:
+    from .necrons import vp_multiplier
+    return vp_multiplier(ship)
+
 @dataclass
 class SimShip:
     id: str
@@ -88,7 +93,8 @@ class SimShip:
             id=ship.id, player=ship.player, x=ship.x, y=ship.y,
             heading=ship.heading, speed=ship.speed,
             turn_angle=ship.turn_angle, ship_type=ship.ship_type,
-            points_value=ship.points_value,
+            # VP worth: an awakened Necron capital ship scores double (Xenos p.39)
+            points_value=int((ship.points_value or 0) * _vp_mult(ship)),
             hits_remaining=ship.hits_remaining, hits_max=ship.hits_max,
             shields_remaining=ship.effective_shields, shields_max=ship.shields_max,
             armor_prow=ship.armor_prow, armor_side=ship.armor_side,

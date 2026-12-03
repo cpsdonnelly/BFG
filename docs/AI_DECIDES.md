@@ -224,6 +224,8 @@ Ordnance:
 - Eldar movement (`_eldar_moves`): a grid of MMS two-leg moves (first turn / length, second
   turn / length; on Come to New Heading also the extra turn after the second move), each legal
   by `validate_movement` and scored where the second leg ends.
+- Ship values (`ship_value`): points (venerable x1.25), x2 for a flagship with re-rolls to
+  lose, x2 for an awakened Necron capital ship (it scores double, Xenos p.39).
 - Eldar Dying Race: hits that bring a capital ship to 2 are valued as its full value and its
   guns, the kill as half its value more (`_dying_race_hits_vp`); a disabled ship flees.
 - Disengaging (`ai_hazards.disengage_gain`, every faction): the VP conceded by leaving now

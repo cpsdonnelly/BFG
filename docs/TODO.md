@@ -249,8 +249,8 @@ Done: To do 2, 3, 6; most of 7.
    - Eldar: the Dying Race's flight towards a celestial phenomenon instead of the edge (the
      player's choice; the edge is used).
    - Necrons (the Tomb Complex's craft and the Pylon moved to To do 5, the Harvest Monument's
-     placement to To do 29): the AI's Necron play (it values guns as usual and never plans around power
-     conservation or alert levels; ships still leave when the one-turn view says so, see
+     placement to To do 29): the AI's Necron play (it now values awakened ships at their double
+     VP, but never plans around power conservation or alert levels; ships still leave when the one-turn view says so, see
      CLAUDE.md open question 2).
 
 15. Rules bugs found by the code review. Left: `optional_rules.set_ship_source` binding the
