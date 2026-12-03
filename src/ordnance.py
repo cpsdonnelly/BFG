@@ -1018,7 +1018,7 @@ def resolve_bomber_attack(marker: OrdnanceMarker, target: Ship,
 def _bomber_attack_reroll(marker: OrdnanceMarker, target: Ship, roll: int, bonus: int,
                           dice: DiceRoller, game_state: GameState) -> int:
     """Eldar bombers may re-roll the attack run dice (MMS p.4: their number of
-    attacks); the second roll stands. A human owner is asked
+    attacks), Dark Eldar bombers too (owner ruling); the second roll stands. A human owner is asked
     (`GameState.bomber_reroll_hook`, with "Auto"); the AI and "Auto" re-roll
     when a fresh D6 is worth more expected VP (waves.best_bomber_reroll)."""
     from .waves import bombers_reroll, best_bomber_reroll
@@ -1031,8 +1031,8 @@ def _bomber_attack_reroll(marker: OrdnanceMarker, target: Ship, roll: int, bonus
     use = best if answer is None else bool(answer)
     if not use:
         return roll
-    new = dice.roll_d6(1, f"Eldar bombers re-roll attacks on {target.name}")[0]
-    game_state.add_log(f"  Eldar bombers re-roll their attacks: {roll} -> {new}")
+    new = dice.roll_d6(1, f"Bombers re-roll attacks on {target.name}")[0]
+    game_state.add_log(f"  Bombers re-roll their attacks: {roll} -> {new}")
     return new
 
 

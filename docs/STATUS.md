@@ -16,9 +16,9 @@
   off by default; Remastered's save against teleport raids and one save against a ram /
   boarding attempt, each with a switch (set-up and Advanced settings); the AI values them;
   assault-boat raid values now count the save. Seeded Dark Eldar check game: replay exact.
-- Open for the owner: Dark Eldar bombers re-rolling attacks (Remastered; XR: normal rules);
-  whether Remastered's ram save replaces XR's +2D6 ram Leadership dice. (Eldar fighters:
-  answered and built.)
+- Owner answers (2026-12-03): the shadowfield save replaces XR's +2D6 ram dice and the
+  nova cannon's extra scatter (new switch `rule_shadowfield_nova`; reading to confirm: a save
+  per nova hit); Dark Eldar bombers re-roll their attacks; the fighter readings confirmed.
 
 ## Handoff, 2026-12-03 (read this first; written at the end of a long session)
 

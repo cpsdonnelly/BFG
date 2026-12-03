@@ -467,8 +467,11 @@ def resolve_cap_vs_group(group, caps, dice, gs) -> dict:
 def bombers_reroll(rules) -> bool:
     """Eldar bombers may re-roll the attack run dice (MMS p.4), i.e. their
     number of attacks (s.27: "bombers able to re-roll their number of
-    attacks"); Eldar ordnance carries its launcher's `eldar_mms` rule."""
-    return "eldar_mms" in (rules or [])
+    attacks"); so may Dark Eldar bombers (Remastered, owner ruling
+    2026-12-03). Ordnance carries its launcher's `eldar_mms` / `dark_eldar`
+    rule."""
+    rules = rules or []
+    return "eldar_mms" in rules or "dark_eldar" in rules
 
 
 def bomber_attack_counts(target, gs, bonus: int = 0) -> list:

@@ -107,3 +107,56 @@ def test_ai_values_count_the_saves(monkeypatch):
     # assault boats' raids always face the save (Xenos p.5)
     assert abs(raid_squadron_value(de, gs, 1, [], assault_boat=True) - 1 / 6.0) < 1e-9
     assert raid_squadron_value(f, gs, 2, [], assault_boat=True) == 1.0
+
+
+# ── Owner ruling 2026-12-03: the save replaces XR's extra protections ──────
+from src.combat import ram_ld_dice, resolve_nova_cannon   # noqa: E402
+from src.ai_hazards import nova_expected_hits              # noqa: E402
+from tests.conftest import make_gs                         # noqa: E402
+
+
+def test_ram_save_replaces_the_extra_ram_dice():
+    gs, f, de = _pair()
+    assert ram_ld_dice("cruiser", "cruiser", de, gs) == 2        # the save instead
+    gs.rule_shadowfield_ram_board = False
+    assert ram_ld_dice("cruiser", "cruiser", de, gs) == 4        # XR: +2D6
+
+
+def _nova_setup():
+    a = make_ship(id="a", player=1, x=0.0, y=0.0, heading=0.0)
+    de = make_ship(id="de", player=2, x=60.0, y=0.0, hits_max=6, shields_max=0,
+                   special_rules=list(DE))
+    return make_gs([a, de])
+
+
+def test_nova_cannon_hit_faces_a_save_per_hit_no_extra_scatter():
+    gs = _nova_setup()
+    # scatter die 'Hit', D6 4 hits on the centre, shadowfield saves 2, 1, 6, 3 (2+)
+    dice = DiceStub([1, 4, 2, 1, 6, 3])
+    r = resolve_nova_cannon(gs.get_ship_by_id("a"), 60.0, 0.0, dice, gs)
+    assert r["scatter_distance"] == 0 and r["ship_hits"]["de"]["hits"] == 1
+    assert dice._idx == 6
+
+
+def test_nova_cannon_xr_switch_scatters_instead():
+    gs = _nova_setup()
+    gs.rule_shadowfield_nova = False
+    dice = DiceStub([1, 6])                  # 'Hit' rolled, but scatters 1D6 (6cm): no hit
+    r = resolve_nova_cannon(gs.get_ship_by_id("a"), 60.0, 0.0, dice, gs)
+    assert r["scatter_distance"] == 6 and "de" not in r["ship_hits"]
+    assert dice._idx == 2
+
+
+def test_ai_nova_estimate_follows_the_switch():
+    gs = _nova_setup()
+    de = gs.get_ship_by_id("de")
+    plain = nova_expected_hits(60.0, de)
+    assert abs(nova_expected_hits(60.0, de, gs) - plain / 6.0) < 1e-9
+    gs.rule_shadowfield_nova = False
+    assert nova_expected_hits(60.0, de, gs) < plain
+
+
+def test_dark_eldar_bombers_reroll_attacks():
+    from src.waves import bombers_reroll
+    assert bombers_reroll(["dark_eldar"]) and bombers_reroll(["eldar_mms"])
+    assert not bombers_reroll(["chaos"])

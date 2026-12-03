@@ -3027,30 +3027,43 @@ class _BareState:
         return self._ships
 
 
-def nova_expected_hits(dist: float, target: Ship) -> float:
+def nova_expected_hits(dist: float, target: Ship, gs=None) -> float:
     """Expected hits of a Nova Cannon shot aimed at `target` `dist` away, as
     `combat.resolve_nova_cannon` resolves it: a direct hit (1 in 3 on the
     scatter die) puts the template on the target, D6 hits; otherwise it
     scatters 1D6 (to 45cm), 2D6 (to 60cm) or 3D6cm: D6 hits if the target's base
     still touches the centre hole, 1 if it touches the template. 0 outside
-    30-150cm. Shields still stop the hits (owner ruling)."""
+    30-150cm. Shields still stop the hits (owner ruling). A Dark Eldar target
+    (with the game state): a shadowfield save against each hit (owner ruling,
+    `rule_shadowfield_nova`), or with that switch off XR's +1D6cm scatter
+    even on a 'Hit'."""
+    from .dark_eldar import has_shadowfield, shadowfield_need_vs, p_shadowfield
     from .geometry import NOVA_CANNON_TEMPLATE_RADIUS_CM as TR, \
         NOVA_CANNON_CENTER_HOLE_RADIUS_CM as CR
     if dist < 30 or dist > 150:
         return 0.0
     n = 1 if dist <= 45 else 2 if dist <= 60 else 3
     r = target.base_radius
-    dist_p = {0: 1.0}
-    for _ in range(n):
-        nxt = {}
-        for s, p in dist_p.items():
-            for f in range(1, 7):
-                nxt[s + f] = nxt.get(s + f, 0.0) + p / 6.0
-        dist_p = nxt
-    # The scatter direction is random, so only the distance matters here
-    centre = sum(p for s, p in dist_p.items() if s <= CR + r)
-    edge = sum(p for s, p in dist_p.items() if CR + r < s <= TR + r)
-    return (1 / 3) * 3.5 + (2 / 3) * (centre * 3.5 + edge * 1.0)
+
+    def scattered(k):
+        """Expected hits after a scatter of kD6cm (the direction is random,
+        so only the distance matters)."""
+        dist_p = {0: 1.0}
+        for _ in range(k):
+            nxt = {}
+            for s, p in dist_p.items():
+                for f in range(1, 7):
+                    nxt[s + f] = nxt.get(s + f, 0.0) + p / 6.0
+            dist_p = nxt
+        centre = sum(p for s, p in dist_p.items() if s <= CR + r)
+        edge = sum(p for s, p in dist_p.items() if CR + r < s <= TR + r)
+        return centre * 3.5 + edge * 1.0
+    if gs is not None and has_shadowfield(target):
+        if getattr(gs, "rule_shadowfield_nova", True):
+            keep = 1.0 - p_shadowfield(shadowfield_need_vs(gs, target, "nova"))
+            return keep * ((1 / 3) * 3.5 + (2 / 3) * scattered(n))
+        return (1 / 3) * scattered(1) + (2 / 3) * scattered(n + 1)     # XR
+    return (1 / 3) * 3.5 + (2 / 3) * scattered(n)
 
 
 def past_shields(lam: float, shields: int) -> float:
@@ -3092,7 +3105,7 @@ def ship_bracket_raw(a: Ship, b: Ship, dist: float, heading_b: float, heading_a:
             continue
         if wt == "nova_cannon":
             if not ta.is_crippled:
-                hits += nova_expected_hits(dist, tb)
+                hits += nova_expected_hits(dist, tb, gs)
             continue
         if dist + _ns(ta, tb) > (w.get("range_cm") or 0):       # Night Shields
             continue

@@ -28,6 +28,7 @@ def _apply_rules(gs, setup):
                  "rule_boarding", "rule_ramming", "rule_teleport", "rule_hit_and_run",
                  "rule_turret_suppression_remastered", "rule_subplots", "rule_tracking_marks",
                  "rule_shadowfield_teleport", "rule_shadowfield_ram_board",
+                 "rule_shadowfield_nova",
                  "allow_movement_pass",
                  "turn_limit", "ftl_available_turn", "scenario_mode",
                  "scenario_attacker", "attacker_by_rating", "artefact_submode",
@@ -515,7 +516,9 @@ def _show_setup_dialog(root) -> Optional[dict]:
         ("shadowfield_teleport", "Dark Eldar shadowfields save against teleport attacks "
          "(Remastered; off: XR, no protection)", True),
         ("shadowfield_ram_board", "Dark Eldar shadowfields: one save against a ram or boarding "
-         "attempt (Remastered; off: XR, no protection)", True),
+         "attempt, replacing XR's +2D6 ram Leadership dice (Remastered; off: XR)", True),
+        ("shadowfield_nova", "Dark Eldar shadowfields save against each nova cannon hit, "
+         "replacing XR's +1D6cm scatter (owner ruling; off: XR)", True),
     ]
     # Owner request: one switch for all the advanced rules (not the Remastered
     # suppression mode, which is a choice of version rather than a rule)

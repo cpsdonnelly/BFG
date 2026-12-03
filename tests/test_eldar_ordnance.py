@@ -168,3 +168,13 @@ def test_eldar_cap_saves_once_against_an_incoming_wave():
     res = waves.resolve_cap_vs_group([b1, b2], [cap], dice, gs)
     assert res["removed"] == ["b1", "b2"] and res["cap_removed"] == ["c"]
     assert dice._idx == 1
+
+
+def test_dark_eldar_bombers_reroll_too():
+    """Owner ruling 2026-12-03 (Remastered): Dark Eldar bombers re-roll their
+    number of attacks like Eldar ones."""
+    gs, b = _setup(rules=("dark_eldar",))
+    dice = DiceStub([1, 5, 5, 5, 2, 1, 1])  # 1 -> re-roll 5: 3 attacks, 2 hits, no crits
+    res = resolve_bomber_attack(b, gs.get_ship_by_id("t"), dice, gs)
+    assert res["attacks"] == 3 and res["hits"] == 2
+    assert dice._idx == 7

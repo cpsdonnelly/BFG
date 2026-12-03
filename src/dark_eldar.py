@@ -56,7 +56,8 @@ def shadowfield_need(target) -> Optional[int]:
 # the damage if it fails). Each has its own switch on the GameState.
 _ATTEMPT_RULE = {"teleport": "rule_shadowfield_teleport",
                  "ram": "rule_shadowfield_ram_board",
-                 "board": "rule_shadowfield_ram_board"}
+                 "board": "rule_shadowfield_ram_board",
+                 "nova": "rule_shadowfield_nova"}
 
 
 def shadowfield_need_vs(gs, target, kind: str) -> Optional[int]:

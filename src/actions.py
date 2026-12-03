@@ -94,7 +94,7 @@ def declare_ram(gs, dice, ship_id: str, target_id: str) -> bool:
     set. Returns whether the test passed."""
     from .combat import ram_ld_dice
     ship, target = gs.get_ship_by_id(ship_id), gs.get_ship_by_id(target_id)
-    n = ram_ld_dice(ship.ship_type, target.ship_type, target)
+    n = ram_ld_dice(ship.ship_type, target.ship_type, target, gs)
     if "goffs" in ship.special_rules:
         passed = True
     else:

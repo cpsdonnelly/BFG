@@ -57,8 +57,9 @@ follow its rules (own branch, pull requests, own lines only in the shared status
 - Mines ignore shields: every mine (ship-launched, orbital, minefield attacks on detected
   ships); see `bfgxr/CLAUDE.md` ("Mines ignore shields", update 63).
 - Dark Eldar shadowfields (2026-12-03): tracking marks off by default; Remastered's save vs
-  teleport raids and one save vs a ram / boarding attempt, each a switch (XR when off).
-  Eldar and Dark Eldar fighters use MMS's 4+ save per enemy wave.
+  teleport raids, one save vs a ram / boarding attempt (no +2D6 ram dice) and a save per
+  nova cannon hit (no extra scatter), each a switch (XR when off). Eldar and Dark Eldar
+  fighters use MMS's 4+ save per enemy wave; Dark Eldar bombers re-roll attacks as Eldar.
 
 ## Current status (details in docs/STATUS.md)
 
@@ -100,9 +101,8 @@ systems (13); the small gaps incl. the Decoy (7, 9); the replay standard and gol
    (Kill the Admiral, Chance Encounter, Rescue; see docs/RULINGS.md).
 4. **Pinned: a Dark Eldar Webway Portal reserve's VP** (bought at 50%, options included).
    For now it scores the half cost paid (owner, 2026-12-02); needs confirmation.
-5. **Open (2026-12-03):** Dark Eldar bombers re-rolling their number of attacks (Remastered;
-   XR: normal rules, not built); does Remastered's ram save replace XR's +2D6 ram Ld dice
-   (both apply now).
+5. Answered and built (2026-12-03): Dark Eldar bombers re-roll their attacks; the
+   shadowfield save replaces XR's +2D6 ram dice and nova cannon scatter (docs/RULINGS.md).
 
 ## Running and testing
 

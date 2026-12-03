@@ -245,7 +245,7 @@ class GameFlow(AAPanelMixin):
                 or self.ctx.is_ai_controlled(owner)):
             return None
         return self.ctx.prompt.choose(
-            "Eldar bombers: re-roll attacks?",
+            "Bombers: re-roll attacks?",
             f"Your bombers rolled {roll} for their attacks on {target.name} (less one per "
             f"turret). Re-roll it? The second roll stands, even if it is worse.",
             [("Re-roll", True), ("Keep", False)], best)

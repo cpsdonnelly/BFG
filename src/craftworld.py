@@ -273,7 +273,7 @@ def spear_target(gs):
             continue
         if any(math.hypot(f.x - e.x, f.y - e.y) <= SPEAR_FRIEND_CLEARANCE for f in friends):
             continue
-        v = added_vp(e, gs, 0.0, nova_expected_hits(dist, e))
+        v = added_vp(e, gs, 0.0, nova_expected_hits(dist, e, gs))
         if best is None or v > best[0]:
             best = (v, e)
     return best[1] if best and best[0] > 0 else None

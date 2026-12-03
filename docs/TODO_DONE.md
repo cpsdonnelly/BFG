@@ -2194,7 +2194,9 @@ Done: To do 2, 3, 6; most of 7.
    and one save against a ram / boarding attempt (`rule_shadowfield_ram_board`), both on by
    default with set-up and Advanced switches; the AI's ram / boarding / teleport values count
    them, and assault-boat raid values now count the save the engine already rolled
-   (`tests/test_shadowfield_remastered.py`).
+   (`tests/test_shadowfield_remastered.py`). Then (owner): the save replaces XR's +2D6 ram
+   dice and the nova cannon's extra scatter (`rule_shadowfield_nova`: a save per nova hit),
+   and Dark Eldar bombers re-roll their number of attacks (`waves.bombers_reroll`).
 
 20. Port the engine to Rust in a new branch (owner: third-last task, before online play; plan
    section 7; determinism and the window: "Window and port" under the agreed order). Python

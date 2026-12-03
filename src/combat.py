@@ -963,14 +963,17 @@ def resolve_nova_cannon(attacker: Ship, target_x: float, target_y: float,
     else:
         scatter_dice = 3
 
-    # Dark Eldar shadowfields (Xenos p.5): aimed at a shadowfielded ship, the
-    # nova cannon scatters +1D6cm, even on a 'Hit' (reading: the ship whose
-    # base the aim point is on, else the nearest within the template)
-    from .dark_eldar import has_shadowfield
+    # Dark Eldar shadowfields, XR (Xenos p.5): aimed at a shadowfielded ship,
+    # the nova cannon scatters +1D6cm, even on a 'Hit' (reading: the ship whose
+    # base the aim point is on, else the nearest within the template). Owner
+    # ruling 2026-12-03: replaced by a shadowfield save against each nova
+    # cannon hit (`rule_shadowfield_nova`, on by default; off: XR)
+    from .dark_eldar import has_shadowfield, shadowfield_need_vs, shadowfield_saves
+    sf_save = getattr(game_state, "rule_shadowfield_nova", True)
     near = [s for s in game_state.get_ships() if not s.is_destroyed and math.hypot(
         s.x - target_x, s.y - target_y) <= s.base_radius + NOVA_CANNON_TEMPLATE_RADIUS_CM]
     aimed = min(near, key=lambda s: math.hypot(s.x - target_x, s.y - target_y), default=None)
-    shadow = aimed is not None and has_shadowfield(aimed)
+    shadow = aimed is not None and has_shadowfield(aimed) and not sf_save
 
     is_hit = dice.roll_scatter(f"Nova cannon scatter ({scatter_dice}D6 if miss)")
 
@@ -1015,6 +1018,16 @@ def resolve_nova_cannon(attacker: Ship, target_x: float, target_y: float,
             # Base touches template: 1 automatic hit
             result["ship_hits"][s.id] = {"hits": 1, "ignores_armor": True}
             any_ship_hit = True
+
+    if sf_save:
+        for sid, hd in result["ship_hits"].items():
+            s = game_state.get_ship_by_id(sid)
+            if s is not None and shadowfield_need_vs(game_state, s, "nova") is not None:
+                saved = shadowfield_saves(dice, s, hd["hits"], "nova cannon")
+                if saved:
+                    game_state.add_log(f"  {s.name} shadowfield saves {saved} nova "
+                                       f"cannon hit(s)")
+                    hd["hits"] -= saved
 
     if not any_ship_hit:
         # Place blast marker at template center
@@ -2100,18 +2113,21 @@ def resolve_batteries_vs_squadron(
 _RAM_SIZE_RANK = {"escort": 1, "cruiser": 2, "battleship": 3, "defense": 4}
 
 
-def ram_ld_dice(rammer_type: str, target_type: str, target=None) -> int:
+def ram_ld_dice(rammer_type: str, target_type: str, target=None, gs=None) -> int:
     """Return number of d6 to roll for the ramming leadership test.
 
     Target larger → 1D6 (easier); same size → 2D6; target smaller → 3D6 (harder).
     Defences count as the largest type (most immobile). A target behind
-    Dark Eldar shadowfields: +2D6 (Xenos p.5).
+    Dark Eldar shadowfields: +2D6 (Xenos p.5), unless the owner's Remastered
+    switch (`rule_shadowfield_ram_board`, on by default) replaces it with one
+    save against the ram (owner ruling 2026-12-03).
     """
     r = _RAM_SIZE_RANK.get(rammer_type, 2)
     t = _RAM_SIZE_RANK.get(target_type, 2)
     n = 1 if t > r else (3 if t < r else 2)
     from .dark_eldar import has_shadowfield
-    if target is not None and has_shadowfield(target):
+    if target is not None and has_shadowfield(target) and not (
+            gs is not None and getattr(gs, "rule_shadowfield_ram_board", True)):
         n += 2
     return n
 

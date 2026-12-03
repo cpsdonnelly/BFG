@@ -94,7 +94,8 @@ class GameState:
     # boarding attempt, on by default (off: XR, no protection)
     rule_tracking_marks: bool = False
     rule_shadowfield_teleport: bool = True
-    rule_shadowfield_ram_board: bool = True
+    rule_shadowfield_ram_board: bool = True    # replaces XR's +2D6 ram Leadership dice
+    rule_shadowfield_nova: bool = True         # a save per nova cannon hit, replacing XR's +1D6 scatter
     rule_remastered_escort_vp: bool = False  # Remastered p.121 escort squadron VP (XR default)
     # s.40 celestial effects (src/celestial.py)
     solar_flare_dice: int = 1

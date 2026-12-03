@@ -910,7 +910,7 @@ class AIPlayer:
             if along <= 0 or along - e.base_radius > reach or \
                     side > ship.base_radius + e.base_radius:
                 continue
-            n = ram_ld_dice(ship.ship_type, e.ship_type, e)
+            n = ram_ld_dice(ship.ship_type, e.ship_type, e, self.gs)
             p = p_sum_at_most(n, ship.leadership) if "goffs" not in ship.special_rules else 1.0
             v = p * ram_vp(ship, e, self.gs)
             if v > 0 and (best is None or v > best[0]):
@@ -925,7 +925,7 @@ class AIPlayer:
         if cand is None:
             return
         target = cand[1]
-        n = ram_ld_dice(ship.ship_type, target.ship_type, target)
+        n = ram_ld_dice(ship.ship_type, target.ship_type, target, self.gs)
         from .actions import declare_ram
         if declare_ram(self.gs, self.dice, ship.id, target.id):
             self.gs.add_log(f"[AI] {ship.name} declares a ram on {target.name}")
@@ -3529,7 +3529,7 @@ class AIPlayer:
             if any(math.hypot(f.x - e.x, f.y - e.y) <= self.NOVA_FRIEND_CLEARANCE
                    for f in friends):
                 continue
-            v = added_vp(e, gs, committed.get(e.id, 0.0), nova_expected_hits(dist, e))
+            v = added_vp(e, gs, committed.get(e.id, 0.0), nova_expected_hits(dist, e, self.gs))
             if best is None or v > best[0]:
                 best = (v, e)
         if best is None or best[0] <= 0:

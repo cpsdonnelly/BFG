@@ -926,19 +926,28 @@ Advanced settings), so XR can be played as written.
    save (`dark_eldar.shadowfield_attempt_saved`), only for the Dark Eldar ship being rammed or
    boarded. Readings: a saved ram misses and neither ship takes damage (`combat.resolve_ram`);
    a saved boarding action is not fought and nothing is grappled; a grapple carried on from an
-   earlier turn gets no new save (`boarding.resolve_boarding`). XR's +2D6 on the ram
-   Leadership test still applies (open question for the owner: Remastered may replace it).
-   Celestial phenomena and area effects were already unprotected (XR agrees).
+   earlier turn gets no new save (`boarding.resolve_boarding`). **The save replaces XR's +2D6
+   on the ram Leadership test** (owner: "the simple D6 save ... to replace the more
+   complicated rule ... not meant to be a buff with multiple extra protections"; with the
+   switch off, XR's +2D6 and no save; `combat.ram_ld_dice(..., gs)`). Celestial phenomena and
+   area effects were already unprotected (XR agrees).
+4. **Nova cannon: the shadowfield save replaces XR's +1D6cm scatter** (owner, same reason;
+   `rule_shadowfield_nova`, on by default; off: XR's extra scatter even on a 'Hit'). Reading
+   (to confirm): a save against each nova cannon hit on a shadowfielded ship, as against
+   lance and ordnance hits, rolled before the hits are applied (`combat.resolve_nova_cannon`);
+   the AI's estimate follows the switch (`ai_hazards.nova_expected_hits(dist, target, gs)`:
+   x the chance the save fails, or XR's scatter: 1D6 on a 'Hit', one more die otherwise).
+5. **Dark Eldar bombers re-roll their number of attacks** like Eldar ones (Remastered;
+   XR's booklet says they follow the normal rules): `waves.bombers_reroll` (the launcher's
+   `dark_eldar` rule), the same engine, prompt and AI values as the Eldar's (4 attacks when
+   a fighter suppresses, XR mode).
 
-The AI counts all three (a disabled rule is never valued): `ai_hazards.ram_vp` and
+The AI counts all of them (a disabled rule is never valued): `ai_hazards.ram_vp` and
 `boarding_vp` x the chance the attempt isn't saved; `waves.raid_squadron_value(teleport=True)`
 for teleport raids. Also fixed on the way: the AI's assault-boat raid values now count the
 shadowfield save the engine already rolled (Xenos p.5). Tests:
 `tests/test_shadowfield_remastered.py`, `tests/test_dark_eldar_rules.py`.
 
-Not changed (owner asked to check, 2026-12-03): Dark Eldar bombers re-rolling their number of
-attacks (Remastered). The booklet's Dark Eldar section says Razorwing bombers "follow the
-normal rules for their type", so the engine gives them no re-roll; awaiting the owner's ruling.
 
 ### Owner rulings: Eldar and Dark Eldar fighters (2026-12-03; implemented, tested)
 
@@ -955,8 +964,10 @@ torpedo salvo) counting as a wave of one; the waves it has saved against are kep
 marker (`OrdnanceMarker.saved_vs`, reset each turn with the other resilient saves). A fighter
 leading a wave that survives by its save moves behind the wave's other fighters (still ahead
 of its other craft, s.25), so each fighter intercepts once before a survivor intercepts again;
-the same in CAP interceptions (`waves.resolve_cap_vs_group`). Readings: a failed save
-against a wave is that wave's only chance; s.23 still applies (two markers that both pass
+the same in CAP interceptions (`waves.resolve_cap_vs_group`). Each fighter's one save covers
+the whole enemy wave, not each marker in it (owner confirmed): saved or failed, it has no
+further save against that wave's other markers. The turn-taking reading is confirmed by the
+owner ("I think so"). Readings: s.23 still applies (two markers that both pass
 meet again and, with no save left against each other, both go); saves still don't work
 against turrets. The AI's estimates count these fighters as 4+ resilient (once a phase), an
 approximation. Tests: `tests/test_eldar_ordnance.py`.
