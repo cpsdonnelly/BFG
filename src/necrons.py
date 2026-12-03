@@ -119,6 +119,33 @@ def conserving_power(ship) -> bool:
             and "necron_awake" not in rules)
 
 
+def lightning_arc_free(gs, attacker, weapon, target) -> bool:
+    """Lightning Arc (Xenos p.40): one "with multiple firing arcs may split
+    its firepower between them (in any proportions) without requiring a
+    target priority test. In this case, it must shoot the closest valid target
+    in each arc." True when `target` is the closest valid enemy (active, in
+    range, in line of sight) in its own arc of a multi-arc lightning arc, so
+    no test is needed (reading: also when all the firepower goes to one arc)."""
+    if not weapon.get("lightning_arc") or len(weapon.get("arcs") or []) < 2:
+        return False
+    from .combat import check_weapon_in_arc, check_los_clear, shooting_distance
+    from .chapter_tactics import weapon_range
+    arc = attacker.get_target_arc(target.x, target.y).value
+    if not check_weapon_in_arc(attacker, weapon, target.x, target.y):
+        return False
+    rng = weapon_range(attacker, weapon) or 0
+    cands = [e for e in gs.get_ships() if e.player != attacker.player and e.status == "active"
+             and not e.is_destroyed and not e.is_disengaged
+             and attacker.get_target_arc(e.x, e.y).value == arc
+             and check_weapon_in_arc(attacker, weapon, e.x, e.y)
+             and shooting_distance(attacker, e) <= rng
+             and check_los_clear(attacker, e, gs.get_phenomena(), gs.get_blast_markers(),
+                                 gs.ships).get("clear", True)]
+    if not cands:
+        return False
+    return min(cands, key=lambda e: (shooting_distance(attacker, e), e.id)).id == target.id
+
+
 def own_hulks_for(gs, attacker) -> list:
     """Without a Trace (Xenos p.39): "Should a Necron vessel actually be
     destroyed and remain as a hulk, other friendly Necron ships may fire upon

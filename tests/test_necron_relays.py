@@ -111,3 +111,22 @@ def test_necrons_may_target_their_own_hulks_and_it_raises_no_alert():
     dice = DiceStub([1, 5])
     apply_damage(gs.get_ship_by_id("h"), 1, dice, gs, attacker_key="s")
     assert gs.necron_alert["1"] == 2 and dice._idx == 2
+
+
+def test_lightning_arc_closest_in_each_arc_needs_no_priority_test():
+    """Xenos p.40: a multi-arc lightning arc may split its fire between its
+    arcs with no target priority test, at the closest valid target in each."""
+    from src.necrons import lightning_arc_free
+    n = make_ship(id="n", player=1, x=50.0, y=50.0, heading=0.0, special_rules=["necron"])
+    probe = {}
+    for name, (dx, dy) in {"a": (25, 0), "b": (0, 15), "c": (0, 28)}.items():
+        probe[name] = make_ship(id=name, player=2, x=50.0 + dx, y=50.0 + dy)
+    gs = make_gs([n] + list(probe.values()))
+    ship = gs.get_ship_by_id("n")
+    arc_of = {k: ship.get_target_arc(v.x, v.y).value for k, v in probe.items()}
+    assert arc_of["a"] == "front" and arc_of["b"] == arc_of["c"] != "front"
+    t = {k: gs.get_ship_by_id(k) for k in probe}
+    assert lightning_arc_free(gs, ship, ARC, t["a"])          # closest in the front arc
+    assert lightning_arc_free(gs, ship, ARC, t["b"])          # closest in its side arc
+    assert not lightning_arc_free(gs, ship, ARC, t["c"])      # not the closest there
+    assert not lightning_arc_free(gs, ship, GUN, t["a"])      # only lightning arcs

@@ -1044,3 +1044,10 @@ offered as targets in the Fire dialog and need a passed target priority test (on
 per turn, as usual; `necrons.own_hulks_for`, `FireVolley._check_target_priority`); hits
 from one's own side never raise the alert level (only "an enemy ship or ordnance marker"
 does; `combat._friendly_attack`).
+
+Lightning arcs splitting fire (Xenos p.40; reading, 2026-12-03): a lightning arc with more
+than one firing arc may shoot the closest valid target (active, in range and line of sight)
+in any of its arcs with no target priority test, all its firepower or a part (splitting a
+weapon's firepower between targets is already allowed by the engine); any other target needs
+the test as usual (`necrons.lightning_arc_free`, in the Fire dialog and the AI's target
+priority). Reading: "in any proportions" includes all of it at one arc's closest target.

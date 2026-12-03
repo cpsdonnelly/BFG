@@ -1661,6 +1661,8 @@ Done: To do 2, 3, 6; most of 7.
    after the first game turn arrive awake; players may fire on their own Necron hulks after a
    target priority test; friendly hits don't raise the alert (docs/RULINGS.md, "Necron
    readings").
+   Lightning arcs: the closest valid target in each of a multi-arc lightning arc's arcs needs
+   no target priority test (`necrons.lightning_arc_free`, Fire dialog and AI).
 
 15. Rules bugs found by the code review (`docs/CODE_REVIEW_PLAN.md` section 3). Done
    (`tests/test_review_fixes.py`):

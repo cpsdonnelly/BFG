@@ -167,6 +167,9 @@ class FireVolley:
         from .planet_scenarios import priority_free
         if priority_free(self.ctx.gs, self.attacker, target):
             return target    # Exterminatus!: an Exterminator counts as the closest
+        from .necrons import lightning_arc_free
+        if lightning_arc_free(self.ctx.gs, self.attacker, weapon, target):
+            return target    # a lightning arc: the closest target in each of its arcs
         # A hulk that is the closest enemy may be fired on without a test (s.34)
         if (target.status in ("drifting_hulk", "burning_hulk")
                 and self.attacker.distance_to(target) < self.attacker.distance_to(cv)):

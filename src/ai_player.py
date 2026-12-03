@@ -3780,6 +3780,9 @@ class AIPlayer:
         from .planet_scenarios import priority_free
         if priority_free(gs, ship, wanted):
             return wanted                     # Exterminatus!: counts as the closest
+        from .necrons import lightning_arc_free
+        if lightning_arc_free(gs, ship, weapon, wanted):
+            return wanted                     # lightning arc: closest in each of its arcs
         if (wanted.status in ("drifting_hulk", "burning_hulk")
                 and ship.distance_to(wanted) < ship.distance_to(cv)):
             return wanted
