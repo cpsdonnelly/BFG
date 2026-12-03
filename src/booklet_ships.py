@@ -79,6 +79,9 @@ WEAPON_TYPES = {
     # shields" (combat.ether_overload); Pthuxutl disruptor cannons "follow the
     # rules for lances" (their shots at ordnance: combat.disruptor_vs_ordnance)
     "Ether Cannon": "lance",
+    # Terminus Est: "the side batteries (30cm FP14) work as macrobatteries"; they
+    # drop blast markers along its path (src/hives.py)
+    "Hives of Nurgle": "battery",
     # Stryxis: "Ghost-Light weapons work as normal macrobatteries and lances but
     # can never inflict critical damage" (`ghost_light` on the ship)
     "Ghost-Light Batteries": "battery",
@@ -117,6 +120,7 @@ WEAPON_RULES = {
     "Cutting Beam": {"cutting_beam": True},
     "Warp Cannons": {"warp_cannon": True},
     "Ether Cannon": {"ether_cannon": True},
+    "Hives of Nurgle": {"hive_of_nurgle": True},
     "Disruptor Cannon": {"disruptor_cannon": True},
 }
 
@@ -411,6 +415,9 @@ def convert_row(row: dict) -> dict:
     faction_id, _, ld_table = FACTIONS.get(row["faction"],
                                            (row["faction"].lower(), row["faction"], "Default"))
     problems: List[str] = []
+    if row.get("points") is None and re.fullmatch(r"\d+\*", row.get("points_raw") or ""):
+        # a footnoted cost (Terminus Est "420*": "This booklet uses 420")
+        row = dict(row, points=int(row["points_raw"][:-1]))
 
     ship_type = _ship_type(row)
     if not ship_type:
@@ -647,6 +654,10 @@ def convert_row(row: dict) -> dict:
         special_rules += ["rok_movement", "aaf_2d6"]
         if row["name"] == "Kroot Warsphere":
             special_rules.append("double_troops_max20")
+    if row["name"].startswith("Terminus Est"):
+        # Imperium p.51: Ponderous, Miasma of Pestilence (as the Plague Fleet's
+        # boon), Hives of Nurgle (src/hives.py)
+        special_rules += ["ponderous", "miasma"]
     if (notes or "").startswith("May detonate (non-braced) during its move"):
         special_rules.append("fire_ship")         # src/fire_ships.py
     if "Ghost-Light weapons work as normal macrobatteries and lances but can never inflict " \

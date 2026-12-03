@@ -69,6 +69,7 @@ class GameFlow(AAPanelMixin):
         tc.gs.edge_choice_hook = self._edge_choice_hook
         tc.gs.flee_target_hook = self._flee_target_hook
         tc.gs.fire_ship_hook = self._fire_ship_hook
+        tc.gs.hive_hook = self._hive_hook
 
         self._game_over = False
         self._ai_thinking = False   # expert AI search running on a worker thread
@@ -500,6 +501,22 @@ class GameFlow(AAPanelMixin):
         return self.ctx.prompt.choose("Low orbit facing",
                       f"{ship.name} enters low orbit touching the edge furthest from the "
                       f"planet. Which way does it face?", FACINGS, best)
+
+    def _hive_hook(self, ship, spots, left, best):
+        """Terminus Est's Hives of Nurgle after a stage of its move: blast
+        markers along that path, at most `left` (minimal form: the path's
+        start, end or both; "Auto" is the AI's spots, `hives.ai_spots`)."""
+        import threading
+        if self.ctx.is_ai_controlled(ship.player, ship) or \
+                threading.current_thread() is not threading.main_thread():
+            return best
+        opts = [(f"Auto ({len(best)} marker(s))", best), ("None", []),
+                ("At the start of the path", [spots[0]]), ("At the end of the path", [spots[-1]])]
+        if left >= 2 and len(spots) > 1:
+            opts.append(("At the start and the end", [spots[0], spots[-1]]))
+        return self.ctx.prompt.choose(
+            "Hives of Nurgle", f"{ship.name}: place blast markers along its path (up to {left})?",
+            opts, best)
 
     def _fire_ship_hook(self, ship) -> bool:
         """A fire ship after a stage of its move may detonate (src/fire_ships.py);

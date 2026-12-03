@@ -67,6 +67,8 @@ def apply_move(gs, dice, ship, result: MovementResult, commands, on_aaf: bool,
     _mds_after_move(gs, dice, ship.id)            # a charging Blackstone's template
     from .fire_ships import after_move as _fire_ship_after_move
     _fire_ship_after_move(gs, dice, ship.id)      # a fire ship may detonate
+    from .hives import after_move as _hives_after_move
+    _hives_after_move(gs, ship.id, getattr(result, "path", None))   # Terminus Est
     from .dark_eldar import superstructure_strain
     superstructure_strain(gs, dice, ship.id, commands)
     staged = record_staged_move(gs, ship.id, result, list(commands or []))
