@@ -725,6 +725,11 @@ class AIPlayer:
             order, aaf_bonus = self._issue_order(ship)
             ship = gs.get_ship_by_id(ship.id)
         self._move_ship_planned(ship, order, aaf_bonus)
+        from .roks import is_rok, drift
+        if is_rok(ship) and order == SpecialOrder.ALL_AHEAD_FULL.value and aaf_bonus > 0:
+            moved = gs.get_ship_by_id(ship.id)
+            if moved is not None and moved.status == "active" and not moved.is_disengaged:
+                drift(gs, ship.id, self.rok_drift_choice(moved, aaf_bonus), aaf_bonus)
 
     def _issue_order(self, ship: Ship):
         """Choose and test this ship's special order (the movement phase in
@@ -1104,6 +1109,30 @@ class AIPlayer:
             min_spd, max_spd = get_effective_speed(ship, order, aaf_bonus)
             return [MoveCommand("forward", max(min_spd, max_spd / 2))]
         return best_cmds
+
+    def rok_drift_choice(self, ship: Ship, distance: float) -> float:
+        """A Rok's / Warsphere's All Ahead Full drift (roks.drift): the
+        direction, of 16 around the compass (0 = keep its heading), whose end
+        scores best by the move score (as the Eldar moves are scored: the ship
+        placed where it ends); the human's "Auto" takes the same."""
+        from .roks import DRIFT_TURN_CM
+        enemy = self._nearest_enemy(ship)
+        if enemy is None:
+            return ship.heading
+        best, best_d = None, ship.heading
+        r = self.gs.table_width, self.gs.table_height
+        for k in range(16):
+            d = (ship.heading + 22.5 * k) % 360
+            end = Ship.from_dict(ship.to_dict())
+            rad = ship.base_radius
+            end.x = max(rad, min(r[0] - rad, ship.x + distance * math.cos(math.radians(d))))
+            end.y = max(rad, min(r[1] - rad, ship.y + distance * math.sin(math.radians(d))))
+            if distance >= DRIFT_TURN_CM:
+                end.heading = d
+            sc = self._move_score(end, enemy, SpecialOrder.ALL_AHEAD_FULL.value, 0.0, 0.01, None)
+            if best is None or sc > best + 1e-9:
+                best, best_d = sc, d
+        return best_d
 
     def _move_score(self, ship: Ship, enemy: Ship, order: str, turn_deg: float,
                     dist: float, turn_at: Optional[float]) -> float:

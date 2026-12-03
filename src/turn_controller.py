@@ -574,6 +574,10 @@ class TurnController:
             result["error"] = "Cannot issue orders (check already failed or ship braced)"
             return result
 
+        if "rok_movement" in ship.special_rules and order in (
+                SpecialOrder.BURN_RETROS.value, SpecialOrder.COME_TO_NEW_HEADING.value):
+            result["error"] = "Roks and Warspheres can't use Burn Retros or Come to New Heading"
+            return result
         # Check ponderous restriction
         if order == SpecialOrder.COME_TO_NEW_HEADING.value:
             if "ponderous" in ship.special_rules:

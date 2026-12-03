@@ -36,6 +36,8 @@ def troop_rating(ship: Ship, grappled: bool = False, defending: bool = False) ->
             or "genestealers" in ship.special_rules        # Infested Space Station (p.116)
             or "doubles_troops" in ship.special_rules):     # Abaddon's Bringers of Despair
         base *= 2
+    if "double_troops_max20" in ship.special_rules:
+        base = min(20, base * 2)       # Kroot Warsphere: double, at most 20 (Xenos p.98)
     if "kor_vattra" in ship.special_rules or ("frail_crew" in ship.special_rules and defending):
         base = (base + 1) // 2
     # Owner ruling: its CURRENT innate turrets (halved rounding up when crippled,

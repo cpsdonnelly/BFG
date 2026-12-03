@@ -407,8 +407,10 @@ def convert_row(row: dict) -> dict:
                 and (notes0.startswith("Immobile")
                      or row["name"] in ("Blackstone Fortress", "Infested Space Station",
                                         "Tormentor Class Spire")))
-    if eldar_speeds or immobile:
-        pass                          # MMS movement (src/eldar.py); immobile defences
+    from .roks import ROK_UNITS
+    if eldar_speeds or immobile or row["name"] in ROK_UNITS:
+        pass                          # MMS movement (src/eldar.py); immobile defences;
+                                      # Rok / Warsphere movement (src/roks.py)
     elif row.get("speed_cm") is None or row.get("turn_deg") is None:
         problems.append(f"special movement ({row.get('speed_raw')}, "
                         f"{row.get('turn_raw')}) not modelled yet")
@@ -609,6 +611,14 @@ def convert_row(row: dict) -> dict:
                 d["de_battery"] = True
             if "Phantom Lance" in d.get("name", ""):
                 d["de_phantom"] = True
+    from .roks import ROK_UNITS
+    if row["name"] in ROK_UNITS:
+        # Ork Rok (Xenos p.72) / Kroot Warsphere (Xenos p.98): exactly 10cm
+        # straight, AAF +2D6cm any direction, crits +1 damage, four blast
+        # markers at 0 (src/roks.py); the Warsphere's double troop rating
+        special_rules += ["rok_movement", "aaf_2d6"]
+        if row["name"] == "Kroot Warsphere":
+            special_rules.append("double_troops_max20")
     if row["faction"] == "Tyranids" and row["name"] != "Infested Space Station":
         from .tyranids import base_rules
         special_rules += base_rules(row)

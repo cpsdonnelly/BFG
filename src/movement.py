@@ -102,6 +102,15 @@ def get_effective_speed(ship: Ship, special_order: str, aaf_bonus: int = 0,
     # ruling: Burn Retros halves first, then the blast marker penalty)
     penalty = 5 if blast_slowdown else 0
 
+    if "rok_movement" in ship.special_rules:
+        # Rok / Warsphere: exactly its speed straight (AAF's 2D6cm is a drift
+        # in any direction afterwards, roks.drift); may stay put in a gravity
+        # well (high or low orbit)
+        from .optional_rules import high_orbit_planet
+        if "in_low_orbit" in ship.special_rules or high_orbit_planet(ship) is not None:
+            return (0, base)
+        return (base, base)
+
     if effective_order == SpecialOrder.BURN_RETROS.value:
         return (0, max(0, base / 2 - penalty))
 
@@ -131,8 +140,9 @@ def blast_markers_to_slow(ship: Ship) -> int:
     """Blast markers a ship must touch at once to be slowed: 1, or 2 for battle
     barges with the Tactical Reserves Chapter tactic."""
     from .chapter_tactics import tactical_reserves_barge
-    if "demiurg_commerce" in ship.special_rules or "necron" in ship.special_rules:
-        return 10 ** 6       # Absorber fields / Necron reactive hulls: never slowed
+    if ("demiurg_commerce" in ship.special_rules or "necron" in ship.special_rules
+            or "rok_movement" in ship.special_rules):
+        return 10 ** 6       # Absorber fields / Necron reactive hulls / Roks: never slowed
     return 2 if tactical_reserves_barge(ship) else 1
 
 
@@ -203,6 +213,8 @@ def get_max_turns(special_order: str, ship: Ship) -> int:
             return 0
     if "overcharging" in ship.special_rules:
         return 0       # Macharia's End: the Planet Killer can't turn while charging
+    if "rok_movement" in ship.special_rules:
+        return 0       # Rok / Warsphere: never turns (high orbit's free turns aside)
     if special_order == SpecialOrder.ALL_AHEAD_FULL.value and "necron" in ship.special_rules:
         return 99      # inertialess drive: a turn for every 20cm (validate_movement)
     if special_order == SpecialOrder.ALL_AHEAD_FULL.value:
@@ -733,7 +745,9 @@ def command_check_ld(ship: Ship, order: str, gs=None, enemy_on_special: bool = F
     do_command_check and the AI's pass chances): {"auto": "pass" / "fail" /
     None, "needed": effective Ld (0-10), "mods": [...]}."""
     # Orks, 'Ere We Go!: automatically pass command checks for All Ahead Full
-    if order == SpecialOrder.ALL_AHEAD_FULL.value and "ere_we_go" in ship.special_rules:
+    # (and a Kroot Warsphere, by its omni-directional thrusters)
+    if order == SpecialOrder.ALL_AHEAD_FULL.value and (
+            "ere_we_go" in ship.special_rules or "rok_movement" in ship.special_rules):
         return {"auto": "pass", "needed": ship.leadership,
                 "mods": ["'Ere We Go! (automatic pass)"]}
     # Dark Eldar (Xenos p.4): automatically pass Come to New Heading
@@ -795,7 +809,8 @@ def do_command_check(ship: Ship, order: str, dice: DiceRoller,
     Returns dict with 'passed', 'roll', 'needed' (effective Ld).
     """
     if gs is not None and not (
-            (order == SpecialOrder.ALL_AHEAD_FULL.value and "ere_we_go" in ship.special_rules)
+            (order == SpecialOrder.ALL_AHEAD_FULL.value and (
+                "ere_we_go" in ship.special_rules or "rok_movement" in ship.special_rules))
             or (order == SpecialOrder.COME_TO_NEW_HEADING.value
                 and "dark_eldar" in ship.special_rules)):
         # Mark of Chaos Undivided: before a command check (07_chaos.md)

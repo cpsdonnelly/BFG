@@ -209,6 +209,9 @@ def replay_event(gs, tc, dice, ev: dict, contacts=None, panel=None) -> None:
     elif k == "act_fire":
         fire_weapons(gs, dice, ev["ship"], ev["target"], ev["weapons"], ev["lock_on"],
                      marker_ids=ev.get("markers"), tag=ev.get("tag", ""), pools=ev.get("pools"))
+    elif k == "rok_drift":
+        from .roks import drift
+        drift(gs, ev["ship"], ev["direction"], ev["distance"])
     elif k == "act_siege":
         fire_siege_cannons(gs, dice, ev["ship"], ev["target"], ev["macro"], ev["bc"],
                            ev["lock_on"], tag=ev.get("tag", ""))

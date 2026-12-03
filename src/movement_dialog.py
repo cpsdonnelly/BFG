@@ -24,6 +24,26 @@ def _cm(x: float) -> str:
 class _MoveShipDialog:
     """Controller for the individual-ship movement dialog."""
 
+    def _rok_drift(self):
+        """A Rok / Warsphere on All Ahead Full drifts its 2D6cm (the AAF roll)
+        in a direction the player picks (roks.drift); "Auto" is the AI's."""
+        from .roks import is_rok, drift
+        if not (is_rok(self.ship) and self.order == SpecialOrder.ALL_AHEAD_FULL.value
+                and self.aaf_bonus > 0):
+            return
+        gs = self.ctx.gs
+        moved = gs.get_ship_by_id(self.ship.id)
+        if moved is None or moved.status != "active" or moved.is_disengaged:
+            return
+        from .ai_player import order_reader
+        best = order_reader(gs, moved.player).rok_drift_choice(moved, self.aaf_bonus)
+        d = self.ctx.prompt.number(
+            "All Ahead Full drift",
+            f"{moved.name} drifts {self.aaf_bonus}cm in any direction (degrees: 0 east, "
+            f"90 north; it faces that way if 10cm or more). Auto: {best:.0f}.",
+            best, 0, 359.9)
+        drift(gs, moved.id, best if d is None else d, self.aaf_bonus, log=self.ctx.log)
+
     def __init__(self, panel, ship, initial_commands=None):
         self.panel = panel
         self.ctx = panel.ctx
@@ -379,6 +399,7 @@ class _MoveShipDialog:
         apply_move(self.ctx.gs, self.ctx.dice, self.ship, result, self.commands,
                    self.order == SpecialOrder.ALL_AHEAD_FULL.value,
                    contacts=self.ctx.ordnance._resolve_moving_ship_contacts, log=self.ctx.log)
+        self._rok_drift()
         self.ctx.tc.mark_ship_moved(self.ship.id)
         self.ctx.tc.record_action(
             "move_ship", self.ship.id,

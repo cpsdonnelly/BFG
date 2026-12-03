@@ -1096,3 +1096,17 @@ values the hits that disable it as the ship's value and its guns, and the kill a
 value more (`ai_hazards._dying_race_hits_vp`). Readings: "the nearest celestial phenomena or
 table edge (player's choice)" is played as the nearest table edge; "must try to avoid danger"
 is left to the flee move; a squadron's order isn't checked for a disabled member.
+
+### Ork Roks and Kroot Warspheres (Xenos p.72 / p.98; built 2026-12-03, readings)
+
+Built as the booklet gives them (`src/roks.py`, rule `rok_movement`): exactly 10cm straight a
+turn (none in high or low orbit), no turns, no Burn Retros or Come to New Heading; All Ahead
+Full passes automatically and rolls 2D6cm (`aaf_2d6`), moved as a drift in any direction
+after the 10cm (`roks.drift`, recorded; a human picks the direction with the AI's choice as
+"Auto", the AI by its move score over 16 directions); a drift of 10cm or more turns it to
+face that way; crippling, blast markers and their -5cm never slow it; each critical hit is
++1 damage; at 0 hits it breaks up, four blast markers on its base edge, no Catastrophic
+Damage. The Warsphere's troop rating doubles to at most 20. Readings: a drift stops at the
+table edge (it doesn't leave the table); the four markers' places. Not built: high orbit's
+free 45-degree turns (no ship has them yet), the Warsphere's landing (a Planetary Assault
+low-orbit rule) and its scalable hits / options.
