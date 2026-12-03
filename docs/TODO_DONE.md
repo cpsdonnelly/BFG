@@ -259,7 +259,8 @@ Done: To do 2, 3, 6; most of 7.
    Warsphere, Space Hulk), fortress weapons (Ramilies, Fortress-Monastery), Pthuxutl
    disruptor cannon, Man O' War configuration.
    Ork Roks and Kroot Warspheres playable (2026-12-03): `src/roks.py` (docs/RULINGS.md, "Ork
-   Roks and Kroot Warspheres"); `tests/test_roks.py`.
+   Roks and Kroot Warspheres"); `tests/test_roks.py`. The Warsphere's scalable hits and extras as options
+   (`booklet_options.warsphere_options`).
 6. Smaller gaps, done: s.40 (`src/celestial.py`): Fighting Sunward doubles the range column
    shifts of gunnery fired at a target in the sunward abeam arc (compass parallel to the
    sunward edge; `optional_rules.set_sunward`, read by `combat.get_column_shifts`, so the AI

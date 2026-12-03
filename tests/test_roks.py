@@ -77,3 +77,18 @@ def test_ai_picks_a_drift():
     ai, gs = _ai([r, foe])
     d = ai.rok_drift_choice(gs.get_ship_by_id("r"), 8)
     assert 0.0 <= d < 360.0
+
+
+def test_warsphere_scalable_profile():
+    from src.booklet_options import ship_option_errors
+    e = get_ship_class("tau_kororvesh", "Kroot Warsphere")
+    d = e.to_ship_dict(name="w", player=1, upgrades=["Warsphere: 14 hits",
+                                                       "Warsphere: battery range 45cm"])
+    assert d["hits_max"] == 14 and d["points_value"] == 145 + 40 + 25
+    assert d["weapons"][0]["strength"] == 16 and d["weapons"][0]["range_cm"] == 45
+    small = e.to_ship_dict(name="s", player=1, upgrades=["Warsphere: 7 hits"])
+    assert small["hits_max"] == 7 and small["weapons"][0]["strength"] == 9
+    assert small["points_value"] == 115
+    assert ship_option_errors(e, ["Warsphere: 7 hits", "Warsphere: +1 Shield"])
+    assert ship_option_errors(e, ["Warsphere: 7 hits", "Warsphere: 12 hits"])
+    assert not ship_option_errors(e, ["Warsphere: 12 hits", "Warsphere: +1 Turret"])

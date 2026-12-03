@@ -1383,7 +1383,38 @@ def options_for(row: dict) -> List[Dict]:
     swap its fleet lists allow and torpedo bomber purchases."""
     return (_options_for(row) + mine_launcher_options(row) + torpedo_bomber_options(row)
             + tau_profile_options(row) + ork_profile_options(row)
-            + pirate_captain_options(row))
+            + pirate_captain_options(row) + warsphere_options(row))
+
+
+def warsphere_options(row: dict) -> List[Dict]:
+    """The Kroot Warsphere's scalable profile (its notes): "buy starting hits up
+    to 16 at +10pts per hit (each added hit gives +1 battery firepower) or sell
+    down to 6 at -10pts per hit (each hit lost gives -1 battery firepower); at
+    10+ hits it may also add +1 Shield +15pts, +1 Turret +5pts, and/or extend
+    battery range to 45cm +25pts (each once)". The hits as one choice of a
+    group (6-9 also in group warsphere_small, which the 10+ extras exclude)."""
+    if row.get("name") != "Kroot Warsphere":
+        return []
+    opts = []
+    for n in list(range(6, 10)) + list(range(11, 17)):
+        d = n - 10
+        opts.append(_opt(f"Warsphere: {n} hits", f"{'+' if d > 0 else ''}{10 * d}pts: {n} "
+                         f"starting hits, battery FP{12 + d}.", 10 * d,
+                         {"stat_delta": {"hits_max": d},
+                          "modify_weapons": [{"match": {"name": "Macrobatteries"},
+                                              "add": {"strength": d}}]},
+                         ["group:warsphere_hits"] + (["group:warsphere_small"] if n < 10 else [])))
+    big = "excludes_group:warsphere_small"
+    opts += [
+        _opt("Warsphere: +1 Shield", "+15pts (10+ hits).", 15,
+             {"stat_delta": {"shields_max": 1}}, [big]),
+        _opt("Warsphere: +1 Turret", "+5pts (10+ hits).", 5,
+             {"stat_delta": {"turrets": 1}}, [big]),
+        _opt("Warsphere: battery range 45cm", "+25pts (10+ hits).", 25,
+             {"modify_weapons": [{"match": {"name": "Macrobatteries"},
+                                  "set": {"range_cm": 45}}]}, [big]),
+    ]
+    return opts
 
 
 def _options_for(row: dict) -> List[Dict]:

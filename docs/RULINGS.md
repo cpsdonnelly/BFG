@@ -1108,5 +1108,7 @@ face that way; crippling, blast markers and their -5cm never slow it; each criti
 +1 damage; at 0 hits it breaks up, four blast markers on its base edge, no Catastrophic
 Damage. The Warsphere's troop rating doubles to at most 20. Readings: a drift stops at the
 table edge (it doesn't leave the table); the four markers' places. Not built: high orbit's
-free 45-degree turns (no ship has them yet), the Warsphere's landing (a Planetary Assault
-low-orbit rule) and its scalable hits / options.
+free 45-degree turns (no ship has them yet) and the Warsphere's landing (a Planetary
+Assault low-orbit rule). The Warsphere's scalable profile is an option group
+(`booklet_options.warsphere_options`: 6-16 hits at 10pts a hit, battery FP with them; +1
+Shield / +1 Turret / 45cm battery only at 10+ hits).

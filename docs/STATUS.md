@@ -52,7 +52,8 @@
 - The AI now values awakened Necron ships at their double VP (as targets and its own).
 - To do 14 closed (leftovers in docs/TODO.md 14); To do 4 and 5 claimed.
 - To do 5: Ork Roks and Kroot Warspheres playable (10cm straight, AAF drift in any direction,
-  crits as damage, four blast markers at 0; the Warsphere's double troops).
+  crits as damage, four blast markers at 0; the Warsphere's double troops and its 6-16
+  hit scalable profile with the 10+ hit extras).
 - Own-hulk fire: Necrons and Mechanicus only (owner reminder; Mechanicus' Sacred
   Technology), each at its own kind's hulks.
 
