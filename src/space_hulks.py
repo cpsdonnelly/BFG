@@ -92,12 +92,13 @@ def _reduce(weapon, n: int) -> int:
 
 def weapon_cluster_options(ship, origin) -> list:
     """Target weapons clusters' choices: [(label, kind, weapon index)] for a
-    gunnery weapon or torpedo launcher facing the attacker, or any launch bay,
-    that still has something to lose."""
+    gunnery weapon (a battery: lances aren't gunnery weapons, they are reduced
+    only by high-energy systems' 5-6, owner 2026-12-03) or torpedo launcher
+    facing the attacker, or any launch bay, that still has something to lose."""
     out = []
     for i, w in enumerate(ship.weapons):
         wt = w.get("weapon_type")
-        if wt in ("battery", "lance") and _facing(ship, w, origin) and _left(w) > 0:
+        if wt == "battery" and _facing(ship, w, origin) and _left(w) > 0:
             out.append((f"{w['name']} -2 firepower", "gun", i))
         elif wt == "torpedo" and _facing(ship, w, origin) and _left(w) > 0:
             out.append((f"{w['name']} -2 strength", "torp", i))

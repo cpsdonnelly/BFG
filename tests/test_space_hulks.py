@@ -117,3 +117,12 @@ def test_attackers_pick_is_the_weapon_that_threatens_most():
     opts = weapon_cluster_options(h, None)
     assert [o[2] for o in opts] == [0, 1]
     assert opts[best_cluster(h, opts, gs)][2] == 1
+
+
+def test_weapons_clusters_never_offer_lances():
+    """Owner (2026-12-03): lances are reduced only by high-energy systems
+    (1-2); weapons clusters (3-4) are gunnery weapons, torpedoes and bays."""
+    from src.space_hulks import weapon_cluster_options
+    h = _hulk()
+    kinds = {h.weapons[i]["weapon_type"] for _l, _k, i in weapon_cluster_options(h, None)}
+    assert "lance" not in kinds and {"battery", "torpedo", "launch_bay"} <= kinds

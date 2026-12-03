@@ -1124,7 +1124,9 @@ Ahead Full +2D6cm, Chaos All Ahead Full no extra speed; never crippled; the Chao
 after everything (`ld_always:-1`) and its launch bays count double for the fleet's attack
 craft limit; the Ork Hulk Ld 6 ("Default Leadership 6", read as fixed, not rolled); the Space
 Hulk Critical Hits Table (D6; a result that can't apply is rolled again; random values carry
-the penalty into their roll; the weapons-clusters pick is the attacker's: a human is asked,
+the penalty into their roll; lances are reduced only by high-energy systems (1-2, with
+shields and turrets), never by weapons clusters (3-4: batteries, torpedoes, launch bays;
+owner 2026-12-03); the weapons-clusters pick is the attacker's: a human is asked,
 "Auto" / the AI take the option that takes the most expected VP off the hulk's threat to the
 attacker's fleet next turn, guns, bays and torpedoes, owner: no guessed weights); Catastrophic Damage: drifting / blazing unchanged, a
 plasma drive overload leaves a D3x5 by D3x5cm asteroid field and a warp drive implosion a
