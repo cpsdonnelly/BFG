@@ -61,6 +61,10 @@
   A hulk's warp rift catches ships at once. High orbit's free turns built for every ship (the
   AI doesn't plan with them yet). A hulk's own gravity well and stationary orbits round it
   (ships move with it) built.
+- The AI plans high orbit's free turns. Found (not caused by this work, same game without
+  it): a seeded Planetary Assault (seed 3, the owner's Ork fleet as attacker) deploys a Basha
+  Lite Kroozer 0.5cm from an Onslaught ("too close", min 2.5cm); the fleet also lacks the
+  scenario's transports. To look into.
 - Own-hulk fire: Necrons and Mechanicus only (owner reminder; Mechanicus' Sacred
   Technology), each at its own kind's hulks.
 

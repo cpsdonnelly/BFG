@@ -162,8 +162,8 @@ Done: To do 2, 3, 6; most of 7.
 
 5. Unplayable units. not yet: the reload roll's double / double-6 malfunction (the command
    check keeps only the total) and exterminating planets): special movement (Nicassar
-   Caravan, the AI planning high orbit's free turns and orbits round a space
-   hulk (the rules are built, docs/RULINGS.md), the Necron Pylon; moved from To do 14; the Rok / Warsphere rules are
+   Caravan, the AI choosing to orbit a space hulk (the rules and the AI's free
+   turns are built, docs/RULINGS.md), the Necron Pylon; moved from To do 14; the Rok / Warsphere rules are
    built with the Warsphere's scalable hits; its landing isn't), the Necron
    Tomb Complex's Doom Scythe / Night Scythe / Night Shroud craft (from To do 14), fortress
    weapons (Ramilies, Fortress-Monastery), Pthuxutl disruptor cannon, Man O' War

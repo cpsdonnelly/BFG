@@ -228,6 +228,9 @@ Ordnance:
   most expected VP off the hulk's threat next turn (`ship_threat_vp` for guns and bays,
   `torpedo_threat_vp` for torpedoes; with the weapon reduced by 2 against as it is). A random
   value's crit penalty is in every estimate (`combat.strength_outcomes`).
+- High orbit (`_with_orbit_turns`): a ship starting in a gravity well also plans from the
+  free-turned heading; one ending in a well adds the free end turn; each kept when it scores
+  more.
 - Ship values (`ship_value`): points (venerable x1.25), x2 for a flagship with re-rolls to
   lose, x2 for an awakened Necron capital ship (it scores double, Xenos p.39).
 - Eldar Dying Race: hits that bring a capital ship to 2 are valued as its full value and its

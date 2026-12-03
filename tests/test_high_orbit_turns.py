@@ -40,3 +40,19 @@ def test_outside_a_gravity_well_no_free_turn():
     make_gs([s])
     r = validate_movement(s, [MoveCommand("turn_right", 45), MoveCommand("forward", 20)], "")
     assert not r.valid
+
+
+def test_ai_moves_use_free_turns_and_stay_legal():
+    from tests.test_ai_move_candidates import _ai
+    from tests.conftest import make_phenomenon
+    gun = {"name": "Prow Lance", "weapon_type": "lance", "range_cm": 30, "strength": 4,
+           "arcs": ["front"]}
+    me = make_ship(id="s", x=80.0, y=60.0, heading=90.0, speed=10, turn_angle=45,
+                   weapons=[gun])
+    foe = make_ship(id="f", player=2, x=125.0, y=60.0, hits_max=4, hits_remaining=2,
+                    points_value=150, heading=180.0)
+    ai, gs = _ai([me, foe])
+    gs.add_phenomenon(make_phenomenon("planet_small", x=100.0, y=90.0))
+    cmds = ai._plan_move_toward(gs.get_ship_by_id("s"), gs.get_ship_by_id("f"), "", 0)
+    r = validate_movement(gs.get_ship_by_id("s"), cmds, "", table_width=180, table_height=120)
+    assert r.valid

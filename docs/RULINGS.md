@@ -1158,8 +1158,9 @@ no minimum distance, even on All Ahead Full or Lock On, combinable with Come to 
 the ship starts) or after all of it (where it ends) that fits is free and uses none of the
 ship's turns; Roks, Warspheres and space hulks get them too (a hulk's "one 45 degree turn
 toward that body, even if it already turned this phase"). Eldar MMS moves turn freely anyway.
-Not yet: the AI planning moves with them (its candidates don't include them), a space hulk's
-own 5cm gravity well (and so orbits round a hulk).
+The AI uses them (`AIPlayer._with_orbit_turns`: starting in a well it also plans from the
+free-turned heading, ending in one it adds the free end turn, each kept when it scores more,
+only legal moves). A space hulk's own well counts too (below).
 
 Space hulk gravity well and orbits (built 2026-12-03, readings): a hulk's own gravity well
 reaches 5cm from its base and works for other ships as a planet's does (`optional_rules.

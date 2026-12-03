@@ -1108,7 +1108,66 @@ class AIPlayer:
         if best_cmds is None:
             min_spd, max_spd = get_effective_speed(ship, order, aaf_bonus)
             return [MoveCommand("forward", max(min_spd, max_spd / 2))]
+        if self.difficulty != "very_easy":
+            best_cmds = self._with_orbit_turns(ship, enemy, order, aaf_bonus, best_cmds,
+                                               best_score)
         return best_cmds
+
+    def _orbit_turn_cmd(self, x: float, y: float, heading: float, ship_id: str):
+        """High orbit's free turn at (x, y) facing `heading` (core s.41): the
+        full turn towards the gravity well's centre (45 degrees, or until it
+        faces it) as a MoveCommand, or None outside a well."""
+        from .optional_rules import high_orbit_planet
+        from types import SimpleNamespace
+        p = high_orbit_planet(SimpleNamespace(x=x, y=y, special_rules=[], id=ship_id))
+        if p is None:
+            return None
+        want = math.degrees(math.atan2(p.y - y, p.x - x)) % 360
+        diff = (want - heading + 180) % 360 - 180
+        amt = min(45.0, abs(diff))
+        if amt < 1.0:
+            return None
+        return MoveCommand("turn_left" if diff > 0 else "turn_right", amt)
+
+    def _with_orbit_turns(self, ship: Ship, enemy: Ship, order: str, aaf_bonus: int,
+                          cmds: List[MoveCommand], score: float) -> List[MoveCommand]:
+        """High orbit's free turns in the AI's moves (core s.41): starting in a
+        gravity well, the move is also planned from the free-turned heading
+        (taken when it scores more); ending in one, the free end turn is added
+        when the turned end scores more. Only legal moves (`validate_movement`)."""
+        from .movement import validate_movement as _vm
+        bms = self.gs.get_blast_markers()
+        tw, th = self.gs.table_width, self.gs.table_height
+
+        def legal(c):
+            return _vm(ship, c, order, aaf_bonus, bms, tw, th).valid
+        start = self._orbit_turn_cmd(ship.x, ship.y, ship.heading, ship.id)
+        if start is not None and not (ship.distance_moved_this_turn or 0):
+            signed = start.value if start.action == "turn_left" else -start.value
+            probe = _dc_replace(ship, heading=(ship.heading + signed) % 360)
+            for cand in self._move_candidates(probe, enemy, order, aaf_bonus):
+                turn_deg, dist, turn_at, _src = cand
+                sc = self._move_score(probe, enemy, order, turn_deg, dist, turn_at)
+                if sc > score + 1e-9:
+                    c2 = [start] + self._move_cmds(probe, turn_deg, dist, turn_at)
+                    if legal(c2):
+                        score, cmds = sc, c2
+                        self._last_move_source = "high orbit free turn"
+        r = _vm(ship, cmds, order, aaf_bonus, bms, tw, th)
+        if not r.valid:
+            return cmds
+        end = self._orbit_turn_cmd(r.final_x, r.final_y, r.final_heading, ship.id)
+        if end is None:
+            return cmds
+        signed = end.value if end.action == "turn_left" else -end.value
+        at = _dc_replace(ship, x=r.final_x, y=r.final_y, heading=r.final_heading)
+        turned = _dc_replace(at, heading=(r.final_heading + signed) % 360)
+        if self._move_score(turned, enemy, order, 0.0, 0.01, None) > \
+                self._move_score(at, enemy, order, 0.0, 0.01, None) + 1e-9:
+            c2 = list(cmds) + [end]
+            if legal(c2):
+                return c2
+        return cmds
 
     def rok_drift_choice(self, ship: Ship, distance: float) -> float:
         """A Rok's / Warsphere's All Ahead Full drift (roks.drift): the
