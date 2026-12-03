@@ -9,6 +9,13 @@
   charging template sits on the fortress (single-fortress placement pending the owner);
   ordnance meets it anywhere along its move. Check games IGOUGO and AA: replays exact, the
   shots now hit.
+- Built from the review: the defender's edge choice (Rescue, Line Breaker, Alien
+  Intervention), Cruiser Clash's alternating deployment, the Dying Race's flight target, and
+  the deployment fix (bases never overlap; every booklet scenario now deploys cleanly over 3
+  seeds and both sides, 59 failures before). C18 was already built. 2102 tests pass; seeded
+  check games replay exactly.
+- Still open for the owner: docs/OPEN_QUESTIONS.md (A1, A2, B1 placement, B8, B13, B14,
+  C26, C29, the new squadron reading). Next: back to To do 5 (the Necron Pylon).
 
 ## 2026-12-03: Nicassar Caravan and Rig, Activated Blackstone (To do 5)
 

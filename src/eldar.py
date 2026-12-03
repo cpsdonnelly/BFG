@@ -347,16 +347,64 @@ def dying_race_disabled(gs, ship) -> bool:
     return 0 < (ship.hits_remaining or 0) <= 2
 
 
+FLEE_TO = "flee_to:"
+
+
 def dying_race_turn_start(gs, player: int) -> None:
-    """A disabled ship heads for the edge and tries to disengage every turn
-    (`must_flee`, and the forced test at the end of its movement phase;
-    reading: the nearest table edge rather than a celestial phenomenon)."""
+    """A disabled ship tries to disengage every turn (`must_flee`, and the
+    forced test at the end of its movement phase), "moving towards the
+    nearest celestial phenomena or table edge to do so (player discretion)"
+    (MMS p.4; owner review C21): its player chooses once, as it is disabled
+    (`gs.flee_target_hook`, "Auto" the AI's: the nearest table edge,
+    judgement); a phenomenon is kept as the rule `flee_to:<id>`."""
     for s in gs.get_ships():
         if (s.player == player and not s.is_destroyed and not s.is_disengaged
                 and not s.must_flee and dying_race_disabled(gs, s)):
+            target = "edge"
+            ph = nearest_phenomenon(gs, s.x, s.y)
+            hook = getattr(gs, "flee_target_hook", None)
+            if ph is not None and hook is not None:
+                target = hook(s, ph) or "edge"
             s.must_flee = True
+            if target != "edge":
+                s.special_rules = [r for r in s.special_rules if not r.startswith(FLEE_TO)] \
+                    + [FLEE_TO + target]
             gs.update_ship(s)
-            gs.add_log(f"{s.name} is disabled (Dying Race): it may only try to disengage")
+            gs.add_log(f"{s.name} is disabled (Dying Race): it may only try to disengage, "
+                       + ("towards the nearest table edge" if target == "edge"
+                          else f"towards {ph.phenomenon_type.replace('_', ' ')}"))
+
+
+def phenomenon_distance(p, x: float, y: float) -> float:
+    """From (x, y) to a celestial phenomenon's edge (0 inside it)."""
+    import math
+    if "planet" in (p.phenomenon_type or "") and (p.radius or 0) > 0:
+        return max(0.0, math.hypot(x - p.x, y - p.y) - p.radius)
+    dx = max(0.0, abs(x - p.x) - (p.width or 0) / 2.0)
+    dy = max(0.0, abs(y - p.y) - (p.height or 0) / 2.0)
+    return math.hypot(dx, dy)
+
+
+def nearest_phenomenon(gs, x: float, y: float):
+    """The nearest tabletop celestial phenomenon (asteroid field, gas cloud,
+    planet...: one with a place and a size), or None."""
+    best, best_d = None, None
+    for p in gs.get_phenomena():
+        if not ((p.radius or 0) > 0 or ((p.width or 0) > 0 and (p.height or 0) > 0)):
+            continue
+        d = phenomenon_distance(p, x, y)
+        if best is None or d < best_d - 1e-9:
+            best, best_d = p, d
+    return best
+
+
+def flee_target(gs, ship):
+    """The phenomenon a disabled ship chose to head for, or None (an edge)."""
+    pid = next((r[len(FLEE_TO):] for r in (ship.special_rules or [])
+                if r.startswith(FLEE_TO)), None)
+    if pid is None:
+        return None
+    return next((p for p in gs.get_phenomena() if p.id == pid), None)
 
 
 def mms_help(ship, order: str = "") -> str:

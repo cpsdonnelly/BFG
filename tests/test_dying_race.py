@@ -76,3 +76,24 @@ def test_ai_values_the_disabling_hits_as_the_ship():
     v = ship_value(el, gs) + ship_threat_vp(el, gs)
     assert abs(hits_vp(el, gs, 6) - v) < 1e-6
     assert hits_vp(el, gs, 8) > hits_vp(el, gs, 6)          # the kill adds half again
+
+
+def test_a_disabled_ships_player_may_head_for_the_nearest_phenomenon():
+    from src.eldar import dying_race_turn_start, flee_target
+    from src.models import Phenomenon
+    from src.movement import MoveCommand, validate_movement
+    from src.disengage import flee_move_errors
+    gs = _gs(hits_remaining=0)                          # +2 at the start: 2 hits, disabled
+    gs.add_phenomenon(Phenomenon(id="gas", phenomenon_type="gas_dust_cloud", x=80.0, y=90.0,
+                                 width=10.0, height=10.0))
+    asked = []
+    gs.flee_target_hook = lambda s, ph: asked.append(ph.id) or ph.id
+    dying_race_turn_start(gs, 2)
+    el = gs.get_ship_by_id("el")
+    assert asked == ["gas"] and el.must_flee and flee_target(gs, el).id == "gas"
+    el.heading = 90.0                                   # facing the cloud (+y)
+    toward = validate_movement(el, [MoveCommand("forward", el.speed)], "")
+    assert not flee_move_errors(el, toward, gs)
+    el.heading = 270.0                                  # away from it
+    away = validate_movement(el, [MoveCommand("forward", el.speed)], "")
+    assert flee_move_errors(el, away, gs)

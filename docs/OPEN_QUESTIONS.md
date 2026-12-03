@@ -43,7 +43,7 @@ What is left is for Ciarán to decide; each item is built as described until the
 | B1 | Blackstone: direction chosen when it fires; the charging template on the fortress | built 2026-12-03 |
 | B6 | Ordnance meets the charging template anywhere along its move | built 2026-12-03 |
 | C18 | Eldar MMS moves lose 5cm in contact with blast markers | already built (sign-off 58; `test_eldar_slowed_by_blast_markers`); the list repeated an old note |
-| C21 | Dying Race: the player chooses the nearest celestial phenomenon or table edge | to build |
+| C21 | Dying Race: the player chooses the nearest celestial phenomenon or table edge | built 2026-12-03 (chosen once, when the ship is disabled) |
 | C30 | Rescue: the defender chooses the short edge (AI: left) | built 2026-12-03 (`scenarios.choose_edge`, `defender_edge`) |
 | C32 | Line Breaker: the defender chooses the long edge | built 2026-12-03 (`scenarios.choose_edge`, `defender_edge`) |
 | C35 | Cruiser Clash: alternating deployment | built 2026-12-03 (`scenarios.deployment_order`; a tied roll is rolled again) |

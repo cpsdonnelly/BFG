@@ -67,6 +67,7 @@ class GameFlow(AAPanelMixin):
         tc.gs.mds_disrupt_hook = self._mds_disrupt_hook
         tc.gs.mds_fire_hook = self._mds_fire_hook
         tc.gs.edge_choice_hook = self._edge_choice_hook
+        tc.gs.flee_target_hook = self._flee_target_hook
 
         self._game_over = False
         self._ai_thinking = False   # expert AI search running on a worker thread
@@ -498,6 +499,22 @@ class GameFlow(AAPanelMixin):
         return self.ctx.prompt.choose("Low orbit facing",
                       f"{ship.name} enters low orbit touching the edge furthest from the "
                       f"planet. Which way does it face?", FACINGS, best)
+
+    def _flee_target_hook(self, ship, phenomenon) -> str:
+        """Dying Race (MMS p.4): a disabled Eldar ship heads for the nearest
+        celestial phenomenon or table edge, its player's choice; "Auto" is
+        the AI's (the nearest edge, judgement). Returns "edge" or the
+        phenomenon's id."""
+        import threading
+        if self.ctx.is_ai_controlled(ship.player, ship) or \
+                threading.current_thread() is not threading.main_thread():
+            return "edge"
+        name = phenomenon.phenomenon_type.replace("_", " ")
+        return self.ctx.prompt.choose(
+            "Dying Race", f"{ship.name} is disabled: it may only try to disengage. Head for "
+            f"the nearest table edge or the nearest celestial phenomenon ({name})?",
+            [("Auto (nearest table edge)", "edge"), ("Nearest table edge", "edge"),
+             (f"Nearest phenomenon: {name}", phenomenon.id)], "edge")
 
     def _edge_choice_hook(self, player: int, title: str, options, best: str) -> str:
         """A player's table edge at set-up (Rescue, Line Breaker, Alien

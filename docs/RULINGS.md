@@ -1093,9 +1093,12 @@ finding the closest target for target priority (the Fire dialog, the AI, lightni
 its launch bays leave the fleet's attack craft limit. VP: a disabled ship gives its full value,
 whether it is still on the table or has disengaged; a destroyed one (hulks too) 150%. The AI
 values the hits that disable it as the ship's value and its guns, and the kill as half its
-value more (`ai_hazards._dying_race_hits_vp`). Readings: "the nearest celestial phenomena or
-table edge (player's choice)" is played as the nearest table edge; "must try to avoid danger"
-is left to the flee move; a squadron's order isn't checked for a disabled member.
+value more (`ai_hazards._dying_race_hits_vp`). "The nearest celestial phenomena or table edge
+(player's choice)" (owner review C21, built): its player chooses once, as it is disabled
+(`gs.flee_target_hook`, "Auto" and the AI: the nearest table edge, judgement), and its moves
+must head for the edge or that phenomenon (`disengage.flee_move_errors`). Readings: "must try
+to avoid danger" is left to the flee move; a squadron's order isn't checked for a disabled
+member.
 
 ### Ork Roks and Kroot Warspheres (Xenos p.72 / p.98; built 2026-12-03, readings)
 

@@ -380,12 +380,25 @@ def flee_move_errors(ship, result, gs, order: str = "", aaf_bonus: int = 0,
         # (move-dialog checks share this function)
         from .tyranids import instinct_move_errors
         return instinct_move_errors(gs, ship, result, order, aaf_bonus, tolerance)
+    # a disabled Dying Race ship may head for the phenomenon its player chose
+    from .eldar import flee_target, phenomenon_distance
+    ph = flee_target(gs, ship)
+    if ph is not None:
+        goal = f"the {ph.phenomenon_type.replace('_', ' ')} it chose"
+
+        def dist(x, y):
+            return phenomenon_distance(ph, x, y)
+    else:
+        goal = "the nearest table edge"
+
+        def dist(x, y):
+            return _edge_dist(x, y, gs)
     _, max_spd = get_effective_speed(ship, order, aaf_bonus)
     left = max(0.0, max_spd - (ship.distance_moved_this_turn or 0.0))
     errs = []
     if result.total_distance < left - 0.05:
-        errs.append(f"{ship.name} failed a forced disengage test: it must move its full "
-                    f"{left:g}cm towards the nearest table edge (or try to disengage).")
+        errs.append(f"{ship.name} must move its full {left:g}cm towards {goal} (or try "
+                    f"to disengage).")
     td = min(turn_distance(ship, order), left)
     best = None
     cands = [[MoveCommand("forward", left)]]
@@ -401,9 +414,9 @@ def flee_move_errors(ship, result, gs, order: str = "", aaf_bonus: int = 0,
                               table_width=gs.table_width, table_height=gs.table_height,
                               distance_already_moved=ship.distance_moved_this_turn or 0.0)
         if r.valid:
-            d = _edge_dist(r.final_x, r.final_y, gs)
+            d = dist(r.final_x, r.final_y)
             best = d if best is None else min(best, d)
-    if best is not None and _edge_dist(result.final_x, result.final_y, gs) > best + tolerance:
-        errs.append(f"{ship.name} failed a forced disengage test: it must head for the "
-                    f"nearest table edge (a move ending {best:.1f}cm from it is possible).")
+    if best is not None and dist(result.final_x, result.final_y) > best + tolerance:
+        errs.append(f"{ship.name} must move as fast as possible towards {goal} (a move "
+                    f"ending {best:.1f}cm from it is possible).")
     return errs
