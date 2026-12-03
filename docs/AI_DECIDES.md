@@ -217,6 +217,8 @@ Ordnance:
 - Dark Eldar shadowfields (owner switches, docs/RULINGS.md): rams and boarding actions are
   valued x the chance the one save fails (`ram_vp`, `boarding_vp`), teleport and assault
   boat raids x the chance each raid's save fails (`waves.raid_squadron_value`).
+- Eldar / Dark Eldar fighters (MMS save per enemy wave) count as 4+ resilient in the
+  estimates (`eldar_fighter` / `raptor` craft stats), an approximation.
 - Eldar bombers re-roll their D6 of attacks when a fresh roll is worth more expected VP
   (`waves.best_bomber_reroll`); every bomber value counts it (`waves.bombers_reroll`).
 - Strikes (`_strike_option`): every enemy within 3 moves, the planner's fighter / bomber wave

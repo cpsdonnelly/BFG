@@ -58,6 +58,7 @@ follow its rules (own branch, pull requests, own lines only in the shared status
   ships); see `bfgxr/CLAUDE.md` ("Mines ignore shields", update 63).
 - Dark Eldar shadowfields (2026-12-03): tracking marks off by default; Remastered's save vs
   teleport raids and one save vs a ram / boarding attempt, each a switch (XR when off).
+  Eldar and Dark Eldar fighters use MMS's 4+ save per enemy wave.
 
 ## Current status (details in docs/STATUS.md)
 
@@ -71,8 +72,7 @@ follow its rules (own branch, pull requests, own lines only in the shared status
 - Team play (To do 22) built: several players a side, each their own fleet, commander and
   re-rolls; mixed human / AI teams; the leader's choices; "Team Game..." in set-up; both
   turn systems; replays checked. Small leftovers in docs/TODO.md 22.
-- Now: Eldar / Necron gaps (To do 14, claimed 2026-12-03; Eldar bombers' re-roll done,
-  fighters wait on owner readings). Done 2026-12-02/03: scenario
+- Now: Eldar / Necron gaps (To do 14, claimed 2026-12-03; Eldar bombers and fighters done). Done 2026-12-02/03: scenario
   fleets (To do 36), Dark Eldar / Tyranid gaps (To do 19), minefields and orbital mines.
   To do 35 (machine-independent AI thinking, owner) is unclaimed.
 
@@ -102,7 +102,7 @@ systems (13); the small gaps incl. the Decoy (7, 9); the replay standard and gol
    For now it scores the half cost paid (owner, 2026-12-02); needs confirmation.
 5. **Open (2026-12-03):** Dark Eldar bombers re-rolling their number of attacks (Remastered;
    XR: normal rules, not built); does Remastered's ram save replace XR's +2D6 ram Ld dice
-   (both apply now); Eldar fighters' MMS save per wave and turn-taking interceptions.
+   (both apply now).
 
 ## Running and testing
 

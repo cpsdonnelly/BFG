@@ -428,8 +428,8 @@ class MovementPanel(SpecialOrderMixin, MovementDialogMixin):
 
         # Reset per-turn ordnance flags
         for i, o_dict in enumerate(self.ctx.gs.ordnance):
-            if o_dict.get("resilient_used"):
-                self.ctx.gs.ordnance[i] = {**o_dict, "resilient_used": False}
+            if o_dict.get("resilient_used") or o_dict.get("saved_vs"):
+                self.ctx.gs.ordnance[i] = {**o_dict, "resilient_used": False, "saved_vs": []}
 
         # Reset staged movement tracking on all ships
         for s_dict in self.ctx.gs.ships:

@@ -1630,6 +1630,10 @@ Done: To do 2, 3, 6; most of 7.
    from the open list: Superstructure Damaged's 3+ turning roll and the second prow crit were
    the old MMS table, replaced by XR's (update 62, built); stealth in the AI's hazard / strike
    maths was already built (`_turret_kills`, `craft_turret_p`).
+   Eldar fighters (2026-12-03, owner confirmed the MMS text; Dark Eldar Raptors too, owner
+   ruling): a 4+ save against each enemy wave met (`ordnance.resilient_save_roll`,
+   `OrdnanceMarker.saved_vs`), a fighter that survives by its save going behind its wave's
+   other fighters (`rotate_saved_fighter`, also in CAP interceptions); docs/RULINGS.md.
 
 15. Rules bugs found by the code review (`docs/CODE_REVIEW_PLAN.md` section 3). Done
    (`tests/test_review_fixes.py`):

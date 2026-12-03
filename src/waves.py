@@ -436,9 +436,12 @@ def resolve_cap_vs_group(group, caps, dice, gs) -> dict:
     removes both unless a resilient save is passed (s.23, resolve_fighter_
     intercept: a save once per phase, both passing removes both). A lead that
     saved stays the lead and meets the next CAP squadron without a save; a CAP
-    squadron that saved meets the next lead without one.
+    squadron that saved meets the next lead without one. Eldar / Dark Eldar
+    fighters (MMS p.4, ordnance.mms_fighter) save once against each enemy wave
+    (each CAP squadron is its own), and a lead that saved goes behind its
+    group's other fighters.
     Returns {"survivors": [...], "removed": [ids], "cap_removed": [ids]}."""
-    from .ordnance import resolve_fighter_intercept
+    from .ordnance import resolve_fighter_intercept, mms_fighter, rotate_saved_fighter
     survivors = list(group)
     removed, cap_removed = [], []
     for cap in caps:
@@ -448,6 +451,11 @@ def resolve_cap_vs_group(group, caps, dice, gs) -> dict:
             res = resolve_fighter_intercept(cap, lead, dice, gs)
             if res["target_removed"]:
                 removed.append(survivors.pop(0).id)
+            elif mms_fighter(lead) and lead.saved_vs:
+                # MMS p.4: a surviving Eldar fighter goes behind the group's
+                # other fighters; each intercepts once before survivors again
+                rotate_saved_fighter(survivors, lead)
+                survivors.sort(key=lambda m: m.wave_order)
             if res["fighter_removed"]:
                 cap_removed.append(cap.id)
                 break

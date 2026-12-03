@@ -9,14 +9,16 @@
   "Auto", the AI by expected VP, every AI bomber value counts it (TODO_DONE.md 14,
   `tests/test_eldar_ordnance.py`). To do 14's open list trimmed: the old MMS crit items were
   replaced by update 62's table (built), stealth in the AI was built.
-- Next in To do 14: Eldar fighters' 4+ save per wave and first interceptions.
-- Owner rulings, Dark Eldar shadowfields (docs/RULINGS.md, last section): tracking marks
+- Eldar fighters (MMS p.4) and, by owner ruling, Dark Eldar Raptors: a 4+ save against each
+  enemy wave met, fighters taking turns to intercept (docs/RULINGS.md, "Eldar and Dark Eldar fighters").
+  Ordnance sweep 5602 cases pass.
+- Owner rulings, Dark Eldar shadowfields (docs/RULINGS.md, "Dark Eldar shadowfields"): tracking marks
   off by default; Remastered's save against teleport raids and one save against a ram /
   boarding attempt, each with a switch (set-up and Advanced settings); the AI values them;
-  assault-boat raid values now count the save. Seeded Eldar check game: replay exact.
+  assault-boat raid values now count the save. Seeded Dark Eldar check game: replay exact.
 - Open for the owner: Dark Eldar bombers re-rolling attacks (Remastered; XR: normal rules);
-  whether Remastered's ram save replaces XR's +2D6 ram Leadership dice; Eldar fighters'
-  readings (save per wave met; fighters take turns intercepting).
+  whether Remastered's ram save replaces XR's +2D6 ram Leadership dice. (Eldar fighters:
+  answered and built.)
 
 ## Handoff, 2026-12-03 (read this first; written at the end of a long session)
 

@@ -243,7 +243,7 @@ Done: To do 2, 3, 6; most of 7.
    command phase offering only orders.  (Built so far: TODO_DONE.md 13.)
 
 14. Eldar and Necrons. Not yet: holofields against other direct non-gunnery attacks besides
-   lances. Not yet: Eldar fighters' 4+ save per wave and first interceptions. Gaps still open (listed above, plus): Eldar fleet lists (Corsair,
+   lances. Gaps still open (listed above, plus): Eldar fleet lists (Corsair,
    Craftworld; they play with "No fleet list"), Kinship and Heroes, the Void Dragon,
    Ghostships, the optional Dying Race, the AI's lance values ignoring the holofield save,
    Come to New Heading's extra turn in the AI's MMS moves, the move dialog's MMS help. Not

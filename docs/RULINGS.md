@@ -939,3 +939,24 @@ shadowfield save the engine already rolled (Xenos p.5). Tests:
 Not changed (owner asked to check, 2026-12-03): Dark Eldar bombers re-rolling their number of
 attacks (Remastered). The booklet's Dark Eldar section says Razorwing bombers "follow the
 normal rules for their type", so the engine gives them no re-roll; awaiting the owner's ruling.
+
+### Owner rulings: Eldar and Dark Eldar fighters (2026-12-03; implemented, tested)
+
+MMS v2.0 (p.4), confirmed by the owner: "Eldar fighters have a 4+ save against each wave they
+encounter (as opposed to against each marker, representing them being outnumbered). Note:
+Each Eldar fighter gets to intercept once before any extra interceptions take place by
+surviving fighters." The rule is unique to them (XR's Xenos p.17 plain 4+ resilient save is
+not used). **Owner ruling 4: Dark Eldar fighters (Raptors) follow the same rules** (XR: a plain
+4+ resilient save).
+
+Built (`ordnance.mms_fighter`, `resilient_save_roll`, `rotate_saved_fighter`): such a fighter
+rolls a 4+ save the first time it meets each enemy wave, a lone marker (a CAP squadron, a
+torpedo salvo) counting as a wave of one; the waves it has saved against are kept on the
+marker (`OrdnanceMarker.saved_vs`, reset each turn with the other resilient saves). A fighter
+leading a wave that survives by its save moves behind the wave's other fighters (still ahead
+of its other craft, s.25), so each fighter intercepts once before a survivor intercepts again;
+the same in CAP interceptions (`waves.resolve_cap_vs_group`). Readings: a failed save
+against a wave is that wave's only chance; s.23 still applies (two markers that both pass
+meet again and, with no save left against each other, both go); saves still don't work
+against turrets. The AI's estimates count these fighters as 4+ resilient (once a phase), an
+approximation. Tests: `tests/test_eldar_ordnance.py`.

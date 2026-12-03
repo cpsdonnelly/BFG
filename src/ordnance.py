@@ -1062,13 +1062,9 @@ def resolve_fighter_intercept(fighter: OrdnanceMarker,
             f"Str {target.strength} - entire salvo destroyed!")
 
         # Fighter resilient save
-        if fighter.resilient_save > 0 and not fighter.resilient_used:
-            save = dice.roll_d6(1,
-                f"Resilient save for fighter ({fighter.resilient_save}+)")[0]
-            if save >= fighter.resilient_save:
-                result["fighter_removed"] = False
-                fighter.resilient_used = True
-                game_state.add_log("  Fighter passes resilient save, survives!")
+        if resilient_save_roll(fighter, target, dice, "fighter"):
+            result["fighter_removed"] = False
+            game_state.add_log("  Fighter passes resilient save, survives!")
 
     else:
         # Fighter vs attack craft: mutual destruction
@@ -1076,32 +1072,89 @@ def resolve_fighter_intercept(fighter: OrdnanceMarker,
             f"Fighter intercepts {target.ordnance_type} - mutual destruction")
 
         # Fighter resilient save
-        if fighter.resilient_save > 0 and not fighter.resilient_used:
-            save = dice.roll_d6(1,
-                f"Resilient save for fighter ({fighter.resilient_save}+)")[0]
-            if save >= fighter.resilient_save:
-                result["fighter_removed"] = False
-                fighter.resilient_used = True
-                game_state.add_log("  Fighter passes resilient save!")
+        if resilient_save_roll(fighter, target, dice, "fighter"):
+            result["fighter_removed"] = False
+            game_state.add_log("  Fighter passes resilient save!")
 
         # Target resilient save
-        if target.resilient_save > 0 and not target.resilient_used:
-            save = dice.roll_d6(1,
-                f"Resilient save for {target.ordnance_type} ({target.resilient_save}+)")[0]
-            if save >= target.resilient_save:
-                result["target_removed"] = False
-                target.resilient_used = True
-                game_state.add_log(
-                    f"  {target.ordnance_type} passes resilient save!")
+        if resilient_save_roll(target, fighter, dice, target.ordnance_type):
+            result["target_removed"] = False
+            game_state.add_log(
+                f"  {target.ordnance_type} passes resilient save!")
 
         # s.23: if both pass, they must keep interacting and, unable to save
-        # twice in a phase, both are removed
+        # twice in a phase (an Eldar fighter: twice against the same wave),
+        # both are removed
         if not result["fighter_removed"] and not result["target_removed"]:
             result["fighter_removed"] = result["target_removed"] = True
             game_state.add_log("  Both passed their saves: they interact again and "
                                "both are removed")
 
     return result
+
+
+MMS_FIGHTER_SAVE = 4
+
+
+def mms_fighter(marker: OrdnanceMarker) -> bool:
+    """Eldar fighters (MMS p.4) and, by owner ruling (2026-12-03), Dark Eldar
+    fighters (Raptors): a 4+ save against each enemy wave they encounter, and
+    each fighter of a wave intercepts once before survivors intercept again
+    (waves.rotate_saved_fighter)."""
+    rules = getattr(marker, "special_rules", None) or []
+    return (marker.ordnance_type == OrdnanceType.FIGHTER.value
+            and ("eldar_mms" in rules or "dark_eldar" in rules))
+
+
+def wave_key(marker: OrdnanceMarker) -> str:
+    """The enemy 'wave' an Eldar fighter saves against: its wave, or the lone
+    marker (a CAP squadron, a torpedo salvo) itself."""
+    return marker.wave_id or marker.id
+
+
+def resilient_save_roll(marker: OrdnanceMarker, opponent: OrdnanceMarker,
+                        dice: DiceRoller, label: str) -> bool:
+    """A resilient save when `marker` meets `opponent` (s.23): once per phase
+    (`resilient_used`; reset each turn); Eldar / Dark Eldar fighters 4+ once
+    against each enemy wave (`saved_vs`, MMS p.4). True if passed."""
+    if mms_fighter(marker):
+        key = wave_key(opponent)
+        if key in (marker.saved_vs or []):
+            return False
+        need = MMS_FIGHTER_SAVE
+        if dice.roll_d6(1, f"Eldar fighter save vs this wave ({need}+)")[0] >= need:
+            marker.saved_vs = list(marker.saved_vs or []) + [key]
+            marker.resilient_used = True
+            return True
+        return False
+    if marker.resilient_save > 0 and not marker.resilient_used:
+        if dice.roll_d6(1, f"Resilient save for {label} ({marker.resilient_save}+)")[0] \
+                >= marker.resilient_save:
+            marker.resilient_used = True
+            return True
+    return False
+
+
+def rotate_saved_fighter(markers: List[OrdnanceMarker], fighter: OrdnanceMarker,
+                         removed=frozenset()) -> None:
+    """MMS p.4: "each Eldar fighter gets to intercept once before any extra
+    interceptions take place by surviving fighters". An Eldar / Dark Eldar
+    fighter leading its wave that survived an interception by its save moves
+    behind the wave's other fighters (still ahead of its other craft, s.25);
+    a fighter not in a wave, or not leading, is left as it is."""
+    if not fighter.wave_id or not mms_fighter(fighter) or not fighter.saved_vs:
+        return
+    from .waves import members
+    ms = members(markers, fighter.wave_id, removed)
+    if not ms or ms[0].id != fighter.id:
+        return
+    k = 1
+    while k < len(ms) and is_fighter_type(ms[k]):
+        k += 1
+    if k <= 1:
+        return
+    for i, m in enumerate(ms[1:k] + [ms[0]] + ms[k:]):
+        m.wave_order = i
 
 
 def check_ordnance_contact(marker1: OrdnanceMarker,
@@ -1168,15 +1221,13 @@ def _interaction_pass(ordnance, to_remove, logs, dice, game_state, is_lead):
                     # A friendly fighter intercepts a torpedo salvo (s.19);
                     # a resilient fighter may save
                     fighter = m1 if is_fighter_type(m1) else m2
-                    if fighter.resilient_save > 0 and not fighter.resilient_used:
-                        save = dice.roll_d6(
-                            1, f"Resilient save vs friendly torpedoes ({fighter.resilient_save}+)")[0]
-                        if save >= fighter.resilient_save:
-                            fighter.resilient_used = True
-                            if fighter is m1:
-                                rm1 = False
-                            else:
-                                rm2 = False
+                    salvo = m2 if fighter is m1 else m1
+                    if resilient_save_roll(fighter, salvo, dice, "fighter vs friendly torpedoes"):
+                        rotate_saved_fighter(ordnance, fighter, to_remove)
+                        if fighter is m1:
+                            rm1 = False
+                        else:
+                            rm2 = False
                 logs.append(
                     f"  Friendly fire: {m1.ordnance_type} vs {m2.ordnance_type}")
                 if rm1:
@@ -1192,27 +1243,20 @@ def _interaction_pass(ordnance, to_remove, logs, dice, game_state, is_lead):
             m1_is_fighter = is_fighter_type(m1)
             m2_is_fighter = is_fighter_type(m2)
 
-            if m1_is_fighter and not m2_is_fighter:
-                result = resolve_fighter_intercept(m1, m2, dice, game_state)
+            if m1_is_fighter or m2_is_fighter:
+                # Fighter vs anything (fighter vs fighter: mutual destruction
+                # with resilient saves)
+                f, t = (m1, m2) if m1_is_fighter else (m2, m1)
+                result = resolve_fighter_intercept(f, t, dice, game_state)
                 if result["fighter_removed"]:
-                    to_remove.add(m1.id)
+                    to_remove.add(f.id)
                 if result["target_removed"]:
-                    to_remove.add(m2.id)
-
-            elif m2_is_fighter and not m1_is_fighter:
-                result = resolve_fighter_intercept(m2, m1, dice, game_state)
-                if result["fighter_removed"]:
-                    to_remove.add(m2.id)
-                if result["target_removed"]:
-                    to_remove.add(m1.id)
-
-            elif m1_is_fighter and m2_is_fighter:
-                # Fighter vs fighter: mutual destruction with resilient saves
-                result = resolve_fighter_intercept(m1, m2, dice, game_state)
-                if result["fighter_removed"]:
-                    to_remove.add(m1.id)
-                if result["target_removed"]:
-                    to_remove.add(m2.id)
+                    to_remove.add(t.id)
+                # MMS: an Eldar fighter that survived goes behind its wave's
+                # other fighters (each intercepts once before survivors again)
+                for m in (f, t):
+                    if m.id not in to_remove:
+                        rotate_saved_fighter(ordnance, m, to_remove)
 
             else:
                 # Daemon Blockade: a daemon mine destroys any enemy ordnance
@@ -1253,10 +1297,14 @@ def resolve_ordnance_interactions(game_state: GameState,
 
     # Waves interact one squadron at a time from the lead (s.25): repeat until
     # nothing more happens, so the next squadron of a wave meets what's left
+    def state():
+        return (len(to_remove), sum(1 for m in ordnance if m.resilient_used),
+                sum(len(m.saved_vs or []) for m in ordnance),
+                tuple(m.wave_order for m in ordnance))
     while True:
-        before = (len(to_remove), sum(1 for m in ordnance if m.resilient_used))
+        before = state()
         _interaction_pass(ordnance, to_remove, logs, dice, game_state, is_lead)
-        if (len(to_remove), sum(1 for m in ordnance if m.resilient_used)) == before:
+        if state() == before:
             break
 
     # Remove destroyed ordnance and persist state changes on survivors
@@ -1268,8 +1316,8 @@ def resolve_ordnance_interactions(game_state: GameState,
             for o in game_state.ordnance
             if o["id"] not in to_remove]
         logs.append(f"  {len(to_remove)} ordnance markers removed")
-    elif any(m.resilient_used for m in ordnance):
-        # No removals but resilient_used flags changed — persist them
+    elif any(m.resilient_used or m.saved_vs for m in ordnance):
+        # No removals but saves / wave order changed — persist them
         id_to_marker = {m.id: m for m in ordnance}
         game_state.ordnance = [
             id_to_marker[o["id"]].to_dict() if o["id"] in id_to_marker else o
@@ -1899,11 +1947,13 @@ CRAFT_STATS = {
     # Eldar (MMS p.4): Darkstar / Nightwing fighters, Eagle / Phoenix bombers,
     # Vampire assault boats (30cm). Stealth against turrets (turret_hit_on) and
     # bombers re-rolling their attacks (_bomber_attack_reroll) come with the
-    # launcher's eldar_mms rule; fighters' save per wave isn't applied yet (To do 14)
-    "eldar_fighter": (OrdnanceType.FIGHTER.value, 30, 0),
+    # launcher's eldar_mms rule; fighters save 4+ against each enemy wave
+    # (resilient_save_roll; the 4 here is what the AI's estimates use)
+    "eldar_fighter": (OrdnanceType.FIGHTER.value, 30, 4),
     "eldar_bomber": (OrdnanceType.BOMBER.value, 20, 0),
     "vampire_assault_boat": (OrdnanceType.ASSAULT_BOAT.value, 30, 0),
-    # Dark Eldar (Xenos p.5): Raptor fighters 4+ resilient, Razorwing bombers,
+    # Dark Eldar (Xenos p.5): Raptor fighters 4+ resilient (owner ruling
+    # 2026-12-03: the Eldar MMS fighter rules, ordnance.mms_fighter), Razorwing bombers,
     # Slavebringer assault boats, Voidraven torpedo bombers (plasma salvos);
     # flickerfields against turrets come with the launcher's dark_eldar rule
     "raptor": (OrdnanceType.FIGHTER.value, 30, 4),

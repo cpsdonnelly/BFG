@@ -118,6 +118,10 @@ class OrdnanceMovementMixin:
                 cap_marker, marker, self.ctx.dice, self.ctx.gs)
             if result["fighter_removed"]:
                 cap_to_remove.append(cap_marker.id)
+            elif cap_marker.saved_vs or cap_marker.resilient_used:
+                # keep the save it used (an Eldar fighter's per enemy wave)
+                self.ctx.gs.ordnance = [cap_marker.to_dict() if o["id"] == cap_marker.id
+                                        else o for o in self.ctx.gs.ordnance]
             if result["target_removed"]:
                 to_remove_set.add(marker.id)
 

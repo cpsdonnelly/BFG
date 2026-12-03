@@ -543,6 +543,10 @@ class OrdnanceMarker:
     cap_ship_id: str = ""   # on CAP for this ship
     resilient_save: int = 0 # 0 = not resilient, 4 = 4+ save
     resilient_used: bool = False
+    # Eldar / Dark Eldar fighters (MMS p.4, owner ruling 2026-12-03): the
+    # enemy waves (wave id, or a lone marker's id) this squadron has already
+    # used its 4+ save against (ordnance.resilient_save_roll)
+    saved_vs: List[str] = field(default_factory=list)
     can_turn: bool = False
     turn_angle: int = 0
     special_rules: List[str] = field(default_factory=list)

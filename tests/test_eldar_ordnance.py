@@ -85,3 +85,86 @@ def test_squadron_value_with_reroll_is_higher():
     assert waves.bomber_squadron_value(t, gs, reroll=True) > waves.bomber_squadron_value(t, gs)
     assert waves.bomber_squadron_value(t, gs, suppressed=True, reroll=True) > \
         waves.bomber_squadron_value(t, gs, suppressed=True)
+
+
+# ── Fighters (MMS p.4; Dark Eldar too, owner ruling 2026-12-03) ─────────────
+from src.ordnance import resolve_ordnance_interactions   # noqa: E402
+from tests.conftest import make_gs as _make_gs           # noqa: E402
+
+
+def _craft(id, kind, player, rules=(), wave="", order=0, save=0):
+    return make_marker(id=id, ordnance_type=kind, owner_player=player, x=50.0, y=50.0,
+                       strength=1, speed=30.0, special_rules=list(rules), wave_id=wave,
+                       wave_order=order, resilient_save=save)
+
+
+def _play(markers, rolls):
+    gs = _make_gs([])
+    gs.ordnance = [m.to_dict() for m in markers]
+    dice = DiceStub(rolls)
+    resolve_ordnance_interactions(gs, dice)
+    return {o["id"]: o for o in gs.ordnance}, dice
+
+
+def test_eldar_fighter_saves_once_against_a_wave():
+    left, dice = _play([_craft("f", "fighter", 1, ["eldar_mms"], save=4),
+                        _craft("b1", "bomber", 2, wave="w", order=0),
+                        _craft("b2", "bomber", 2, wave="w", order=1)], [4])
+    assert left == {}                        # saved against b1; no save against b2, same wave
+    assert dice._idx == 1
+
+
+def test_eldar_fighter_saves_against_each_wave():
+    left, dice = _play([_craft("f", "fighter", 1, ["eldar_mms"], save=4),
+                        _craft("b1", "bomber", 2), _craft("b2", "bomber", 2)], [4, 5])
+    assert set(left) == {"f"} and left["f"]["saved_vs"] == ["b1", "b2"]
+    assert dice._idx == 2
+
+
+def test_plain_resilient_fighter_saves_once_a_phase():
+    left, dice = _play([_craft("f", "fighter", 1, save=4),
+                        _craft("b1", "bomber", 2), _craft("b2", "bomber", 2)], [4])
+    assert left == {} and dice._idx == 1
+
+
+def test_dark_eldar_raptors_follow_the_eldar_rule():
+    left, dice = _play([_craft("f", "fighter", 1, ["dark_eldar"], save=4),
+                        _craft("b1", "bomber", 2), _craft("b2", "bomber", 2)], [6, 4])
+    assert set(left) == {"f"} and dice._idx == 2
+
+
+def test_each_fighter_intercepts_once_before_survivors_again():
+    # Eldar wave f1, f2, bomber vs an enemy wave of two fighters: f1 saves and
+    # goes behind f2, so f2 (not f1 again) meets the second enemy fighter
+    left, dice = _play([_craft("f1", "fighter", 1, ["eldar_mms"], "w", 0, 4),
+                        _craft("f2", "fighter", 1, ["eldar_mms"], "w", 1, 4),
+                        _craft("eb", "bomber", 1, ["eldar_mms"], "w", 2),
+                        _craft("e1", "fighter", 2, wave="x", order=0),
+                        _craft("e2", "fighter", 2, wave="x", order=1)], [4, 5])
+    assert set(left) == {"f1", "f2", "eb"}
+    assert left["f2"]["saved_vs"] == ["x"] and left["f1"]["saved_vs"] == ["x"]
+    assert [m for m in sorted(left, key=lambda k: left[k]["wave_order"])] == ["f1", "f2", "eb"]
+    assert dice._idx == 2
+
+
+def test_cap_meets_an_eldar_wave_fighters_take_turns():
+    gs = _make_gs([])
+    f1 = _craft("f1", "fighter", 1, ["eldar_mms"], "w", 0, 4)
+    f2 = _craft("f2", "fighter", 1, ["eldar_mms"], "w", 1, 4)
+    b = _craft("b", "bomber", 1, ["eldar_mms"], "w", 2)
+    c1, c2 = _craft("c1", "fighter", 2), _craft("c2", "fighter", 2)
+    dice = DiceStub([4, 4])                  # f1 saves vs c1, f2 saves vs c2
+    res = waves.resolve_cap_vs_group([f1, f2, b], [c1, c2], dice, gs)
+    assert res["cap_removed"] == ["c1", "c2"] and res["removed"] == []
+    assert [m.id for m in res["survivors"]] == ["f1", "f2", "b"]
+    assert dice._idx == 2
+
+
+def test_eldar_cap_saves_once_against_an_incoming_wave():
+    gs = _make_gs([])
+    cap = _craft("c", "fighter", 1, ["eldar_mms"], save=4)
+    b1, b2 = _craft("b1", "bomber", 2, wave="w", order=0), _craft("b2", "bomber", 2, wave="w", order=1)
+    dice = DiceStub([5])                     # saves vs b1; b2 is the same wave: no save
+    res = waves.resolve_cap_vs_group([b1, b2], [cap], dice, gs)
+    assert res["removed"] == ["b1", "b2"] and res["cap_removed"] == ["c"]
+    assert dice._idx == 1
