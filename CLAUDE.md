@@ -90,6 +90,8 @@ systems (13); the small gaps incl. the Decoy (7, 9); the replay standard and gol
 
 ## Open questions for the owner
 
+All open questions and unconfirmed readings, numbered for answering: `docs/OPEN_QUESTIONS.md`.
+
 1. Answered and built: VP and win conditions over elimination (see docs/RULINGS.md).
 2. **Should the value horizon shrink with the difficulty?** Open; owner: "it depends",
    circle back later and don't spend test games on it now. Today every level values a hit
