@@ -44,8 +44,8 @@
 - Tesla Pylons in the AI's estimates and kept out of squadron volleys; the AI shoots its own
   Necron hulks when the blast would fall among enemies (after the target priority test).
 - The AI's disengage value now counts the enemy's fire moving onto the rest of the fleet
-  (every faction); Necrons no longer phase out undamaged light ships early. Found: a Dirge
-  moving off the table edge in a seeded game (docs/TODO.md 14).
+  (every faction); Necrons no longer phase out undamaged light ships early. An escort's
+  move off the table edge is valued as its squadron leaving (the rest must try too).
 - Own-hulk fire: Necrons and Mechanicus only (owner reminder; Mechanicus' Sacred
   Technology), each at its own kind's hulks.
 

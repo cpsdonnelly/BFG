@@ -1675,6 +1675,8 @@ Done: To do 2, 3, 6; most of 7.
    The AI's disengage value (every faction): leaving counts the extra damage the rest of
    the fleet takes when the enemy's guns switch to it (`ai_hazards.shifted_fire_loss`);
    seeded Necron game 242-8 -> 445-38 VP, the default game's result unchanged.
+   An escort's move off the table edge is valued as its whole squadron leaving (the rest
+   must try to disengage, s.37), not that escort alone (`_off_table_score`).
 
 15. Rules bugs found by the code review (`docs/CODE_REVIEW_PLAN.md` section 3). Done
    (`tests/test_review_fixes.py`):

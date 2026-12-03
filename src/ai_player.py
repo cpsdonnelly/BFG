@@ -1403,6 +1403,20 @@ class AIPlayer:
             else:
                 ev, outs = firepower_outcomes(ship, gs)
                 cache[key] = disengage_gain(ship, gs, 12, ev, outs) - self._objective_stake(ship)
+                # An escort leaving the table makes the rest of its squadron try
+                # to disengage too (s.37; Necrons all phase out): the squadron's
+                # leaving, each mate at its own test, not this ship's alone
+                if ship.ship_type == "escort" and ship.squadron_id:
+                    from .disengage import get_disengage_ld_modifiers
+                    for m in gs.get_ships():
+                        if (m.id == ship.id or m.squadron_id != ship.squadron_id
+                                or m.player != ship.player or m.is_destroyed
+                                or m.is_disengaged):
+                            continue
+                        ld = get_disengage_ld_modifiers(m, gs)["effective_ld"]
+                        mev, mouts = firepower_outcomes(m, gs)
+                        cache[key] += disengage_gain(m, gs, ld, mev, mouts) \
+                            - self._objective_stake(m)
         # Only the scenario's own exit edge counts as its exit
         from .scenarios import exit_edge
         edge = exit_edge(gs, moved)

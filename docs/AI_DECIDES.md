@@ -228,7 +228,9 @@ Ordnance:
   includes the extra hits the rest of the fleet takes when the enemy's guns that would have
   fired at the ship pick other targets (`shifted_fire_loss`: `enemy_fire_plan` with and
   without it, each ship's hits by `damage_vp`); it used to count all of that fire as risk
-  avoided, so lone light ships (Necron Shrouds) left on turn 2-3.
+  avoided, so lone light ships (Necron Shrouds) left on turn 2-3. A move off the table
+  (`_off_table_score`) by an escort in a squadron is valued as the whole squadron leaving
+  (each mate's `disengage_gain` at its own test: s.37 makes them try).
 - Necron lightning arcs (`_lightning_plan`): Tesla Pylons fire their forced split; otherwise
   every whole-number split between the closest targets of its arcs (no target priority test)
   is valued (`expected_hits`, `added_vp` with the hits committed this phase) and the best
