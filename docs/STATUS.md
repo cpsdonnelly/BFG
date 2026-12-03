@@ -1,7 +1,22 @@
 # Session status and history
 
 
-## 2026-12-03 (latest): owner review of the open questions
+## 2026-12-03 (latest): more of To do 5
+
+- Built: the Planet Killer's recharge malfunction (doubles on the Reload Ordnance dice), the
+  Fra'al Battlecruiser (Ether Cannon, battleship turns, flees when crippled), the Pthuxutl
+  disruptor cannon (a 6+ shot at incoming ordnance), the Stryxis Caravan Vessel (Rok rules,
+  Ghost-Light weapons), the Fire Ship (detonation, AI move term), Terminus Est (Hives of Nurgle
+  markers, Miasma) and the Rogue Trader Man O' War configuration (options, list sections by
+  chassis). Each with tests and a seeded check game (replays exact). 2135 tests pass.
+- Blocked on missing rules (docs/OPEN_QUESTIONS.md): ground facilities (Necron Pylon, Tomb
+  Complex, Air Base, Defence Laser Silo, Missile Silo) and the Rogue Trader refit tables.
+- Next in To do 5: the Ramilies Star Fort and the Fortress-Monastery (quadrants: separate
+  damage, their crit tables, split orders, rotation, docking, boarding), a large job for a
+  fresh session; then To do 4. The remaining unsupported units are only those, the ground
+  facilities and the Tomb Complex's craft.
+
+## 2026-12-03: owner review of the open questions
 
 - The review's verdicts are in docs/RULINGS.md ("Owner review of the open questions");
   docs/OPEN_QUESTIONS.md now holds only what is still open plus the list of changes.

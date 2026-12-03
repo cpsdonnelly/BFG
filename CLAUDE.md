@@ -74,8 +74,10 @@ follow its rules (own branch, pull requests, own lines only in the shared status
 - Team play (To do 22) built: several players a side, each their own fleet, commander and
   re-rolls; mixed human / AI teams; the leader's choices; "Team Game..." in set-up; both
   turn systems; replays checked. Small leftovers in docs/TODO.md 22.
-- Now: To do 4 and 5 (claimed 2026-12-03): Roks / Warspheres / Space Hulks / Nicassar
-  Caravan and Rig, the Activated Blackstone and its shot done; next the Necron Pylon, Tomb Complex craft (docs/STATUS.md).
+- Now: To do 4 and 5 (claimed 2026-12-03): most of 5 done (Roks, hulks, Nicassar, the
+  Activated Blackstone, Fra'al, Pthuxutl, Stryxis, Fire Ship, Terminus Est, Man O' War);
+  next the Ramilies / Fortress-Monastery quadrants, then To do 4. Ground facilities and the
+  RT refit tables wait on rules (docs/OPEN_QUESTIONS.md).
   To do 35 (machine-independent AI thinking, owner) is unclaimed.
 
 ## Agreed order (details in docs/TODO.md)
