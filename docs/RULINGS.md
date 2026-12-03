@@ -1309,3 +1309,14 @@ fire ship's own value) is positive (judgement: a later, better detonation isn't 
 its moves count the detonation where they end and the way to its best detonation (at the
 enemy ship where one is worth most, in proportion to the distance closed).
 
+### Terminus Est (Imperium p.51; built 2026-12-03, readings)
+
+Its cost is the booklet's 420 (footnoted "420*"). Ponderous; Miasma of Pestilence (the
+Plague Fleet boon's engine rule, `miasma`); the free Mark of Nurgle and the Death Guard crew
+were already read from its notes. Hives of Nurgle (`src/hives.py`): macrobatteries; after any
+stage of its move, at most one blast marker per hive not silenced by a critical, over its
+whole move that turn, anywhere along that stage's path (a human picks from the path's start /
+end; "Auto" and the AI where a marker is worth most: enemy shields knocked down against our
+fire next turn, our own against theirs). Readings: "after the ship moves" includes each
+stage of a staged move; "functioning" means not disabled by a critical hit.
+

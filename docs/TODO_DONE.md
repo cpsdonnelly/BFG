@@ -287,6 +287,8 @@ Done: To do 2, 3, 6; most of 7.
    The Fire Ship (2026-12-03): detonation after any stage of its move (prompt with "Auto",
    the AI by expected VP and a move term towards its best detonation), a 6 when destroyed by
    damage, -1 Ld on All Ahead Full (`src/fire_ships.py`, `tests/test_fire_ships.py`).
+   Terminus Est (2026-12-03): its 420pts, Ponderous, Miasma of Pestilence, the Hives of
+   Nurgle's blast markers along its path (`src/hives.py`, `tests/test_terminus_est.py`).
 6. Smaller gaps, done: s.40 (`src/celestial.py`): Fighting Sunward doubles the range column
    shifts of gunnery fired at a target in the sunward abeam arc (compass parallel to the
    sunward edge; `optional_rules.set_sunward`, read by `combat.get_column_shifts`, so the AI
