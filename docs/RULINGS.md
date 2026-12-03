@@ -1125,8 +1125,8 @@ after everything (`ld_always:-1`) and its launch bays count double for the fleet
 craft limit; the Ork Hulk Ld 6 ("Default Leadership 6", read as fixed, not rolled); the Space
 Hulk Critical Hits Table (D6; a result that can't apply is rolled again; random values carry
 the penalty into their roll; the weapons-clusters pick is the attacker's: a human is asked,
-"Auto" / the AI take the option removing most expected hits a point, a judgement: batteries
-1/3, lances 1/2, torpedoes 1/2, bays 1); Catastrophic Damage: drifting / blazing unchanged, a
+"Auto" / the AI take the option that takes the most expected VP off the hulk's threat to the
+attacker's fleet next turn, guns, bays and torpedoes, owner: no guessed weights); Catastrophic Damage: drifting / blazing unchanged, a
 plasma drive overload leaves a D3x5 by D3x5cm asteroid field and a warp drive implosion a
 warp rift (sized as the core rules' rifts, D3x5cm by D3x10cm). Readings: the Chaos Hulk's
 "FP12 per face" batteries are its four listed mounts, each at full value; the field and the

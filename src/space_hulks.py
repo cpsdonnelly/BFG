@@ -158,17 +158,25 @@ def roll_hulk_crit(target, dice, gs, origin=None, choose=None) -> str:
 
 def best_cluster(target, opts, gs) -> int:
     """The attacker's choice for weapons clusters: the option taking the most
-    away, by the weapon's expected hits a point (batteries on the Gunnery
-    table's ~1/3, lances 1/2, torpedoes and bays by strength; judgement where
-    the target's next shots aren't known)."""
-    def worth(o):
-        _label, kind, i = o
-        w = target.weapons[i]
-        take = min(2, _left(w))
-        per = {"gun": 0.5 if w.get("weapon_type") == "lance" else 0.33,
-               "torp": 0.5, "bay": 1.0}[kind]
-        return take * per
-    return max(range(len(opts)), key=lambda k: (worth(opts[k]), -k))
+    expected VP off what the hulk can do to the attacker's fleet next turn
+    (its guns and bays, `ai_hazards.ship_threat_vp`, and its torpedoes,
+    `torpedo_threat_vp`, as it is minus with that weapon reduced by 2)."""
+    if gs is None:
+        return 0
+    from .ai_hazards import ship_threat_vp, torpedo_threat_vp
+    import copy
+
+    def threat(ship):
+        return ship_threat_vp(ship, gs) + torpedo_threat_vp(ship, gs)
+    base = threat(target)
+    best_k, best_v = 0, None
+    for k, (_label, _kind, i) in enumerate(opts):
+        probe = copy.deepcopy(target)
+        _reduce(probe.weapons[i], 2)
+        v = base - threat(probe)
+        if best_v is None or v > best_v + 1e-9:
+            best_k, best_v = k, v
+    return best_k
 
 
 def hulk_catastrophe(gs, ship, result: str, dice) -> bool:

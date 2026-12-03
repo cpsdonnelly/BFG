@@ -266,6 +266,21 @@ def dice_distribution(text: str) -> List[Tuple[int, float]]:
     return [(max(0, t + add), p) for t, p in sorted(dist.items())]
 
 
+def strength_outcomes(weapon: Dict) -> List[Tuple[int, float]]:
+    """A weapon's firepower / strength outcomes [(value, chance)]: its printed
+    value, or every result of a random one (strength_dice), less a space hulk
+    crit's `penalty` (never below zero)."""
+    text = weapon.get("strength_dice")
+    if text and is_dice_value(text):
+        pen = int(weapon.get("penalty", 0) or 0)
+        out: Dict[int, float] = {}
+        for v, p in dice_distribution(text):
+            k = max(0, v - pen)
+            out[k] = out.get(k, 0.0) + p
+        return sorted(out.items())
+    return [(weapon.get("strength", 0) or 0, 1.0)]
+
+
 def dice_value_mean(text: str) -> float:
     """The exact average of a dice value (D6+1 = 4.5; `dice_value_average`
     rounds down for labels and integer stats)."""
@@ -864,9 +879,7 @@ def lance_expected(attacker: Ship, weapon: Dict, target: Ship,
     range (on the hits that aren't bypassing, all of them for bio-plasma) and
     the shadowfield save. Lock On's re-rolls and low orbit's 4+ to fire aren't
     counted. now=False: a shot next turn (lance_strength)."""
-    text = weapon.get("strength_dice")
-    outcomes = (dice_distribution(text) if text and is_dice_value(text)
-                else [(weapon.get("strength", 0) or 0, 1.0)])
+    outcomes = strength_outcomes(weapon)
     dist = shooting_distance(attacker, target)
     need = weapon.get("hits_on") or 4
     if weapon.get("bio_plasma") and dist > 15:
@@ -1169,9 +1182,7 @@ def expected_hits(attacker: Ship, weapon: Dict, target: Ship, gs=None) -> float:
     fires (owner ruling), so it counts the expected hits over every outcome:
     the Gunnery table isn't linear, so that isn't the hits at the average."""
     wtype = weapon.get("weapon_type", "")
-    dice_text = weapon.get("strength_dice")
-    outcomes = (dice_distribution(dice_text) if dice_text and is_dice_value(dice_text)
-                else [(weapon.get("strength", 0), 1.0)])
+    outcomes = strength_outcomes(weapon)
     if wtype == "lance":
         return lance_expected(attacker, weapon, target)[0]    # each faction's lance rules
     if wtype != "battery":

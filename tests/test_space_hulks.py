@@ -101,3 +101,19 @@ def test_chaos_hulk_doubles_its_launch_limit():
     bays = sum(w["strength"] for w in gs.get_ship_by_id("h").weapons
                if w["weapon_type"] == "launch_bay")
     assert fleet_craft_slots(gs, 1) == 2 * bays
+
+
+def test_attackers_pick_is_the_weapon_that_threatens_most():
+    """Weapons clusters: the option taking the most expected VP off the hulk's
+    threat to the attacker's ships (here a battery facing the enemy, not the
+    same battery facing away)."""
+    from tests.conftest import make_ship
+    from src.space_hulks import weapon_cluster_options, best_cluster
+    bat = {"name": "Macrobatteries", "weapon_type": "battery", "range_cm": 45, "strength": 12}
+    foe = make_ship(id="f", player=2, x=85.0, y=60.0, hits_max=6, hits_remaining=3,
+                    shields_max=0, points_value=200)
+    gs = make_gs([_hulk(weapons=[dict(bat, arcs=["rear"]), dict(bat, arcs=["front"])]), foe])
+    h = gs.get_ship_by_id("h")
+    opts = weapon_cluster_options(h, None)
+    assert [o[2] for o in opts] == [0, 1]
+    assert opts[best_cluster(h, opts, gs)][2] == 1

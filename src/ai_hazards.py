@@ -116,13 +116,11 @@ def battery_dice(e: Ship, w: dict, t: Ship, fp: Optional[int] = None,
     `battery_hits` reads it): [(dice, chance each hits, probability)], one per
     outcome of a random firepower. `halve`: the firepower halved, rounding up
     (s.7: All Ahead Full, Burn Retros, Come to New Heading, Brace)."""
-    from .combat import (_battery_orientation, gunnery_target_type, get_column_shifts,
-                         dice_distribution, is_dice_value)
+    from .combat import _battery_orientation, gunnery_target_type, get_column_shifts
     from .tables import get_gunnery_column, lookup_gunnery_dice
     if fp is None:
-        text = w.get("strength_dice")
-        outcomes = (dice_distribution(text) if text and is_dice_value(text)
-                    else [(w.get("strength") or 0, 1.0)])
+        from .combat import strength_outcomes
+        outcomes = strength_outcomes(w)
     else:
         outcomes = [(fp, 1.0)]
     ttype = gunnery_target_type(t)
@@ -164,10 +162,8 @@ def weapon_hit_pmf(e: Ship, w: dict, t: Ship, halve: bool = False) -> Dict[Tuple
                 if pk:
                     out[(k, 0)] = out.get((k, 0), 0.0) + q * pk
         return out
-    from .combat import lance_strength, dice_distribution, is_dice_value
-    text = w.get("strength_dice")
-    outcomes = (dice_distribution(text) if text and is_dice_value(text)
-                else [(w.get("strength", 0) or 0, 1.0)])
+    from .combat import lance_strength, strength_outcomes
+    outcomes = strength_outcomes(w)
     dist = e.distance_to(t)
     need = w.get("hits_on") or 4
     if w.get("bio_plasma") and dist > 15:
@@ -256,13 +252,11 @@ def battery_hits(e: Ship, w: dict, t: Ship, fp: Optional[int] = None) -> float:
     its move allows (the reach `_mount_bears` gives it), and the range shifts
     (under 15cm, over 30cm, Fighting Sunward, Miasma...) are read there.
     Blast markers aren't counted (they change before the shot)."""
-    from .combat import (_battery_orientation, gunnery_target_type, get_column_shifts,
-                         dice_distribution, is_dice_value)
+    from .combat import _battery_orientation, gunnery_target_type, get_column_shifts
     from .tables import get_gunnery_column
     if fp is None:
-        text = w.get("strength_dice")
-        outcomes = (dice_distribution(text) if text and is_dice_value(text)
-                    else [(w.get("strength") or 0, 1.0)])
+        from .combat import strength_outcomes
+        outcomes = strength_outcomes(w)
     else:
         outcomes = [(fp, 1.0)]
     ttype = gunnery_target_type(t)
@@ -1961,6 +1955,31 @@ def torpedo_salvo_hits(strength: int, target: Ship, gs, from_xy, rules=None,
                                                              rules, otype)))
 
 
+def torpedo_threat_vp(ship: Ship, gs) -> float:
+    """Expected VP the ship's torpedo launchers could take off its enemies next
+    turn: each launcher at the enemy in its arc within its torpedoes' speed
+    plus the ship's move where a salvo is worth most (`torpedo_salvo_hits`
+    over every outcome of a random strength, `combat.strength_outcomes`; each
+    hit by value_per_hit), counted like `ship_threat_vp`'s guns."""
+    from .combat import check_weapon_in_arc, strength_outcomes
+    foes = [t for t in gs.get_ships() if t.player != ship.player and not t.is_destroyed
+            and not t.is_disengaged and t.status not in ("drifting_hulk", "burning_hulk")]
+    total = 0.0
+    for w in ship.weapons:
+        if w.get("weapon_type") != "torpedo":
+            continue
+        reach = (w.get("torpedo_speed") or 30) + (ship.effective_speed or 0)
+        best = 0.0
+        for t in foes:
+            if not check_weapon_in_arc(ship, w, t.x, t.y) or ship.distance_to(t) > reach:
+                continue
+            h = sum(p * torpedo_salvo_hits(v, t, gs, (ship.x, ship.y), ship.special_rules)
+                    for v, p in strength_outcomes(w) if v > 0)
+            best = max(best, h * value_per_hit(t, gs))
+        total += best
+    return total
+
+
 def torpedo_salvo_pmf(strength: int, target: Ship, gs, from_xy, rules=None,
                       otype: str = "torpedo_standard") -> List[float]:
     """P(k hits), k = 0..strength, of a torpedo salvo reaching `target`, exact:
@@ -3182,7 +3201,8 @@ def _bracket_state(s: Ship) -> tuple:
     return (s.id, s.ship_class, s.hits_remaining, s.hits_max, s.status, s.shields_max,
             tuple(sorted(c.get("crit_type", "") for c in s.critical_damage)),
             tuple(s.special_rules), s.speed, s.special_order,
-            tuple((w.get("name"), w.get("weapon_type"), w.get("strength"), w.get("range_cm"),
+            tuple((w.get("name"), w.get("weapon_type"), w.get("strength"), w.get("penalty"),
+                   w.get("range_cm"),
                    w.get("range"), tuple(w.get("arcs") or ())) for w in s.weapons))
 
 
