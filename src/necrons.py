@@ -191,16 +191,28 @@ def tesla_plan(gs, ship, weapon, pool: int) -> list:
     return list(plan.values())
 
 
+def _own_hulk_kind(ship) -> str:
+    """Whose own hulks may be fired on: "necron" (Without a Trace, Xenos p.39),
+    "mechanicus" (Sacred Technology, 02_adeptus-mechanicus.md), else ""."""
+    if "necron" in (getattr(ship, "special_rules", None) or []):
+        return "necron"
+    if getattr(ship, "faction", "") == "adeptus_mechanicus":
+        return "mechanicus"
+    return ""
+
+
 def own_hulks_for(gs, attacker) -> list:
-    """Without a Trace (Xenos p.39): "Should a Necron vessel actually be
-    destroyed and remain as a hulk, other friendly Necron ships may fire upon
-    it by passing a target priority check." The friendly hulks a Necron ship
-    may pick as targets."""
-    if "necron" not in (getattr(attacker, "special_rules", None) or []):
+    """The friendly hulks a ship may pick as targets, after a passed target
+    priority check: Necrons, "other friendly Necron ships may fire upon it"
+    (Xenos p.39); Mechanicus, "A destroyed Mechanicus vessel left as a hulk may
+    be fired on by friendly Mechanicus ships via a target priority leadership
+    test (not by non-Mechanicus ships)". Other factions never fire on their
+    own hulks."""
+    kind = _own_hulk_kind(attacker)
+    if not kind:
         return []
     return [s for s in gs.get_ships() if s.player == attacker.player and s.id != attacker.id
-            and s.status in ("drifting_hulk", "burning_hulk")
-            and "necron" in (s.special_rules or [])]
+            and s.status in ("drifting_hulk", "burning_hulk") and _own_hulk_kind(s) == kind]
 
 
 def arrive_awake(gs, ship) -> None:

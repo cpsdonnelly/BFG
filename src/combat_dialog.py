@@ -388,8 +388,9 @@ class CombatDialogMixin:
                         or s.get("status") in ("drifting_hulk", "burning_hulk"))
                    and s.get("status") != "destroyed"
                    and not s.get("is_disengaged", False)]
-        # Without a Trace (Xenos p.39): Necron ships may fire on their own hulks
-        # after a passed target priority check (FireVolley._check_target_priority)
+        # Necron (Without a Trace, Xenos p.39) and Mechanicus (Sacred Technology)
+        # ships may fire on their own kind's hulks after a passed target
+        # priority check (FireVolley._check_target_priority); no other faction
         from .necrons import own_hulks_for
         enemies += own_hulks_for(self.ctx.gs, attacker)
         if not enemies:

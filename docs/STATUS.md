@@ -43,6 +43,8 @@
   attack use part of a weapon's firepower (recorded, replays exact).
 - Tesla Pylons in the AI's estimates and kept out of squadron volleys; the AI shoots its own
   Necron hulks when the blast would fall among enemies (after the target priority test).
+- Own-hulk fire: Necrons and Mechanicus only (owner reminder; Mechanicus' Sacred
+  Technology), each at its own kind's hulks.
 
 ## Handoff, 2026-12-03 (read this first; written at the end of a long session)
 

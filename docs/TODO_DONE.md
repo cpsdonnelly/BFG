@@ -1670,6 +1670,8 @@ Done: To do 2, 3, 6; most of 7.
    Tesla Pylons in the AI's estimates (`necrons.tesla_share_weapon` in `mount_hits` /
    `weapon_hit_pmf`); never pooled in squadron volleys (AI and both squadron dialogs); the AI
    shooting its own Necron hulks (`_hulk_shot`, the test in `_enforce_target_priority`).
+   Mechanicus ships may also fire on friendly Mechanicus hulks (Sacred Technology); no other
+   faction may fire on its own hulks (`necrons.own_hulks_for`).
 
 15. Rules bugs found by the code review (`docs/CODE_REVIEW_PLAN.md` section 3). Done
    (`tests/test_review_fixes.py`):

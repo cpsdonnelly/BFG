@@ -197,3 +197,17 @@ def test_ai_shoots_its_own_hulk_sitting_among_enemies():
                       points_value=180) for i in range(2)]
     ai, gs = _ai([me, hulk] + foes)
     assert ai._hulk_shot(gs.get_ship_by_id("me"), gun).id == "h"
+
+
+def test_only_necrons_and_mechanicus_fire_on_their_own_hulks():
+    """Necrons (Xenos p.39) and Mechanicus (Sacred Technology): friendly hulks
+    of their own kind only; no other faction."""
+    from src.necrons import own_hulks_for
+    mech = make_ship(id="m", player=1, faction="adeptus_mechanicus")
+    mhulk = make_ship(id="mh", player=1, faction="adeptus_mechanicus", status="drifting_hulk",
+                      hits_remaining=0)
+    navy = make_ship(id="n", player=1)
+    nhulk = make_ship(id="nh", player=1, status="drifting_hulk", hits_remaining=0)
+    gs = make_gs([mech, mhulk, navy, nhulk])
+    assert [s.id for s in own_hulks_for(gs, gs.get_ship_by_id("m"))] == ["mh"]
+    assert own_hulks_for(gs, gs.get_ship_by_id("n")) == []      # not by non-Mechanicus

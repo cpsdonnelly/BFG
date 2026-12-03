@@ -1070,3 +1070,12 @@ priority test against one's own Necron hulk sends the shot to the closest enemy,
 failed test does. The AI shoots its own hulk on the same comparison as an enemy hulk (its
 re-rolled Catastrophic Damage exploding among enemies, `ai_hazards.hulk_shot_vp`; Holding the
 Field isn't modelled by the AI for any hulk), taking the test first.
+
+Firing on one's own hulks (owner, 2026-12-03: "Not all factions are allowed to fire on their
+own hulks"): only Necrons (Without a Trace, Xenos p.39) and Mechanicus (Sacred Technology,
+`02_adeptus-mechanicus.md`: "A destroyed Mechanicus vessel left as a hulk may be fired on by
+friendly Mechanicus ships via a target priority leadership test (not by non-Mechanicus
+ships)"); each only at its own kind's hulks, after a passed target priority test
+(`necrons.own_hulks_for`). Reading: the Mechanicus rule applies whether the ships are a
+Mechanicus fleet or reserves in another (it sits under Sacred Technology, whose first
+sentence is about reserves).
