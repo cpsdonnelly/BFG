@@ -203,12 +203,38 @@ def hulk_catastrophe(gs, ship, result: str, dice) -> bool:
                                      x=ship.x, y=ship.y, width=float(ln), height=float(w),
                                      rotation=ship.heading or 0.0))
         gs.report(f"  {ship.name} implodes into a warp rift {w}x{ln}cm")
+        _rift_catches(gs, ship, dice)
     else:
         return False
     ship.status = "destroyed"
     ship.hits_remaining = 0
     gs.update_ship(ship)
     return True
+
+
+def _rift_catches(gs, hulk, dice) -> None:
+    """"Ships caught are affected immediately": each ship whose base the new
+    rift touches takes the warp rift test (core rules: 3D6 against its Ld,
+    passed it is repositioned 2D6x10cm away, failed it is lost in the warp;
+    `terrain_effects.resolve_warp_rift_navigation`); a hulk caught disappears
+    ("Hulks which drift into a rift disappear")."""
+    from .terrain_effects import _ship_contacts_phenomenon, resolve_warp_rift_navigation
+    rift = next((p for p in gs.get_phenomena() if p.id == f"hulk_rift_{hulk.id}"), None)
+    if rift is None:
+        return
+    for s in gs.get_ships():
+        if s.id == hulk.id or s.is_destroyed or s.is_disengaged:
+            continue
+        if not _ship_contacts_phenomenon(s, rift):
+            continue
+        if s.status in ("drifting_hulk", "burning_hulk"):
+            s.status = "destroyed"
+            gs.update_ship(s)
+            gs.report(f"  The hulk of {s.name} is swallowed by the rift")
+            continue
+        if s.status == "active":
+            gs.report(f"  {s.name} is caught by the warp rift")
+            resolve_warp_rift_navigation(s, dice, gs)
 
 
 def movement_start(gs, player: int) -> None:

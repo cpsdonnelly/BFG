@@ -168,3 +168,16 @@ def test_big_mek_restores_a_hit():
     dice = DiceStub([1] * 30 + [6])                 # 30 dice + the Big Mek's, one 6
     big_mek_restore(gs.get_ship_by_id("h"), dice, gs)
     assert gs.get_ship_by_id("h").hits_remaining == 31 and dice._idx == 31
+
+
+def test_warp_rift_catches_ships_at_once():
+    from src.combat import resolve_catastrophic
+    from tests.conftest import make_ship
+    near = make_ship(id="n", player=2, x=62.0, y=60.0, leadership=8)
+    gs = make_gs([_hulk(hits_remaining=0), near])
+    # 2D6 12: warp drive implosion; rift D3 1 (5cm) x D3 3 (30cm); the ship
+    # caught: 3D6 4+4+4 = 12 vs Ld 8, lost in the warp
+    dice = DiceStub([12, 1, 3, 4, 4, 4])
+    assert resolve_catastrophic(gs.get_ship_by_id("h"), dice, gs) == "warp_drive_implosion"
+    assert gs.get_phenomena()[0].phenomenon_type == "warp_rift"
+    assert gs.get_ship_by_id("n").is_disengaged and dice._idx == 6
