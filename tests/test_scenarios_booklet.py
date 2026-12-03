@@ -1363,3 +1363,47 @@ def test_navigate_storm_aa_return_at_the_end_of_the_movement_phase():
     ns.aa_movement_end(gs, DiceStub([9]))      # after both sides moved: Ld test
     a1 = gs.get_ship_by_id("a1")
     assert not ns.is_materialising(a1) and ns.halved(a1)
+
+
+def test_defender_chooses_its_edge_in_rescue_line_breaker_and_alien_intervention():
+    # Rescue: the right short edge
+    flag = make_ship(id="f", player=2, is_flagship=True, points_value=200)
+    gs = _gs([flag, make_ship(id="a", player=1)], mode="rescue")
+    asked = []
+    gs.edge_choice_hook = lambda p, t, o, b: asked.append((p, b)) or o[1][1]
+    sc.setup_scenario(gs)
+    assert asked == [(2, "left")] and sc.defender_edge(gs) == "right"
+    assert sc.fixed_placements(gs)["f"] == (90.0, 60.0, 0.0)
+    zones = {z.player: z for z in sc.deployment_zones(gs)}
+    assert zones[2].contains(170, 60) and not zones[2].contains(10, 60)
+    assert zones[1].contains(10, 60)
+    f = gs.get_ship_by_id("f")
+    f.x, f.y = 181.0, 60.0
+    assert not sc.off_table_destroyed(gs, f)
+    f.x = -1.0
+    assert sc.off_table_destroyed(gs, f)
+    # Line Breaker: the top long edge
+    plats = [_cat("Orbital Weapons Platform", 2, f"p{i}") for i in range(2)]
+    att = _cat("Slaughter Class Cruiser", 1, "sl", 90.0, 10.0, 90.0)
+    gs = _gs(plats + [att], mode="line_breaker")
+    gs.edge_choice_hook = lambda p, t, o, b: "top"
+    sc.setup_scenario(gs)
+    zones = {z.player: z for z in sc.deployment_zones(gs)}
+    assert zones[1].contains(90, 10) and zones[2].contains(90, 110)
+    for q in plats:
+        q = gs.get_ship_by_id(q.id)
+        q.hits_remaining, q.status = 0, "destroyed"
+        gs.update_ship(q)
+    a = gs.get_ship_by_id("sl")
+    a.x, a.y = 90.0, -2.0
+    sc.record_exit(gs, a)
+    assert not sc.line_breaker_won(gs)                    # off its own edge
+    a.y = 122.0
+    sc.record_exit(gs, a)
+    assert sc.line_breaker_won(gs)
+    # Alien Intervention: the allies' long edge
+    gs = _gs([make_ship(id="d", player=2), make_ship(id="a", player=1)],
+             mode="alien_intervention")
+    gs.edge_choice_hook = lambda p, t, o, b: "bottom"
+    sc.setup_scenario(gs)
+    assert sc.entry_edge(gs) == "bottom"

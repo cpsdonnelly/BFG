@@ -903,10 +903,40 @@ def _domination_layout(n: int, w: float, h: float):
     return att, dfn, obj
 
 
+DEFAULT_EDGES = {"rescue": "left", "line_breaker": "bottom"}
+
+
+def choose_edge(gs, player: int, title: str, options, best: str) -> str:
+    """A player's choice of table edge at set-up: a human through
+    `gs.edge_choice_hook(player, title, options, best)` ("Auto" = `best`, the
+    AI's pick), else `best`."""
+    hook = getattr(gs, "edge_choice_hook", None)
+    return hook(player, title, options, best) if hook is not None else best
+
+
+def defender_edge(gs) -> str:
+    """Rescue: the defender's short edge ("left" / "right"); Line Breaker: its
+    long edge ("bottom" / "top"); chosen by the defender at set-up."""
+    mode = getattr(gs, "scenario_mode", "")
+    return (gs.scenario_state or {}).get("defender_edge", DEFAULT_EDGES.get(mode, ""))
+
+
 def setup_scenario(gs, dice=None, layout: Optional[int] = None) -> None:
     """Before deployment: roll what the scenario needs (Domination: the D6
     deployment diagram) and store it in `gs.scenario_state`."""
     mode = getattr(gs, "scenario_mode", "standard")
+    if mode == "rescue":
+        # "The defender chooses one of the short table edges" (AI: the left)
+        edge = choose_edge(gs, defender(gs), "Rescue: your short table edge",
+                           [("Left short edge", "left"), ("Right short edge", "right")], "left")
+        gs.scenario_state = dict(gs.scenario_state or {}, defender_edge=edge)
+        gs.add_log(f"[Rescue] the defender's short edge: {edge}")
+    if mode == "line_breaker":
+        # "The defender chooses one of the long table edges" (AI: the bottom)
+        edge = choose_edge(gs, defender(gs), "Line Breaker: your long table edge",
+                           [("Bottom long edge", "bottom"), ("Top long edge", "top")], "bottom")
+        gs.scenario_state = dict(gs.scenario_state or {}, defender_edge=edge)
+        gs.add_log(f"[Line Breaker] the defender's long edge: {edge}")
     if mode == "domination":
         if layout is None:
             if dice is None:
@@ -930,7 +960,8 @@ def setup_scenario(gs, dice=None, layout: Optional[int] = None) -> None:
         gs.add_log("[Ambush] the defender starts with no ordnance loaded")
     elif mode == "rescue":
         flag = rescue_flagship(gs)
-        gs.scenario_state = {"flagship": flag.id if flag else None}
+        gs.scenario_state = {"defender_edge": defender_edge(gs),
+                             "flagship": flag.id if flag else None}
         if flag is not None:
             gs.add_log(f"[Rescue] the defending flagship is {flag.name}")
     elif mode == "convoy_matched":
@@ -1033,7 +1064,11 @@ def setup_scenario(gs, dice=None, layout: Optional[int] = None) -> None:
             if sd["player"] == defender(gs) and sd.get("faction") not in (main, "support_assets"):
                 _to_reserve(sd)
         _place_planet(gs, "planet_medium", 5.0, gs.table_width / 2.0, gs.table_height / 2.0 - 15.0)
-        gs.scenario_state = {"ally_edge": "top"}
+        # "The entire fleet enters from the long table edge of the controlling
+        # player's choice" (the defender; AI: the top)
+        edge = choose_edge(gs, defender(gs), "Alien Intervention: your allies' entry edge",
+                           [("Top long edge", "top"), ("Bottom long edge", "bottom")], "top")
+        gs.scenario_state = {"ally_edge": edge}
         gs.add_log("[Alien Intervention] the defender's allies wait off the table")
     elif mode == "surprise_attack":
         # A planet at the centre sized by the battle; D3 of the defender's
@@ -1110,7 +1145,8 @@ def setup_scenario(gs, dice=None, layout: Optional[int] = None) -> None:
         gs.scenario_state = {"bombardment": 0}
         gs.add_log("[Planet Strike] a large planet 45cm from the defender's short edge")
     elif mode in SCENARIOS:
-        gs.scenario_state = {"started": True}
+        keep = {k: v for k, v in (gs.scenario_state or {}).items() if k == "defender_edge"}
+        gs.scenario_state = dict(keep, started=True)
     limit = game_turn_limit(gs)
     if limit:
         gs.turn_limit = limit           # the scenario's game length
@@ -1158,7 +1194,8 @@ def _scenario_fixed_placements(gs) -> Dict[str, Tuple[float, float, float]]:
     if getattr(gs, "scenario_mode", "") == "rescue":
         flag = rescue_flagship(gs)
         if flag is not None:
-            return {flag.id: (gs.table_width / 2.0, gs.table_height / 2.0, 180.0)}
+            return {flag.id: (gs.table_width / 2.0, gs.table_height / 2.0,
+                              180.0 if defender_edge(gs) == "left" else 0.0)}
     if getattr(gs, "scenario_mode", "") == "parols_bait":
         # every pursued unit at the centre, facing the right short edge, the
         # units side by side across the table (judgement), squadrons stacked
@@ -1348,8 +1385,10 @@ def deployment_zones(gs) -> Optional[List[DeploymentZone]]:
                  att_p: [(0, 0, h - 30, 0), (0, 0, 0, h - 30), (0, w - 30, 0, 0),
                          (w - 30, 0, 0, 0)]}
     elif mode == "rescue":
-        # The defender's short edge is the left one (x = 0), the attacker's the right
+        # The defender's short edge (chosen, `defender_edge`), the attacker's the other
         rects = {3 - att_p: [(0, w - 30, 0, 0)], att_p: [(w - 30, 0, 0, 0)]}
+        if defender_edge(gs) == "right":
+            rects = {k: [(b, a, c, d) for a, b, c, d in v] for k, v in rects.items()}
     elif mode == "warp_storm":
         # Two divisions each in opposite corners (30cm squares): attacker
         # bottom-left and top-right, defender top-left and bottom-right
@@ -1361,6 +1400,8 @@ def deployment_zones(gs) -> Optional[List[DeploymentZone]]:
         # (placement_errors tells them apart); the attacker within 15cm of the top
         rects = {3 - att_p: [(0, 0, h - 60, 0), (30, 30, 30, 30)],
                  att_p: [(0, 0, 0, h - 15)]}
+        if defender_edge(gs) == "top":            # the defender chose the top edge
+            rects = {k: [(a, b, d, c) for a, b, c, d in v] for k, v in rects.items()}
     elif mode == "space_assault":
         # Defender within 30cm of the bottom edge (the station is placed by the
         # scenario, 30cm in and centred); attacker within 30cm of the top
@@ -1924,7 +1965,7 @@ def off_table_destroyed(gs, ship) -> bool:
     r = ship.base_radius
     over = {"left": r - ship.x, "right": ship.x + r - gs.table_width,
             "bottom": r - ship.y, "top": ship.y + r - gs.table_height}
-    return max(over, key=over.get) != "left"
+    return max(over, key=over.get) != defender_edge(gs)
 
 
 def exit_edge(gs, ship) -> str:
@@ -2000,7 +2041,8 @@ def line_breaker_won(gs) -> bool:
     if any(not s.is_destroyed for s in plats):
         return False
     exits = (gs.scenario_state or {}).get("exits", {})
-    return any(edge == "bottom" and (s := gs.get_ship_by_id(sid)) is not None
+    want = defender_edge(gs)
+    return any(edge == want and (s := gs.get_ship_by_id(sid)) is not None
                and s.player == gs.scenario_attacker and s.ship_type != "escort"
                for sid, edge in exits.items())
 

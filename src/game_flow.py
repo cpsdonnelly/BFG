@@ -66,6 +66,7 @@ class GameFlow(AAPanelMixin):
         tc.gs.mds_charge_hook = self._mds_charge_hook
         tc.gs.mds_disrupt_hook = self._mds_disrupt_hook
         tc.gs.mds_fire_hook = self._mds_fire_hook
+        tc.gs.edge_choice_hook = self._edge_choice_hook
 
         self._game_over = False
         self._ai_thinking = False   # expert AI search running on a worker thread
@@ -497,6 +498,15 @@ class GameFlow(AAPanelMixin):
         return self.ctx.prompt.choose("Low orbit facing",
                       f"{ship.name} enters low orbit touching the edge furthest from the "
                       f"planet. Which way does it face?", FACINGS, best)
+
+    def _edge_choice_hook(self, player: int, title: str, options, best: str) -> str:
+        """A player's table edge at set-up (Rescue, Line Breaker, Alien
+        Intervention): an AI player takes `best`; "Auto" is the same."""
+        if self.ctx.is_ai_controlled(player):
+            return best
+        label = next((lab for lab, v in options if v == best), best)
+        return self.ctx.prompt.choose(title, f"Player {player}: choose the table edge.",
+                                      [(f"Auto ({label})", best)] + list(options), best)
 
     def _mds_charge_hook(self, ship) -> bool:
         """An Activated Blackstone at the start of its turn may begin charging

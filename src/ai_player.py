@@ -1515,8 +1515,13 @@ class AIPlayer:
             from .convoy_narrative import exit_edge_for
             exit_term = self._convoy_run(ship, x, y, enemy) if edge == exit_edge_for(gs) else 0.0
         else:
-            exit_term = ((self._rescue_escape(ship, x, y, enemy) if edge == "left" else 0.0)
-                         + (self._breakthrough(ship, x, y, enemy) if edge == "bottom" else 0.0)
+            from .scenarios import defender_edge
+            mine = defender_edge(gs)
+            exit_term = ((self._rescue_escape(ship, x, y, enemy)
+                          if gs.scenario_mode == "rescue" and edge == mine else 0.0)
+                         + (self._breakthrough(ship, x, y, enemy)
+                            if edge == (mine if gs.scenario_mode == "line_breaker" else "bottom")
+                            else 0.0)
                          + (self._convoy_run(ship, x, y, enemy) if edge == "top" else 0.0))
         if exit_term > 0:
             return exit_term          # the scenario's own exit (scored by the scenario)
@@ -1630,7 +1635,7 @@ class AIPlayer:
     def _breakthrough(self, ship: Ship, x: float, y: float, enemy: Ship) -> float:
         """Line Breaker (To do 7): once every defence platform is destroyed the
         attacker wins by moving a capital ship off the defender's long edge
-        (y = 0), so its capital ships gain `BREAKTHROUGH_WEIGHT` x the points
+        (chosen at set-up, `scenarios.defender_edge`), so its capital ships gain `BREAKTHROUGH_WEIGHT` x the points
         on the table in proportion to the way covered towards it, all of it
         for a move that leaves the table there. In move-score units."""
         gs = self.gs
@@ -1650,12 +1655,19 @@ class AIPlayer:
             return 0.0
         from .ai_hazards import value_per_hit
         win = self.BREAKTHROUGH_WEIGHT * sum(s.points_value for s in gs.get_ships())
-        progress = 1.0 if y - ship.base_radius < 0 else max(0.0, ship.y - y) / max(1.0, ship.y)
+        from .scenarios import defender_edge
+        if gs.scenario_mode == "line_breaker" and defender_edge(gs) == "top":
+            H = gs.table_height
+            progress = 1.0 if y + ship.base_radius > H else \
+                max(0.0, y - ship.y) / max(1.0, H - ship.y)
+        else:
+            progress = 1.0 if y - ship.base_radius < 0 else \
+                max(0.0, ship.y - y) / max(1.0, ship.y)
         return win * progress / (FP_HITS * max(1.0, value_per_hit(enemy, gs)))
 
     def _rescue_escape(self, ship: Ship, x: float, y: float, enemy: Ship) -> float:
         """Rescue (To do 7): the sabotaged flagship can only disengage by
-        moving off the defender's short edge (x = 0), so when leaving is worth
+        moving off the defender's short edge (`scenarios.defender_edge`), so when leaving is worth
         it (disengage_gain with a sure pass: the risk of staying, its doubled
         value, against the 10% conceded) the move gains that much in
         proportion to the way covered towards the edge. In move-score units."""
@@ -1673,7 +1685,12 @@ class AIPlayer:
         g = cache[key]
         if g <= 0:
             return 0.0
-        progress = max(0.0, ship.x - x) / max(1.0, ship.x)
+        from .scenarios import defender_edge
+        if defender_edge(gs) == "right":
+            W = gs.table_width
+            progress = max(0.0, x - ship.x) / max(1.0, W - ship.x)
+        else:
+            progress = max(0.0, ship.x - x) / max(1.0, ship.x)
         return g * progress / (FP_HITS * max(1.0, value_per_hit(enemy, gs)))
 
     from .scenarios import OBJECTIVE_POINT_WEIGHT  # noqa: E402 (judgement, shared)
