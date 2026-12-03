@@ -1865,6 +1865,8 @@ def orders_forbidden(gs, ship) -> Optional[str]:
     """Why `ship` may not go on special orders now (Brace included), or None.
     Ambush: no defending ship during the defender's first turn. Rescue: the
     defending flagship during the defender's first turn."""
+    if "no_special_orders" in (ship.special_rules or []):
+        return "it cannot use special orders"     # Activated Blackstone Fortress
     from .necrons import nightmare_blocked
     if nightmare_blocked(ship):
         return "Nightmare field: no special orders until after the end of its next turn"

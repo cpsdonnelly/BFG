@@ -794,6 +794,13 @@ def resolve_lances(attacker: Ship, target: Ship, weapon: Dict,
             extra_hits = sum(1 for d in result.reroll_dice if d >= need)
             result.hits += extra_hits
 
+    if weapon.get("warp_cannon"):
+        # Activated Blackstone warp cannons: past shields, holofields, reactive
+        # hulls and every other special defence (Brace still saves)
+        result.bypass_hits = result.hits
+        result.description = (f"{weapon['name']}: Str {strength} warp cannons vs {target.name} "
+                              f"({need}+) = {result.hits} hits (ignore shields and defences)")
+        return result
     if weapon.get("bio_plasma"):
         # Bio-plasma passes through shields; holofields and other defences work
         result.hits -= _holofield(attacker, target, result.hits, dice)
@@ -892,6 +899,8 @@ def lance_expected(attacker: Ship, weapon: Dict, target: Ship,
     else:
         bypass_die = 0.0
     n = sum(q * lance_strength(attacker, target, weapon, v, now) for v, q in outcomes)
+    if weapon.get("warp_cannon"):
+        return n * per_die, n * per_die          # past shields and every defence
     hits, bypass = n * per_die, n * bypass_die
     if "holofield" in (target.special_rules or []):
         from .eldar import p_holofield_save
@@ -1325,8 +1334,13 @@ def _apply_damage(target: Ship, hits: int, dice: DiceRoller,
     # Necron reactive hulls (Xenos p.40): a save on each hit wherever a Brace
     # save could be used, 6+ / 5+ / 4+ by hull size, 2+ when braced (replacing
     # Brace's usual 4+)
-    rh = next((int(r.split(":", 1)[1]) for r in target.special_rules
-               if r.startswith("reactive_hull:")), None)
+    # Activated Blackstone warp cannons (all its hits bypass the shields):
+    # no reactive hull or exo-plating save ("any other special defences")
+    shooter = game_state.get_ship_by_id(attacker_key) if (
+        bypass > 0 and game_state is not None and attacker_key) else None
+    warp = shooter is not None and "warp_cannons" in (shooter.special_rules or [])
+    rh = None if warp else next((int(r.split(":", 1)[1]) for r in target.special_rules
+                                 if r.startswith("reactive_hull:")), None)
     if rh is not None and remaining_hits > 0:
         from .necrons import hull_save
         need = hull_save(rh, target_braced)
@@ -1338,7 +1352,7 @@ def _apply_damage(target: Ship, hits: int, dice: DiceRoller,
 
     # Tyranid bonded exo-plating (Kraken, Carnivore; Xenos p.114): a 4+ save
     # wherever a Brace save could be used, and unaffected by Brace
-    if "bonded_exo_plating" in target.special_rules and remaining_hits > 0:
+    if "bonded_exo_plating" in target.special_rules and remaining_hits > 0 and not warp:
         rolls = dice.roll_d6(remaining_hits, f"{target.name} bonded exo-plating save (4+)")
         saves = sum(1 for r in rolls if r >= 4)
         summary["brace_saves"] = saves

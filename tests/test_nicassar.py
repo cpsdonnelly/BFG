@@ -79,3 +79,74 @@ def test_ai_moves_the_caravan_legally_towards_a_target():
     cmds = ai._plan_move_toward(ship, gs.get_ship_by_id("f"), "", 0)
     r = validate_movement(ship, cmds, "")
     assert r.valid and abs(sum(c.value for c in cmds if c.action == "forward") - 10) < 1e-6
+
+
+# ── Activated Blackstone Fortress (Rulebook p.69) ──────────────────────────────
+
+def _blackstone(**kw):
+    from src.ship_catalog import find_ship_class
+    d = find_ship_class("Activated Blackstone Fortress").to_ship_dict(
+        name="b", player=1, ship_id="b")
+    d.update(dict(x=60.0, y=60.0, heading=0.0), **kw)
+    return Ship.from_dict(d)
+
+
+def test_blackstone_moves_up_to_ten_in_any_direction():
+    b = _blackstone()
+    assert find_playable("Activated Blackstone Fortress")
+    assert get_effective_speed(b, "") == (0, 10)
+    r = validate_movement(b, [MoveCommand("turn_right", 90), MoveCommand("forward", 4)], "")
+    assert r.valid and round(r.final_y, 6) == 56.0
+    assert not validate_movement(b, [MoveCommand("forward", 11)], "").valid
+    assert not validate_movement(b, [MoveCommand("forward", 2), MoveCommand("turn_left", 45),
+                                     MoveCommand("forward", 2)], "").valid
+
+
+def find_playable(name):
+    from src.ship_catalog import find_ship_class
+    return find_ship_class(name).playable
+
+
+def test_blackstone_takes_no_orders_and_passes_other_tests():
+    from src.scenarios import orders_forbidden
+    from src.movement import command_check_ld, attempt_brace
+    gs = make_gs([_blackstone()])
+    b = gs.get_ship_by_id("b")
+    assert orders_forbidden(gs, b)
+    assert not attempt_brace(b, gs, DiceStub([]))["passed"]
+    assert command_check_ld(b, "target_priority", gs)["auto"] == "pass"
+
+
+def test_warp_cannons_ignore_shields_and_reactive_hulls_not_brace():
+    from tests.conftest import make_ship
+    from src.combat import resolve_lances, apply_damage, lance_expected
+    b = _blackstone()
+    t = make_ship(id="t", player=2, x=100.0, y=60.0, shields_max=4, hits_max=12,
+                  hits_remaining=12, special_rules=["necron", "reactive_hull:4"])
+    gs = make_gs([b, t])
+    w = gs.get_ship_by_id("b").weapons[0]
+    dice = DiceStub([4, 5, 6, 1, 2, 3, 4, 4])            # 8 dice: 5 hits on 4+
+    sr = resolve_lances(gs.get_ship_by_id("b"), gs.get_ship_by_id("t"), w, dice, gs=gs)
+    assert sr.hits == 5 and sr.bypass_hits == 5 and dice._idx == 8
+    crit = DiceStub([1, 1, 1, 1, 1])                     # crit checks only: no reactive hull roll
+    s = apply_damage(gs.get_ship_by_id("t"), sr.hits, crit, gs, attacker_key="b",
+                     bypass_hits=sr.bypass_hits)
+    assert s["shield_hits"] == 0 and s["hull_hits"] == 5 and crit._idx == 5
+    braced = DiceStub([4, 4, 1, 1, 1, 1, 1, 1])          # Brace still saves (4+), then 3 crit checks
+    s = apply_damage(gs.get_ship_by_id("t"), 5, braced, gs, target_braced=True, attacker_key="b",
+                     bypass_hits=5)
+    assert s["brace_saves"] == 2 and s["hull_hits"] == 3 and braced._idx == 8
+    hits, bypass = lance_expected(gs.get_ship_by_id("b"), w, gs.get_ship_by_id("t"))
+    assert abs(hits - 4.0) < 1e-9 and hits == bypass
+
+
+def test_no_crew_boards_with_zero():
+    from tests.conftest import make_ship
+    from src.boarding import resolve_boarding
+    b = _blackstone()
+    a = make_ship(id="a", player=2, x=66.0, y=60.0)
+    gs = make_gs([b, a])
+    dice = DiceStub([3] + [1] * 20)                      # the attacker's die only
+    resolve_boarding([gs.get_ship_by_id("a")], gs.get_ship_by_id("b"), dice, gs)
+    line = next(m for m in gs.log if "Defender:" in str(m))
+    assert "Attacker: 3+" in str(line) and "Defender: 0+" in str(line)

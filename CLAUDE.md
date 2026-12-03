@@ -75,7 +75,7 @@ follow its rules (own branch, pull requests, own lines only in the shared status
   re-rolls; mixed human / AI teams; the leader's choices; "Team Game..." in set-up; both
   turn systems; replays checked. Small leftovers in docs/TODO.md 22.
 - Now: To do 4 and 5 (claimed 2026-12-03): Roks / Warspheres / Space Hulks / Nicassar
-  Caravan and Rig done; next the Blackstone Fortress, Necron Pylon, Tomb Complex craft (docs/STATUS.md).
+  Caravan and Rig, the Activated Blackstone (not its shot) done; next its shot, Necron Pylon, Tomb Complex craft (docs/STATUS.md).
   To do 35 (machine-independent AI thinking, owner) is unclaimed.
 
 ## Agreed order (details in docs/TODO.md)

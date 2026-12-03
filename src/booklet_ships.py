@@ -71,6 +71,10 @@ WEAPON_TYPES = {
     # Ork Zzapp Gunz: lances hitting on 5+ (Ork weapons, Xenos)
     "Zzapp Gunz": "lance",
     "Ion Cannons": "lance", "Ion Cannon": "lance",
+    # Activated Blackstone Fortress: "treated as lance weapons that ignore the
+    # target's shields ... holofields, reactive hull saves, and any other
+    # special defences" (Rulebook p.69)
+    "Warp Cannons": "lance",
     "Cutting Beam": "lance",          # Demiurg: FP1+ (1 + collected blast markers, max 8)
     # Nekulli Whip: "The whisperlance cannon follows the rules for lances"
     "Whisperlance Cannon": "lance",
@@ -102,6 +106,7 @@ WEAPON_RULES = {
     "Killkannon": {"hits_on": 4, "crit_on": 4},
     "Zzapp Gunz": {"hits_on": 5, "zzapp": True},
     "Cutting Beam": {"cutting_beam": True},
+    "Warp Cannons": {"warp_cannon": True},
 }
 
 ARC_CODES = {"L": ["left"], "R": ["right"], "F": ["front"], "Rear": ["rear"],
@@ -412,7 +417,8 @@ def convert_row(row: dict) -> dict:
                                         "Tormentor Class Spire", "Nicassar Rig")))
     from .roks import ROK_UNITS, CARAVAN_UNITS
     from .space_hulks import HULKS
-    if eldar_speeds or immobile or row["name"] in ROK_UNITS + HULKS + CARAVAN_UNITS:
+    if eldar_speeds or immobile or row["name"] in ROK_UNITS + HULKS + CARAVAN_UNITS + (
+            "Activated Blackstone Fortress",):
         pass                          # MMS movement (src/eldar.py); immobile defences;
                                       # Rok / Warsphere movement (src/roks.py)
     elif row.get("speed_cm") is None or row.get("turn_deg") is None:
@@ -629,6 +635,13 @@ def convert_row(row: dict) -> dict:
         # turn before it moves), never slowed, no AAF / Burn Retros / CtNH;
         # Distributed Systems as a Rok's damage (src/roks.py)
         special_rules.append(CARAVAN_RULE)
+    if row["name"] == "Activated Blackstone Fortress":
+        # Rulebook p.69: up to 10cm in any direction, no special orders, any
+        # other Leadership test passed automatically, no crew (a boarding
+        # result of zero plus bonuses), warp cannons (WEAPON_RULES)
+        from .roks import FREE_DIRECTION_RULE
+        special_rules += [FREE_DIRECTION_RULE, "no_special_orders", "auto_ld_tests", "no_crew",
+                          "warp_cannons"]
     if row["faction"] == "Tyranids" and row["name"] != "Infested Space Station":
         from .tyranids import base_rules
         special_rules += base_rules(row)
@@ -674,7 +687,8 @@ def convert_row(row: dict) -> dict:
         "base_size": "large" if row.get("base") == "60mm" else "small",
         "speed": (max(eldar_speeds) if eldar_speeds else row.get("speed_cm") or 0),
         "turn_angle": row.get("turn_deg") or (45 if row["name"] in HULKS
-                                              else 180 if row["name"] in CARAVAN_UNITS else 0),
+                                              else 180 if row["name"] in CARAVAN_UNITS
+                                              + ("Activated Blackstone Fortress",) else 0),
         "shields_max": (holo if holo is not None else row.get("shields") or 0),
         "armor_prow": armour[0] if armour else "",
         "armor_side": armour[1] if armour else "",

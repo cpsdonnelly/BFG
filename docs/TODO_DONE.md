@@ -269,6 +269,9 @@ Done: To do 2, 3, 6; most of 7.
    hulk's own gravity well and stationary orbits round it (docs/RULINGS.md).
    Nicassar Caravan and Rig playable, Natural Spacefarers (2026-12-03): docs/RULINGS.md,
    "Nicassar Caravan, Rig, Natural Spacefarers"; `tests/test_nicassar.py`.
+   Activated Blackstone Fortress playable (2026-12-03): movement, no orders, automatic Ld
+   tests, no crew, warp cannons (docs/RULINGS.md; `tests/test_nicassar.py`); its Super
+   Mega-Death Shot still open.
 6. Smaller gaps, done: s.40 (`src/celestial.py`): Fighting Sunward doubles the range column
    shifts of gunnery fired at a target in the sunward abeam arc (compass parallel to the
    sunward edge; `optional_rules.set_sunward`, read by `combat.get_column_shifts`, so the AI

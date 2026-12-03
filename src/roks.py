@@ -37,6 +37,20 @@ def is_caravan(ship) -> bool:
     return CARAVAN_RULE in (getattr(ship, "special_rules", None) or [])
 
 
+# The Activated Blackstone Fortress (Rulebook p.69, 06_support-assets.md): "It
+# can move up to 10cm in any direction in each of its movement phases; it does
+# not need to turn" (rule `free_direction`): as the Caravan, its direction is a
+# turn of any angle before it moves, then up to 10cm straight.
+FREE_DIRECTION_RULE = "free_direction"
+
+
+def turns_before_moving(ship) -> bool:
+    """Moves in any direction (a free turn of any angle before moving, none
+    after): the Caravan and the Activated Blackstone Fortress."""
+    rules = getattr(ship, "special_rules", None) or []
+    return CARAVAN_RULE in rules or FREE_DIRECTION_RULE in rules
+
+
 def breaks_up(ship) -> bool:
     """Rok / Warsphere / Caravan damage: each critical hit +1 damage, four
     blast markers at 0 hits, no Catastrophic Damage roll."""

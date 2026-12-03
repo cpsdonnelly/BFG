@@ -102,6 +102,9 @@ def resolve_asteroid_navigation(ship: Ship, dice: DiceRoller,
     if "tyranid" in ship.special_rules:
         ld = 10                      # Tyranid navigation: always Ld 10 (Xenos p.105)
 
+    if "auto_ld_tests" in ship.special_rules:
+        gs.add_log(f"  {ship.name} navigates the asteroid field (automatic pass)")
+        return {"passed": True, "roll": 0, "needed": ld, "damage": 0}
     # Shadow Engines: escort squadrons automatically pass to navigate asteroids;
     # so do Eldar escorts (MMS p.3)
     if ship.ship_type == "escort" and ("chapter_tactic:shadow_engines" in ship.special_rules

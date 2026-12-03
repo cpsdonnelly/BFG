@@ -1599,7 +1599,7 @@ def mount_hits(e: Ship, w: dict, t: Ship) -> float:
     5+ side); lances by their own rules (`combat.lance_expected`: phantom
     lances, pulsars, bio-plasma, zzapp gunz, holofield / shadowfield saves). A
     crippled `e` fires at half strength."""
-    f = hull_save_factor(t)
+    f = 1.0 if w.get("warp_cannon") else hull_save_factor(t)
     from .necrons import veil_hidden
     if veil_hidden(t):
         f *= p_sum_at_most(2, max(0, min(10, e.leadership or 0)))   # its target priority test
@@ -1618,7 +1618,8 @@ def mount_bypass(e: Ship, w: dict, t: Ship) -> float:
     if w.get("weapon_type") != "lance":
         return 0.0
     from .combat import lance_expected
-    return lance_expected(e, w, t, now=False)[1] * hull_save_factor(t)
+    return lance_expected(e, w, t, now=False)[1] * (
+        1.0 if w.get("warp_cannon") else hull_save_factor(t))
 
 
 def hull_save_factor(t: Ship) -> float:

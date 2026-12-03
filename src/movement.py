@@ -31,7 +31,7 @@ def turn_distance(ship, special_order: str = "") -> float:
     if special_order == "all_ahead_full" and "necron" in rules:
         d = 20               # inertialess drive (reading: a turn every further 20cm)
     if special_order == "burn_retros" or "in_low_orbit" in rules or "dark_eldar" in rules \
-            or "caravan_movement" in rules:
+            or "caravan_movement" in rules or "free_direction" in rules:
         d = 0
     elif "turn_distance_plus5" in rules:
         d += 5
@@ -121,6 +121,9 @@ def get_effective_speed(ship: Ship, special_order: str, aaf_bonus: int = 0,
 
     if effective_order == SpecialOrder.BURN_RETROS.value:
         return (0, max(0, base / 2 - penalty))
+    if "free_direction" in ship.special_rules:
+        # Activated Blackstone Fortress: "up to 10cm" (no minimum move)
+        return (0, max(0, base - penalty))
 
     if effective_order == SpecialOrder.ALL_AHEAD_FULL.value:
         total = max(0, base + aaf_bonus - penalty)
@@ -224,8 +227,8 @@ def get_max_turns(special_order: str, ship: Ship) -> int:
         return 0       # Macharia's End: the Planet Killer can't turn while charging
     if "rok_movement" in ship.special_rules:
         return 0       # Rok / Warsphere: never turns (high orbit's free turns aside)
-    if "caravan_movement" in ship.special_rules:
-        return 1       # Caravan: its direction, a turn of any angle before it moves
+    if "caravan_movement" in ship.special_rules or "free_direction" in ship.special_rules:
+        return 1       # Caravan / Blackstone: its direction, a turn of any angle before it moves
     if "space_hulk" in ship.special_rules:
         # one turn at the end of the move, every second movement phase
         # (`hulk_turn_blocked` set at the start of its movement phase)
@@ -428,15 +431,16 @@ def _validate_movement(ship: Ship, commands: List[MoveCommand],
             elif c.action == "forward" and c.value > 0 and seen_turn:
                 result.add_error("A space hulk may turn only at the end of its move")
                 return result
-    if "caravan_movement" in (ship.special_rules or []):
-        # the Caravan's direction is chosen before it moves (src/roks.py)
+    from .roks import turns_before_moving
+    if turns_before_moving(ship):
+        # the Caravan's / Blackstone's direction is chosen before it moves (src/roks.py)
         moved = distance_already_moved > 1e-9
         for c in commands:
             if c.action == "forward" and c.value > 0:
                 moved = True
             elif c.action in ("turn_left", "turn_right") and c.value and moved:
-                result.add_error("A Caravan chooses its direction before it moves, then "
-                                 "moves straight")
+                result.add_error(f"{ship.name} chooses its direction before it moves, "
+                                 "then moves straight")
                 return result
 
     # Current position tracking
@@ -878,6 +882,11 @@ def command_check_ld(ship: Ship, order: str, gs=None, enemy_on_special: bool = F
     if order == SpecialOrder.COME_TO_NEW_HEADING.value and "dark_eldar" in ship.special_rules:
         return {"auto": "pass", "needed": ship.leadership,
                 "mods": ["Dark Eldar (automatic pass)"]}
+    if "auto_ld_tests" in ship.special_rules and order not in {o.value for o in SpecialOrder}:
+        # Activated Blackstone Fortress: "automatically passes any other
+        # Leadership test it must make" (its special orders are forbidden)
+        return {"auto": "pass", "needed": ship.leadership,
+                "mods": ["automatic pass (Activated Blackstone Fortress)"]}
     from .subplots import leadership as _sp_ld
     ld = _sp_ld(gs, ship)            # Fleet Experience / Blood Bond
     if gs is not None and order == SpecialOrder.BRACE_FOR_IMPACT.value \

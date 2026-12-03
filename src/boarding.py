@@ -286,8 +286,12 @@ def resolve_boarding(attackers: List[Ship], target: Ship,
     # Tyranids and an Infested Space Station's genestealers: 2D6, the highest
     a_tyr = any(_rolls_2d6(a) for a in attackers)
     d_tyr = _rolls_2d6(target)
-    a_roll = _boarding_d6(dice, a_tyr, "boarding attacker roll")
-    d_roll = _boarding_d6(dice, d_tyr, "boarding defender roll")
+    # no crew (Activated Blackstone Fortress): "Its boarding action result is
+    # always zero plus any applicable bonuses" (no die rolled)
+    a_nocrew = all("no_crew" in a.special_rules for a in attackers)
+    d_nocrew = "no_crew" in target.special_rules
+    a_roll = 0 if a_nocrew else _boarding_d6(dice, a_tyr, "boarding attacker roll")
+    d_roll = 0 if d_nocrew else _boarding_d6(dice, d_tyr, "boarding defender roll")
 
     # Lord Admiral Rath, Inspiring Presence: +1 defending against boarding
     d_rath = 1 if "inspiring_presence" in target.special_rules else 0
@@ -302,8 +306,8 @@ def resolve_boarding(attackers: List[Ship], target: Ship,
     if (a_gk and a_total < d_total) or (d_gk and d_total < a_total):
         gs.add_log(f"  Knights of Titan: {'attackers' if a_gk else target.name} "
                    f"re-roll the boarding action ({a_total} vs {d_total})")
-        a_roll = _boarding_d6(dice, a_tyr, "boarding attacker re-roll")
-        d_roll = _boarding_d6(dice, d_tyr, "boarding defender re-roll")
+        a_roll = 0 if a_nocrew else _boarding_d6(dice, a_tyr, "boarding attacker re-roll")
+        d_roll = 0 if d_nocrew else _boarding_d6(dice, d_tyr, "boarding defender re-roll")
         a_total = a_roll + a_mod + a_troop_bonus + a_crew
         d_total = d_roll + d_mod + d_troop_bonus + d_crew + d_rath
 

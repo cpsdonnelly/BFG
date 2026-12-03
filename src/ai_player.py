@@ -1996,8 +1996,8 @@ class AIPlayer:
         min_td = turn_distance(ship, order)
         ta = ship.turn_angle if max_t > 0 else 0
 
-        from .roks import is_caravan
-        caravan = is_caravan(ship)
+        from .roks import turns_before_moving
+        caravan = turns_before_moving(ship)
 
         def valid(turn_deg, dist, turn_at):
             if dist < 1 or dist < min_spd - 1e-9 or dist > max_spd + 1e-9:
@@ -2070,12 +2070,13 @@ class AIPlayer:
             where this ship beats the target most, ai_hazards.bracket_matchup;
             none when it beats the target nowhere).
         Candidates propose, the move score decides (owner: not hard rules).
-        A Nicassar Caravan (src/roks.py): every 15 degrees, turned before it
-        moves, at each legal distance (10cm; 0-10cm in a gravity well)."""
+        A Nicassar Caravan or Activated Blackstone (src/roks.py): every 15
+        degrees, turned before it moves, at each legal distance (the
+        Caravan 10cm, 0-10cm in a gravity well; the Blackstone up to 10cm)."""
         from .movement import turn_distance
         min_spd, max_spd = get_effective_speed(ship, order, aaf_bonus)
-        from .roks import is_caravan
-        if is_caravan(ship):
+        from .roks import turns_before_moving
+        if turns_before_moving(ship):
             dists = sorted({d for d in (min_spd, max_spd * 0.5, max_spd) if d >= max(1, min_spd)})
             return [(float(a), d, 0.0 if a else None, "caravan")
                     for d in dists for a in range(-165, 181, 15)]

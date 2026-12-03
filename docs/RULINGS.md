@@ -1129,6 +1129,19 @@ other units in its zone; its normal defence damage (crit table, Catastrophic Dam
 has 4 hits); its gravitic hooks count only in fleet building (the four Dhows a Rig needs).
 Natural Spacefarers: every Nicassar unit +1 starting Ld, at most 10 (`ld_bonus:1:10`).
 
+### Activated Blackstone Fortress (Rulebook p.69; built 2026-12-03 except its shot, readings)
+
+Built (rules `free_direction`, `no_special_orders`, `auto_ld_tests`, `no_crew`,
+`warp_cannons`): up to 10cm in any direction (a turn of any angle before it moves, as the
+Caravan; blast markers and crippling slow it as any ship, the rule doesn't exempt it); no
+special orders, Brace included (`scenarios.orders_forbidden`); every other Leadership test
+passes automatically (target priority, asteroid navigation, every non-order check through
+`command_check_ld`); its boarding result is 0 plus bonuses (no die). Warp cannons: lances
+whose hits all bypass shields, holofields, shadowfields, reactive hulls and bonded
+exo-plating; Brace still saves (reading: Brace is an order, not a special defence; the
+shot's "unbraceable" wording elsewhere implies hits are normally braceable). Ld 7 fixed as a
+support asset. Not built: the Super Mega-Death Shot (docs/TODO.md 5).
+
 ### Space Hulks, Chaos and Ork (Imperium p.44-45, Xenos p.69-70; core built 2026-12-03)
 
 Built (`src/space_hulks.py`, rule `space_hulk`): exactly 10cm straight a turn, never slowed;
