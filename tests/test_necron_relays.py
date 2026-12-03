@@ -172,3 +172,28 @@ def test_ai_splits_a_lightning_arc_when_two_arcs_each_hold_a_kill():
     plan = ai._lightning_plan(gs.get_ship_by_id("n"), ARC20, 0)
     assert plan and {t.id for t, _fp in plan} == {"f", "s"}
     assert sum(fp for _t, fp in plan) == 20
+
+
+def test_tesla_share_in_estimates():
+    from src.necrons import tesla_share_weapon
+    t = make_ship(id="t", special_rules=["necron", "tesla_pylons"])
+    assert tesla_share_weapon(t, ARC20)["strength"] == 10       # 30 over three arcs
+    assert tesla_share_weapon(t, GUN) is GUN
+    assert tesla_share_weapon(make_ship(id="p"), ARC20) is ARC20
+
+
+def test_ai_shoots_its_own_hulk_sitting_among_enemies():
+    """Xenos p.39: a Necron ship may fire on its own hulk after a passed target
+    priority test; worth it when the hulk's Catastrophic re-roll is likely to
+    blow up among enemy ships (ai_hazards.hulk_shot_vp) and nothing better is
+    in reach."""
+    from tests.test_ai_move_candidates import _ai
+    gun = dict(GUN, range_cm=27)
+    me = _nec(id="me", x=60.0, y=60.0, heading=0.0, weapons=[gun],
+              special_rules=["necron", "necron_awake"])
+    hulk = _nec(id="h", x=85.0, y=60.0, status="drifting_hulk", hits_remaining=0, hits_max=12,
+                special_rules=["necron", "reactive_hull:4", "necron_awake"])
+    foes = [make_ship(id=f"e{i}", player=2, x=92.0, y=56.0 + 8 * i, hits_max=6, hits_remaining=2,
+                      points_value=180) for i in range(2)]
+    ai, gs = _ai([me, hulk] + foes)
+    assert ai._hulk_shot(gs.get_ship_by_id("me"), gun).id == "h"

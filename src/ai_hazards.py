@@ -156,6 +156,8 @@ def weapon_hit_pmf(e: Ship, w: dict, t: Ship, halve: bool = False) -> Dict[Tuple
     shadowfield saves, each hit kept binomially. Random strength over its
     outcomes; crippled at half (next turn's shot, `lance_strength(now=False)`)."""
     out: Dict[Tuple[int, int], float] = {}
+    from .necrons import tesla_share_weapon
+    w = tesla_share_weapon(e, w)            # Tesla Pylons: one arc's share at one target
     if w.get("weapon_type") == "battery":
         for n, ph, q in battery_dice(e, w, t, halve=halve):
             for k, pk in enumerate(binomial_pmf(n, ph)):
@@ -1582,7 +1584,8 @@ def mount_hits(e: Ship, w: dict, t: Ship) -> float:
         # (combat.lance_expected, next turn's shot: crippling halves it)
         from .combat import lance_expected
         return lance_expected(e, w, t, now=False)[0] * f
-    return battery_hits(e, w, t) * f
+    from .necrons import tesla_share_weapon
+    return battery_hits(e, tesla_share_weapon(e, w), t) * f   # Tesla: one arc's share
 
 
 def mount_bypass(e: Ship, w: dict, t: Ship) -> float:

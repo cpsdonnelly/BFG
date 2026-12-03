@@ -338,6 +338,9 @@ class CombatPanel(CombatDialogMixin):
                 # can't share a gunnery roll with ordinary batteries
                 if w.get("weapon_type") != "battery" or w.get("hits_on"):
                     continue
+                from .necrons import tesla_pylons
+                if tesla_pylons(member, w):
+                    continue        # Tesla Pylons: its own forced split, never pooled
                 if self._weapon_disabled_by_crit(member, w):
                     continue
                 avail = wr.get(str(i), w["strength"])
@@ -551,9 +554,10 @@ class CombatPanel(CombatDialogMixin):
 
         # Available batteries on attacker
         avail_weapons = []
+        from .necrons import tesla_pylons
         for i, w in enumerate(attacker.weapons):
-            if w.get("weapon_type") != "battery":
-                continue
+            if w.get("weapon_type") != "battery" or tesla_pylons(attacker, w):
+                continue            # Tesla Pylons: its own forced split, never pooled
             if self._weapon_disabled_by_crit(attacker, w):
                 continue
             wr = attacker.weapons_remaining or {}

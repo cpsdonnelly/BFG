@@ -161,6 +161,16 @@ def tesla_pylons(ship, weapon) -> bool:
         "tesla_pylons" in (getattr(ship, "special_rules", None) or [])
 
 
+def tesla_share_weapon(ship, weapon) -> dict:
+    """For estimates of one target's hits: a Tesla Pylons lightning arc fires
+    one arc's share at it ((FP x 1.5, rounded down) / arcs, rounded down);
+    any other weapon as it is."""
+    if not tesla_pylons(ship, weapon) or weapon.get("strength_dice"):
+        return weapon
+    arcs = max(1, len(weapon.get("arcs") or ["front"]))
+    return dict(weapon, strength=(int(weapon.get("strength", 0) or 0) * 3 // 2) // arcs)
+
+
 def tesla_plan(gs, ship, weapon, pool: int) -> list:
     """Reciprocating Tesla Pylons (Xenos p.43): "increases its total lightning
     arc firepower by 50%, but must divide its firepower equally between each

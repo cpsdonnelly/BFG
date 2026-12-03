@@ -109,12 +109,16 @@ class FireVolley:
             return target        # reading: an area effect (Remastered), no target priority
         if target.player == self.attacker.player:
             # Without a Trace (Xenos p.39): a friendly Necron hulk only after a
-            # passed target priority check
-            if self._priority_test(weapon):
+            # passed target priority check; failed, the closest enemy as usual
+            cv = self.closest_visible
+            cv_ok = cv is not None and check_weapon_in_arc(self.attacker, weapon, cv.x, cv.y) \
+                and self.attacker.distance_to(cv) <= (weapon_range(self.attacker, weapon) or 999)
+            if self._priority_test(weapon, cv if cv_ok else None):
                 return target
-            self._log(f"  {weapon['name']}: may not fire on {target.name} (own hulk; target "
-                      f"priority failed)")
-            return None
+            if not cv_ok:
+                self._log(f"  {weapon['name']}: may not fire on {target.name} (own hulk; "
+                          f"target priority failed)")
+            return cv if cv_ok else None
         from .necrons import veil_hidden
         if veil_hidden(target):
             # Negative energy veil: never fired on without a passed test

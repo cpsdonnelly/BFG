@@ -1062,3 +1062,11 @@ AI (`necrons.tesla_plan`, `FireVolley._fire_tesla`, `actions.fire_split`). Witho
 Pylons the AI splits a multi-arc lightning arc between the closest targets of its arcs when
 the best whole-number split is worth more expected VP than its best single-target shot
 (`AIPlayer._lightning_plan`); players split it by firing part of its firepower at each target.
+
+Squadron volleys and own hulks (readings, 2026-12-03): a lightning arc fires whole in a
+squadron volley (s.8 pools firepower at one target; its own split is made outside volleys);
+a Tesla Pylons lightning arc never joins a volley (its forced split). A failed target
+priority test against one's own Necron hulk sends the shot to the closest enemy, as any
+failed test does. The AI shoots its own hulk on the same comparison as an enemy hulk (its
+re-rolled Catastrophic Damage exploding among enemies, `ai_hazards.hulk_shot_vp`; Holding the
+Field isn't modelled by the AI for any hulk), taking the test first.

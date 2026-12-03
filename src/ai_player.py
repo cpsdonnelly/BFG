@@ -3277,7 +3277,11 @@ class AIPlayer:
                 enemies = [hulk]                 # worth more than any ship shot (below)
             else:
                 enemies = self._live_enemies()  # earlier weapons may have killed some
-            target = self._pick_target(ship, weapon, enemies)
+            if hulk is not None and hulk.player == ship.player:
+                # its own hulk: the target priority test decides (Xenos p.39)
+                target = self._enforce_target_priority(ship, weapon, hulk, [hulk])
+            else:
+                target = self._pick_target(ship, weapon, enemies)
             if not target:
                 continue
             if wtype == "battery":
@@ -3443,9 +3447,11 @@ class AIPlayer:
                        if m is not None and not m.is_destroyed and not m.is_disengaged]
             if len(members) < 2:
                 continue
+            from .necrons import tesla_pylons
             batteries = [(m, i, w) for m in members for i, w in enumerate(m.weapons)
                          if w.get("weapon_type") == "battery" and not w.get("strength_dice")
-                         and not weapon_disabled_by_crit(m, w)]
+                         and not weapon_disabled_by_crit(m, w)
+                         and not tesla_pylons(m, w)]      # its own forced split
             if len(batteries) < 2:
                 continue
             enemies = self._live_enemies()
@@ -3701,7 +3707,8 @@ class AIPlayer:
         P(at least one hit) x ai_hazards.hulk_shot_vp (its re-rolled
         Catastrophic Damage exploding among enemy ships, never near ours)
         beats the best ship shot. Only when the hulk is the closest target in
-        arc, so no target priority test is needed (s.34 Hulks in combat)."""
+        arc, so no target priority test is needed (s.34 Hulks in combat); a
+        Necron ship's own hulks too, after a target priority test (Xenos p.39)."""
         from .ai_hazards import hulk_shot_vp, shot_vp
         from .combat import expected_hits
         if weapon.get("weapon_type") not in ("battery", "lance"):
@@ -3710,12 +3717,20 @@ class AIPlayer:
         hulks = [s for s in gs.get_ships() if s.player != self.player
                  and s.status in ("drifting_hulk", "burning_hulk")]
         hulks = self._valid_targets(ship, weapon, hulks)
-        if not hulks:
-            return None
-        h = min(hulks, key=lambda x: ship.distance_to(x))
         ships = self._valid_targets(ship, weapon, self._live_enemies())
-        if any(ship.distance_to(e) < ship.distance_to(h) for e in ships):
-            return None
+        h = min(hulks, key=lambda x: ship.distance_to(x)) if hulks else None
+        if h is not None and any(ship.distance_to(e) < ship.distance_to(h) for e in ships):
+            h = None
+        if h is None:
+            # Without a Trace (Xenos p.39): a Necron ship may fire on its own
+            # side's hulks after a passed target priority test; a failed test
+            # fires at the closest enemy as usual, so the shot is worth taking on
+            # the same comparison (value x P(hit) beats the best ship shot)
+            from .necrons import own_hulks_for
+            own = self._valid_targets(ship, weapon, own_hulks_for(gs, ship))
+            if not own:
+                return None
+            h = max(own, key=lambda x: (hulk_shot_vp(x, gs, self.player), x.id))
         value = hulk_shot_vp(h, gs, self.player)
         if value <= 0:
             return None
@@ -3820,6 +3835,17 @@ class AIPlayer:
         the result stands). A closer hulk may be fired on without a test (s.34).
         Same rule as the player's Fire dialog (`_check_target_priority`)."""
         gs = self.gs
+        if wanted is not None and wanted.player == ship.player:
+            # Without a Trace (Xenos p.39): its own side's hulk only after a passed
+            # target priority test; failed, the closest valid enemy
+            att = gs.get_ship_by_id(ship.id) or ship
+            if att.target_priority_turn != gs.turn_number:
+                actions.target_priority_test(gs, self.dice, self.tc, att.id, None, tag="[AI] ")
+                att = gs.get_ship_by_id(ship.id) or att
+            if att.target_priority_passed:
+                return wanted
+            foes = self._valid_targets(ship, weapon, self._live_enemies())
+            return min(foes, key=lambda e: (ship.distance_to(e), e.id)) if foes else None
         if "tyranid" in ship.special_rules:
             # Tyranids (Xenos p.105): the closest enemy ship in range and arc or a
             # highlighted target; no target priority test needed or allowed

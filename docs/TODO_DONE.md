@@ -1667,6 +1667,9 @@ Done: To do 2, 3, 6; most of 7.
    pools=)` (recorded, replayed) and `actions.fire_split`; Reciprocating Tesla Pylons
    (`necrons.tesla_plan`, the Fire dialog's `_fire_tesla`, `tools/gui_checks/
    tesla_fire_check.py`); the AI's lightning arc split by expected VP (`_lightning_plan`).
+   Tesla Pylons in the AI's estimates (`necrons.tesla_share_weapon` in `mount_hits` /
+   `weapon_hit_pmf`); never pooled in squadron volleys (AI and both squadron dialogs); the AI
+   shooting its own Necron hulks (`_hulk_shot`, the test in `_enforce_target_priority`).
 
 15. Rules bugs found by the code review (`docs/CODE_REVIEW_PLAN.md` section 3). Done
    (`tests/test_review_fixes.py`):
