@@ -239,6 +239,15 @@ def roll_starting_leadership(gs, dice, ai_dice=None) -> List[str]:
             gs.ships[i]["leadership"] = ld
         gs.__dict__.pop("_stamp_memo", None)    # records changed in place
         logs.append(f"{names}: Leadership {ld} (rolled {roll})")
+    # An Ork Space Hulk's fixed Ld 6 (not rolled): a Freebooter Kaptin's +1
+    # still applies ("adds +1 Ld (to 7)", Xenos p.69)
+    for s in gs.ships:
+        if "space_hulk" in s.get("special_rules", []) and not s.get("leadership_table"):
+            b = [r.split(":") for r in s.get("special_rules", []) if r.startswith("ld_bonus:")]
+            if b and "hulk_ld_bonus_done" not in s["special_rules"]:
+                s["leadership"] = min(10, (s.get("leadership") or 0) + int(b[0][1]))
+                s["special_rules"] = list(s["special_rules"]) + ["hulk_ld_bonus_done"]
+                logs.append(f"{s['name']}: Leadership {s['leadership']} (Freebooter Kaptin)")
     # "+1 Ld at all times (max 10)": Sensors (Emperor, Oberon) and the grand
     # cruisers' Comms Uplink, added after the roll or a commander's own Ld
     for s in gs.ships:

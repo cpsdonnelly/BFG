@@ -1134,6 +1134,16 @@ warp rift (sized as the core rules' rifts, D3x5cm by D3x10cm). Readings: the Cha
 "FP12 per face" batteries are its four listed mounts, each at full value; the field and the
 rift are centred where the hulk was, the rift along its heading. Not built yet: the hulk's
 own 5cm gravity well and orbits, the free turn in a planet's gravity well, the rift's
-immediate effect on ships caught, the Ork Hulk's commander changes (Warboss +10 troops, Big
-Mek, Kaptin +1 to 7, upgrade costs, free clan), the Chaos Hulk's fleet rules (must be the
-flagship, not with the Planet Killer etc., counts as a battleship).
+immediate effect on ships caught. Also built (2026-12-03): the Chaos Hulk's fleet rules
+(`fleet_lists._chaos_hulk_errors`: the fleet commander aboard it, not with the Planet Killer,
+an Activated Blackstone Fortress or the must-be-flagship battle barges (Scion of Prospero,
+Terminus Est, Slaverer; the Wage of Sin needn't be the flagship), no Mark of Chaos, at most
+two more battleships); commanders offered on both hulks; the Ork Hulk's commanders: a Warboss
++10 troop rating instead of doubling, a Freebooter Kaptin +1 on its fixed Ld 6, a Big Mek
+restoring one hit a turn even while it has critical damage; its kustoms: More Dakka and
+Extra Power Field cost double, Mad Meks ignore a critical hit on a 6, Extra Turrets (+10pts)
+make its turrets hit on 4+ instead of +2 turrets (reading: the effect replaced); clan
+upgrades free with no bonus. The Big Mek's hit restore is now built for every ship ("If a
+vessel led by a big mek has no critical damage, it may instead roll to restore one lost hit
+point ... no more than one hit point per turn": `end_phase.big_mek_restore`, the damage
+control roll, one success a hit).

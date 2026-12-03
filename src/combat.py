@@ -1494,6 +1494,10 @@ def roll_critical_hit(target: Ship, dice: DiceRoller, game_state: GameState,
     came from, decides which weapons face the attacker)."""
     from .space_hulks import is_hulk_ship, roll_hulk_crit
     if is_hulk_ship(target):
+        if "hulk_mad_meks" in target.special_rules and \
+                dice.roll_d6(1, f"{target.name} Mad Meks: a 6 ignores the critical")[0] == 6:
+            game_state.report(f"  {target.name}'s Mad Meks ignore the critical hit")
+            return False
         hook = getattr(game_state, "hulk_crit_hook", None)
         choose = (lambda opts, best: hook(target, opts, best)) if hook is not None else None
         what = roll_hulk_crit(target, dice, game_state, origin, choose)

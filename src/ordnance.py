@@ -529,7 +529,8 @@ def turret_hit_on(ship: Ship, marker=None) -> int:
     Defences). Eldar (MMS p.4): their turrets +1 to hit; Eldar ordnance is
     stealthy, -2 to be hit by enemy turrets ("usually only hitting on a 6+";
     reading: never worse than 6+)."""
-    need = 5 if "ork_turrets" in ship.special_rules else 4
+    need = 5 if ("ork_turrets" in ship.special_rules
+                 and "turrets_4plus" not in ship.special_rules) else 4   # Ork hulk Extra Turrets
     if "eldar_mms" in (ship.special_rules or []):
         need -= 1
     if marker is not None and is_eldar_ordnance(marker):

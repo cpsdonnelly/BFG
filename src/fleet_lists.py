@@ -616,6 +616,43 @@ def _hull(entry) -> str:
         entry.ship_type, "other")
 
 
+# Chaos Space Hulk (Imperium p.44): "it must be the flagship. It cannot be fielded
+# alongside the Planet Killer, an activated Blackstone Fortress, or any other
+# must-be-flagship ship (Terminus Est, Scion of Prospero, and so on), and it may
+# not take Chaos Marks ... It counts as one of the fleet's battleships, and a
+# fleet with one may include at most two more battleships."
+HULK_EXCLUDES = ("The Planet Killer", "Activated Blackstone Fortress",
+                 "Scion of Prospero (Thousand Sons)", "Terminus Est (Death Guard)",
+                 "Slaverer (World Eaters)")
+
+
+def _chaos_hulk_errors(rows: List[Dict]) -> List[str]:
+    hulks = [r for r in rows if r["entry"].ship_class == "Chaos Space Hulk"]
+    if not hulks:
+        return []
+    errors = []
+    hulk = hulks[0]
+    commanders = {u.name for r in rows for u in r["entry"].upgrades_available
+                  if (u.effect or {}).get("flagship")}
+    if not any(u in commanders for u in hulk.get("upgrades", [])):
+        if any(u in commanders for r in rows for u in r.get("upgrades", [])):
+            errors.append("The Chaos Space Hulk must be the flagship: its fleet commander "
+                          "goes aboard it.")
+        else:
+            errors.append("The Chaos Space Hulk must be the flagship (give it the fleet "
+                          "commander).")
+    clash = sorted({r["entry"].ship_class for r in rows
+                    if r["entry"].ship_class in HULK_EXCLUDES})
+    if clash:
+        errors.append(f"A Chaos Space Hulk can't be fielded with {', '.join(clash)}.")
+    if any(u.startswith("Mark of") for u in hulk.get("upgrades", [])):
+        errors.append("The Chaos Space Hulk may not take a Mark of Chaos.")
+    others = sum(1 for r in rows if r is not hulk and r["entry"].ship_type == "battleship")
+    if others > 2:
+        errors.append(f"With a Chaos Space Hulk at most two more battleships ({others}).")
+    return errors
+
+
 def fleet_list_errors(main_key: Optional[str], rows: List[Dict], fleet_points: int,
                       detachment_keys: Optional[List[str]] = None) -> List[str]:
     """Problems with a fleet against its fleet list. rows: fleet-builder rows
@@ -781,6 +818,8 @@ def fleet_list_errors(main_key: Optional[str], rows: List[Dict], fleet_points: i
             if xenos:
                 errors.append("With a Space Marine supporting fleet no Demiurg, Kroot or "
                               f"other xenos ships may be present ({', '.join(xenos)}).")
+
+    errors += _chaos_hulk_errors(rows)
 
     # Commander required (core s.5: a fleet of more than 750pts; lists may
     # change the threshold), and Ork Bosses at most one per 500pts

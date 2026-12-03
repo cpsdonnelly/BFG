@@ -69,6 +69,36 @@ def forge_hit_recovery(ship: Ship, dice: DiceRoller, gs: GameState) -> List[str]
     return [f"{ship.name}: the forges restore {back} damage ({n} dice)"]
 
 
+def big_mek_restore(ship: Ship, dice: DiceRoller, gs: GameState) -> List[str]:
+    """A Big Mek (Xenos p.56): "If a vessel led by a big mek has no critical
+    damage, it may instead roll to restore one lost hit point, exactly as if
+    it were rolling to repair critical damage. A big mek cannot restore more
+    than one hit point per turn, and cannot increase a ship's hit points above
+    its starting capacity." On an Ork Space Hulk (Xenos p.69) it "cannot repair
+    critical damage but may restore lost hit points even while critically
+    damaged (max one per turn)". The roll is the damage control roll (a die a
+    hit left, halved touching blast markers, the Big Mek's extra die, Mad
+    Meks' 4+); one success restores a hit."""
+    if "big_mek" not in ship.special_rules or ship.hits_remaining >= ship.hits_max:
+        return []
+    hulk = "space_hulk" in ship.special_rules
+    if ship.critical_damage and not hulk:
+        return []
+    n = ship.hits_remaining + _extra_dice(ship)
+    if count_blast_markers_touching(ship, gs.get_blast_markers()) > 0:
+        n = (n + 1) // 2
+    n += 1                                          # the Big Mek's extra die
+    need = 4 if "mad_meks" in ship.special_rules else 6
+    rolls = dice.roll_d6(n, f"{ship.name} Big Mek restores a hit ({need}+)")
+    if not any(r >= need for r in rolls):
+        return [f"{ship.name}: the Big Mek restores nothing"]
+    fresh = gs.get_ship_by_id(ship.id) or ship
+    fresh.hits_remaining = min(fresh.hits_max, fresh.hits_remaining + 1)
+    gs.update_ship(fresh)
+    ship.hits_remaining = fresh.hits_remaining
+    return [f"{ship.name}: the Big Mek restores a hit ({fresh.hits_remaining}/{fresh.hits_max})"]
+
+
 def _on_repaired(ship: Ship, crit: dict) -> None:
     """Effects given back on repair: Dark Eldar Control Circuit Damaged's -1 Ld
     ("until the damage is repaired")."""
@@ -94,7 +124,7 @@ def resolve_damage_control(ship: Ship, dice: DiceRoller, gs: GameState,
     repairable_crits = [c for c in ship.critical_damage if c.get("repairable", False)]
     forge = _forge(ship, gs)
     if not repairable_crits:
-        return forge_hit_recovery(ship, dice, gs) if forge else logs
+        return forge_hit_recovery(ship, dice, gs) if forge else big_mek_restore(ship, dice, gs)
 
     num_dice = ship.hits_remaining + (4 if forge else 0) + _dock_bonus(ship, gs) \
         + _extra_dice(ship)
@@ -185,9 +215,9 @@ def get_repair_info(ship: Ship, dice: DiceRoller, gs: GameState) -> Dict:
     repairable_crits = [c for c in ship.critical_damage if c.get("repairable", False)]
     forge = _forge(ship, gs)
     if not repairable_crits:
-        if forge:
-            for line in forge_hit_recovery(ship, dice, gs):
-                gs.add_log(line)
+        for line in (forge_hit_recovery(ship, dice, gs) if forge
+                     else big_mek_restore(ship, dice, gs)):
+            gs.add_log(line)
         return {"sixes": 0, "repairable": [], "num_dice": 0}
 
     num_dice = ship.hits_remaining + (4 if forge else 0) + _dock_bonus(ship, gs) \

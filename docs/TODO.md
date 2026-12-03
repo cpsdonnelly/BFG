@@ -132,7 +132,7 @@ Done: To do 2, 3, 6; most of 7.
    not modelled; the Ork Nob (20); a Big Mek's extra repair die; clans Goffs (ram tests
    pass, turrets in boarding actions they start) and Evil Sunz (+2D6cm AAF) at +50% of the
    Boss, on his own ship only; not yet: Bad Moons, Deathskulls, Blood Axes, Snakebites, More
-   Dakka, the Big Mek's hit restore, Nobz per 500pts, clan authority over further ships),
+   Dakka, Nobz per 500pts, clan authority over further ships),
    the rest of the secondary commanders (Veteran Bond-Captains, Inquisitors; built: Elite
    Daemonhunters, Elite Captains, Bond-Captains, the Grey Knights Grand Master, see "Engine
    notes"), Inquisition Ordos. not yet: the Berzerker Tide, Warp Beasts, Strands of Fortune;
@@ -151,19 +151,19 @@ Done: To do 2, 3, 6; most of 7.
    Dakka offered but not modelled; the Ork Nob (20); a Big Mek's extra repair die; clans
    Goffs (ram tests pass, turrets in boarding actions they start) and Evil Sunz (+2D6cm AAF)
    at +50% of the Boss, on his own ship only; not yet: Bad Moons, Deathskulls, Blood Axes,
-   Snakebites, More Dakka, the Big Mek's hit restore, Nobz per 500pts, clan authority over
+   Snakebites, More Dakka, Nobz per 500pts, clan authority over
    further ships), the rest of the secondary commanders (Veteran Bond-Captains, Inquisitors;
    built: Elite Daemonhunters, Elite Captains, Bond-Captains, the Grey Knights Grand Master,
    see "Engine notes"), Inquisition Ordos. not yet: Bad Moons, Deathskulls, Blood Axes,
-   Snakebites, More Dakka, the Big Mek's hit restore, Nobz per 500pts, clan authority over
+   Snakebites, More Dakka, Nobz per 500pts, clan authority over
    further ships), the rest of the secondary commanders (Veteran Bond-Captains, Inquisitors;
    built: Elite Daemonhunters, Elite Captains, Bond-Captains, the Grey Knights Grand Master,
    see "Engine notes"), Inquisition Ordos. (Built so far: TODO_DONE.md 4.)
 
 5. Unplayable units. not yet: the reload roll's double / double-6 malfunction (the command
    check keeps only the total) and exterminating planets): special movement (Nicassar
-   Caravan, the Space Hulks' gravity well / orbits / commanders / fleet rules (their core is
-   built, docs/RULINGS.md), the Necron Pylon; moved from To do 14; the Rok / Warsphere rules are
+   Caravan, the Space Hulks' own gravity well and orbits, a planet's free turn, a rift's
+   immediate effect (the rest of them is built, docs/RULINGS.md), the Necron Pylon; moved from To do 14; the Rok / Warsphere rules are
    built with the Warsphere's scalable hits; its landing isn't), the Necron
    Tomb Complex's Doom Scythe / Night Scythe / Night Shroud craft (from To do 14), fortress
    weapons (Ramilies, Fortress-Monastery), Pthuxutl disruptor cannon, Man O' War

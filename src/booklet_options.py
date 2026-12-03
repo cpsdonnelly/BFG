@@ -477,9 +477,23 @@ def ork_kustom_options(row: dict, commander_names: List[str]) -> List[Dict]:
     from .booklet_ships import _ship_type
     capital = _ship_type(row) in ("cruiser", "battleship")
     out = []
+    hulk = row.get("name") == "Ork Space Hulk"
     for name, cost, desc, effect in ORK_KUSTOMS:
         if name == "Soopa Tellyporta" and not capital:
             continue
+        if hulk:
+            # Ork Space Hulk (Xenos p.69): "More Dakka and Extra Power Fields
+            # cost double; Mad Meks let it ignore a critical hit on a D6 roll
+            # of 6; Extra Turrets make its turrets hit on 4+ and cost +10 more"
+            if name in ("More Dakka!", "Extra Power Field"):
+                cost *= 2
+            elif name == "Mad Meks":
+                desc = "Ignores a critical hit on a D6 roll of 6 (space hulk)."
+                effect = {"add_special_rules": ["hulk_mad_meks"]}
+            elif name == "Extra Turrets":
+                cost += 10
+                desc = "Its turrets hit on 4+ (space hulk)."
+                effect = {"add_special_rules": ["turrets_4plus"]}
         out.append({"name": f"Kustom: {name}", "description": f"+{cost}pts. {desc}",
                     "points_cost": cost, "effect": effect,
                     "restrictions": ["requires_any:" + "|".join(commander_names)]})
@@ -824,8 +838,9 @@ def fleet_commander_options(row: dict) -> List[Dict]:
     Bosses (one per 500pts) instead keep the ship's rolled Ld and take a title
     for re-rolls."""
     from .booklet_ships import _ship_type
-    if _ship_type(row) not in ("cruiser", "battleship"):
-        return []
+    from .space_hulks import HULKS
+    if _ship_type(row) not in ("cruiser", "battleship") and row["name"] not in HULKS:
+        return []                        # (a space hulk carries the commander)
     rules = row.get("faction_rules") or []
     name = row["name"]
     if any(k in name for k in ("Commerce Vessel", "Nicassar", "Kroot")):
@@ -854,10 +869,20 @@ def fleet_commander_options(row: dict) -> List[Dict]:
         # turrets added in boarding actions they start), Evil Sunz (+2D6cm on
         # All Ahead Full). Not yet: Bad Moons, Deathskulls, Blood Axes,
         # Snakebites (assault points, To do 7).
+        hulk = name == "Ork Space Hulk"
         for clan, key, text in (("Goffs", "goffs", "always pass the ram Leadership test; add "
                                  "turrets to troop rating in boarding actions they start"),
                                 ("Evil Sunz", "evil_sunz", "an extra +2D6cm on All Ahead Full")):
             for boss, bcost in ORK_BOSSES:
+                if hulk:
+                    # "may take any one clan upgrade for free, but gains no clan
+                    # bonus; it only marks clan membership for other rules"
+                    opts.append({"name": f"Clan: {clan} ({boss})",
+                                 "description": "Free: marks the hulk's clan (no bonus).",
+                                 "points_cost": 0,
+                                 "effect": {"add_special_rules": [f"clan_member:{key}"]},
+                                 "restrictions": ["group:ork_clan", f"requires:Ork {boss}"]})
+                    continue
                 opts.append({"name": f"Clan: {clan} ({boss})",
                              "description": f"+{bcost // 2}pts (+50% of the {boss}): {text}.",
                              "points_cost": bcost // 2,

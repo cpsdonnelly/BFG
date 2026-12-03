@@ -126,3 +126,45 @@ def test_weapons_clusters_never_offer_lances():
     h = _hulk()
     kinds = {h.weapons[i]["weapon_type"] for _l, _k, i in weapon_cluster_options(h, None)}
     assert "lance" not in kinds and {"battery", "torpedo", "launch_bay"} <= kinds
+
+
+# ── Fleet rules and the Ork Space Hulk's commanders (Imperium p.44, Xenos p.69) ──
+def _chaos_row(name, ups=()):
+    return {"entry": get_ship_class("chaos", name), "upgrades": list(ups),
+            "list": "chaos_black_crusade"}
+
+
+def test_chaos_hulk_fleet_rules():
+    from src.fleet_lists import fleet_list_errors
+    hulk = _chaos_row("Chaos Space Hulk", ["Chaos Warmaster (Ld 9)"])
+    ok = fleet_list_errors("chaos_black_crusade", [hulk] + [_chaos_row("Murder Cruiser")] * 3, 1160)
+    assert not any("Hulk" in e for e in ok)
+    no_cmd = fleet_list_errors("chaos_black_crusade",
+                               [_chaos_row("Chaos Space Hulk"),
+                                _chaos_row("Murder Cruiser", ["Chaos Warmaster (Ld 9)"])], 900)
+    assert any("must be the flagship" in e for e in no_cmd)
+    pk = fleet_list_errors("chaos_black_crusade", [hulk, _chaos_row("The Planet Killer")], 1200)
+    assert any("can't be fielded with The Planet Killer" in e for e in pk)
+
+
+def test_ork_hulk_commanders():
+    from src.boarding import troop_rating
+    e = get_ship_class("orks", "Ork Space Hulk")
+    names = {u.name: u for u in e.upgrades_available}
+    assert names["Kustom: Extra Turrets"].points_cost == 30
+    assert names["Kustom: Extra Power Field"].points_cost == 40
+    assert names["Clan: Goffs (Warboss)"].points_cost == 0
+    boss = e.to_ship_dict(name="h", player=1, upgrades=["Ork Warboss"])
+    b = Ship.from_dict(boss)
+    assert troop_rating(b, grappled=True) == 40 + 10          # +10, not doubled
+
+
+def test_big_mek_restores_a_hit():
+    from src.end_phase import big_mek_restore
+    e = get_ship_class("orks", "Ork Space Hulk")
+    d = e.to_ship_dict(name="h", player=1, ship_id="h", upgrades=["Ork Big Mek"])
+    d.update(hits_remaining=30, critical_damage=[{"crit_type": "hulk_thrusters"}])
+    gs = make_gs([Ship.from_dict(d)])
+    dice = DiceStub([1] * 30 + [6])                 # 30 dice + the Big Mek's, one 6
+    big_mek_restore(gs.get_ship_by_id("h"), dice, gs)
+    assert gs.get_ship_by_id("h").hits_remaining == 31 and dice._idx == 31

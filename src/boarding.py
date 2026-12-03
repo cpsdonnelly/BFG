@@ -31,7 +31,9 @@ def troop_rating(ship: Ship, grappled: bool = False, defending: bool = False) ->
     if ship.hits_remaining <= 0:
         return 0
     base = ship.hits_remaining
-    if ("mark:khorne" in ship.special_rules or "warboss" in ship.special_rules
+    if "warboss" in ship.special_rules and "space_hulk" in ship.special_rules:
+        base += 10                     # Ork Space Hulk: a Warboss adds +10 (Xenos p.69)
+    elif ("mark:khorne" in ship.special_rules or "warboss" in ship.special_rules
             or "tyranid" in ship.special_rules             # Tyranids (Xenos p.105)
             or "genestealers" in ship.special_rules        # Infested Space Station (p.116)
             or "doubles_troops" in ship.special_rules):     # Abaddon's Bringers of Despair
