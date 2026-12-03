@@ -1608,6 +1608,7 @@ def torpedo_launch_strength(ship: Ship, weapon: Dict,
         from .combat import roll_dice_value
         rolled = roll_dice_value(weapon["strength_dice"], dice,
                                  f"{ship.name} {weapon['name']} strength")
+        rolled = max(0, rolled - weapon.get("penalty", 0))     # space hulk crits
         strength = rolled
     else:
         strength = weapon["strength"]
@@ -2022,6 +2023,7 @@ def bay_launch_capacity(ship: Ship, bay_weapons: List[Dict],
     for w in bay_weapons:
         if w.get("strength_dice") and dice is not None:
             n = roll_dice_value(w["strength_dice"], dice, f"{ship.name} {w['name']}")
+            n = max(0, n - w.get("penalty", 0))                 # space hulk crits
             log.append(f"{ship.name} {w['name']}: rolled {w['strength_dice']} = {n}")
             total += n
         else:
@@ -2045,7 +2047,7 @@ def _craft_pool(game_state: GameState, player: int, impaler: bool) -> Tuple[int,
     """(bays, markers in play) of one launch pool: Impalers or everything else.
     A ship disabled under the Eldar Dying Race doesn't count its bays."""
     from .eldar import dying_race_disabled
-    bays = sum(w.get("strength", 0)
+    bays = sum(w.get("strength", 0) * (2 if "double_launch_limit" in s.special_rules else 1)
                for s in game_state.player_ships(player)
                if not s.is_destroyed and not s.is_disengaged
                and not dying_race_disabled(game_state, s)

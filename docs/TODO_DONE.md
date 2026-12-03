@@ -261,6 +261,8 @@ Done: To do 2, 3, 6; most of 7.
    Ork Roks and Kroot Warspheres playable (2026-12-03): `src/roks.py` (docs/RULINGS.md, "Ork
    Roks and Kroot Warspheres"); `tests/test_roks.py`. The Warsphere's scalable hits and extras as options
    (`booklet_options.warsphere_options`).
+   Space Hulks (Chaos, Ork) playable, core rules (`src/space_hulks.py`, docs/RULINGS.md,
+   "Space Hulks"; `tests/test_space_hulks.py`).
 6. Smaller gaps, done: s.40 (`src/celestial.py`): Fighting Sunward doubles the range column
    shifts of gunnery fired at a target in the sunward abeam arc (compass parallel to the
    sunward edge; `optional_rules.set_sunward`, read by `combat.get_column_shifts`, so the AI

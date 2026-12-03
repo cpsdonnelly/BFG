@@ -281,7 +281,9 @@ def _convert_weapon(w: dict, craft_map: Dict[str, str],
     if not wtype:
         problems.append(f"{w['name']} not modelled yet")
         return []
-    if w.get("per_face") or w.get("per_quadrant") or w.get("group"):
+    if w.get("per_quadrant") or w.get("group"):
+        # ("per face" alone, the Chaos Space Hulk's batteries: each listed
+        # mount fires at the full value, as any mount does)
         problems.append("fortress weapons not modelled yet")
         return []
     strength = w.get("value_int")
@@ -408,7 +410,8 @@ def convert_row(row: dict) -> dict:
                      or row["name"] in ("Blackstone Fortress", "Infested Space Station",
                                         "Tormentor Class Spire")))
     from .roks import ROK_UNITS
-    if eldar_speeds or immobile or row["name"] in ROK_UNITS:
+    from .space_hulks import HULKS
+    if eldar_speeds or immobile or row["name"] in ROK_UNITS + HULKS:
         pass                          # MMS movement (src/eldar.py); immobile defences;
                                       # Rok / Warsphere movement (src/roks.py)
     elif row.get("speed_cm") is None or row.get("turn_deg") is None:
@@ -645,6 +648,17 @@ def convert_row(row: dict) -> dict:
             special_rules += ["space_station_crits", "genestealers"]
     if re.search(r"\+5D6cm on All Ahead Full instead of \+3D6cm", notes):
         special_rules.append("aaf_5d6")      # Fast Clipper
+    from .space_hulks import HULKS
+    if row["name"] in HULKS:
+        # Space Hulks (src/space_hulks.py): never crippled; Chaos -1 Ld after
+        # everything, no extra speed on All Ahead Full, launch bays count
+        # double for the fleet's limit; Ork +2D6cm on All Ahead Full, Ld 6
+        special_rules += ["space_hulk", "never_crippled"]
+        if row["name"] == "Chaos Space Hulk":
+            special_rules += ["ld_always:-1", "aaf_none", "double_launch_limit"]
+        else:
+            special_rules.append("aaf_2d6")
+            ld_table, fixed_ld = "", 6       # "Default Leadership 6" (Xenos p.69)
 
     kw = {
         "ship_class": row["name"],
@@ -652,7 +666,7 @@ def convert_row(row: dict) -> dict:
         "ship_type": ship_type or "cruiser",
         "base_size": "large" if row.get("base") == "60mm" else "small",
         "speed": (max(eldar_speeds) if eldar_speeds else row.get("speed_cm") or 0),
-        "turn_angle": row.get("turn_deg") or 0,
+        "turn_angle": row.get("turn_deg") or (45 if row["name"] in HULKS else 0),
         "shields_max": (holo if holo is not None else row.get("shields") or 0),
         "armor_prow": armour[0] if armour else "",
         "armor_side": armour[1] if armour else "",

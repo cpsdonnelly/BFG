@@ -91,8 +91,10 @@ class AATurn:
         _scenario_turn_start(self.gs, self.tc.dice)
         self.command_check_failed = {1: False, 2: False}
         from .eldar import dying_race_turn_start
+        from .space_hulks import movement_start as _hulk_movement_start
         for p in (1, 2):
             dying_race_turn_start(self.gs, p)
+            _hulk_movement_start(self.gs, p)
         from .orks import roll_force_fields
         roll_force_fields(self.gs, self.tc.dice)      # kustom force fields, each round
         keep = self.gs.active_player

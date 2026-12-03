@@ -102,6 +102,13 @@ def get_effective_speed(ship: Ship, special_order: str, aaf_bonus: int = 0,
     # ruling: Burn Retros halves first, then the blast marker penalty)
     penalty = 5 if blast_slowdown else 0
 
+    if "space_hulk" in ship.special_rules:
+        # Space hulk: exactly 10cm straight (Ork AAF +2D6cm along the way,
+        # Chaos AAF no extra speed: `aaf_none`)
+        if effective_order == SpecialOrder.ALL_AHEAD_FULL.value \
+                and "aaf_none" not in ship.special_rules:
+            return (base + aaf_bonus, base + aaf_bonus)
+        return (base, base)
     if "rok_movement" in ship.special_rules:
         # Rok / Warsphere: exactly its speed straight (AAF's 2D6cm is a drift
         # in any direction afterwards, roks.drift); may stay put in a gravity
@@ -141,8 +148,8 @@ def blast_markers_to_slow(ship: Ship) -> int:
     barges with the Tactical Reserves Chapter tactic."""
     from .chapter_tactics import tactical_reserves_barge
     if ("demiurg_commerce" in ship.special_rules or "necron" in ship.special_rules
-            or "rok_movement" in ship.special_rules):
-        return 10 ** 6       # Absorber fields / Necron reactive hulls / Roks: never slowed
+            or "rok_movement" in ship.special_rules or "space_hulk" in ship.special_rules):
+        return 10 ** 6       # Absorber fields / Necron hulls / Roks / space hulks: never slowed
     return 2 if tactical_reserves_barge(ship) else 1
 
 
@@ -215,6 +222,10 @@ def get_max_turns(special_order: str, ship: Ship) -> int:
         return 0       # Macharia's End: the Planet Killer can't turn while charging
     if "rok_movement" in ship.special_rules:
         return 0       # Rok / Warsphere: never turns (high orbit's free turns aside)
+    if "space_hulk" in ship.special_rules:
+        # one turn at the end of the move, every second movement phase
+        # (`hulk_turn_blocked` set at the start of its movement phase)
+        return 0 if "hulk_turn_blocked" in ship.special_rules else 1
     if special_order == SpecialOrder.ALL_AHEAD_FULL.value and "necron" in ship.special_rules:
         return 99      # inertialess drive: a turn for every 20cm (validate_movement)
     if special_order == SpecialOrder.ALL_AHEAD_FULL.value:
@@ -314,6 +325,15 @@ def validate_movement(ship: Ship, commands: List[MoveCommand],
     if "eldar_mms" in (ship.special_rules or []):
         return _validate_eldar(ship, commands, special_order, aaf_bonus, result,
                                table_width, table_height, blast_markers)
+    if "space_hulk" in (ship.special_rules or []):
+        # Space hulks turn "only at the end of the move" (src/space_hulks.py)
+        seen_turn = False
+        for c in commands:
+            if c.action in ("turn_left", "turn_right") and c.value:
+                seen_turn = True
+            elif c.action == "forward" and c.value > 0 and seen_turn:
+                result.add_error("A space hulk may turn only at the end of its move")
+                return result
 
     # Current position tracking
     cx, cy = ship.x, ship.y

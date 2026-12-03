@@ -292,7 +292,10 @@ class Ship:
 
     @property
     def damage_crippled(self):
-        """Crippled by damage (half its hits or fewer left): what scoring uses."""
+        """Crippled by damage (half its hits or fewer left): what scoring uses.
+        Space Hulks are never crippled."""
+        if "never_crippled" in self.special_rules:
+            return False
         return self.hits_remaining <= self.hits_max // 2 and self.hits_remaining > 0
 
     @property
@@ -375,8 +378,8 @@ class Ship:
 
     @property
     def effective_speed(self):
-        if "rok_movement" in self.special_rules:
-            return self.speed        # Roks / Warspheres: crippling doesn't slow them
+        if "rok_movement" in self.special_rules or "space_hulk" in self.special_rules:
+            return self.speed        # Roks / Warspheres / space hulks: never slowed
         spd = self.speed
         if self.is_crippled:
             spd -= 5

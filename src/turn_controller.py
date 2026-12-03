@@ -338,6 +338,8 @@ class TurnController:
             _celestial_start(self.gs, self.dice)
             from .eldar import dying_race_turn_start
             dying_race_turn_start(self.gs, self.gs.active_player)
+            from .space_hulks import movement_start as _hulk_movement_start
+            _hulk_movement_start(self.gs, self.gs.active_player)
             for s in self.gs.get_ships():
                 if (s.player == self.gs.active_player and s.must_flee
                         and not s.is_destroyed and not s.is_disengaged):
@@ -574,9 +576,10 @@ class TurnController:
             result["error"] = "Cannot issue orders (check already failed or ship braced)"
             return result
 
-        if "rok_movement" in ship.special_rules and order in (
+        if ("rok_movement" in ship.special_rules or "space_hulk" in ship.special_rules) and order in (
                 SpecialOrder.BURN_RETROS.value, SpecialOrder.COME_TO_NEW_HEADING.value):
-            result["error"] = "Roks and Warspheres can't use Burn Retros or Come to New Heading"
+            result["error"] = ("Roks, Warspheres and space hulks can't use Burn Retros or Come "
+                               "to New Heading")
             return result
         # Check ponderous restriction
         if order == SpecialOrder.COME_TO_NEW_HEADING.value:

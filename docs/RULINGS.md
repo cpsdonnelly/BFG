@@ -1112,3 +1112,26 @@ free 45-degree turns (no ship has them yet) and the Warsphere's landing (a Plane
 Assault low-orbit rule). The Warsphere's scalable profile is an option group
 (`booklet_options.warsphere_options`: 6-16 hits at 10pts a hit, battery FP with them; +1
 Shield / +1 Turret / 45cm battery only at 10+ hits).
+
+### Space Hulks, Chaos and Ork (Imperium p.44-45, Xenos p.69-70; core built 2026-12-03)
+
+Built (`src/space_hulks.py`, rule `space_hulk`): exactly 10cm straight a turn, never slowed;
+one turn of up to 45 degrees only at the end of the move and only every second movement phase
+(`hulk_turn_blocked` set at the start of its movement phase; IGOUGO: not in its next own
+phase after a turn; AA: not in the next round), each turn needing a D6 above its thruster
+assembly crits (failed: it keeps its heading); no Burn Retros or Come to New Heading; Ork All
+Ahead Full +2D6cm, Chaos All Ahead Full no extra speed; never crippled; the Chaos Hulk -1 Ld
+after everything (`ld_always:-1`) and its launch bays count double for the fleet's attack
+craft limit; the Ork Hulk Ld 6 ("Default Leadership 6", read as fixed, not rolled); the Space
+Hulk Critical Hits Table (D6; a result that can't apply is rolled again; random values carry
+the penalty into their roll; the weapons-clusters pick is the attacker's: a human is asked,
+"Auto" / the AI take the option removing most expected hits a point, a judgement: batteries
+1/3, lances 1/2, torpedoes 1/2, bays 1); Catastrophic Damage: drifting / blazing unchanged, a
+plasma drive overload leaves a D3x5 by D3x5cm asteroid field and a warp drive implosion a
+warp rift (sized as the core rules' rifts, D3x5cm by D3x10cm). Readings: the Chaos Hulk's
+"FP12 per face" batteries are its four listed mounts, each at full value; the field and the
+rift are centred where the hulk was, the rift along its heading. Not built yet: the hulk's
+own 5cm gravity well and orbits, the free turn in a planet's gravity well, the rift's
+immediate effect on ships caught, the Ork Hulk's commander changes (Warboss +10 troops, Big
+Mek, Kaptin +1 to 7, upgrade costs, free clan), the Chaos Hulk's fleet rules (must be the
+flagship, not with the Planet Killer etc., counts as a battleship).

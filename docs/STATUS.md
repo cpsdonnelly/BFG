@@ -54,6 +54,9 @@
 - To do 5: Ork Roks and Kroot Warspheres playable (10cm straight, AAF drift in any direction,
   crits as damage, four blast markers at 0; the Warsphere's double troops and its 6-16
   hit scalable profile with the 10+ hit extras).
+- Space Hulks (Chaos, Ork) playable: movement, orders, never crippled, their crit table and
+  catastrophic results (asteroid field / warp rift). Still to do: their gravity well and
+  orbits, the Ork Hulk's commander changes, the Chaos Hulk's fleet rules.
 - Own-hulk fire: Necrons and Mechanicus only (owner reminder; Mechanicus' Sacred
   Technology), each at its own kind's hulks.
 

@@ -1,0 +1,103 @@
+"""Chaos and Ork Space Hulks (07_chaos.md, 11_orks.md; Appendix 3's Space
+Hulk Critical Hits Table)."""
+from tests.conftest import make_gs, DiceStub
+from src.ship_catalog import get_ship_class
+from src.models import Ship
+from src.movement import get_effective_speed, validate_movement, MoveCommand, get_max_turns
+
+
+def _hulk(fac="chaos", name="Chaos Space Hulk", **kw):
+    d = get_ship_class(fac, name).to_ship_dict(name="h", player=1, ship_id="h")
+    d.update(x=60.0, y=60.0, heading=0.0, leadership=7, **kw)
+    return Ship.from_dict(d)
+
+
+def test_playable_never_crippled_and_profile():
+    for fac, name in (("chaos", "Chaos Space Hulk"), ("orks", "Ork Space Hulk")):
+        e = get_ship_class(fac, name)
+        assert e.playable and "space_hulk" in e.special_rules and e.turn_angle == 45
+    h = _hulk(hits_remaining=5)
+    assert not h.is_crippled and h.effective_speed == 10
+    assert get_ship_class("orks", "Ork Space Hulk").leadership == 6
+
+
+def test_moves_ten_straight_and_turns_only_at_the_end():
+    h = _hulk()
+    assert get_effective_speed(h, "") == (10, 10)
+    assert get_effective_speed(h, "all_ahead_full", 7) == (10, 10)          # Chaos: no speed
+    assert get_effective_speed(_hulk("orks", "Ork Space Hulk"), "all_ahead_full", 7) == (17, 17)
+    assert validate_movement(h, [MoveCommand("forward", 10), MoveCommand("turn_left", 45)], "").valid
+    assert not validate_movement(h, [MoveCommand("forward", 5), MoveCommand("turn_left", 30),
+                                     MoveCommand("forward", 5)], "").valid
+    assert not validate_movement(h, [MoveCommand("forward", 10), MoveCommand("turn_left", 60)], "").valid
+
+
+def test_turns_every_second_movement_phase_and_thrusters():
+    from src.space_hulks import movement_start, after_move
+    gs = make_gs([_hulk()])
+    gs.turn_number = 3
+    h = gs.get_ship_by_id("h")
+    h.heading = 45.0
+    gs.update_ship(h)
+    after_move(gs, DiceStub([]), "h", 0.0)                 # turned, no thruster hits: no roll
+    gs.turn_number = 5                                     # its next movement phase (IGOUGO)
+    movement_start(gs, 1)
+    assert get_max_turns("", gs.get_ship_by_id("h")) == 0
+    gs.turn_number = 7
+    movement_start(gs, 1)
+    assert get_max_turns("", gs.get_ship_by_id("h")) == 1
+    h = gs.get_ship_by_id("h")
+    h.critical_damage = [{"crit_type": "hulk_thrusters"}] * 2
+    h.heading = 90.0
+    gs.update_ship(h)
+    dice = DiceStub([2])                                   # needs above 2: fails
+    after_move(gs, dice, "h", 45.0)
+    assert gs.get_ship_by_id("h").heading == 45.0 and dice._idx == 1
+
+
+def test_critical_hits_table():
+    from src.combat import roll_critical_hit
+    gs = make_gs([_hulk()])
+    h = gs.get_ship_by_id("h")
+    t0 = h.turrets
+    roll_critical_hit(h, DiceStub([1, 2]), gs)                 # high energy: turrets -1
+    assert h.turrets == t0 - 1
+    roll_critical_hit(h, DiceStub([5]), gs)                    # thrusters
+    assert sum(c["crit_type"] == "hulk_thrusters" for c in h.critical_damage) == 1
+    lances = [w["strength"] for w in h.weapons if w["weapon_type"] == "lance"]
+    roll_critical_hit(h, DiceStub([2, 6]), gs)                 # high energy: lances -1
+    assert [w["strength"] for w in h.weapons if w["weapon_type"] == "lance"] == \
+        [v - 1 for v in lances]
+    before = sum(w.get("strength", 0) for w in h.weapons)
+    dice = DiceStub([3])                                       # weapons clusters: -2 somewhere
+    roll_critical_hit(h, dice, gs, origin=(80.0, 60.0))        # attacker ahead
+    assert sum(w.get("strength", 0) for w in h.weapons) == before - 2 and dice._idx == 1
+
+
+def test_random_values_carry_the_penalty_into_the_roll():
+    from src.space_hulks import _reduce
+    from src.combat import weapon_fire_pool
+    h = _hulk("orks", "Ork Space Hulk")
+    gunz = next(w for w in h.weapons if w.get("strength_dice") == "2D6+6")
+    _reduce(gunz, 2)
+    i = h.weapons.index(gunz)
+    pool, _m, _e = weapon_fire_pool(h, gunz, i, 20.0, DiceStub([3, 4]))
+    assert pool == 3 + 4 + 6 - 2
+
+
+def test_catastrophic_plasma_leaves_an_asteroid_field():
+    from src.combat import resolve_catastrophic
+    gs = make_gs([_hulk(hits_remaining=0)])
+    dice = DiceStub([10, 2, 3])                                # 2D6 10: plasma; D3 2, D3 3
+    assert resolve_catastrophic(gs.get_ship_by_id("h"), dice, gs) == "plasma_drive_overload"
+    f = gs.get_phenomena()[0]
+    assert f.phenomenon_type == "asteroid_field" and (f.width, f.height) == (10.0, 15.0)
+    assert gs.get_ship_by_id("h").status == "destroyed" and dice._idx == 3
+
+
+def test_chaos_hulk_doubles_its_launch_limit():
+    from src.ordnance import fleet_craft_slots
+    gs = make_gs([_hulk()])
+    bays = sum(w["strength"] for w in gs.get_ship_by_id("h").weapons
+               if w["weapon_type"] == "launch_bay")
+    assert fleet_craft_slots(gs, 1) == 2 * bays

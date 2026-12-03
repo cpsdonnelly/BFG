@@ -48,6 +48,7 @@ class GameFlow(AAPanelMixin):
         tc.gs.impaler_hook = self._impaler_hook
         tc.gs.bomber_reroll_hook = self._bomber_reroll_hook
         tc.gs.foresight_hook = self._foresight_hook
+        tc.gs.hulk_crit_hook = self._hulk_crit_hook
         tc.gs.synapse_hook = self._synapse_hook
         tc.gs.dock_hook = self._dock_hook
         tc.gs.webway_hook = self._webway_hook
@@ -250,6 +251,20 @@ class GameFlow(AAPanelMixin):
             f"Your bombers rolled {roll} for their attacks on {target.name} (less one per "
             f"turret). Re-roll it? The second roll stands, even if it is worse.",
             [("Re-roll", True), ("Keep", False)], best)
+
+    def _hulk_crit_hook(self, target, opts, best):
+        """GameState.hulk_crit_hook (Space Hulk Critical Hits, weapons
+        clusters): the attacker picks which weapon loses 2; a human attacker is
+        asked, with "Auto" (the AI's pick). None lets the engine decide."""
+        import threading
+        attacker = 3 - target.player
+        if (threading.current_thread() is not threading.main_thread()
+                or self.ctx.is_ai_controlled(attacker)):
+            return None
+        return self.ctx.prompt.choose(
+            "Space hulk critical: weapons clusters",
+            f"Critical hit on {target.name}: choose which of its weapons loses 2.",
+            [(label, k) for k, (label, _kind, _i) in enumerate(opts)], best)
 
     def _foresight_hook(self, target, hits, best):
         """GameState.foresight_hook (Eldar Seer Council, MMS p.15): ask a

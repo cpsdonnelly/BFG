@@ -339,8 +339,9 @@ def weapon_fire_pool(attacker: Ship, weapon: Dict, w_idx: int, target_dist: floa
     if weapon.get("strength_dice"):
         if weapon.get("zzapp"):
             return _zzapp_firepower(attacker, weapon, dice, gs), None, None
-        return roll_dice_value(weapon["strength_dice"], dice,
-                               f"{attacker.name} {weapon['name']}"), None, None
+        rolled = roll_dice_value(weapon["strength_dice"], dice,
+                                 f"{attacker.name} {weapon['name']}")
+        return max(0, rolled - weapon.get("penalty", 0)), None, None   # space hulk crits
     if close is not None:
         if target_dist < 15:
             return close, "close", None
@@ -1423,7 +1424,7 @@ def _apply_damage(target: Ship, hits: int, dice: DiceRoller,
                     summary["destroyed"] = True
                     break
             elif is_crit:
-                if roll_critical_hit(target, dice, game_state, summary):
+                if roll_critical_hit(target, dice, game_state, summary, origin=origin):
                     summary["destroyed"] = True
                     break
                 if gunnery and _pyro_acid_attacker(game_state, attacker_key):
@@ -1472,11 +1473,23 @@ def demiurg_leadership(ship: Ship) -> None:
 
 
 def roll_critical_hit(target: Ship, dice: DiceRoller, game_state: GameState,
-                      summary: Optional[Dict] = None, reroll_fn=None) -> bool:
+                      summary: Optional[Dict] = None, reroll_fn=None,
+                      origin: Optional[Tuple[float, float]] = None) -> bool:
     """Roll 2D6 on the critical hits table for a ship that uses it, apply the
     result (cascading, extra damage) and any torpedo-launcher explosion.
     Changes target in place (the caller writes it back). True if the ship is
-    reduced to 0."""
+    reduced to 0. A space hulk rolls on its own table instead
+    (`space_hulks.roll_hulk_crit`: no extra damage; `origin`, where the attack
+    came from, decides which weapons face the attacker)."""
+    from .space_hulks import is_hulk_ship, roll_hulk_crit
+    if is_hulk_ship(target):
+        hook = getattr(game_state, "hulk_crit_hook", None)
+        choose = (lambda opts, best: hook(target, opts, best)) if hook is not None else None
+        what = roll_hulk_crit(target, dice, game_state, origin, choose)
+        game_state.report(f"  Space hulk critical on {target.name}: {what}")
+        if summary is not None:
+            summary.setdefault("crits", []).append(what)
+        return False
     crit_2d6 = dice.roll_2d6(f"Critical hit on {target.name}")
     crit_data = _resolve_crit_cascade(crit_2d6, target, game_state)
     if _tzeentch_reroll(target, crit_2d6, crit_data, game_state, summary):
@@ -2311,6 +2324,9 @@ def resolve_catastrophic(ship: Ship, dice: DiceRoller, game_state: GameState) ->
         roll = dice.roll_2d6(f"Catastrophic Damage for {ship.name}")
     result = lookup_catastrophic(roll, ship)
     game_state.report(f"Catastrophic Damage on {ship.name}: {result} (rolled {roll})")
+    from .space_hulks import is_hulk_ship, hulk_catastrophe
+    if is_hulk_ship(ship) and hulk_catastrophe(game_state, ship, result, dice):
+        return result
 
     from .necrons import conserving_power
     if result in ("drifting_hulk", "burning_hulk") and conserving_power(ship):

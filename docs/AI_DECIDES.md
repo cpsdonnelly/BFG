@@ -224,6 +224,9 @@ Ordnance:
 - Eldar movement (`_eldar_moves`): a grid of MMS two-leg moves (first turn / length, second
   turn / length; on Come to New Heading also the extra turn after the second move), each legal
   by `validate_movement` and scored where the second leg ends.
+- Space hulk crits, weapons clusters (`space_hulks.best_cluster`): the option removing most
+  expected hits a point (batteries 1/3, lances 1/2, torpedoes 1/2, bays 1; a judgement,
+  To do 33 material).
 - Ship values (`ship_value`): points (venerable x1.25), x2 for a flagship with re-rolls to
   lose, x2 for an awakened Necron capital ship (it scores double, Xenos p.39).
 - Eldar Dying Race: hits that bring a capital ship to 2 are valued as its full value and its
