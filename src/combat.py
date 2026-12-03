@@ -35,9 +35,26 @@ class ShotResult:
 
 
 
+# Necron Power Relays Damaged (Appendix 3, results 2 / 3): the ship's
+# lightning arcs and particle whips can't fire at targets in that arc
+RELAY_CRIT_ARC = {"port_relays": Arc.LEFT.value, "starboard_relays": Arc.RIGHT.value}
+
+
+def relays_block(ship: Ship, weapon: Dict, target_arc: str) -> bool:
+    """A Necron ship's port / starboard power relays damaged: its lightning arc
+    or particle whip can't fire at a target in that arc until repaired."""
+    if not (weapon.get("lightning_arc") or weapon.get("particle_whip")):
+        return False
+    return any(RELAY_CRIT_ARC.get(c.get("crit_type")) == target_arc
+               for c in (ship.critical_damage or []))
+
+
 def check_weapon_in_arc(ship: Ship, weapon: Dict, target_x: float, target_y: float) -> bool:
-    """Check if target is within the weapon's fire arc."""
+    """Check if target is within the weapon's fire arc (and not in an arc
+    whose Necron power relays are damaged)."""
     target_arc = ship.get_target_arc(target_x, target_y)
+    if relays_block(ship, weapon, target_arc.value):
+        return False
     weapon_arcs = weapon.get("arcs", [])
     # Launch bays and some weapons have no arc restriction
     if not weapon_arcs:
@@ -1335,11 +1352,8 @@ def _apply_damage(target: Ship, hits: int, dice: DiceRoller,
     if remaining_hits > 0 and "necron" in target.special_rules and rolled_to_hit:
         # Escalating Threat: an unsaved hit from an enemy ship or ordnance raises
         # the Necron fleet's alert level (max 5)
-        from .necrons import MAX_ALERT
-        al = dict(getattr(game_state, "necron_alert", None) or {})
-        key = str(target.player)
-        al[key] = min(MAX_ALERT, al.get(key, 1) + remaining_hits)   # reading: each hit
-        game_state.necron_alert = al
+        from .necrons import raise_alert
+        raise_alert(game_state, target.player, remaining_hits)       # reading: each hit
 
     # Owner ruling: a hulk that takes at least one point of damage rolls on
     # the Catastrophic Damage table again (no critical hits on a hulk)

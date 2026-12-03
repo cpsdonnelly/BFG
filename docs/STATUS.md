@@ -23,6 +23,9 @@
   against every strength weapon (Tyranid claws / tendrils) and every raid (Necron portals,
   tendril raids), one switch `rule_shadowfield_remastered`; Armageddon Gun hits saved like
   nova. Holofields checked against the MMS text: already matching, nothing left in To do 14.
+- To do 14 continued: Necron power relays crits (lightning arcs / whips can't fire into that
+  arc), the starting alert's hostile specials and an early-hit fix, Eldar Kinship reserves
+  2:1 with a Hero; To do 14's open list rewritten from a code audit (docs/TODO.md 14).
 
 ## Handoff, 2026-12-03 (read this first; written at the end of a long session)
 

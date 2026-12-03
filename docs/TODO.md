@@ -242,22 +242,18 @@ Done: To do 2, 3, 6; most of 7.
    ship-only re-roll forcing only that ship, locked ships enforced for humans, a human
    command phase offering only orders.  (Built so far: TODO_DONE.md 13.)
 
-14. Eldar and Necrons. Gaps still open (listed above, plus): Eldar fleet lists (Corsair,
-   Craftworld; they play with "No fleet list"), Kinship and Heroes, the Void Dragon,
-   Ghostships, the optional Dying Race, the AI's lance values ignoring the holofield save,
-   Come to New Heading's extra turn in the AI's MMS moves, the move dialog's MMS help. Not
-   yet: splitting a lightning arc's firepower between arcs, the squadron-volley path. Not
-   yet: port / starboard relays (target-dependent: weapons can't fire at targets in that
-   arc), monument damaged blocking re-rolls and the nightmare field. Not yet: reinforcements
-   arriving awake, conserving ships phasing out when hulked, the +1 per hostile Space Hulk /
-   Planet Killer / Blackstone. Not yet: firing at their own hulks after a target priority
-   check. Not yet: Bloodswarm Nanoscarabs (+1, Dynasty). Gaps still open: the nightmare
-   field (no profile has one), lightning arcs splitting fire between arcs, port / starboard
-   relay crits, monument damaged, firing on own hulks, reinforcements awake, phasing out
-   when hulked as conserving, the ground defences / Deathseed / their craft, Dynasty
-   upgrades, the Reaper / Shroud / Dirge special rules, the Harvest and Dynasty fleet lists,
-   the AI's Necron play (it values guns as usual and never plans around power conservation
-   or alert levels). (Built so far: TODO_DONE.md 14.)
+14. Eldar and Necrons. Open list re-checked against the code 2026-12-03 (the old list repeated
+   items built since; built: TODO_DONE.md 14 and docs/STATUS.md). Still open:
+   - Eldar: a Ghostship that fails a special order may only move the following turn; the
+     Seer Council's Foresight (offered, not modelled); the optional Dying Race; Come to New
+     Heading's extra turn in the AI's MMS moves; the move dialog's MMS help.
+   - Necrons: a lightning arc splitting its firepower between arcs, and its squadron-volley
+     path; reinforcements arriving awake; conserving ships phasing out when hulked; firing at
+     their own hulks after a target priority check; Reciprocating Tesla Pylons (offered, not
+     modelled); the Tomb Complex (its Doom Scythe / Night Scythe / Night Shroud craft) and the
+     Pylon (special movement); the Harvest Monument's "largest capital ship" placement (To do
+     29); the AI's Necron play (it values guns as usual, never plans around power
+     conservation or alert levels, and phases small ships out early).
 
 15. Rules bugs found by the code review. Left: `optional_rules.set_ship_source` binding the
    live state (harmless while the expert's sim doesn't use a GameState; revisit in To do

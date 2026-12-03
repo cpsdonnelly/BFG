@@ -10,7 +10,7 @@ type (s.13, optionally simultaneous), lances, the nova cannon, star pulse and
 Armageddon Gun, hits applied per kind, the weapons used recorded."""
 from .models import SpecialOrder
 from .chapter_tactics import weapon_range
-from .combat import (weapon_fire_pool, shot_weapon, resolve_siege_cannons, expected_hits,
+from .combat import (check_weapon_in_arc, weapon_fire_pool, shot_weapon, resolve_siege_cannons, expected_hits,
                      resolve_batteries, resolve_lances, resolve_nova_cannon,
                      apply_damage, check_los_clear, squadron_group, fire_at_squadron)
 
@@ -125,8 +125,7 @@ class FireVolley:
             cands = [s for s in self.ctx.gs.get_ships() if s.player != self.attacker.player
                      and s.status == "active" and not s.is_disengaged
                      and self.attacker.distance_to(s) <= rng
-                     and (self.attacker.get_target_arc(s.x, s.y).value in weapon.get("arcs", [])
-                          or not weapon.get("arcs"))]
+                     and check_weapon_in_arc(self.attacker, weapon, s.x, s.y)]
             if not cands:
                 return target
             near = min(cands, key=lambda c: (self.attacker.distance_to(c), c.id))
@@ -152,8 +151,7 @@ class FireVolley:
                               and not s.is_disengaged
                               and self.attacker.distance_to(s)
                               <= (weapon_range(self.attacker, weapon) or 999)
-                              and (self.attacker.get_target_arc(s.x, s.y).value
-                                   in weapon.get("arcs", []) or not weapon.get("arcs"))])
+                              and check_weapon_in_arc(self.attacker, weapon, s.x, s.y)])
         if pt is not None:
             cv = pt              # Punitive Strike: must target it unless the test passes
         if not cv or target.id == cv.id:
@@ -165,8 +163,7 @@ class FireVolley:
         if (target.status in ("drifting_hulk", "burning_hulk")
                 and self.attacker.distance_to(target) < self.attacker.distance_to(cv)):
             return target
-        cv_arc = self.attacker.get_target_arc(cv.x, cv.y)
-        cv_in_arc = cv_arc.value in weapon.get("arcs", []) or not weapon.get("arcs")
+        cv_in_arc = check_weapon_in_arc(self.attacker, weapon, cv.x, cv.y)
         cv_in_range = (self.attacker.distance_to(cv)
                        <= (weapon_range(self.attacker, weapon) or 999))
         cv_los = check_los_clear(self.attacker, cv,

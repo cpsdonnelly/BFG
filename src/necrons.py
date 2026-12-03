@@ -61,6 +61,35 @@ def starting_alert(enemy_points_on_table: int, necron_points_on_table: int,
     return min(MAX_ALERT, lvl + max(0, hostile_specials))
 
 
+# Escalating Threat (Xenos p.39): "the presence of a hostile Space Hulk,
+# Proteus Hive Ship, Planet Killer, or Activated Blackstone Fortress" raises
+# the starting alert level (catalog classes)
+HOSTILE_SPECIAL_CLASSES = ("Chaos Space Hulk", "Ork Space Hulk", "Proteus Class Hive Ship",
+                           "The Planet Killer", "Activated Blackstone Fortress")
+
+
+def hostile_specials(gs, player: int) -> int:
+    """How many of those the Necron player's enemies have on the table."""
+    return sum(1 for s in gs.get_ships() if s.player != player and not s.is_destroyed
+               and not s.is_disengaged and s.ship_class in HOSTILE_SPECIAL_CLASSES)
+
+
+def raise_alert(gs, player: int, n: int = 0) -> int:
+    """The Necron player's alert level (GameState.necron_alert), set to its
+    starting level the first time it is needed (points on the table, hostile
+    specials), then raised by `n` (unsaved hits / raids), max 5. Returns it."""
+    al = dict(getattr(gs, "necron_alert", None) or {})
+    key = str(player)
+    if key not in al:
+        def worth(p):
+            return sum(s.points_value or 0 for s in gs.get_ships()
+                       if s.player == p and not s.is_destroyed)
+        al[key] = starting_alert(worth(3 - player), worth(player), hostile_specials(gs, player))
+    al[key] = min(MAX_ALERT, al[key] + max(0, n))
+    gs.necron_alert = al
+    return al[key]
+
+
 class AlertTracker:
     """The fleet's alert level: +1 whenever an enemy ship or ordnance marker
     inflicts an unsaved hit (or hit-and-run raid) on a Necron vessel, max 5."""

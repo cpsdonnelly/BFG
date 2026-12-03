@@ -1636,6 +1636,17 @@ Done: To do 2, 3, 6; most of 7.
    other fighters (`rotate_saved_fighter`, also in CAP interceptions); docs/RULINGS.md.
    Holofields checked against the MMS text (2026-12-03): already matching; the only other
    direct non-gunnery attacks (Tyranid contact weapons) are under 15cm, so nothing to build.
+   Also 2026-12-03: Necron Power Relays Damaged (results 2 / 3): lightning arcs and particle
+   whips can't fire at targets in that arc (`combat.relays_block` inside
+   `check_weapon_in_arc`, so the Fire dialog, the AI and its estimates all follow; the dialogs'
+   own arc checks now use it); Monument Damaged needed nothing more (update 62: it counts as
+   the commander's death, so its re-rolls are lost; the nightmare field was already blocked).
+   Escalating Threat: the starting alert counts hostile Space Hulks, Proteus Hive Ships, the
+   Planet Killer and Activated Blackstone Fortresses (`necrons.hostile_specials`), and is set
+   by one helper (`necrons.raise_alert`) wherever it is first needed (fix: a hit before the
+   Necrons' first movement phase started the count at 1, losing the +2 / specials). Eldar
+   Kinship: reserves 2:1 with a Hero in the fleet (`reserve_ratio_with`, both Eldar lists).
+   To do 14's open list rewritten from an audit of the code.
 
 15. Rules bugs found by the code review (`docs/CODE_REVIEW_PLAN.md` section 3). Done
    (`tests/test_review_fixes.py`):

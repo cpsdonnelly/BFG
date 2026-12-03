@@ -109,3 +109,15 @@ def test_shadowhunter_hits_ordnance_on_4plus():
     dice = DiceStub([4])
     out = fire_at_ordnance(sh, w, "m1", gs, dice, 1)
     assert out["hits"] == 1 and dice._idx == 1
+
+
+def test_kinship_reserves_two_to_one_with_a_hero():
+    """MMS p.12 Kinship: normal reserve rules (3:1), 2:1 with a Hero."""
+    own = [_row("Eclipse Class Cruiser", ["Shadow Prince (Ld 9)"]), _row("Shadow Class Cruiser")]
+    res = [_row("Wraithship Class Attack Cruiser", ["Prow: Weapons Battery", "Keel: Torpedoes"],
+                key="reserve:eldar_craftworld")]
+    errs = fleet_list_errors("eldar_corsair", own + res, 800)
+    assert any("Reserves" in e for e in errs)                     # 1 per 3 cruisers: none
+    own[0] = _row("Eclipse Class Cruiser", ["Shadow Prince (Ld 9)", "Shadow Prince: Hero"])
+    errs = fleet_list_errors("eldar_corsair", own + res, 850)
+    assert not any("Reserves" in e for e in errs)                 # 1 per 2 with a Hero

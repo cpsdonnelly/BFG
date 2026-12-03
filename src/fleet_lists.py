@@ -19,7 +19,8 @@ List format (a dict):
   }],
   group_caps: [{classes, max, per_points, label}]  at most `max` of these
       classes per `per_points` points (or part thereof if `or_part`),
-  reserves: [list keys], reserve_ratio: n (default 3),
+  reserves: [list keys], reserve_ratio: n (default 3), reserve_ratio_with: (n, text)
+  (that ratio instead when any ship's upgrade name contains the text),
   options: {option name prefix: True} options this list allows that are list-only,
   unenforced: [text]
 """
@@ -686,6 +687,9 @@ def fleet_list_errors(main_key: Optional[str], rows: List[Dict], fleet_points: i
                 errors.append(f"Webway reserves: {n_res} {label}, at most one per 3 {label} "
                               f"from the fleet list ({n_own // 3}).")
     ratio = main.get("reserve_ratio", 3)
+    better = main.get("reserve_ratio_with")
+    if better and any(better[1] in u for r in rows for u in r.get("upgrades", [])):
+        ratio = better[0]        # e.g. Eldar Kinship: 2:1 with a Hero (MMS p.12)
     for key, rs in by_list.items():
         if not key.startswith("reserve:"):
             continue

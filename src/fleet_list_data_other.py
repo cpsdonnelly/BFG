@@ -558,7 +558,6 @@ NEC_LISTS = [
 _ELDAR_UNENFORCED = [
     "Escort squadrons of two to six (Corsair: at most four two-hit escorts a squadron): not "
     "checked.",
-    "Reserves 2:1 instead of 3:1 with a Hero: not checked (3:1 used).",
     "Fleet commanders never on a Ghostship: not offered there."]
 ELDAR_LISTS = [
     {"key": "eldar_corsair", "faction": "eldar",
@@ -583,6 +582,7 @@ ELDAR_LISTS = [
                     "Nightshade Class Destroyer": 50, "Hemlock Class Destroyer": 50}},
      ],
      "reserves": ["eldar_craftworld"],
+     "reserve_ratio_with": (2, ": Hero"),        # Kinship (MMS p.12)
      "unenforced": _ELDAR_UNENFORCED + ["Attack rating 4."]},
     {"key": "eldar_craftworld", "faction": "eldar",
      "name": "Craftworld Eldar Fleet (MMS p.23)",
@@ -612,6 +612,7 @@ ELDAR_LISTS = [
                     "Sword of Eldanesh (Alaitoc)": 80}},
      ],
      "reserves": ["eldar_corsair"],
+     "reserve_ratio_with": (2, ": Hero"),        # Kinship (MMS p.12)
      "unenforced": _ELDAR_UNENFORCED + [
          "A Dragonship carrying the Admiral not counting towards the Wraithship limit, and the "
          "specials counting as Dragonships: not checked.",

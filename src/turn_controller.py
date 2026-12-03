@@ -267,21 +267,14 @@ class TurnController:
         """Each Necron capital ship conserving power whose Ld, with the modifiers
         of its command checks (Enemy Contacts), meets the alert level's
         threshold awakens for the rest of the game (Xenos p.39)."""
-        from .necrons import AWAKEN_LD, starting_alert
+        from .necrons import AWAKEN_LD, raise_alert
         mine = [s for s in self.gs.get_ships() if s.player == player
                 and "necron" in s.special_rules and s.ship_type != "escort"
                 and not s.is_destroyed and not s.is_disengaged]
         if not mine:
             return
-        al = dict(self.gs.necron_alert or {})
-        key = str(player)
-        if key not in al:
-            def worth(p):
-                return sum(s.points_value or 0 for s in self.gs.get_ships()
-                           if s.player == p and not s.is_destroyed)
-            al[key] = starting_alert(worth(3 - player), worth(player))
-            self.gs.necron_alert = al
-        need = AWAKEN_LD[al[key]]
+        level = raise_alert(self.gs, player)
+        need = AWAKEN_LD[level]
         contacts = any(e.player != player and e.special_order not in ("none", "")
                        and not e.is_destroyed for e in self.gs.get_ships())
         for s in mine:
@@ -290,7 +283,7 @@ class TurnController:
             if s.leadership + (1 if contacts else 0) >= need:
                 s.special_rules = list(s.special_rules) + ["necron_awake"]
                 self.gs.update_ship(s)
-                self.gs.add_log(f"{s.name} awakens (alert level {al[key]}: Ld {need}+)")
+                self.gs.add_log(f"{s.name} awakens (alert level {level}: Ld {need}+)")
 
     def begin_phase(self, phase: str):
         """Start a new phase."""

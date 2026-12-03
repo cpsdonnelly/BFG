@@ -4,7 +4,8 @@ from .tk_compat import tk, messagebox
 from .models import Ship, SpecialOrder
 from .chapter_tactics import weapon_range, shadow_engines_hidden
 from .dark_eldar import mimic_hidden
-from .combat import check_los_clear, squadron_group, squadron_fire_preview
+from .combat import (check_los_clear, squadron_group, squadron_fire_preview,
+                     check_weapon_in_arc)
 
 
 class _Tooltip:
@@ -165,7 +166,7 @@ class _FireDialog:
                 from .combat import shooting_distance
                 dist = shooting_distance(attacker, e)   # Night Shields +10cm
                 arc = attacker.get_target_arc(e.x, e.y)
-                in_arc = arc.value in weapon.get("arcs", []) or not weapon.get("arcs")
+                in_arc = check_weapon_in_arc(attacker, weapon, e.x, e.y)
                 eff_range = min(weapon_range(attacker, weapon) or 999,
                                 ast_range_cap if ast_range_cap else 9999)
                 in_range = dist <= eff_range

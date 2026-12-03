@@ -1030,11 +1030,8 @@ def resolve_raids(num_raids: int, target: Ship, brace_passed: bool,
     # that takes effect, max 5)
     landed = summary["damage"] + len(summary["crits_applied"])
     if landed and "necron" in target.special_rules:
-        from .necrons import MAX_ALERT
-        al = dict(getattr(gs, "necron_alert", None) or {})
-        key = str(target.player)
-        al[key] = min(MAX_ALERT, al.get(key, 1) + landed)
-        gs.necron_alert = al
+        from .necrons import raise_alert
+        raise_alert(gs, target.player, landed)
     return summary
 
 
