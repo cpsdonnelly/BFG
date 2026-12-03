@@ -2033,6 +2033,146 @@ Done: To do 2, 3, 6; most of 7.
    4. AI: instinct-aware orders and synapse chains, closest-target shooting, contact weapons
       in the move score (base contact for tendrils / claws), the owner's three Tyranid fleets
       as files (docs/OWNER_FLEETS.md).
+   Moved from TODO.md on 2026-12-03 when the item was finished:
+   19. Dark Eldar and Tyranids. (Built 2026-12-02: the AI's boarding value with the 2D6
+   (highest) for Tyranids and the Infested Space Station (`ai_hazards.boarding_vp`);
+   escort squadron sizes / Kraken / same weapon were already checked
+   (`squadrons.squadron_errors`, `fleet_lists.escort_squadron_limits`), the lists' stale
+   "not checked" note removed; ordnance swarms, `tyranids.SWARMS` /
+   `swarm_entries` in the Hive and Gestating lists, at most 10% of the fleet's points,
+   placed at deployment as markers at the front of the owner's zone (readings: 4cm apart,
+   hull-borers facing the enemy zone, antibodies outside the launch limit, one squadron
+   each, not in waves; owner: their cost to the opponent when removed, as mines bought as
+   defences); Pheromone Rage, a
+   fleet-unique +10pt option on a capital ship, attack rating 3, not in the Gestating list;
+   the
+   biomorph effects, `tyranids.psychic_scream_penalty` (in `subplots.leadership`, every
+   Ld test), `extra_repair_dice`, `vanguard_link_shift` (in `get_column_shifts`),
+   `tenacity_full` (in the order halving of batteries and lances);
+   `tests/test_tyranid_biomorphs.py`; Massive Haemorrhage, the Catastrophic table, spore
+   clouds as blast markers, Spore Fields and Orbital Defence Spores, see below.)
+   Built 2026-12-02 (the last items): the AI's synapse control order by expected VP
+   (`ai_player.synapse_control_gain`: a unit's free move over its instinct's forced move,
+   via the move score; `tyranids.default_control_order`, also "Auto"); boarding after an
+   instinctive "board" move was already declared (`tyranids.contact_attacks`, now tested);
+   the Support Assets' unit limits on bought defences and in the scenario fleet check
+   (`scenario_fleets.support_limit_errors`, Pelucidar's four minefields); the AI deploying
+   out of reach of enemy mines already on the table (`ai_deployment._mine_risk`).
+   Not built: valuing next turn's Instinctive Behaviour in
+   this turn's move scores. (Built so far: TODO_DONE.md 19.)
+   Built since (2026-12-01): Living Barrier (`tyranids.living_barrier`: a Tyranid capital
+   ship behind the base of a ship with the rule within 15cm, on the line of fire, reading;
+   target priority at -1 Ld via `command_check_ld(ld_mod=)`, in the Fire dialog and the AI;
+   a test already taken that turn stands, reading); spore clouds as a blast marker for enemy
+   ships in contact (`optional_rules.spore_cloud_contacts`, counted by
+   `count_blast_markers_touching` and `in_blast_contact`, so shields, Ld, speed and
+   shooting); phage mines (`fleet_loader._phage_launchers`: one mine launcher per gland set,
+   sharing the glands' load in `Ship.mark_launched`; mines carry "phage"; each hull hit a
+   Fire critical, Brace's 4+ saving a hit, reading) (`tests/test_tyranid_barrier.py`,
+   `tests/test_phage_mines.py`). The AI values phage mines as fires (`ai_hazards.mine_value(phage=)`,
+   the exact hit count's `fire_value`; enemy phage mines in the move hazard as
+   hit-equivalents, `marker_hits`). Spore Fields and Orbital Defence Spores: built (below).
+   Dark Eldar: the Mimic Engine's protection built (`dark_eldar.mimic_hidden`: until the
+   end of the first game turn, more than 30cm from every enemy vessel, not revealed, not
+   against Necron / Tyranid fleets, so neither the Fire dialog, the AI's targets nor its
+   torpedo targets pick it; revealed for good by firing (`resolve_batteries / lances`),
+   turrets (`ordnance.turret_dice`) or launching (`Ship.mark_launched`);
+   `tests/test_mimic_engine.py`). Its free 15cm move after deployment (built, below); a human's
+   torpedo launch aimed at a hidden ship (built 2026-12-02: `dark_eldar.mimic_launch_blocked`,
+   checked in the launch dialog before any roll: barred when the straight path's first enemy
+   contact is a hidden ship, reading; `tests/test_mimic_engine.py`). Superstructure Damaged's turn roll
+   was already built (`dark_eldar.superstructure_strain`).
+   Built 2026-12-02: the Mimic Engine's free 15cm move after deployment
+   (`dark_eldar.run_free_moves`, `GameFlow._mimic_free_moves`: each ship, a squadron
+   together (reading), picks stay or a turn of 0 / 45 / 90 each way and 5 / 10 / 15cm, no
+   special orders; the AI by its move score, keeping a hidden ship more than 30cm from
+   every enemy (judgement); a player through the recorded prompt; none against Necrons or
+   Tyranids; `tests/test_mimic_engine.py`).
+   Tormentor Spire, slice 1 built 2026-12-02 (playable: immobile high orbit defence,
+   Ld 8, its torpedo launcher (plasma, leech, boarding) and 2-module Impaler bay all round,
+   the Dread Archon may lead from it (reading: +2 on its 8), its own crit table
+   (`tables.TORMENTOR_CRITICAL_HITS`: Solar Collector halves every weapon,
+   `models.armament_halved`; Superstructure a D6 at the start of its turns, 1 = 1 damage;
+   Polarization Field Offline drifts it 5cm towards the nearest phenomenon each of its
+   turns, reading, `dark_eldar.tormentor_turn_start`), Night Shields (+10cm range for enemy
+   shooting and teleports, `combat.shooting_distance`), Polarization Field (no solar flare
+   effects, no blast marker / gas cloud damage; replaces Spectral Plating);
+   `tests/test_tormentor.py`). Docking built 2026-12-02 (`dark_eldar.dock_step`: at the
+   start of the owner's turn, readings, a Dark Eldar ship touching a friendly Tormentor may
+   test Ld to dock, a docked one to undock; docked ships are held like standby ships, no
+   moving, attacks or launches, `scenarios.on_standby`; docked all turn: +2D6 repairs and a
+   free reload in its end phase; the station +2D6 in a turn no ship was docked with it;
+   the AI by expected VP, `ai_dock_wanted`: the repairs' exact gain and the reload against
+   the turn of attacks given up, and a move-score term towards the station when that is
+   positive; a player through the recorded prompt, `GameFlow._dock_hook`). Webway Portal
+   built 2026-12-02: the Raiders list's own ships as reserves at half cost, refits and
+   options halved too (owner ruling: they change the ship's cost; an odd total rounds up,
+   reading; `fleet_model.priced`, key `webway:`), one per three
+   of the matching type taken from the list (s.4), counted against the list's limits, only
+   with a Tormentor (`fleet_lists.fleet_list_errors`); loaded off the table
+   (`webway_reserve`); from game turn 2, after the owner's movement, a D6, 5+: one unit
+   arrives at the table edge nearest a Tormentor, its mimic engine gone
+   (`dark_eldar.webway_arrivals`; the AI the dearest unit, reading; a player through the
+   recorded prompt; none without a Tormentor on the table, reading); `tests/test_webway.py`.
+   PINNED, needs the owner's confirmation: a Webway reserve's VP. As built (owner,
+   2026-12-02: keep it for now) it scores the half cost paid, its "points value".
+   Hidden Base built 2026-12-02 (`dark_eldar.hidden_base_errors`: a warning at the game's
+   start when a Tormentor is on the table in the Flare Region, Mercurial Zone or Inner
+   Biosphere; the battlezone is the random terrain's, `GameState.battlezone`, or the one a
+   scenario fixes; unknown for demo / blank / edited terrain). The AI's estimates include the Night Shields everywhere a range to a
+   target is taken (owner: a 30cm lance 25cm away is out of range): `get_column_shifts`,
+   `lance_expected`, the range checks, `ai_hazards._mount_bears` / fleet hits / focus /
+   matchups, the move score's arc score and the search's sim (`SimShip.night_shields`).
+   Minefields built 2026-12-02 (owner rulings, docs/RULINGS.md "minefields";
+   `src/minefields.py`, `tests/test_minefields.py`): Minefield, Spore Field (phage mines),
+   Deathseed Minefield as an asteroid field tagged with its owner; detection in the owner's
+   ordnance phase before ordnance moves (inside: a mine attack at once; within 30cm: a mine
+   at the nearest edge point, moving that phase; the modifiers; no veil detection); D6
+   blast markers cleared each end phase; placed at deployment (D3x5 by D3x5cm, an edge
+   within 15cm of any phenomenon, gravity wells allowed (owner); a player through the recorded
+   prompt from ranked spots, the AI between its objective and the enemy's zone); Orbital
+   Mine, Orbital Defence Spores (phage), Deathseed Mine as mine markers in a planet's
+   gravity well, between the objective and the enemy's zone as far as the well allows
+   (owner), 5 VP each to the opponent when removed
+   (`orbital_mine_vp`). The board labels minefields in their owner's colour.
+   Still open in 19: the AI valuing an enemy minefield's mine risk in its moves (today it
+   sees only the asteroid navigation test); the Support Assets' unit limits (0-2
+   minefields) on bought defences. Built 2026-12-02: Orbital Defence Spores' Antibodies
+   (+5pts, option "Antibodies": an antibody squadron marker, 15cm multi-role fighter /
+   assault boat, Tyranid raid bonus, placed as an orbital mine, outside the launch limit
+   and recalls (`no_launch_limit`), its 10pts scored when removed, reading). Found and
+   fixed on the way: Surprise Attack's standby squadrons of more than 9 ships couldn't be
+   placed (one ring at 40-degree steps; now free spots on rings within 15cm, the squadron
+   kept together). Built 2026-12-02: the AI's death-blast value for Tyranid ships,
+   exactly as resolved (`ai_hazards.blast_kinds`, `blast_hull_pmf`, `blast_vp`: the eruption
+   a gunnery attack at the target's type, aspect and Armour past its shields, the detonation
+   4+ / a 6 beyond 15cm ignoring shields, no ordnance swept), in kill values, hulk shots
+   (the Tyranid re-roll table), positioning and the search's sim
+   (`tests/test_tyranid_blast_ai.py`).
+   Also built: the Tyranid Catastrophic Damage Table (`tables.TYRANID_CATASTROPHIC_DAMAGE`,
+   `lookup_catastrophic(roll, ship)`: 2-7 drifting carcass and 8-9 death throes as drifting
+   / burning hulks (they drift 4D6cm and leave blast markers as hulks do; death throes
+   re-roll as a burning hulk, at the hulk's drift rather than the end of the movement
+   phase, reading), 10-11 biological eruption and 12 bio-plasma detonation
+   (`combat._tyranid_explosion`: half / all starting hits in blast markers, a pyro-acid
+   gunnery attack at firepower = starting damage or a bio-plasma attack at Strength = half
+   it past the shields, 4+ / a 6 beyond 15cm, at every target within 3D6cm; readings: the
+   Gunnery table column from the target's type and aspect, no shifts; no ordnance removed)
+   (`tests/test_tyranid_catastrophic.py`). Not yet: the AI's death-explosion value for
+   Tyranids (it uses the standard table's odds). Massive Haemorrhage's spray built
+   (`combat.haemorrhage_spray`: 2D6cm, a Strength 1 bio-plasma attack at every other ship,
+   4+ past its shields, and every ordnance marker, removed on 4+, readings).
+   Infested Space Station built 2026-12-02 (`booklet_ships`: immobile, Space Station crits,
+   Ld 7 (orbital station; the Tyranid nominal Ld alike, reading), "Lance Battery" as lances,
+   rule `genestealers`: troops doubled and 2D6 highest in boarding (`boarding._rolls_2d6`),
+   +1 to its raids and -1 to enemy raids; no Tyranid rule, no options;
+   `tests/test_infested_station.py`). Not in the fleet lists (owner: defence stations are
+   left to scenarios, docs/RULINGS.md). Checked:
+   Gothic v the Hive fleet plus the station (seed 2, 6 turns, every advanced rule), replay
+   identical.
+   Checked: a Gothic v Tyranid Hive game (seed 1, normal, every advanced rule) to the end
+   in 167s (the Hive won 558-100), its replay identical.
+
 20. Port the engine to Rust in a new branch (owner: third-last task, before online play; plan
    section 7; determinism and the window: "Window and port" under the agreed order). Python
    is the reference until the port replays every golden game identically, then retired (the

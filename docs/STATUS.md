@@ -18,6 +18,15 @@ flake8`) and Tk (`apt-get install -y python3-tk`; the GUI checks run with
 Next for this branch (docs/CLAIMS.md): finish To do 19 (its last paragraph in TODO.md),
 then 14, 33; To do 35 is unclaimed.
 
+## 2026-12-03: To do 19 finished
+
+The last pieces: the Tyranid biomorphs' effects, Pheromone Rage, ordnance swarms (scored as
+bought mines, owner), the AI's boarding odds with the 2D6 and its synapse control order by
+expected VP (its movement set-up cached per state: a Hive game 213s, as before), the
+Support Assets' unit limits, the AI deploying out of reach of enemy mines. Checked: Gothic v
+Tyranid Hive (seed 1, normal, every advanced rule), the Hive won 513-100 in 13 turns,
+replay identical. Tests: 1993 pass. Next: To do 14 (Eldar and Necron gaps).
+
 ## 2026-12-02: minefields (owner rulings; To do 19)
 
 Minefield, Spore Field and Deathseed Minefield as minefields (`src/minefields.py`): an
