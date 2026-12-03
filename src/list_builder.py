@@ -174,6 +174,14 @@ class ListBuilder:
         ups: List[str] = []
         for _try in range(30):
             ups = [self.rng.choice(us).name for _g, us in sorted(groups.items())]
+            from .man_o_war import CLASS as _MOW
+            if entry.ship_class == _MOW:
+                # a Man O' War needs a port / starboard set: one a brig may take
+                ups.append(self.rng.choice([u.name for u in entry.upgrades_available
+                                            if u.name.startswith("MoW P/S set:")
+                                            and not u.name.endswith(")")
+                                            and not any(r.startswith("requires_any:")
+                                                        for r in u.restrictions)]))
             for loc, (lo, hi, options) in sorted(slots.items()):
                 want = self.rng.randint(lo, hi) if hi > lo else lo
                 got, tries = 0, 0

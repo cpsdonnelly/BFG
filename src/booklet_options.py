@@ -1408,7 +1408,12 @@ def options_for(row: dict) -> List[Dict]:
     swap its fleet lists allow and torpedo bomber purchases."""
     return (_options_for(row) + mine_launcher_options(row) + torpedo_bomber_options(row)
             + tau_profile_options(row) + ork_profile_options(row)
-            + pirate_captain_options(row) + warsphere_options(row))
+            + pirate_captain_options(row) + warsphere_options(row) + _man_o_war(row))
+
+
+def _man_o_war(row: dict) -> List[Dict]:
+    from .man_o_war import options
+    return options(row)
 
 
 def warsphere_options(row: dict) -> List[Dict]:
@@ -1659,6 +1664,8 @@ def ship_option_errors(entry, chosen: List[str]) -> List[str]:
         if g not in groups:
             errors.append(f"Choose one {g.replace('_', ' ').title()}.")
     errors += kustom_count_errors(chosen)
+    from .man_o_war import errors as _mow_errors
+    errors += _mow_errors(entry, chosen)
     if entry.faction == "tyranids":
         from .tyranids import config_errors
         errors += config_errors(entry, chosen)

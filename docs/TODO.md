@@ -168,7 +168,9 @@ Done: To do 2, 3, 6; most of 7.
    the booklet points to "the rules for ground facilities found in the main rulebook" and
    doesn't contain them (docs/OPEN_QUESTIONS.md); the Tomb Complex's Doom Scythe / Night
    Scythe / Night Shroud craft (from To do 14); fortress
-   weapons (Ramilies, Fortress-Monastery), Man O' War configuration. (Built so far: TODO_DONE.md 5.)
+   weapons (Ramilies, Fortress-Monastery); the Man O' War's Special Refits (the Imperial and Xenos Refits
+   tables aren't in the booklet) and its place in a Fleet Detachment (counted by chassis
+   subtype in the joined fleet); Fortune (not tracked for any Rogue Trader option). (Built so far: TODO_DONE.md 5.)
 
 6. Smaller gaps, done. nothing listed open. (Built so far: TODO_DONE.md 6.)
 

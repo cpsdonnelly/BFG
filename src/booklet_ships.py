@@ -456,7 +456,8 @@ def convert_row(row: dict) -> dict:
     eldar_configured = row["name"] in ELDAR_CONFIGS
     fire_ship = (notes0 or "").startswith("May detonate (non-braced) during its move")
     if not row["weapons"] and not (transport and ship_type in ("escort", "cruiser")) \
-            and not tyranid_configured and not eldar_configured and not fire_ship:
+            and not tyranid_configured and not eldar_configured and not fire_ship \
+            and row["name"] != "Rogue Trader Man O' War (base Brig)":   # src/man_o_war.py
         # unarmed convoy ships (Fast Clipper) are playable; their cargo is the point
         problems.append(f"no weapon profile ({row.get('armament_raw')})")
     if row["faction"] in UNBUILT_FACTION_RULES:

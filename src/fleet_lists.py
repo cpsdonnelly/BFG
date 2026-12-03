@@ -397,11 +397,25 @@ def list_ships(fl: Dict) -> Dict[str, int]:
     return out
 
 
-def section_of(fl: Dict, ship_class: str) -> Optional[Dict]:
+def section_of(fl: Dict, ship_class: str, upgrades=None) -> Optional[Dict]:
+    """The section a ship counts in. A section may name the chassis it takes
+    for a class ("chassis": {class: [...]}, the Rogue Trader Man O' War:
+    brig / galleon / grand / line by its options, `man_o_war.chassis_of`);
+    without `upgrades`, the first section listing the class."""
+    first = None
     for sec in fl["sections"]:
         if ship_class in sec["ships"]:
-            return sec
-    return None
+            want = (sec.get("chassis") or {}).get(ship_class)
+            if want is None or upgrades is None:
+                if first is None:
+                    first = sec
+                if want is None:
+                    return sec
+                continue
+            from .man_o_war import chassis_of
+            if chassis_of(upgrades) in want:
+                return sec
+    return first
 
 
 def list_cost(fl: Optional[Dict], ship_class: str, default: int) -> int:
@@ -764,14 +778,16 @@ def fleet_list_errors(main_key: Optional[str], rows: List[Dict], fleet_points: i
             if n_res > n_own // 3:
                 errors.append(f"Reserves: {n_res} Mechanicus {label}, at most one per 3 "
                               f"{label} from the fleet list ({n_own // 3}).")
-        barges = sum(1 for r in own if (section_of(main, r["entry"].ship_class) or {})
+        barges = sum(1 for r in own if (section_of(main, r["entry"].ship_class,
+                                                   r.get("upgrades", [])) or {})
                      .get("name") == "Battle barges")
         barges += len(big) + sum(1 for r in admech if _hull(r["entry"]) == "battleship")
         most = -(-points_limit // 1000)
         if barges > most:
             errors.append(f"Battle barges: {barges} with the reserves counted against them, at "
                           f"most one per 1000pts or portion thereof ({most}).")
-        scs = sum(1 for r in own if (section_of(main, r["entry"].ship_class) or {})
+        scs = sum(1 for r in own if (section_of(main, r["entry"].ship_class,
+                                                r.get("upgrades", [])) or {})
                   .get("name") == "Strike Cruisers")
         scs += len(cru) + sum(1 for r in admech if _hull(r["entry"]) == "cruiser")
         if scs > 10:
@@ -814,7 +830,8 @@ def fleet_list_errors(main_key: Optional[str], rows: List[Dict], fleet_points: i
                           f"({', '.join(mercs)}); take them as mercenaries.")
         if "space_marines" in factions:
             xenos = [r["entry"].ship_class for r in own
-                     if (section_of(main, r["entry"].ship_class) or {}).get("xenos")]
+                     if (section_of(main, r["entry"].ship_class,
+                                    r.get("upgrades", [])) or {}).get("xenos")]
             if xenos:
                 errors.append("With a Space Marine supporting fleet no Demiurg, Kroot or "
                               f"other xenos ships may be present ({', '.join(xenos)}).")
@@ -1057,7 +1074,7 @@ def _list_errors(fl: Dict, rows: List[Dict], points_limit: int,
                  for r in all_rows for u in r.get("upgrades", []))
     for r in rows:
         cls = r["entry"].ship_class
-        sec = section_of(fl, cls)
+        sec = section_of(fl, cls, r.get("upgrades", []))
         if sec is None:
             errors.append(f"{cls} isn't in {fl['name']}.")
             continue

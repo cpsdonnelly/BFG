@@ -43,6 +43,10 @@ What is left is for Ciarán to decide; each item is built as described until the
   orbit table only or the main table, what they may target, how they are attacked and
   destroyed, deployment), so none of these units is playable. Can the rules be added to the
   booklet, or given here?
+- **Rogue Trader refit tables (new, blocks a Man O' War option).** The Man O' War's "Special
+  Refits" (and the Carrack's, the Xenos Cutters', the Pirate strike cruiser's) come from the
+  Imperial and Xenos Refits tables, which the booklet references but doesn't contain. Can
+  they be added?
 - **Planet Killer recharge (new reading).** Every roll made for the Reload Ordnance check
   counts for the double / double-6 malfunction, a re-rolled check too, passed or failed.
 

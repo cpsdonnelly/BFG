@@ -1320,3 +1320,16 @@ end; "Auto" and the AI where a marker is worth most: enemy shields knocked down 
 fire next turn, our own against theirs). Readings: "after the ship moves" includes each
 stage of a staged move; "functioning" means not disabled by a critical hit.
 
+### The Rogue Trader Man O' War (05_rogue-traders.md; built 2026-12-03)
+
+Built as the booklet's configuration (`src/man_o_war.py`): a Brig hull plus options, each with
+its points; chassis (Galleon, Grand Galleon, Ship of the Line: a battleship, Ponderous),
+defences, a dorsal weapon (Galleon or Ship of the Line), one prow weapon (Prow Lances brig
+only; Prow Macrobatteries not a brig, not with 6+ prow armour), port / starboard sets (one, a
+second on a Grand Galleon or Ship of the Line, one more with 8+ hits; galleon-or-larger sets
+and each set's own limit); weapons of the same range, type and arc combine into one. The
+booklet's Examples 1 and 2 come out exactly. In the Expedition and Wolf-Pack lists it counts
+in the section its chassis names (`fleet_lists.section_of`). Not built: Fortune (no Rogue
+Trader Fortune is tracked), the Special Refits (the Imperial and Xenos Refits tables aren't in
+the booklet export), its place in a Fleet Detachment.
+

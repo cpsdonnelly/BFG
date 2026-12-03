@@ -321,6 +321,7 @@ _RT_CONVOY = [
      "ships": {"Universe Class Mass Conveyor": 200, "Rogue Trader Carrack": 40}},
     {"name": "Convoy Escorts", "ships": dict(_RT_CONVOY_ESC)},
 ]
+_MOW_CLASS = "Rogue Trader Man O' War (base Brig)"
 _RT_MOW = ("Men O' War (\"Rogue Trader Man O' War: Varies\") are designed from a chassis and "
            "aren't offered by this list yet.")
 _RT_FORTUNE = "Fortune costs and the fleet's Fortune rating are not tracked."
@@ -368,9 +369,14 @@ RT_LISTS = [
     {"key": "rt_expedition", "faction": "rogue_traders", "expedition": True,
      "name": "Rogue Trader Expedition Fleet (Imperium p.127)",
      "sections": [
+         # Men O' War count by chassis (`fleet_lists.section_of`, src/man_o_war.py)
+         {"name": "Expedition Flagship", "max": 1,
+          "chassis": {_MOW_CLASS: ["grand", "line"]},
+          "ships": {_MOW_CLASS: 60}},
          {"name": "Expedition Cruisers", "max": 6,
-          "ships": {"Dauntless Light Cruiser": 110, "Endeavour Light Cruiser": 110,
-                    "Siluria Light Cruiser": 100}},
+          "chassis": {_MOW_CLASS: ["brig", "galleon"]},
+          "ships": {_MOW_CLASS: 60, "Dauntless Light Cruiser": 110,
+                    "Endeavour Light Cruiser": 110, "Siluria Light Cruiser": 100}},
          {"name": "Recommissioned Cruisers", "ratio": (1, ["Expedition Cruisers"]),
           "ships": {"Lunar Cruiser": 180, "Carnage Cruiser": 180, "Tyrant Cruiser": 175,
                     "Murder Cruiser": 170}},
@@ -387,11 +393,12 @@ RT_LISTS = [
      "unenforced": [
          "Fleet commander (0-1 Rogue Trader, required at 750+pts) and Veteran Bond-Captains "
          "(one per two Men O' War) are not in the fleet builder yet.",
-         _RT_MOW + " They count as the Expedition Flagship (grand galleon, ship of the line) "
-         "or Expedition Cruisers (brig, galleon).",
-         "The (0-1) Expedition Flagship (fleet 1000+pts) has no catalog ships of its own; "
-         "supporting-fleet battleships and grand cruisers taken as reserves count against it, "
-         "other cruisers against the recommissioned-cruiser limit: not checked.",
+         "Men O' War count as the Expedition Flagship (grand galleon, ship of the line) or "
+         "Expedition Cruisers (brig, galleon), by their chassis; their Special Refits "
+         "(the Imperial and Xenos Refits tables aren't in the booklet) aren't offered.",
+         "The (0-1) Expedition Flagship needs a fleet of 1000+pts; supporting-fleet "
+         "battleships and grand cruisers taken as reserves count against it, other cruisers "
+         "against the recommissioned-cruiser limit: not checked.",
          "One escort squadron of 2-6 per capital ship (max four two-hit escorts); "
          "supporting-fleet escorts may be taken in the Escorts section (not Tau escorts "
          "needing hooks) but are offered here as reserves.",
@@ -406,10 +413,12 @@ RT_LISTS = [
      "sections": [
          {"name": "Infamous Pirate Ships", "per_points": 1000, "or_part": True,
           "class_max": {"Fra'al Battlecruiser": 2},
-          "ships": {"Fra'al Battlecruiser": 250}},
+          "chassis": {_MOW_CLASS: ["grand", "line"]},
+          "ships": {_MOW_CLASS: 60, "Fra'al Battlecruiser": 250}},
          {"name": "Pirate Cruisers", "per_points": 500, "or_part": True,
           "class_max": {"Strike Cruiser": 1},
-          "ships": {"Murder Cruiser": 170, "Slaughter Cruiser": 165, "Strike Cruiser": 145,
+          "chassis": {_MOW_CLASS: ["brig", "galleon"]},
+          "ships": {_MOW_CLASS: 60, "Murder Cruiser": 170, "Slaughter Cruiser": 165, "Strike Cruiser": 145,
                     "Fanatic Light Cruiser": 125, "Schismatic Light Cruiser": 125,
                     "Heretic Light Cruiser": 120}},
          {"name": "Pirate Escorts",
@@ -426,8 +435,9 @@ RT_LISTS = [
          "Fleet commanders: one Pirate Captain is built (required over 750pts); 0-3 "
          "(one per 500pts) isn't checked (the placement is). "
          "A Problem with Authority: -1Ld while re-rolling.",
-         _RT_MOW + " They count as Infamous Pirate Ships (grand galleon, ship of the line) "
-         "or Pirate Cruisers (brig, galleon).",
+         "Men O' War count as Infamous Pirate Ships (grand galleon, ship of the line) or "
+         "Pirate Cruisers (brig, galleon), by their chassis; their Special Refits aren't "
+         "offered (the refit tables aren't in the booklet).",
          "The Space Marine Strike Cruiser rolls Leadership on the standard table and takes "
          "no Space Marine refits.",
          "At least one escort squadron of 2-6 per capital ship (max four two-hit escorts); "

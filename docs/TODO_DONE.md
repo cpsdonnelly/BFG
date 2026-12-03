@@ -289,6 +289,10 @@ Done: To do 2, 3, 6; most of 7.
    damage, -1 Ld on All Ahead Full (`src/fire_ships.py`, `tests/test_fire_ships.py`).
    Terminus Est (2026-12-03): its 420pts, Ponderous, Miasma of Pestilence, the Hives of
    Nurgle's blast markers along its path (`src/hives.py`, `tests/test_terminus_est.py`).
+   The Rogue Trader Man O' War (2026-12-03): the whole configuration as ship options (chassis,
+   defences, dorsal, prow, port / starboard sets with their limits, like weapons combined),
+   in the Expedition and Wolf-Pack lists by chassis (`src/man_o_war.py`,
+   `fleet_lists.section_of`; `tests/test_man_o_war.py`, the booklet's Examples 1 and 2).
 6. Smaller gaps, done: s.40 (`src/celestial.py`): Fighting Sunward doubles the range column
    shifts of gunnery fired at a target in the sunward abeam arc (compass parallel to the
    sunward edge; `optional_rules.set_sunward`, read by `combat.get_column_shifts`, so the AI
