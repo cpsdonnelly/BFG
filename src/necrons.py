@@ -119,6 +119,29 @@ def conserving_power(ship) -> bool:
             and "necron_awake" not in rules)
 
 
+def own_hulks_for(gs, attacker) -> list:
+    """Without a Trace (Xenos p.39): "Should a Necron vessel actually be
+    destroyed and remain as a hulk, other friendly Necron ships may fire upon
+    it by passing a target priority check." The friendly hulks a Necron ship
+    may pick as targets."""
+    if "necron" not in (getattr(attacker, "special_rules", None) or []):
+        return []
+    return [s for s in gs.get_ships() if s.player == attacker.player and s.id != attacker.id
+            and s.status in ("drifting_hulk", "burning_hulk")
+            and "necron" in (s.special_rules or [])]
+
+
+def arrive_awake(gs, ship) -> None:
+    """Scenario Reinforcements (Xenos p.39): "Necron capital ships which
+    arrive as reinforcements after the first turn of the game are always
+    treated as awakened, regardless of the fleet's alert level". Call as the
+    ship is placed (it is written back by the caller)."""
+    from .dark_eldar import _first_game_turn       # both first turns (IGOUGO), round 1 (AA)
+    if not _first_game_turn(gs) and conserving_power(ship):
+        ship.special_rules = list(ship.special_rules) + ["necron_awake"]
+        gs.add_log(f"{ship.name} arrives as a reinforcement after the first turn: awakened")
+
+
 def vp_multiplier(ship) -> float:
     """Awakened Necron capital ships are worth double VP (hulks included)."""
     rules = getattr(ship, "special_rules", None) or []

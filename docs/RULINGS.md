@@ -1031,3 +1031,16 @@ the Brace save as normal); a ship barred from special orders (e.g. a nightmare f
 use it; Fragile's 5+ counts as scoring. The AI and "Auto" use it when the Brace is worth it,
 passing for certain (`ai_player.brace_value(p_pass=1.0)`; judgement: no reserve value kept
 for a later, bigger attack).
+
+### Necron readings: phasing out, reinforcements, own hulks (2026-12-03; implemented, tested)
+
+Xenos p.39 as written, with these readings: a capital ship still conserving power that rolls
+a drifting or burning hulk is removed and scores as destroyed (no hulk, so nothing to
+capture; `combat.resolve_catastrophic` returns "phased_out"). "Reinforcements ... after the
+first turn of the game" means after the first game turn (both players' first turns in
+IGOUGO, the first round in AA; `necrons.arrive_awake` in `scenarios.place_arrival_at` and
+Escalating Engagement's placement); escorts never awaken. Friendly Necron hulks are
+offered as targets in the Fire dialog and need a passed target priority test (one per ship
+per turn, as usual; `necrons.own_hulks_for`, `FireVolley._check_target_priority`); hits
+from one's own side never raise the alert level (only "an enemy ship or ordnance marker"
+does; `combat._friendly_attack`).

@@ -1657,6 +1657,10 @@ Done: To do 2, 3, 6; most of 7.
    The Seer Council's Foresight (owner ruling on "re-roll criticals"; docs/RULINGS.md):
    `eldar.use_foresight` from `combat._apply_damage`, `GameState.foresight_hook`, the AI by
    `brace_value(p_pass=1.0)`.
+   Necrons (2026-12-03): conserving ships phase out instead of becoming hulks; reinforcements
+   after the first game turn arrive awake; players may fire on their own Necron hulks after a
+   target priority test; friendly hits don't raise the alert (docs/RULINGS.md, "Necron
+   readings").
 
 15. Rules bugs found by the code review (`docs/CODE_REVIEW_PLAN.md` section 3). Done
    (`tests/test_review_fixes.py`):

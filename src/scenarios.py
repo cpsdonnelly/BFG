@@ -456,11 +456,13 @@ def place_arrival_at(gs, ships, edge: str, index: int = 0) -> None:
             break
         off += 1
     facing = {"left": 0.0, "right": 180.0, "top": 270.0, "bottom": 90.0}[edge]
+    from .necrons import arrive_awake
     for s, (px, py) in zip(ships, line):
         s.x, s.y = px, py
         s.heading = facing
         s.status = "active"
         s.is_disengaged = False
+        arrive_awake(gs, s)
         gs.update_ship(s)
 
 

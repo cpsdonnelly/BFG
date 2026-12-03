@@ -107,6 +107,14 @@ class FireVolley:
         """Enforce target priority; returns the ship that must actually be fired at."""
         if weapon.get("weapon_type") == "nightmare_field":
             return target        # reading: an area effect (Remastered), no target priority
+        if target.player == self.attacker.player:
+            # Without a Trace (Xenos p.39): a friendly Necron hulk only after a
+            # passed target priority check
+            if self._priority_test(weapon):
+                return target
+            self._log(f"  {weapon['name']}: may not fire on {target.name} (own hulk; target "
+                      f"priority failed)")
+            return None
         from .necrons import veil_hidden
         if veil_hidden(target):
             # Negative energy veil: never fired on without a passed test

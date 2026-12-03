@@ -246,8 +246,8 @@ Done: To do 2, 3, 6; most of 7.
    items built since; built: TODO_DONE.md 14 and docs/STATUS.md). Still open:
    - Eldar: the optional Dying Race; the move dialog's MMS help.
    - Necrons: a lightning arc splitting its firepower between arcs, and its squadron-volley
-     path; reinforcements arriving awake; conserving ships phasing out when hulked; firing at
-     their own hulks after a target priority check; Reciprocating Tesla Pylons (offered, not
+     path; the AI firing at its own hulks (players can; the AI doesn't value denying the
+     enemy the hulk); Reciprocating Tesla Pylons (offered, not
      modelled); the Tomb Complex (its Doom Scythe / Night Scythe / Night Shroud craft) and the
      Pylon (special movement); the Harvest Monument's "largest capital ship" placement (To do
      29); the AI's Necron play (it values guns as usual, never plans around power

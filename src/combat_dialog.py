@@ -388,6 +388,10 @@ class CombatDialogMixin:
                         or s.get("status") in ("drifting_hulk", "burning_hulk"))
                    and s.get("status") != "destroyed"
                    and not s.get("is_disengaged", False)]
+        # Without a Trace (Xenos p.39): Necron ships may fire on their own hulks
+        # after a passed target priority check (FireVolley._check_target_priority)
+        from .necrons import own_hulks_for
+        enemies += own_hulks_for(self.ctx.gs, attacker)
         if not enemies:
             messagebox.showinfo("No Targets", "No enemy ships in play")
             return

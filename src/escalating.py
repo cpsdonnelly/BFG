@@ -311,6 +311,8 @@ def place_division(gs, ships, edge: str, x: float, y: float) -> None:
         s.x, s.y, s.heading = px, py, facing
         s.status = "active"
         s.is_disengaged = False
+        from .necrons import arrive_awake
+        arrive_awake(gs, s)
         gs.update_ship(s)
 
 

@@ -1216,6 +1216,20 @@ def apply_damage(target: Ship, hits: int, dice: DiceRoller, game_state: GameStat
     return result
 
 
+def _friendly_attack(gs, target: Ship, attacker_key: str) -> bool:
+    """The attack came from the target's own side (a ship, or ordnance it
+    launched): e.g. Necrons firing on their own hulks don't raise the alert."""
+    if not attacker_key or gs is None:
+        return False
+    by = attacker_key
+    if gs.get_ship_by_id(by) is None:
+        m = next((o for o in gs.ordnance if o.get("id") == by), None)
+        if m is not None:
+            return m.get("owner_player") == target.player
+        return False
+    return gs.get_ship_by_id(by).player == target.player
+
+
 def _report_damage(gs, target: Ship, hits: int, summary: dict):
     """The on-screen line for one attack's hits on a ship (owner: the log
     must say when a ship is hit), written before its crits / crippling."""
@@ -1358,7 +1372,8 @@ def _apply_damage(target: Ship, hits: int, dice: DiceRoller,
 
     # Apply hull damage
     summary["hull_hits"] = max(0, remaining_hits)
-    if remaining_hits > 0 and "necron" in target.special_rules and rolled_to_hit:
+    if remaining_hits > 0 and "necron" in target.special_rules and rolled_to_hit \
+            and not _friendly_attack(game_state, target, attacker_key):
         # Escalating Threat: an unsaved hit from an enemy ship or ordnance raises
         # the Necron fleet's alert level (max 5)
         from .necrons import raise_alert
@@ -2281,6 +2296,17 @@ def resolve_catastrophic(ship: Ship, dice: DiceRoller, game_state: GameState) ->
         roll = dice.roll_2d6(f"Catastrophic Damage for {ship.name}")
     result = lookup_catastrophic(roll, ship)
     game_state.report(f"Catastrophic Damage on {ship.name}: {result} (rolled {roll})")
+
+    from .necrons import conserving_power
+    if result in ("drifting_hulk", "burning_hulk") and conserving_power(ship):
+        # Necron Power Conservation (Xenos p.39): a ship still conserving power
+        # "will automatically phase out if turned into a drifting or burning
+        # hulk; simply remove them instead" (scored as destroyed, no hulk)
+        ship.status = "destroyed"
+        ship.hits_remaining = 0
+        game_state.update_ship(ship)
+        game_state.report(f"  {ship.name} phases out instead of becoming a hulk")
+        return "phased_out"
 
     if result == "drifting_hulk":
         ship.status = "drifting_hulk"

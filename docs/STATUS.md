@@ -33,6 +33,9 @@
 - The Seer Council's Foresight built (owner: "re-roll criticals" = re-roll a critical check
   die that scores a critical): an automatic retroactive Brace once a battle, prompt with
   "Auto", the AI by the Brace's value.
+- Necron rules: conserving ships phase out instead of becoming hulks, reinforcements after the
+  first game turn arrive awake, firing on own hulks after a target priority test (players
+  only; the AI doesn't yet), friendly hits no longer raise the alert.
 
 ## Handoff, 2026-12-03 (read this first; written at the end of a long session)
 

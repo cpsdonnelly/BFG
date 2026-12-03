@@ -63,3 +63,51 @@ def test_a_hit_before_the_first_awakening_starts_from_the_starting_level():
     dice = DiceStub([2, 1])                        # reactive hull save fails, no crit
     apply_damage(gs.get_ship_by_id("n"), 1, dice, gs)
     assert gs.necron_alert["1"] == 4 and dice._idx == 2      # 3 + 1, not 1 + 1
+
+
+# ── Power conservation, reinforcements, Without a Trace (Xenos p.39) ───────
+def _nec(**kw):
+    base = dict(id="n", player=1, hits_max=8, points_value=275, shields_max=0,
+                special_rules=["necron", "reactive_hull:5"])
+    base.update(kw)
+    return make_ship(**base)
+
+
+def test_conserving_ship_phases_out_instead_of_becoming_a_hulk():
+    from src.combat import resolve_catastrophic
+    gs = make_gs([_nec(hits_remaining=0), _nec(id="a", hits_remaining=0,
+                                               special_rules=["necron", "necron_awake"])])
+    dice = DiceStub([5, 5])                   # 2D6 5: drifting hulk, twice
+    assert resolve_catastrophic(gs.get_ship_by_id("n"), dice, gs) == "phased_out"
+    assert gs.get_ship_by_id("n").status == "destroyed"
+    assert resolve_catastrophic(gs.get_ship_by_id("a"), dice, gs) == "drifting_hulk"
+    assert dice._idx == 2
+
+
+def test_reinforcements_after_the_first_game_turn_arrive_awake():
+    from src.scenarios import place_arrival_at
+    gs = make_gs([_nec(id="r1"), _nec(id="r2"), _nec(id="e", ship_type="escort")])
+    gs.turn_number = 2                        # player 2's first turn: still game turn 1
+    place_arrival_at(gs, [gs.get_ship_by_id("r1")], "left")
+    assert "necron_awake" not in gs.get_ship_by_id("r1").special_rules
+    gs.turn_number = 3
+    place_arrival_at(gs, [gs.get_ship_by_id("r2"), gs.get_ship_by_id("e")], "left")
+    assert "necron_awake" in gs.get_ship_by_id("r2").special_rules
+    assert "necron_awake" not in gs.get_ship_by_id("e").special_rules   # escorts never
+
+
+def test_necrons_may_target_their_own_hulks_and_it_raises_no_alert():
+    from src.necrons import own_hulks_for
+    from src.combat import apply_damage
+    hulk = _nec(id="h", status="drifting_hulk", hits_remaining=0,
+                special_rules=["necron", "reactive_hull:5", "necron_awake"])
+    gs = make_gs([_nec(id="s", special_rules=["necron", "necron_awake"]), hulk,
+                  make_ship(id="x", player=2)])
+    assert [s.id for s in own_hulks_for(gs, gs.get_ship_by_id("s"))] == ["h"]
+    assert own_hulks_for(gs, gs.get_ship_by_id("x")) == []
+    gs.necron_alert = {"1": 2}
+    # a hit on the hulk: its reactive hull save fails (1), it rolls on the
+    # Catastrophic Damage table again (2D6 5: still a drifting hulk)
+    dice = DiceStub([1, 5])
+    apply_damage(gs.get_ship_by_id("h"), 1, dice, gs, attacker_key="s")
+    assert gs.necron_alert["1"] == 2 and dice._idx == 2
