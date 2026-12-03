@@ -26,7 +26,7 @@ to do next, so no two sessions start the same work. Task numbers are the To do I
 
 | Task | What | Status | Branch | Since |
 | --- | --- | --- | --- | --- |
-| 14 | Eldar and Necron gaps | active | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-03 |
+| 4, 5 | Daemonships, Ordos, Inquisitors, Bond-Captains; unplayable units (special movement, fortress weapons...) | active | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-03 |
 | 33 | The remaining guessed AI values | next | claude/battlefleet-gothic-simulator-3sUkl | 2026-11-26 |
 
 ## Scenario bundles (fan-zine scenarios: extract -> build -> AI)
@@ -48,13 +48,15 @@ conflicts) before building it.
 | Bundle | Source | Scenarios | Stage | Status | Branch | Since |
 | --- | --- | --- | --- | --- | --- | --- |
 
-Unclaimed, in the agreed order: 35 (machine-independent AI thinking, owner 2026-12-02: parts a-c, see docs/TODO.md), 4 and 5 (daemonships, Ordos, Inquisitors, special
-movement units), 13 (a small comparison of the AA order systems), 7 and 9 (small gaps incl.
+Unclaimed, in the agreed order: 35 (machine-independent AI thinking, owner 2026-12-02: parts a-c, see docs/TODO.md), 13 (a small comparison of the AA order systems), 7 and 9 (small gaps incl.
 the Decoy), 34 (strategy planner follow-ups), 18's leftovers, 21 (the replay standard).
 Fixed by the owner, not to be claimed early: 20 (Rust port), 23 (online play), 12 and 1
 (ML-trained AI; on hold).
 
 ## Done
+
+- 2026-12-03, claude/battlefleet-gothic-simulator-3sUkl: To do 14 Eldar and Necron gaps
+  (small leftovers in docs/TODO.md 14, unclaimed).
 
 - 2026-12-03, claude/battlefleet-gothic-simulator-3sUkl: To do 19 Dark Eldar and Tyranid
   gaps (one small AI leftover in docs/TODO.md 19, unclaimed).

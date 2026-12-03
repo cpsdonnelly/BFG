@@ -68,20 +68,21 @@ follow its rules (own branch, pull requests, own lines only in the shared status
 - Ten factions playable plus Dark Eldar and Tyranids; 31 booklet scenarios; both turn
   systems (IGOUGO and alternate activation); the expected-VP AI at six difficulties
   (search depth 0 / 0 / 2 / 3 / 5 / 10 turns); every phase recorded and replayable.
-- Latest (2026-12-03): To do 19 and 36 done; minefields, orbital mines, the Tormentor Spire,
-  scenario points per side; Eldar bombers' re-roll; the owner's shadowfield rulings.
+- Latest (2026-12-03): To do 14, 19 and 36 done; minefields, orbital mines, the Tormentor
+  Spire, scenario points per side; the owner's shadowfield and Eldar fighter rulings.
   Handoff: the top of docs/STATUS.md.
 - Team play (To do 22) built: several players a side, each their own fleet, commander and
   re-rolls; mixed human / AI teams; the leader's choices; "Team Game..." in set-up; both
   turn systems; replays checked. Small leftovers in docs/TODO.md 22.
-- Now: Eldar / Necron gaps (To do 14, claimed 2026-12-03; Eldar bombers and fighters done). Done 2026-12-02/03: scenario
-  fleets (To do 36), Dark Eldar / Tyranid gaps (To do 19), minefields and orbital mines.
+- Now: To do 4 and 5 (daemonships, Ordos, Inquisitors; unplayable units), claimed 2026-12-03.
+  Done 2026-12-02/03: Eldar / Necron gaps (To do 14), scenario fleets (To do 36), Dark Eldar /
+  Tyranid gaps (To do 19), minefields and orbital mines.
   To do 35 (machine-independent AI thinking, owner) is unclaimed.
 
 ## Agreed order (details in docs/TODO.md)
 
 Done: To do 15-18 (mostly), 24-29, 31, and most of 2, 3, 6, 7. Remaining, in order:
-team play (22); Dark Eldar / Tyranid gaps (19); Eldar / Necron gaps (14); daemonships,
+team play (22); Dark Eldar / Tyranid gaps (19); Eldar / Necron gaps (14), all done; daemonships,
 Ordos, Inquisitors, special movement units (4, 5); a small comparison of the AA order
 systems (13); the small gaps incl. the Decoy (7, 9); the replay standard and golden games
 (21); then, fixed by the owner: third last the Rust port (20), second last online play

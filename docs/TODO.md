@@ -244,14 +244,12 @@ Done: To do 2, 3, 6; most of 7.
    ship-only re-roll forcing only that ship, locked ships enforced for humans, a human
    command phase offering only orders.  (Built so far: TODO_DONE.md 13.)
 
-14. Eldar and Necrons. Open list re-checked against the code 2026-12-03 (the old list repeated
-   items built since; built: TODO_DONE.md 14 and docs/STATUS.md). Still open:
-   - Eldar: the Dying Race's flight towards a celestial phenomenon instead of the edge (the
-     player's choice; the edge is used).
-   - Necrons (the Tomb Complex's craft and the Pylon moved to To do 5, the Harvest Monument's
-     placement to To do 29): the AI's Necron play (it now values awakened ships at their double
-     VP, but never plans around power conservation or alert levels; ships still leave when the one-turn view says so, see
-     CLAUDE.md open question 2).
+14. Eldar and Necrons: done 2026-12-03 (full record: TODO_DONE.md 14). Small leftovers,
+   unclaimed: the AI's Necron planning around power conservation and alert levels (e.g. the
+   enemy weighing that its hits wake ships worth double VP; ships leaving on the one-turn
+   view, CLAUDE.md open question 2); the Dying Race's flight towards a celestial phenomenon
+   (the edge is used). The Tomb Complex's craft and the Pylon are in To do 5, the Harvest
+   Monument's placement in To do 29.
 
 15. Rules bugs found by the code review. Left: `optional_rules.set_ship_source` binding the
    live state (harmless while the expert's sim doesn't use a GameState; revisit in To do
