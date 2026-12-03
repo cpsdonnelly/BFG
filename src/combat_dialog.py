@@ -381,7 +381,7 @@ class CombatDialogMixin:
             return
 
         enemy_player = 2 if attacker.player == 1 else 1
-        # Enemy hulks may be fired on too (s.34); never your own side's
+        # Enemy hulks may be fired on too, by every faction (s.34); own hulks below
         enemies = [Ship.from_dict(s) for s in self.ctx.gs.ships
                    if s["player"] == enemy_player
                    and (not Ship.from_dict(s).is_destroyed

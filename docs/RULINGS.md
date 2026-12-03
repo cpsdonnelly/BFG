@@ -1072,10 +1072,11 @@ re-rolled Catastrophic Damage exploding among enemies, `ai_hazards.hulk_shot_vp`
 Field isn't modelled by the AI for any hulk), taking the test first.
 
 Firing on one's own hulks (owner, 2026-12-03: "Not all factions are allowed to fire on their
-own hulks"): only Necrons (Without a Trace, Xenos p.39) and Mechanicus (Sacred Technology,
+own hulks"; every faction may fire on enemy hulks, s.34, unchanged): only Necrons (Without a Trace, Xenos p.39) and Mechanicus (Sacred Technology,
 `02_adeptus-mechanicus.md`: "A destroyed Mechanicus vessel left as a hulk may be fired on by
 friendly Mechanicus ships via a target priority leadership test (not by non-Mechanicus
-ships)"); each only at its own kind's hulks, after a passed target priority test
+ships)"); among their own side's hulks, each only at its own kind's (a Mechanicus ship not at
+a friendly Navy hulk), after a passed target priority test
 (`necrons.own_hulks_for`). Reading: the Mechanicus rule applies whether the ships are a
 Mechanicus fleet or reserves in another (it sits under Sacred Technology, whose first
 sentence is about reserves).
