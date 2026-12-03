@@ -606,6 +606,7 @@ class BoardView:
         self._draw_grid()
         self._draw_phenomena()
         self._draw_blast_markers()
+        self._draw_mds_templates()
         self._draw_ordnance()
         self._draw_wave_labels()
         self._draw_ships()
@@ -904,6 +905,18 @@ class BoardView:
             cr = self.cm_to_pixels(0.3)
             self.canvas.create_oval(sx - cr, sy - cr, sx + cr, sy + cr,
                                      fill="#FFAA33", outline="")
+
+    def _draw_mds_templates(self):
+        """A charging Activated Blackstone's Super Mega-Death Shot: the nova
+        template swept along its 90cm line, and the centre hole's track."""
+        from .blackstone import templates, _radii
+        tr, cr = _radii()
+        for _fort, (x0, y0, x1, y1) in templates(self.gs):
+            a, b = self.cm_to_screen(x0, y0), self.cm_to_screen(x1, y1)
+            self.canvas.create_line(*a, *b, width=max(2, self.cm_to_pixels(2 * tr)),
+                                    fill="#552266", capstyle="round", stipple="gray50")
+            self.canvas.create_line(*a, *b, width=max(1, self.cm_to_pixels(2 * cr)),
+                                    fill="#CC66FF")
 
     def _draw_wave_labels(self):
         """Waves of attack craft are stacked on their lead marker: label each

@@ -12,7 +12,13 @@
   other Ld tests passed, no crew, warp cannons past shields and every special defence but
   Brace); not its Super Mega-Death Shot. 2091 tests pass; check game Gothic + Blackstone vs
   Necrons (seed 1): replay exact.
-- Next in To do 5: the Blackstone's Super Mega-Death Shot, the Necron Pylon, the Tomb Complex's
+- The Super Mega-Death Shot (`src/blackstone.py`): charge two turns with its direction set,
+  fire in the third; the swept template, centre hole, escorts / ordnance destroyed while
+  charging, capital ships disrupting; prompts, AI, board drawing. 2098 tests; seeded games
+  Gothic + Blackstone vs Orks in IGOUGO and AA: replays exact. Readings to confirm in
+  docs/RULINGS.md ("Activated Blackstone Fortress"). Not built: combining fortresses,
+  Exterminatus.
+- Next in To do 5: the Necron Pylon, the Tomb Complex's
   craft, the Planet Killer's reload malfunction, fortress and single-ship weapons; then 4.
 
 ## Handoff, 2026-12-03 late (read this first; end of a long session)

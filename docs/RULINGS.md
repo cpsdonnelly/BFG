@@ -1140,7 +1140,24 @@ passes automatically (target priority, asteroid navigation, every non-order chec
 whose hits all bypass shields, holofields, shadowfields, reactive hulls and bonded
 exo-plating; Brace still saves (reading: Brace is an order, not a special defence; the
 shot's "unbraceable" wording elsewhere implies hits are normally braceable). Ld 7 fixed as a
-support asset. Not built: the Super Mega-Death Shot (docs/TODO.md 5).
+support asset. Disengaging passes automatically too; a critical (Engine Room Damaged) doesn't
+stop it choosing its direction (choosing it isn't a turn, as Lock On).
+
+Super Mega-Death Shot (`src/blackstone.py`, built 2026-12-03, readings): begun at the start
+of its turn (not crippled, not stunned), with its direction chosen then: the template lies on
+the table while it charges. It charges in that turn and the next (no move, no fire) and fires
+at the start of the third turn's shooting phase (no other fire that turn). The nova template
+is swept along the 90cm line from its stem: every other ship whose stem lies within the
+template's radius of the line takes 8 lance shots (4+) past shields and every defence (a Brace
+already on saves); a stem within the centre hole's radius is destroyed outright; friend or
+foe. While charging, ordnance and escorts touching the swept template are destroyed, checked
+as the charge begins, after every ship's move and at the start of every phase (not along an
+ordnance marker's path). A capital ship ending a move touching the template may disrupt it
+(its controller's choice): 8 unbraceable lance shots past shields per fortress touched; each
+fortress takes D6 hits (shields first, reading "hits"), can't move or shoot in its next turn,
+and its charge is lost (it may begin again after). Not built: fortresses combining the shot
+(+90cm, +8 shots each), its Exterminatus use. To confirm with the owner: the swept template,
+"D6 hits" against shields, and when the direction is chosen.
 
 ### Space Hulks, Chaos and Ork (Imperium p.44-45, Xenos p.69-70; core built 2026-12-03)
 

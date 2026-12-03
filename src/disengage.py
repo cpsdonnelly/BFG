@@ -262,6 +262,8 @@ def get_disengage_ld_modifiers(ship: Ship, gs: GameState) -> Dict:
         modifiers.append("-1 Ld (Mark of Slaanesh within 15cm)")
 
     effective_ld = min(10, max(0, base_ld + total_mod))   # Ld 1 or less always fails
+    if "auto_ld_tests" in ship.special_rules:
+        effective_ld = 12        # Activated Blackstone: passes automatically (2D6 <= 12)
 
     return {
         "base_ld": base_ld,
@@ -317,9 +319,14 @@ def attempt_disengage(ship: Ship, dice: DiceRoller, gs: GameState,
     ld_info = get_disengage_ld_modifiers(ship, gs)
     ld = ld_info["effective_ld"]
 
-    roll = dice.roll_2d6(
-        f"{ship.name} disengage check (need <= {ld})")
-    passed = roll <= ld
+    if "auto_ld_tests" in ship.special_rules:
+        # Activated Blackstone Fortress: every other Leadership test passes
+        roll, passed = 0, True
+        ld_info = dict(ld_info, modifiers=list(ld_info["modifiers"]) + ["automatic pass"])
+    else:
+        roll = dice.roll_2d6(
+            f"{ship.name} disengage check (need <= {ld})")
+        passed = roll <= ld
 
     result = {
         "success": passed,

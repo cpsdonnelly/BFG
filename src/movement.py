@@ -92,6 +92,9 @@ def get_effective_speed(ship: Ship, special_order: str, aaf_bonus: int = 0,
     If braced with previous_order = AAF, AAF speed persists.
     """
     base = ship.effective_speed
+    from .blackstone import held
+    if held(ship):
+        return (0, 0)        # Blackstone charging / firing its shot, or disrupted
 
     # Check if AAF persists through brace
     effective_order = special_order
@@ -217,6 +220,10 @@ def movement_budget(ship: Ship, special_order: str, aaf_bonus: int = 0,
 
 def get_max_turns(special_order: str, ship: Ship) -> int:
     """How many turns can this ship make?"""
+    if "caravan_movement" in ship.special_rules or "free_direction" in ship.special_rules:
+        # Caravan / Blackstone: its direction, a turn of any angle before it
+        # moves (reading: choosing it isn't a turn, so no crit stops it)
+        return 1
     # Engine Room Damaged: no turns at all until repaired
     for crit in ship.critical_damage:
         # Engine Room Damaged; Necron Main Drive Damaged / Eldar Mast Lines Severed
@@ -227,8 +234,6 @@ def get_max_turns(special_order: str, ship: Ship) -> int:
         return 0       # Macharia's End: the Planet Killer can't turn while charging
     if "rok_movement" in ship.special_rules:
         return 0       # Rok / Warsphere: never turns (high orbit's free turns aside)
-    if "caravan_movement" in ship.special_rules or "free_direction" in ship.special_rules:
-        return 1       # Caravan / Blackstone: its direction, a turn of any angle before it moves
     if "space_hulk" in ship.special_rules:
         # one turn at the end of the move, every second movement phase
         # (`hulk_turn_blocked` set at the start of its movement phase)

@@ -665,6 +665,8 @@ def move_hazard_vp(ship: Ship, end: Point, path: Sequence[Point], gs,
     th, lose, tw = terrain_threat(ship, end, path, gs, order)
     hits = oh + th
     vp = (hull_hits_vp(ship, gs, 0.0, hits) if hits > 0 else 0.0) + lose * lost_ship_vp(ship, gs)
+    from .blackstone import hazard_vp as _mds_hazard
+    vp += _mds_hazard(ship, end[0], end[1], gs)       # a charging Blackstone's template
     if "demiurg_commerce" not in ship.special_rules:
         down = min(ship.effective_shields, blast_markers_at(ship, end, gs))
         if down > 0:

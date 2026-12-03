@@ -1716,6 +1716,9 @@ def weapon_disabled_by_crit(ship: Ship, weapon: Dict) -> bool:
     from .campaign_scenarios import weapon_blocked
     if weapon_blocked(ship, weapon):
         return True
+    from .blackstone import held
+    if held(ship):
+        return True          # Blackstone charging / firing its shot, or disrupted
     crits = {c.get("crit_type") for c in ship.critical_damage}
     # Necron crits (Appendix 3): main capacitors silence lightning arcs, power
     # flow disrupted both lightning arcs and particle whips

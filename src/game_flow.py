@@ -63,6 +63,8 @@ class GameFlow(AAPanelMixin):
         tc.gs.low_orbit_facing_hook = self._low_orbit_facing_hook
         tc.gs.assault_hook = self._assault_hook
         tc.gs.overcharge_hook = self._overcharge_hook
+        tc.gs.mds_charge_hook = self._mds_charge_hook
+        tc.gs.mds_disrupt_hook = self._mds_disrupt_hook
 
         self._game_over = False
         self._ai_thinking = False   # expert AI search running on a worker thread
@@ -494,6 +496,41 @@ class GameFlow(AAPanelMixin):
         return self.ctx.prompt.choose("Low orbit facing",
                       f"{ship.name} enters low orbit touching the edge furthest from the "
                       f"planet. Which way does it face?", FACINGS, best)
+
+    def _mds_charge_hook(self, ship):
+        """An Activated Blackstone at the start of its turn may begin charging
+        its Super Mega-Death Shot in a direction (degrees) or not (None);
+        "Auto" is the AI's choice (`blackstone.ai_charge_choice`)."""
+        import threading
+        from .blackstone import ai_charge_choice, DIRECTIONS
+        best = ai_charge_choice(self.ctx.gs, ship)
+        if self.ctx.is_ai_controlled(ship.player, ship) or \
+                threading.current_thread() is not threading.main_thread():
+            return best
+        opts = [(f"Auto ({'not yet' if best is None else f'{best:.0f} deg'})", best),
+                ("Not yet", None)] + [(f"Charge at {d} deg", float(d)) for d in DIRECTIONS]
+        return self.ctx.prompt.choose(
+            "Super Mega-Death Shot",
+            f"{ship.name}: begin charging? It neither moves nor fires for two turns, then "
+            f"fires 90cm in the chosen direction (0 deg = right, 90 deg = up) in the third.",
+            opts, best)
+
+    def _mds_disrupt_hook(self, ship) -> bool:
+        """A capital ship touching a charging Blackstone's template may
+        disrupt the charge ("Auto": `blackstone.ai_disrupt_choice`)."""
+        import threading
+        from .blackstone import ai_disrupt_choice
+        best = ai_disrupt_choice(self.ctx.gs, ship)
+        if self.ctx.is_ai_controlled(ship.player, ship) or \
+                threading.current_thread() is not threading.main_thread():
+            return best
+        return self.ctx.prompt.choose(
+            "Disrupt the charge",
+            f"{ship.name} touches a charging Super Mega-Death Shot. Disrupt it? It takes 8 "
+            f"unbraceable lance shots past its shields per fortress; each fortress takes D6 "
+            f"hits, can't move or shoot next turn and must recharge.",
+            [(f"Auto ({'disrupt' if best else 'leave it'})", best), ("Disrupt", True),
+             ("Leave it", False)], best)
 
     def _overcharge_hook(self, ship) -> bool:
         """Macharia's End: at the start of a Chaos turn the Planet Killer may

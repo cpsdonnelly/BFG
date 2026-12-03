@@ -300,6 +300,8 @@ class TurnController:
         # mines "in the same phase" (s.28): the split lasts one phase, every ship
         for i in range(len(self.gs.ships)):
             self.gs.ships[i]["turrets_used_vs"] = ""
+        from .blackstone import sweep as _mds_sweep
+        _mds_sweep(self.gs)                  # a charging Blackstone's template
 
         if phase == "movement":
             self.ships_moved.clear()
@@ -340,6 +342,8 @@ class TurnController:
             dying_race_turn_start(self.gs, self.gs.active_player)
             from .space_hulks import movement_start as _hulk_movement_start
             _hulk_movement_start(self.gs, self.gs.active_player)
+            from .blackstone import turn_start as _mds_turn_start
+            _mds_turn_start(self.gs, self.gs.active_player, self.dice)
             for s in self.gs.get_ships():
                 if (s.player == self.gs.active_player and s.must_flee
                         and not s.is_destroyed and not s.is_disengaged):
@@ -355,6 +359,9 @@ class TurnController:
             # Macharia's End: a fully charged Armageddon Gun must fire
             from .campaign_scenarios import shooting_start as _overcharge_start
             _overcharge_start(self.gs, self.gs.active_player)
+            # an Activated Blackstone's charged Super Mega-Death Shot
+            from .blackstone import shooting_start as _mds_shooting
+            _mds_shooting(self.gs, self.gs.active_player, self.dice)
             # Craftworld Assault: the fortresses and the Spear of Light
             from .craftworld import shooting_start as _cw_shooting
             from .scenarios import _dice_for

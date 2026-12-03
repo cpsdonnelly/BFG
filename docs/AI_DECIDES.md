@@ -305,3 +305,16 @@ shields each turn, the real table, its own ordnance in flight); leaf = VP banked
 `PLAN_TURNS` 2), and pay the path-hazard cost (To do 11 b); lances valued by their hit roll;
 cut by `NODE_BUDGET_FOR` (deterministic).
 
+## 12. The Activated Blackstone's Super Mega-Death Shot (`src/blackstone.py`)
+
+- Begin charging (`ai_charge_choice`, also the prompt's "Auto"): of 24 directions, the one
+  whose shot is worth most now (enemies' expected VP less our own: 8 lance shots at 4+ as an
+  exact binomial of hull hits, `hits_vp`; the centre hole a whole loss, `lost_ship_vp`), when
+  it beats three turns of its warp cannons at their best target (`shot_vp`). Judgement (To do
+  33): targets valued where they stand now, two turns before it fires.
+- Disrupt (`ai_disrupt_choice`): the shot it stops (its value to the other side) plus the
+  fortress's D6 hits past its shields, against the expected VP of the 8 lance shots it takes
+  per fortress.
+- Moving near a charging template (`hazard_vp`, in `move_hazard_vp`): an escort touching it
+  is lost; a ship in its path risks the cheaper of the shot and disrupting it.
+

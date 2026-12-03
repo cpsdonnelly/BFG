@@ -95,6 +95,8 @@ class AATurn:
         for p in (1, 2):
             dying_race_turn_start(self.gs, p)
             _hulk_movement_start(self.gs, p)
+            from .blackstone import turn_start as _mds_turn_start
+            _mds_turn_start(self.gs, p, self.tc.dice)
         from .orks import roll_force_fields
         roll_force_fields(self.gs, self.tc.dice)      # kustom force fields, each round
         keep = self.gs.active_player
@@ -129,6 +131,8 @@ class AATurn:
         self.gs.aa_state = {"round": self.round, "phase": ph, "pending_rams": pending}
         for sd in self.gs.ships:
             sd["turrets_used_vs"] = ""            # s.28: the split lasts one phase
+        from .blackstone import sweep as _mds_sweep
+        _mds_sweep(self.gs)                       # a charging Blackstone's template
         self.scheduler = None
         if ph == "shooting":
             from .planet_scenarios import shooting_start as _assault_start
@@ -136,6 +140,8 @@ class AATurn:
             for p in (1, 2):
                 _assault_start(self.gs, p, getattr(self.gs, "assault_hook", None))
                 _overcharge_start(self.gs, p)
+                from .blackstone import shooting_start as _mds_shooting
+                _mds_shooting(self.gs, p, self.tc.dice)
                 from .craftworld import shooting_start as _cw_shooting
                 _cw_shooting(self.gs, p)
         if ph == "movement":

@@ -162,8 +162,8 @@ Done: To do 2, 3, 6; most of 7.
 
 5. Unplayable units. not yet: the reload roll's double / double-6 malfunction (the command
    check keeps only the total) and exterminating planets): special movement (the AI choosing to orbit a space hulk (the rules and the AI's free
-   turns are built, docs/RULINGS.md), the Activated Blackstone Fortress's Super Mega-Death
-   Shot (the rest is built), the Necron Pylon; moved from To do 14; the Rok / Warsphere rules are
+   turns are built, docs/RULINGS.md), the Activated Blackstone Fortresses combining their Super
+   Mega-Death Shot and its Exterminatus use (the rest is built), the Necron Pylon; moved from To do 14; the Rok / Warsphere rules are
    built with the Warsphere's scalable hits; its landing isn't), the Necron
    Tomb Complex's Doom Scythe / Night Scythe / Night Shroud craft (from To do 14), fortress
    weapons (Ramilies, Fortress-Monastery), Pthuxutl disruptor cannon, Man O' War
@@ -443,7 +443,9 @@ Done: To do 2, 3, 6; most of 7.
    kept).  (Built so far: TODO_DONE.md 32.)
 
 33. Guessed values to compute. Not yet: the squadron brace's gain from the hits on the other
-   members. - Boarding crits on the target's own table: `hit_and_run.boarding_crit_value`
+   members; the Blackstone's Super Mega-Death Shot values its targets where they stand when
+   it begins charging (they fire two turns later, and the enemy AI steps out of the line:
+   `blackstone.ai_charge_choice`, `hazard_vp`). - Boarding crits on the target's own table: `hit_and_run.boarding_crit_value`
    (as `boarding._boarding_crit_check` rolls it: an escort 1 damage, else a D6 at least 2 on
    the raid table after the cascade; a Haemonculi ship's crit a Fire; Pain Frenzy's re-roll
    of a weaker result), used for all four crits in `ai_hazards.boarding_vp`. (Built so far:

@@ -764,3 +764,7 @@ by value with the check-order risk; both broadsides busy, kiting, teleport offen
 boarding and ramming (only with those rules on); torpedo bombers, mines, the Nova Cannon,
 Armageddon Gun and Kustom Kannon by value; repairs and blast marker removal by value; the
 first-turn choice; scale-free re-roll bars; lances valued by their hit roll.
+
+The Activated Blackstone's Super Mega-Death Shot: the AI charges when a line of enemies is
+worth more than three turns of its warp cannons, disrupts a charge when stopping it is worth
+more than the damage it takes, and keeps its ships out of a charging template's path.
