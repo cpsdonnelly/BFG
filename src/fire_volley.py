@@ -291,7 +291,7 @@ class FireVolley:
                     self.attacker, fire_weapon, target, group, self.ctx.dice,
                     _apply_to, self.lock_on, self.blast_markers, phenomena,
                     self.ctx.gs.ships, no_column_shifts=self.in_asteroid_field,
-                    range_cap=10 if self.in_asteroid_field else None)
+                    range_cap=10 if self.in_asteroid_field else None, gs=self.ctx.gs)
                 self._log(f"  {sr.description} — squadron takes {sr.hits} hit(s)")
                 fired_weapon_indices.append((w_idx, fire_str, avail_str))
                 continue
@@ -313,7 +313,7 @@ class FireVolley:
 
             elif wtype == "lance":
                 sr = resolve_lances(self.attacker, target, fire_weapon,
-                                    self.ctx.dice, self.lock_on)
+                                    self.ctx.dice, self.lock_on, gs=self.ctx.gs)
                 self._log(f"  {sr.description}")
                 if sr.hits > 0:
                     all_damage.setdefault(target.id, []).append(

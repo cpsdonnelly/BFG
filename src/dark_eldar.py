@@ -57,7 +57,23 @@ def shadowfield_need(target) -> Optional[int]:
 _ATTEMPT_RULE = {"teleport": "rule_shadowfield_teleport",
                  "ram": "rule_shadowfield_ram_board",
                  "board": "rule_shadowfield_ram_board",
-                 "nova": "rule_shadowfield_nova"}
+                 "nova": "rule_shadowfield_nova",
+                 "strength": "rule_shadowfield_remastered",
+                 "portal": "rule_shadowfield_remastered"}
+
+
+def shadowfield_blasts(gs, target, n: int, origin=None) -> None:
+    """Remastered: each shadowfield save that succeeds places a blast marker in
+    contact with the ship ("Missed! Place a Blast marker in contact with the
+    ship"), as close as possible to the attack's origin (the shield impact
+    placement, combat._place_shield_impacts). Off with the owner's switch
+    (`rule_shadowfield_remastered`; XR places none)."""
+    if gs is None or n <= 0 or not getattr(gs, "rule_shadowfield_remastered", True):
+        return
+    from .combat import _place_shield_impacts
+    fresh = gs.get_ship_by_id(target.id) or target
+    _place_shield_impacts(fresh, n, gs, origin)
+    gs.add_log(f"  {target.name} shadowfield: {n} blast marker(s) placed in contact")
 
 
 def shadowfield_need_vs(gs, target, kind: str) -> Optional[int]:
@@ -74,7 +90,7 @@ def p_shadowfield(need: Optional[int]) -> float:
     return 0.0 if need is None else (7 - need) / 6.0
 
 
-def shadowfield_attempt_saved(gs, dice, target, kind: str, what: str) -> bool:
+def shadowfield_attempt_saved(gs, dice, target, kind: str, what: str, origin=None) -> bool:
     """One shadowfield save against a ram or boarding attempt (Remastered,
     owner ruling): True if the attempt fails to find its target."""
     need = shadowfield_need_vs(gs, target, kind)
@@ -83,17 +99,25 @@ def shadowfield_attempt_saved(gs, dice, target, kind: str, what: str) -> bool:
     roll = dice.roll_d6(1, f"{target.name} shadowfield vs {what} ({need}+)")[0]
     if roll >= need:
         gs.add_log(f"  {target.name} shadowfield: the {what} fails to find its target")
+        shadowfield_blasts(gs, target, 1, origin)
         return True
     return False
 
 
-def shadowfield_saves(dice, target, hits: int, what: str = "hits") -> int:
-    """Roll the shadowfield save for each hit; returns the number saved."""
-    need = shadowfield_need(target)
+def shadowfield_saves(dice, target, hits: int, what: str = "hits", gs=None,
+                      origin=None, need: Optional[int] = -1) -> int:
+    """Roll the shadowfield save for each hit; returns the number saved. With
+    the game state, each save places a blast marker in contact (Remastered,
+    shadowfield_blasts). `need`: a save value already worked out (None: no
+    save); by default the ship's own (shadowfield_need)."""
+    if need == -1:
+        need = shadowfield_need(target)
     if need is None or hits <= 0:
         return 0
     rolls = dice.roll_d6(hits, f"{target.name} shadowfield vs {what} ({need}+)")
-    return sum(1 for r in rolls if r >= need)
+    saved = sum(1 for r in rolls if r >= need)
+    shadowfield_blasts(gs, target, saved, origin)
+    return saved
 
 
 def flickerfield_penalty(marker) -> int:
@@ -118,7 +142,7 @@ def resolve_impaler(marker, target, braced: bool, dice, gs) -> dict:
     from .hit_and_run import resolve_raids
     out = {"raid_rolls": [], "failures": 0, "repelled": 0, "crits_applied": [],
            "damage": 0, "impaler_roll": 0}
-    if shadowfield_saves(dice, target, 1, "the Impaler"):
+    if shadowfield_saves(dice, target, 1, "the Impaler", gs, (marker.x, marker.y)):
         gs.add_log(f"  {target.name} shadowfield: the Impaler misses")
         out["shadowfield_saved"] = 1
         return out

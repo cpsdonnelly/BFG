@@ -218,7 +218,9 @@ Ordnance:
   valued x the chance the one save fails (`ram_vp`, `boarding_vp`), teleport and assault
   boat raids x the chance each raid's save fails (`waves.raid_squadron_value`), nova cannon
   hits likewise (or XR's extra scatter, `nova_expected_hits`); the ram Leadership dice
-  follow the switch (`combat.ram_ld_dice(..., gs)`). Dark Eldar bombers re-roll as Eldar.
+  follow the switch (`combat.ram_ld_dice(..., gs)`); Necron portal raids x the save's
+  failure chance with the Remastered switch (`raid_squadron_value(portal=True)`). The blast
+  markers a save places aren't foreseen. Dark Eldar bombers re-roll as Eldar.
 - Eldar / Dark Eldar fighters (MMS save per enemy wave) count as 4+ resilient in the
   estimates (`eldar_fighter` / `raptor` craft stats), an approximation.
 - Eldar bombers re-roll their D6 of attacks when a fresh roll is worth more expected VP

@@ -1085,7 +1085,7 @@ def resolve_hit_and_run(marker: OrdnanceMarker, target: Ship,
         from .ordnance import end_ordnance_attack
         end_ordnance_attack(target, gs)
         return summary
-    if shadowfield_saves(dice, target, num_raids, "the raid"):
+    if shadowfield_saves(dice, target, num_raids, "the raid", gs, (marker.x, marker.y)):
         gs.add_log(f"  {target.name} shadowfield: the raid fails to find its target")
         from .ordnance import end_ordnance_attack
         end_ordnance_attack(target, gs)
@@ -1131,17 +1131,21 @@ def resolve_teleport_attack(attacker: Ship, target: Ship,
 
     chosen = teleport_raid_rolls(attacker, dice, target.name)
     count = len(chosen) if chosen else 1
-    if portal_weapon(attacker) is not None:
+    portal = portal_weapon(attacker) is not None
+    if portal:
         count, chosen = portal_raid_count(attacker), None
-    else:
-        # Dark Eldar shadowfields (Remastered, owner ruling 2026-12-03; XR:
-        # no protection): a save against each teleport raid, like ordnance
-        # raids. Necron portals aren't teleports in the normal manner.
-        from .dark_eldar import shadowfield_need_vs
-        need = shadowfield_need_vs(gs, target, "teleport")
+    # Dark Eldar shadowfields (Remastered, owner rulings 2026-12-03; XR: no
+    # protection): a save against each teleport raid, like ordnance raids
+    # (`rule_shadowfield_teleport`); Necron portal raids too, as "any kind of
+    # hit and run attacks" (`rule_shadowfield_remastered`). Each save places
+    # a blast marker in contact.
+    if count:
+        from .dark_eldar import shadowfield_need_vs, shadowfield_blasts
+        need = shadowfield_need_vs(gs, target, "portal" if portal else "teleport")
         if need is not None:
             saves = dice.roll_d6(count, f"{target.name} shadowfield vs teleport raids ({need}+)")
             kept = [i for i, r in enumerate(saves) if r < need]
+            shadowfield_blasts(gs, target, count - len(kept), (attacker.x, attacker.y))
             if len(kept) < count:
                 gs.add_log(f"  {target.name} shadowfield: {count - len(kept)} teleport "
                            f"raid(s) fail to find their target")

@@ -700,7 +700,7 @@ def cutting_beam_firepower(ship: Ship, dist: float) -> int:
     ship=A["attacker"].id, target=A["target"].id, what="lance", hits=r.hits,
     weapon=_rec.weapon_label(A["attacker"], A["weapon"]), lock_on=A["lock_on"])))
 def resolve_lances(attacker: Ship, target: Ship, weapon: Dict,
-                   dice: DiceRoller, lock_on: bool = False) -> ShotResult:
+                   dice: DiceRoller, lock_on: bool = False, gs=None) -> ShotResult:
     """Resolve a lance weapon attack."""
     from .dark_eldar import mimic_reveal
     mimic_reveal(_rec.current_gs(), attacker.id)
@@ -736,7 +736,7 @@ def resolve_lances(attacker: Ship, target: Ship, weapon: Dict,
             result.reroll_dice = dice.roll_d6(len(misses), f"{attacker.name} Lock On re-rolls")
             result.hits += sum(_de_value(d) for d in result.reroll_dice)
         result.hits -= _holofield(attacker, target, result.hits, dice)
-        result.hits -= _shadowfield(target, result.hits, dice)
+        result.hits -= _shadowfield(target, result.hits, dice, gs, attacker)
         result.description = (f"{weapon['name']}: Str {strength} vs {target.name} = "
                               f"{result.hits} hits")
         return result
@@ -745,7 +745,7 @@ def resolve_lances(attacker: Ship, target: Ship, weapon: Dict,
         result.hits = _eldar_lance_hits(attacker, target, weapon, result, dice, need,
                                         lock_on)
         result.hits -= _holofield(attacker, target, result.hits, dice)
-        result.hits -= _shadowfield(target, result.hits, dice)
+        result.hits -= _shadowfield(target, result.hits, dice, gs, attacker)
         result.description = (f"{weapon['name']}: Str {strength} vs {target.name} = "
                               f"{result.hits} hits")
         return result
@@ -764,7 +764,7 @@ def resolve_lances(attacker: Ship, target: Ship, weapon: Dict,
     if weapon.get("bio_plasma"):
         # Bio-plasma passes through shields; holofields and other defences work
         result.hits -= _holofield(attacker, target, result.hits, dice)
-        result.hits -= _shadowfield(target, result.hits, dice)
+        result.hits -= _shadowfield(target, result.hits, dice, gs, attacker)
         result.bypass_hits = result.hits
         result.description = (f"{weapon['name']}: Str {strength} bio-plasma vs {target.name} "
                               f"({need}+) = {result.hits} hits (ignore shields)")
@@ -776,7 +776,7 @@ def resolve_lances(attacker: Ship, target: Ship, weapon: Dict,
                                  if d == 6)
     result.hits -= _holofield(attacker, target, result.hits - getattr(result, "bypass_hits", 0),
                               dice)
-    saved = _shadowfield(target, result.hits, dice)
+    saved = _shadowfield(target, result.hits, dice, gs, attacker)
     if saved:
         result.hits -= saved
         result.bypass_hits = min(getattr(result, "bypass_hits", 0), result.hits)
@@ -879,11 +879,13 @@ def lance_expected(attacker: Ship, weapon: Dict, target: Ship,
     return hits, bypass
 
 
-def _shadowfield(target: Ship, hits: int, dice: DiceRoller) -> int:
+def _shadowfield(target: Ship, hits: int, dice: DiceRoller, gs=None, attacker=None) -> int:
     """Dark Eldar shadowfields (Xenos p.5) against lance hits: 2+, +1 per
-    tracking mark, at most 6+."""
+    tracking mark, at most 6+; with the game state each save places a blast
+    marker in contact (Remastered switch)."""
     from .dark_eldar import shadowfield_saves
-    return shadowfield_saves(dice, target, hits, "lances")
+    origin = (attacker.x, attacker.y) if attacker is not None else None
+    return shadowfield_saves(dice, target, hits, "lances", gs, origin)
 
 
 def _holofield(attacker: Ship, target: Ship, hits: int, dice: DiceRoller) -> int:
@@ -1023,7 +1025,8 @@ def resolve_nova_cannon(attacker: Ship, target_x: float, target_y: float,
         for sid, hd in result["ship_hits"].items():
             s = game_state.get_ship_by_id(sid)
             if s is not None and shadowfield_need_vs(game_state, s, "nova") is not None:
-                saved = shadowfield_saves(dice, s, hd["hits"], "nova cannon")
+                saved = shadowfield_saves(dice, s, hd["hits"], "nova cannon", game_state,
+                                          (template_x, template_y))
                 if saved:
                     game_state.add_log(f"  {s.name} shadowfield saves {saved} nova "
                                        f"cannon hit(s)")
@@ -1864,7 +1867,7 @@ def fire_at_squadron(attacker: Ship, weapon: Dict, target: Ship, group: List[Shi
                      dice: DiceRoller, apply_hits, lock_on: bool = False,
                      blast_markers: list = None, phenomena: list = None,
                      all_ships: list = None, no_column_shifts: bool = False,
-                     range_cap: Optional[float] = None):
+                     range_cap: Optional[float] = None, gs=None):
     """Fire one battery or lance weapon at the squadron `target` belongs to.
 
     A Leadership test can't pick out one ship in a squadron (s.8): picking a
@@ -1887,7 +1890,7 @@ def fire_at_squadron(attacker: Ship, weapon: Dict, target: Ship, group: List[Shi
                                          lambda m: sr.armors[m.id], apply_hits)
     else:
         # Lances hit on 4+ whatever the armour, so every hit can go to any ship
-        sr = resolve_lances(attacker, eligible[0], weapon, dice, lock_on)
+        sr = resolve_lances(attacker, eligible[0], weapon, dice, lock_on, gs)
         applied = allocate_squadron_hits([4] * sr.hits, eligible, lambda m: 4, apply_hits)
     sr.hits = sum(applied.values())
     return sr, applied
@@ -2164,7 +2167,8 @@ def resolve_ram(rammer: Ship, target: Ship, dice: DiceRoller,
     # one save against the ramming attempt; if it succeeds the ram misses and
     # neither ship takes damage (reading), else the damage is not saved
     from .dark_eldar import shadowfield_attempt_saved
-    if shadowfield_attempt_saved(game_state, dice, target, "ram", f"ram by {rammer.name}"):
+    if shadowfield_attempt_saved(game_state, dice, target, "ram", f"ram by {rammer.name}",
+                                 (rammer.x, rammer.y)):
         return {"target_facing": target_facing, "front_to_front": front_to_front,
                 "target_rolls": [], "target_hits": 0, "rammer_rolls": [],
                 "rammer_hits": 0, "shadowfield_saved": True}
@@ -2546,6 +2550,17 @@ def resolve_armageddon_gun(ship: Ship, gs, dice: DiceRoller) -> Dict:
         for i in range(n):
             gs.add_blast_marker(BlastMarker(id=f"armageddon_{gs.next_serial()}_{i}",
                                             x=x1 + (i - n / 2) * 1.0, y=y1))
+    # Dark Eldar shadowfields (owner, as nova cannon shots: `rule_shadowfield_nova`;
+    # reading): a save against each hit
+    from .dark_eldar import shadowfield_saves, shadowfield_need_vs
+    for sid in list(hits):
+        t = gs.get_ship_by_id(sid)
+        need = shadowfield_need_vs(gs, t, "nova")
+        if need is not None:
+            hits[sid] -= shadowfield_saves(dice, t, hits[sid], "the Armageddon Gun", gs,
+                                           (ship.x, ship.y), need)
+            if hits[sid] <= 0:
+                del hits[sid]
     for sid, n in hits.items():
         t = gs.get_ship_by_id(sid)
         apply_damage(t, n, dice, gs, target_braced=t.special_order

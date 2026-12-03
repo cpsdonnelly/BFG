@@ -375,6 +375,10 @@ class GamePanel(GameFlow):
         tk.Checkbutton(adv_frame, text="Dark Eldar shadowfields: a save per nova cannon hit, "
                        "no extra scatter (owner ruling; off: XR)", variable=sf_nova_var,
                        font=("Consolas", 8)).pack(anchor=tk.W)
+        sf_rem_var = tk.BooleanVar(value=getattr(gs, "rule_shadowfield_remastered", True))
+        tk.Checkbutton(adv_frame, text="Dark Eldar shadowfields, Remastered: a blast marker per "
+                       "save; saves vs every strength weapon and hit-and-run attack (off: XR)",
+                       variable=sf_rem_var, font=("Consolas", 8)).pack(anchor=tk.W)
         esc_vp_var = tk.BooleanVar(value=getattr(gs, "rule_remastered_escort_vp", False))
         tk.Checkbutton(adv_frame, text="Remastered escort squadron VP (p.121: only a whole "
                        "squadron destroyed scores; disengaged 25% if crippled, else 10%)",
@@ -545,6 +549,7 @@ class GamePanel(GameFlow):
             gs.rule_shadowfield_teleport = sf_tele_var.get()
             gs.rule_shadowfield_ram_board = sf_rb_var.get()
             gs.rule_shadowfield_nova = sf_nova_var.get()
+            gs.rule_shadowfield_remastered = sf_rem_var.get()
             if not started:
                 inv = {v: k for k, v in aa_labels.items()}
                 gs.turn_system = inv.get(aa_var.get(), "igougo")

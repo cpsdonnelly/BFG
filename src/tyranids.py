@@ -1185,6 +1185,14 @@ def contact_attacks(gs, dice, ship_id: str, log=None) -> List[Dict]:
                 if getattr(ship, "ramming_target_id", "") == target.id and hits < n:
                     again = dice.roll_d6(n - hits, f"{ship.name} massive claws re-roll (ramming)")
                     hits += sum(1 for r in again if r >= need)
+            # Dark Eldar shadowfields (Remastered, owner 2026-12-03: "ALL
+            # strength-based weapons", `rule_shadowfield_remastered`; XR: none):
+            # a save against each hit, a blast marker in contact for each save
+            from .dark_eldar import shadowfield_need_vs, shadowfield_saves
+            sf_need = shadowfield_need_vs(gs, target, "strength")
+            if hits and sf_need is not None:
+                hits -= shadowfield_saves(dice, target, hits, w["name"], gs,
+                                          (ship.x, ship.y), sf_need)
             rec = {"weapon": w["name"], "target": target.id, "hits": hits}
             log(f"{ship.name}: {w['name']} attack {target.name}: {hits} hit(s)")
             if hits:
@@ -1196,6 +1204,11 @@ def contact_attacks(gs, dice, ship_id: str, log=None) -> List[Dict]:
                         and target.status == "active" and target.hits_remaining > 0:
                     raids = sum(dice.roll_d3(f"{ship.name} feeder tendril raids (D3)")
                                 for _ in range(hits))
+                    # ... and each hit-and-run raid (Remastered switch)
+                    sf_need = shadowfield_need_vs(gs, target, "strength")
+                    if raids and sf_need is not None:
+                        raids -= shadowfield_saves(dice, target, raids, "feeder tendril raids",
+                                                   gs, (ship.x, ship.y), sf_need)
                     rec["raids"] = raids
                     resolve_raids(raids, target, braced, dice, gs, source_name="Feeder tendrils",
                                   attacker_rules=list(ship.special_rules))

@@ -916,8 +916,8 @@ Advanced settings), so XR can be played as written.
 2. **Shadowfields save against teleport attacks** (Remastered; `rule_shadowfield_teleport`,
    on by default; off: XR, no save). A save per teleport raid, like ordnance raids (honour
    guards' kept results lose the saved raids); all saved: nothing happens
-   (`hit_and_run.resolve_teleport_attack`). Reading: Necron portals are not covered (the
-   booklet: "not teleports in the normal manner").
+   (`hit_and_run.resolve_teleport_attack`). Necron portal raids are saved too, under item 6's
+   switch (Remastered: "any kind of hit and run attacks").
 3. **Ramming and boarding: one save against the attempt** (Remastered: "they save once
    against the ramming or boarding attempt, NOT against any damage suffered if this save
    fails. They do NOT protect against hits caused by celestial phenomena nor any area effects
@@ -932,15 +932,31 @@ Advanced settings), so XR can be played as written.
    switch off, XR's +2D6 and no save; `combat.ram_ld_dice(..., gs)`). Celestial phenomena and
    area effects were already unprotected (XR agrees).
 4. **Nova cannon: the shadowfield save replaces XR's +1D6cm scatter** (owner, same reason;
-   `rule_shadowfield_nova`, on by default; off: XR's extra scatter even on a 'Hit'). Reading
-   (to confirm): a save against each nova cannon hit on a shadowfielded ship, as against
-   lance and ordnance hits, rolled before the hits are applied (`combat.resolve_nova_cannon`);
+   `rule_shadowfield_nova`, on by default; off: XR's extra scatter even on a 'Hit'). A save
+   against each nova cannon hit on a shadowfielded ship (Remastered: roll to hit as normal,
+   then a saving roll), rolled before the hits are applied (`combat.resolve_nova_cannon`);
    the AI's estimate follows the switch (`ai_hazards.nova_expected_hits(dist, target, gs)`:
    x the chance the save fails, or XR's scatter: 1D6 on a 'Hit', one more die otherwise).
 5. **Dark Eldar bombers re-roll their number of attacks** like Eldar ones (Remastered;
    XR's booklet says they follow the normal rules): `waves.bombers_reroll` (the launcher's
    `dark_eldar` rule), the same engine, prompt and AI values as the Eldar's (4 attacks when
    a fighter suppresses, XR mode).
+6. **The rest of Remastered's shadowfield text** (owner supplied it, 2026-12-03): "Against
+   attacks that use the Gunnery table, the shadowfields cause one column shift to the right
+   ... Against any other form of attack (ALL strength-based weapons, Nova Cannon shots, any
+   ordnance attacks and any kind of hit and run attacks, ramming and boarding), roll to hit
+   ... as normal, but the Dark Eldar player may then make a saving roll for his shadowfields:
+   [1] Hit! ... [2-6] Missed! Place a Blast marker in contact with the ship." Built under
+   one switch (`rule_shadowfield_remastered`, on by default; off: XR): **each successful
+   save places a blast marker in contact with the ship** (`dark_eldar.shadowfield_blasts`,
+   the shield impact placement: touching the base, nearest the attack's origin; every save:
+   lances, ordnance, raids, teleports, nova cannon, ram, boarding); **saves against every
+   strength-based weapon** (Tyranid massive claws and feeder tendril hits, per hit,
+   `tyranids.contact_attacks`) **and every hit-and-run attack** (Necron portal raids,
+   feeder tendril raids; XR and the earlier reading left portals out). Readings: the
+   Armageddon Gun's hits are saved like nova cannon shots (the nova switch); the Necron star
+   pulse generator stays unsaved (Remastered p.64 treats it as an area effect, and the
+   owner's quote excludes area effects). The gunnery shift already matched.
 
 The AI counts all of them (a disabled rule is never valued): `ai_hazards.ram_vp` and
 `boarding_vp` x the chance the attempt isn't saved; `waves.raid_squadron_value(teleport=True)`
@@ -971,3 +987,17 @@ owner ("I think so"). Readings: s.23 still applies (two markers that both pass
 meet again and, with no save left against each other, both go); saves still don't work
 against turrets. The AI's estimates count these fighters as 4+ resilient (once a phase), an
 approximation. Tests: `tests/test_eldar_ordnance.py`.
+
+### Eldar holofields checked against the MMS text (2026-12-03)
+
+The owner supplied MMS v2.0's holofield text ("not to be confused with shadowfields"): one
+extra right shift against gunnery, none under 15cm; against attacks that don't use the
+gunnery table and target the ship directly ("like Lances but not Nova Cannons or Armageddon
+Guns") a D6 per hit against the holofield save; a save thwarts the hit and no blast marker is
+placed, a failed one places the blast marker as normal (a shield overloads); it keeps working
+with every shield overloaded. The engine already matches (`combat._holofield`,
+`eldar.holofield_saves`: every lance kind, Dark Eldar phantom lances and bio-plasma included;
+not nova cannons, Armageddon guns or the star pulse; independent of shields). The only other
+direct non-gunnery attacks, Tyranid claws and feeder tendrils, strike from base contact, under
+15cm, where holofields don't work, so To do 14's "holofields against other direct attacks" has
+nothing left to build. Shadowfields are a separate rule (Dark Eldar, the section above).

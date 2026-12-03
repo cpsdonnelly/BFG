@@ -687,7 +687,8 @@ def resolve_torpedo_attack(marker: OrdnanceMarker, target: Ship,
     if result["hits"] > 0 and not is_hulk:
         # Dark Eldar shadowfields (Xenos p.5): a save against each ordnance hit
         from .dark_eldar import shadowfield_saves
-        saved = shadowfield_saves(dice, target, result["hits"], "torpedoes")
+        saved = shadowfield_saves(dice, target, result["hits"], "torpedoes", game_state,
+                                  (marker.x, marker.y))
         if saved:
             game_state.add_log(f"  {target.name} shadowfield saves {saved} torpedo hit(s)")
             result["hits"] -= saved
@@ -851,7 +852,8 @@ def resolve_mine_contact(marker: OrdnanceMarker, ship: Ship,
                                  f"Mine vs {ship.name} ({armor}+)")
     result["hits"] = sum(1 for r in attack_rolls if r >= armor)
     from .dark_eldar import shadowfield_saves
-    result["hits"] -= shadowfield_saves(dice, ship, result["hits"], "mine")
+    result["hits"] -= shadowfield_saves(dice, ship, result["hits"], "mine", game_state,
+                                        (marker.x, marker.y))
 
     if result["hits"] > 0 and "phage" in (marker.special_rules or []):
         # Tyranid phage mines (Xenos p.103): each hull hit is a Fire critical
@@ -999,7 +1001,8 @@ def resolve_bomber_attack(marker: OrdnanceMarker, target: Ship,
         hit_rolls = dice.roll_d6(total_attacks, f"Bomber hits vs {target.name} ({armor}+)")
         result["hits"] = sum(1 for d in hit_rolls if d >= armor)
         from .dark_eldar import shadowfield_saves
-        saved = shadowfield_saves(dice, target, result["hits"], "bombers")
+        saved = shadowfield_saves(dice, target, result["hits"], "bombers", game_state,
+                                  (marker.x, marker.y))
         if saved:
             game_state.add_log(f"  {target.name} shadowfield saves {saved} bomber hit(s)")
             result["hits"] -= saved

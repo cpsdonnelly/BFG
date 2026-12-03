@@ -160,3 +160,74 @@ def test_dark_eldar_bombers_reroll_attacks():
     from src.waves import bombers_reroll
     assert bombers_reroll(["dark_eldar"]) and bombers_reroll(["eldar_mms"])
     assert not bombers_reroll(["chaos"])
+
+
+# ── Remastered: a blast marker per save; strength weapons and every raid ────
+from src.combat import resolve_lances                  # noqa: E402
+from src.dark_eldar import shadowfield_need_vs          # noqa: E402
+
+LANCE = {"name": "Lance", "weapon_type": "lance", "strength": 2, "range_cm": 30}
+
+
+def test_saved_lance_hits_place_blast_markers_in_contact():
+    gs, f, de = _pair()
+    dice = DiceStub([4, 5, 3, 1])            # two hits; saves 3 (saved), 1 (not)
+    sr = resolve_lances(f, de, LANCE, dice, gs=gs)
+    assert sr.hits == 1 and len(gs.blast_markers) == 1 and dice._idx == 4
+    bm = gs.get_blast_markers()[0]
+    from math import hypot
+    assert hypot(bm.x - de.x, bm.y - de.y) <= de.base_radius + 2.5   # touching its base
+
+
+def test_xr_switch_places_no_blast_marker():
+    gs, f, de = _pair()
+    gs.rule_shadowfield_remastered = False
+    dice = DiceStub([4, 5, 3, 1])
+    sr = resolve_lances(f, de, LANCE, dice, gs=gs)
+    assert sr.hits == 1 and gs.blast_markers == [] and dice._idx == 4
+
+
+def test_saved_ram_places_one_blast_marker():
+    gs, f, de = _pair()
+    resolve_ram(f, de, DiceStub([2]), gs)
+    assert len(gs.blast_markers) == 1
+
+
+def test_portals_and_strength_weapons_follow_the_remastered_switch():
+    gs, f, de = _pair()
+    assert shadowfield_need_vs(gs, de, "portal") == 2
+    assert shadowfield_need_vs(gs, de, "strength") == 2
+    gs.rule_shadowfield_remastered = False
+    assert shadowfield_need_vs(gs, de, "portal") is None
+    assert shadowfield_need_vs(gs, de, "strength") is None
+
+
+def test_portal_raids_face_the_save():
+    portal = {"name": "Portals", "weapon_type": "portal", "range_cm": 10, "strength": 3,
+              "arcs": []}
+    n = make_ship(id="n", player=1, x=50.0, y=50.0, hits_max=8, weapons=[dict(portal)],
+                  special_rules=["necron", "reactive_hull:5", "necron_awake"])
+    de = make_ship(id="de", player=2, x=58.0, y=50.0, hits_max=8, shields_max=0,
+                   special_rules=list(DE))
+    gs = make_gs_raids([n, de])
+    dice = DiceStub([2, 4, 6])               # three portal raids, all saved (2+)
+    res = resolve_teleport_attack(gs.get_ship_by_id("n"), gs.get_ship_by_id("de"),
+                                  dice, gs, NO_BRACE)
+    assert res["shadowfield_saved"] == 3 and len(gs.blast_markers) == 3
+    assert dice._idx == 3
+
+
+def test_massive_claws_hits_face_the_save():
+    from src.tyranids import contact_attacks, massive_claws
+    ty = make_ship(id="ty", player=1, x=0.0, y=0.0, hits_max=8, special_rules=["tyranid"],
+                   weapons=[massive_claws(2)])
+    de = make_ship(id="de", player=2, x=0.0, y=0.0, hits_max=8, shields_max=0,
+                   special_rules=list(DE))
+    gs = make_gs_raids([ty, de])
+    de2 = gs.get_ship_by_id("de")
+    de2.x = ty.base_radius + de2.base_radius          # bases touching
+    gs.update_ship(de2)
+    dice = DiceStub([4, 5, 2, 1, 1])                   # 2 hits; saves 2 (saved), 1; no crit
+    out = contact_attacks(gs, dice, "ty")
+    assert out[0]["hits"] == 1 and len(gs.blast_markers) == 1
+    assert dice._idx == 5

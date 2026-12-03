@@ -163,7 +163,8 @@ class EndPhasePanel:
                     from .hit_and_run import portal_weapon
                     v = raid_squadron_value(t, gs, attacker.player, attacker.special_rules,
                                             assault_boat=False,
-                                            teleport=portal_weapon(attacker) is None)
+                                            teleport=True,
+                                            portal=portal_weapon(attacker) is not None)
                     if v > best_v:
                         best, best_v = t.id, v
                 return best

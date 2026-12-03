@@ -57,8 +57,9 @@ follow its rules (own branch, pull requests, own lines only in the shared status
 - Mines ignore shields: every mine (ship-launched, orbital, minefield attacks on detected
   ships); see `bfgxr/CLAUDE.md` ("Mines ignore shields", update 63).
 - Dark Eldar shadowfields (2026-12-03): tracking marks off by default; Remastered's save vs
-  teleport raids, one save vs a ram / boarding attempt (no +2D6 ram dice) and a save per
-  nova cannon hit (no extra scatter), each a switch (XR when off). Eldar and Dark Eldar
+  teleport raids, one save vs a ram / boarding attempt (no +2D6 ram dice), a save per
+  nova cannon hit (no extra scatter), and the rest of Remastered's text (a blast marker per
+  save; every strength weapon and raid), each a switch (XR when off). Eldar and Dark Eldar
   fighters use MMS's 4+ save per enemy wave; Dark Eldar bombers re-roll attacks as Eldar.
 
 ## Current status (details in docs/STATUS.md)

@@ -19,6 +19,10 @@
 - Owner answers (2026-12-03): the shadowfield save replaces XR's +2D6 ram dice and the
   nova cannon's extra scatter (new switch `rule_shadowfield_nova`; reading to confirm: a save
   per nova hit); Dark Eldar bombers re-roll their attacks; the fighter readings confirmed.
+- Remastered shadowfield text (owner supplied): a blast marker in contact per save, saves
+  against every strength weapon (Tyranid claws / tendrils) and every raid (Necron portals,
+  tendril raids), one switch `rule_shadowfield_remastered`; Armageddon Gun hits saved like
+  nova. Holofields checked against the MMS text: already matching, nothing left in To do 14.
 
 ## Handoff, 2026-12-03 (read this first; written at the end of a long session)
 

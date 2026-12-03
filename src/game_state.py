@@ -96,6 +96,11 @@ class GameState:
     rule_shadowfield_teleport: bool = True
     rule_shadowfield_ram_board: bool = True    # replaces XR's +2D6 ram Leadership dice
     rule_shadowfield_nova: bool = True         # a save per nova cannon hit, replacing XR's +1D6 scatter
+    # Remastered's other shadowfield points (owner 2026-12-03): a blast marker
+    # in contact for each save, and saves against every strength-based weapon
+    # (Tyranid claws / tendrils) and hit-and-run attack (Necron portals,
+    # feeder tendril raids)
+    rule_shadowfield_remastered: bool = True
     rule_remastered_escort_vp: bool = False  # Remastered p.121 escort squadron VP (XR default)
     # s.40 celestial effects (src/celestial.py)
     solar_flare_dice: int = 1

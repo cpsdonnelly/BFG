@@ -390,9 +390,9 @@ def fire_weapons(gs, dice, ship_id: str, target_id: str, w_idxs, lock_on: bool,
                 spend_kustom_kannon(ship, w, gs)
     elif len(group) > 1:
         sr, applied = fire_at_squadron(ship, shots[0], target, group, dice, hits_fn, lock_on,
-                                       _markers(gs, marker_ids), phenomena, gs.get_ships())
+                                       _markers(gs, marker_ids), phenomena, gs.get_ships(), gs=gs)
     else:
-        sr, applied = resolve_lances(ship, target, shots[0], dice, lock_on=lock_on), None
+        sr, applied = resolve_lances(ship, target, shots[0], dice, lock_on=lock_on, gs=gs), None
     if applied is not None:
         log(f"{tag}{ship.name} → squadron {target.squadron_id}: "
             f"{sr.weapon_name or weapons[0]['name']} {sr.hits} hit(s)")

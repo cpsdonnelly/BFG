@@ -238,7 +238,8 @@ def resolve_boarding(attackers: List[Ship], target: Ship,
     # boarding damage is not saved
     from .dark_eldar import shadowfield_attempt_saved
     if (attackers and not any(a.is_grappled for a in attackers)
-            and shadowfield_attempt_saved(gs, dice, target, "board", "boarding attempt")):
+            and shadowfield_attempt_saved(gs, dice, target, "board", "boarding attempt",
+                                          (attackers[0].x, attackers[0].y))):
         return {"attacker_roll": 0, "defender_roll": 0, "winner": "none", "damage": 0,
                 "loser_ships": [], "attacker_crits": [], "defender_crits": [],
                 "grapple": False, "shadowfield_saved": True}

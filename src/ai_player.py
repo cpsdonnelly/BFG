@@ -308,7 +308,8 @@ def ai_should_brace_vs_raid(gs: GameState, target: Ship, attacker: Ship,
     from .hit_and_run import portal_weapon
     saving = 0.5 * raids * raid_squadron_value(target, gs, attacker.player,
                                                attacker.special_rules, assault_boat=False,
-                                               teleport=portal_weapon(attacker) is None)
+                                               teleport=True,
+                                               portal=portal_weapon(attacker) is not None)
     cost = 0.5 * ship_threat_vp(target, gs)
     return saving > cost
 

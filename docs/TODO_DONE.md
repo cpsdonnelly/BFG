@@ -1634,6 +1634,8 @@ Done: To do 2, 3, 6; most of 7.
    ruling): a 4+ save against each enemy wave met (`ordnance.resilient_save_roll`,
    `OrdnanceMarker.saved_vs`), a fighter that survives by its save going behind its wave's
    other fighters (`rotate_saved_fighter`, also in CAP interceptions); docs/RULINGS.md.
+   Holofields checked against the MMS text (2026-12-03): already matching; the only other
+   direct non-gunnery attacks (Tyranid contact weapons) are under 15cm, so nothing to build.
 
 15. Rules bugs found by the code review (`docs/CODE_REVIEW_PLAN.md` section 3). Done
    (`tests/test_review_fixes.py`):
@@ -2197,6 +2199,9 @@ Done: To do 2, 3, 6; most of 7.
    (`tests/test_shadowfield_remastered.py`). Then (owner): the save replaces XR's +2D6 ram
    dice and the nova cannon's extra scatter (`rule_shadowfield_nova`: a save per nova hit),
    and Dark Eldar bombers re-roll their number of attacks (`waves.bombers_reroll`).
+   Remastered's full shadowfield text (`rule_shadowfield_remastered`): a blast marker in
+   contact per save (`dark_eldar.shadowfield_blasts`), saves against Tyranid claws / tendrils
+   and every raid (portals, tendril raids); Armageddon Gun hits under the nova switch.
 
 20. Port the engine to Rust in a new branch (owner: third-last task, before online play; plan
    section 7; determinism and the window: "Window and port" under the agreed order). Python
