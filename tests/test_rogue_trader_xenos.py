@@ -51,3 +51,20 @@ def test_disruptor_cannon_shoots_at_incoming_ordnance():
     assert gs.ordnance
     assert disruptor_vs_ordnance(gs.get_ship_by_id("x"), "o1", gs, DiceStub([6]))
     assert not gs.ordnance
+
+
+def test_stryxis_moves_as_a_rok_and_its_weapons_never_cause_criticals():
+    from src.combat import apply_damage
+    from src.movement import get_effective_speed
+    s = _cat("Stryxis Caravan Vessel")
+    assert find_ship_class("Stryxis Caravan Vessel").playable
+    assert "rok_movement" in s.special_rules and get_effective_speed(s, "") == (10, 10)
+    t = make_ship(id="t", player=2, x=80.0, y=60.0, shields_max=0, hits_max=8)
+    gs = make_gs([s, t])
+    dice = DiceStub([])                           # no crit checks rolled at all
+    apply_damage(gs.get_ship_by_id("t"), 2, dice, gs, attacker_key="x")
+    assert gs.get_ship_by_id("t").hits_remaining == 6 and dice._idx == 0
+    dice = DiceStub([6])                          # a ram (shields ignored): crits as normal
+    apply_damage(gs.get_ship_by_id("t"), 1, dice, gs, ignores_shields=True, attacker_key="x",
+                 rolled_to_hit=False)
+    assert dice._idx >= 1

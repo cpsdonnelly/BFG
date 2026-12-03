@@ -1369,6 +1369,11 @@ def _apply_damage(target: Ship, hits: int, dice: DiceRoller,
     crit_on = min(crit_on, crit_threshold(target))
     summary["attacker_key"] = attacker_key
 
+    # Stryxis Ghost-Light weapons (05_rogue-traders.md) never inflict critical
+    # damage: the firer's hits that meet shields as normal (a ram's don't)
+    _src = game_state.get_ship_by_id(attacker_key) if (
+        attacker_key and game_state is not None and not ignores_shields) else None
+    ghost_light = _src is not None and "ghost_light" in (_src.special_rules or [])
     # Necron particle whips (Xenos p.40): hits scored on a 6 bypass the shields
     bypass = max(0, min(bypass_hits, remaining_hits))
     remaining_hits -= bypass
@@ -1487,8 +1492,8 @@ def _apply_damage(target: Ship, hits: int, dice: DiceRoller,
                 summary["destroyed"] = True
                 break
 
-            if no_crits:
-                continue                   # Tyranid feeder tendrils: no normal crits
+            if no_crits or ghost_light:
+                continue                   # Tyranid feeder tendrils / Stryxis Ghost-Light: no crits
             # Critical hit check: D6 per hull hit, 6 = crit (crit_on 4 for
             # bombardment cannons and killkannons)
             if auto_crit:

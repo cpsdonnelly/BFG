@@ -12,7 +12,9 @@ import math
 
 from . import recorder as _rec
 
-ROK_UNITS = ("Ork Rok", "Kroot Warsphere")
+# the Stryxis Caravan Vessel moves and takes damage "as the Ork Rok / Kroot
+# Warsphere" (05_rogue-traders.md)
+ROK_UNITS = ("Ork Rok", "Kroot Warsphere", "Stryxis Caravan Vessel")
 RULE = "rok_movement"
 DRIFT_TURN_CM = 10.0          # a drift of 10cm or more sets the new heading
 

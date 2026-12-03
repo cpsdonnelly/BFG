@@ -168,8 +168,7 @@ Done: To do 2, 3, 6; most of 7.
    the booklet points to "the rules for ground facilities found in the main rulebook" and
    doesn't contain them (docs/OPEN_QUESTIONS.md); the Tomb Complex's Doom Scythe / Night
    Scythe / Night Shroud craft (from To do 14); fortress
-   weapons (Ramilies, Fortress-Monastery), Man O' War configuration, the Stryxis Caravan
-   Vessel, the Fire Ship, Terminus Est's Hives of Nurgle. (Built so far: TODO_DONE.md 5.)
+   weapons (Ramilies, Fortress-Monastery), Man O' War configuration, the Fire Ship, Terminus Est's Hives of Nurgle. (Built so far: TODO_DONE.md 5.)
 
 6. Smaller gaps, done. nothing listed open. (Built so far: TODO_DONE.md 6.)
 

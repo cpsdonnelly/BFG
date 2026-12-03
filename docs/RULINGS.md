@@ -1289,4 +1289,9 @@ resolved (a wave or craft at the ship, a torpedo salvo contacting it). Readings:
 as any shot at ordnance (s.30); a hit removes the marker or its whole wave; once per attack,
 whether or not it fired in the shooting phase, unless a critical has silenced it; it always
 fires (it costs nothing). The AI's ordnance estimates don't count it yet.
+Stryxis Caravan Vessel (built 2026-12-03): the Rok / Warsphere rules as its profile says
+(`roks.ROK_UNITS`: exactly 10cm, All Ahead Full passed automatically with a 2D6cm drift,
+never slowed, free orbit turns, crits +1 damage, four blast markers at 0). Ghost-Light
+weapons are batteries and lances whose hits roll no critical checks (`ghost_light`: hits
+from the Stryxis that meet shields as normal, so not its rams).
 

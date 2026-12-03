@@ -79,6 +79,10 @@ WEAPON_TYPES = {
     # shields" (combat.ether_overload); Pthuxutl disruptor cannons "follow the
     # rules for lances" (their shots at ordnance: combat.disruptor_vs_ordnance)
     "Ether Cannon": "lance",
+    # Stryxis: "Ghost-Light weapons work as normal macrobatteries and lances but
+    # can never inflict critical damage" (`ghost_light` on the ship)
+    "Ghost-Light Batteries": "battery",
+    "Ghost-Light Lances": "lance",
     "Disruptor Cannon": "lance",
     "Cutting Beam": "lance",          # Demiurg: FP1+ (1 + collected blast markers, max 8)
     # Nekulli Whip: "The whisperlance cannon follows the rules for lances"
@@ -642,6 +646,9 @@ def convert_row(row: dict) -> dict:
         special_rules += ["rok_movement", "aaf_2d6"]
         if row["name"] == "Kroot Warsphere":
             special_rules.append("double_troops_max20")
+    if "Ghost-Light weapons work as normal macrobatteries and lances but can never inflict " \
+            "critical damage" in notes:
+        special_rules.append("ghost_light")       # Stryxis: its weapons never cause crits
     from .roks import CARAVAN_UNITS, CARAVAN_RULE
     if row["name"] in CARAVAN_UNITS:
         # Nicassar Caravan (Xenos p.95): exactly 10cm in any direction (a free

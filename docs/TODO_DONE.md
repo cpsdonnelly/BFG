@@ -282,6 +282,8 @@ Done: To do 2, 3, 6; most of 7.
    no Come to New Heading, a forced disengage test each turn once crippled at +1 Ld, the Ether
    Cannon's shield overload; the disruptor cannon's shot at ordnance attacking its ship
    (docs/RULINGS.md; `tests/test_rogue_trader_xenos.py`).
+   The Stryxis Caravan Vessel (2026-12-03): the Rok rules (`roks.ROK_UNITS`), Ghost-Light
+   weapons that never cause critical hits (`ghost_light`).
 6. Smaller gaps, done: s.40 (`src/celestial.py`): Fighting Sunward doubles the range column
    shifts of gunnery fired at a target in the sunward abeam arc (compass parallel to the
    sunward edge; `optional_rules.set_sunward`, read by `combat.get_column_shifts`, so the AI
