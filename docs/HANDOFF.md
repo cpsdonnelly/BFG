@@ -1,5 +1,8 @@
 # Handoff brief for the next Claude session
 
+> Latest handoff (2026-12-03): the top of docs/STATUS.md ("Handoff, 2026-12-03"). This file keeps the longer design notes; its own sections are older.
+
+
 > Where CLAUDE.md's old sections went (owner: CLAUDE.md kept small): "Owner rulings" and the
 > rules-area notes -> docs/RULINGS.md; "Session status" -> docs/STATUS.md; "AI: how it
 > decides" -> docs/AI_DECIDES.md; "To do" -> docs/TODO.md (open items) and docs/TODO_DONE.md (full history). References below to those

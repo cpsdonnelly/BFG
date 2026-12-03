@@ -16,8 +16,14 @@ There are three groups:
      them. The simulator has made a reading (noted) until the owner decides.
 
 ANSWERED in booklet export 19 (update 63, 2026-12-02): see bfgxr/CHANGES.md update 63 and
-the zip's CHANGELOG_AT_A_GLANCE.md. Still open there: A2 and A3 wording, B3 (exporter),
-C1, C3, C4 and C6 (owner deciding), C7's remaining sign-off items.
+the zip's CHANGELOG_AT_A_GLANCE.md. Then the owner ruled on the open ones (2026-12-02,
+docs/RULINGS.md): C1 the 30cm is the hidden rule's own (a launch is allowed when the first
+enemy on the path may be targeted); C3 the D6x10 defence points are rolled and bought at
+deployment; C4 "a scenario with a planet" = the scenarios that always place one; C6 the
+attacker's own fleet (both sides share the limit). Still open on the booklet side: A2 and
+A3 wording, B3 (the exporter), C7's remaining sign-off items. New since: ordnance swarms
+score like bought mines (owner: the VP omission is an error); minefields may lie in a
+gravity well (owner correction of my misreading).
 
 
 A. LIKELY ERRORS
