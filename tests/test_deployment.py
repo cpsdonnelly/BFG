@@ -251,3 +251,28 @@ def test_groups_remaining_decreases():
     cx, cy = (z.x_min + z.x_max) / 2, (z.y_min + z.y_max) / 2
     state.place_group([(cx, cy)], [0.0])
     assert state.groups_remaining(1) == 1
+
+
+def test_bases_may_touch_but_not_overlap():
+    from src.deployment import DeploymentZone, validate_placement, validate_squadron_placement
+    zone = DeploymentZone(player=1, x_min=0, y_min=0, x_max=60, y_max=30)
+    big = make_ship(id="b", base_size="large", x=20.0, y=15.0)
+    small = make_ship(id="s", base_size="small")
+    reach = big.base_radius + small.base_radius
+    assert validate_placement(small, 20.0 + reach, 15.0, zone, [big])[0]          # touching
+    ok, why = validate_placement(small, 20.0 + reach - 0.5, 15.0, zone, [big])
+    assert not ok and "overlaps" in why
+    a, b = make_ship(id="a", squadron_id="q"), make_ship(id="c", squadron_id="q")
+    ok, errs = validate_squadron_placement([a, b], [(10.0, 10.0), (11.0, 10.0)], zone, [])
+    assert not ok and any("overlap" in e for e in errs)
+
+
+def test_grid_turns_the_block_to_fit_a_narrow_zone_and_search_obeys_the_scenario():
+    from src.deployment import DeploymentZone, grid_positions
+    zone = DeploymentZone(player=1, x_min=105, y_min=0, x_max=120, y_max=120)
+    group = [make_ship(id=f"g{i}", squadron_id="q") for i in range(3)]
+    placed = [make_ship(id="p", x=113.0, y=60.0)]
+    pos = grid_positions(group, zone, placed)
+    assert all(zone.contains(x, y) for x, y in pos)
+    assert all(math.hypot(x - 113.0, y - 60.0) >= 8.0 for x, y in pos)
+    assert len({round(x, 3) for x, _y in pos}) == 1          # a column, not a row

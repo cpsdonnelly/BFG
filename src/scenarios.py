@@ -1567,11 +1567,14 @@ def placement_errors(gs, group, positions, headings, placed) -> List[str]:
     if mode == "macharia" and group and group[0].player == defender(gs):
         from .campaign_scenarios import is_vanguard
         w = gs.table_width
+        # a capital squadron formed after the vanguard was picked deploys with
+        # it when any of its ships is in it (it deploys together)
+        van = any(is_vanguard(gs, m) for m in group)
         for s_, (x, y) in zip(group, positions):
-            if is_vanguard(gs, s_) and abs(x - w / 2.0) > 5.0:
+            if van and abs(x - w / 2.0) > 5.0:
                 errs.append(f"Macharia's End: {s_.name} is in the vanguard: within 5cm of "
                             f"the centreline")
-            elif not is_vanguard(gs, s_) and x > 20.0:
+            elif not van and x > 20.0:
                 errs.append(f"Macharia's End: {s_.name} deploys within 20cm of the Imperial "
                             f"(left) edge")
         return errs

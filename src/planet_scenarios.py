@@ -378,8 +378,11 @@ def placement_errors(gs, group, positions) -> List[str]:
     pl = next((p for p in gs.get_phenomena() if p.id == "assault_planet"), None)
     alert = set((gs.scenario_state or {}).get("alert", []))
     errs = []
+    # a capital squadron formed after the alert units were picked is on alert
+    # when any of its ships is (it deploys together)
+    group_alert = any(_key_ship(m) in alert for m in group)
     for s, (x, y) in zip(group, positions):
-        on_alert = _key_ship(s) in alert
+        on_alert = group_alert
         in_well = pl is not None and math.hypot(x - pl.x, y - pl.y) <= pl.gravity_well_radius
         inner = 30 <= x <= gs.table_width - 30 and 30 <= y <= gs.table_height - 30
         if on_alert and not in_well:
@@ -395,6 +398,10 @@ def auto_positions(gs, group, placed):
         return None
     pl = next((p for p in gs.get_phenomena() if p.id == "assault_planet"), None)
     if group[0].player == gs.scenario_attacker:
+        if len(group) > 1:
+            # a squadron: the formation-aware placement (the column's 8cm
+            # slots alternate sides of the centre and would break coherency)
+            return None
         k = sum(1 for p in placed if p.player == group[0].player)
         x = gs.table_width - 7.0
         return [(x, gs.table_height / 2.0 + (-1) ** (k + i) * 8.0 * ((k + i + 1) // 2))
@@ -402,8 +409,8 @@ def auto_positions(gs, group, placed):
     if group[0].player == _defender(gs) and pl is not None:
         alert = set((gs.scenario_state or {}).get("alert", []))
         k = sum(1 for p in placed if p.player == group[0].player)
-        if mode(gs) == "planetary_assault" and _key_ship(group[0]) in alert:
-            rr = pl.radius + 10.0
+        if mode(gs) == "planetary_assault" and any(_key_ship(m) in alert for m in group):
+            rr = min(pl.radius + 10.0, pl.gravity_well_radius - 0.5)   # inside the well
             return [(pl.x + rr * math.cos(math.radians(40.0 * (k + i) - 60)),
                      pl.y + rr * math.sin(math.radians(40.0 * (k + i) - 60)))
                     for i in range(len(group))]

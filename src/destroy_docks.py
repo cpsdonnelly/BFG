@@ -154,9 +154,12 @@ def placement_errors(gs, group, positions) -> List[str]:
     if not group:
         return errs
     w = gs.table_width
+    # a capital squadron formed after the forces were split deploys with its
+    # first ship's force (it deploys together)
+    group_side = force_of(gs, group[0])
     for s, (x, y) in zip(group, positions):
         if s.player == gs.scenario_attacker:
-            side = force_of(gs, s)
+            side = group_side
             if side == "left" and x > ATTACKER_EDGE or side == "right" and x < w - ATTACKER_EDGE:
                 errs.append(f"Destroy the Docks: {s.name} belongs to the {side} force")
             continue
@@ -175,6 +178,8 @@ def auto_positions(gs, group, placed) -> Optional[List[Tuple[float, float]]]:
     s0 = group[0]
     w, h = gs.table_width, gs.table_height
     if s0.player == gs.scenario_attacker:
+        if len(group) > 1:
+            return None        # a squadron: the formation-aware placement keeps coherency
         side = force_of(gs, s0) or "left"
         k = sum(1 for p in placed if p.player == s0.player and force_of(gs, p) == side)
         x = 5.0 if side == "left" else w - 5.0

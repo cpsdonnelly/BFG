@@ -27,6 +27,11 @@ What is left is for Ciarán to decide; each item is built as described until the
 - **C26. Tesla Pylons rounding.** Built: the lightning arc's firepower +50% rounding down,
   then split equally between its arcs rounding down. The text gives the rounding only for
   the split; how should the +50% round (down, up, or not at all before the split)?
+- **New reading (deployment fix): squadrons and per-ship picks.** Planetary Assault's alert
+  units, Macharia's End's vanguard and Destroy the Docks' two forces are picked ship by ship
+  before the AI forms its capital squadrons, which could put a squadron in two places at once.
+  Built: a squadron counts as on alert / in the vanguard when any of its ships is, and goes
+  with its first ship's force.
 - **C29. Ambush.** Built: "no special orders / disengaging during the defender's first turn"
   also covers the attacker's turn before it (Brace included). The text says only "during the
   defender's first turn".
@@ -44,7 +49,7 @@ What is left is for Ciarán to decide; each item is built as described until the
 | C35 | Cruiser Clash: alternating deployment | built 2026-12-03 (`scenarios.deployment_order`; a tied roll is rolled again) |
 | C36 | The Raiders: off-table entry | known gap (To do 7) |
 | C38 | Alien Intervention: the controlling player chooses the allies' long edge (AI: top) | built 2026-12-03 (`scenarios.choose_edge`, `defender_edge`) |
-| E | Deployment keeps bases apart (a Basha placed 0.5cm from an Onslaught) | to build |
+| E | Deployment keeps bases apart (a Basha placed 0.5cm from an Onslaught) | built 2026-12-03: bases may touch, never overlap; the AI's and Auto-Place's fallbacks search for a legal spot; every booklet scenario deploys cleanly (3 seeds, both sides) |
 
 ## For the booklet (Ciarán)
 

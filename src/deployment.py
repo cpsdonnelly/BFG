@@ -26,6 +26,7 @@ from .models import Ship
 COHERENCY_CM = 15.0          # squadron members must be within this distance
 ZONE_DEPTH_CM = 30.0         # default deployment zone depth from table edge
 SHIP_OVERLAP_CM = 2.5        # minimum centre-to-centre distance between ships
+BASE_TOLERANCE_CM = 0.05     # bases may touch (base contact), not overlap
 
 
 # ── Deployment zone ───────────────────────────────────────────────────────────
@@ -94,6 +95,10 @@ def validate_placement(
         dist = math.hypot(other.x - x, other.y - y)
         if dist < SHIP_OVERLAP_CM:
             return False, f"Too close to {other.name} ({dist:.1f}cm — min {SHIP_OVERLAP_CM}cm)."
+        gap = dist - ship.base_radius - other.base_radius
+        if gap < -BASE_TOLERANCE_CM:
+            # bases may touch, never overlap (owner review E)
+            return False, f"Its base overlaps {other.name}'s ({-gap:.1f}cm)."
 
     return True, ""
 
@@ -118,10 +123,13 @@ def validate_squadron_placement(
         if not ok:
             errors.append(f"{ship.name}: {reason}")
 
-    # All members must be within COHERENCY_CM of each other (pairwise)
+    # All members must be within COHERENCY_CM of each other (pairwise), and
+    # their bases may not overlap each other's
     for i, (s1, (x1, y1)) in enumerate(zip(ships, positions)):
         for s2, (x2, y2) in zip(ships[i + 1:], positions[i + 1:]):
             dist = math.hypot(x2 - x1, y2 - y1)
+            if dist - s1.base_radius - s2.base_radius < -BASE_TOLERANCE_CM:
+                errors.append(f"{s1.name} and {s2.name}: their bases overlap.")
             if dist > COHERENCY_CM:
                 errors.append(
                     f"{s1.name} and {s2.name} are {dist:.1f}cm apart — "
@@ -394,30 +402,126 @@ def grid_positions(group, zone: DeploymentZone, placed) -> List[Tuple[float, flo
     n = len(group)
     cols = n if n <= 3 else (n + 1) // 2
     rows = 1 if n <= 3 else 2
-    step = 6.0
+    step = max(6.0, 2 * max(s.base_radius for s in group) + 0.2)   # bases never overlap
     offsets = [((i % cols - (cols - 1) / 2.0) * step, (i // cols - (rows - 1) / 2.0) * step)
                for i in range(n)]
     cx, cy = (zone.x_min + zone.x_max) / 2.0, (zone.y_min + zone.y_max) / 2.0
     margin = 2.5
-    best = None
-    for ring in range(0, 40):
-        for dx_i in range(-ring, ring + 1):
-            for dy_i in range(-ring, ring + 1):
-                if max(abs(dx_i), abs(dy_i)) != ring:
-                    continue
-                px, py = cx + dx_i * 4.0, cy + dy_i * 4.0
-                pos = [(px + ox, py + oy) for ox, oy in offsets]
-                if not all(zone.x_min + margin <= x <= zone.x_max - margin and
-                           zone.y_min + margin <= y <= zone.y_max - margin for x, y in pos):
-                    continue
-                if all(math.hypot(x - s.x, y - s.y) >= 8.0 for x, y in pos for s in placed):
-                    best = pos
-                    break
-            if best:
-                break
-        if best:
-            break
+
+    turned = [(oy, ox) for ox, oy in offsets]      # the block turned 90 degrees
+
+    def search(step_cm, clear):
+        for offs in (offsets, turned):
+            pos = _ring_search(offs, step_cm, clear)
+            if pos:
+                return pos
+        return None
+
+    def _ring_search(offsets, step_cm, clear):
+        for ring in range(0, int(100 / step_cm)):
+            for dx_i in range(-ring, ring + 1):
+                for dy_i in range(-ring, ring + 1):
+                    if max(abs(dx_i), abs(dy_i)) != ring:
+                        continue
+                    px, py = cx + dx_i * step_cm, cy + dy_i * step_cm
+                    pos = [(px + ox, py + oy) for ox, oy in offsets]
+                    if not all(zone.contains(x, y) and
+                               zone.x_min + margin <= x <= zone.x_max - margin and
+                               zone.y_min + margin <= y <= zone.y_max - margin for x, y in pos):
+                        continue
+                    if all(clear(g, x, y, s) for g, (x, y) in zip(group, pos) for s in placed):
+                        return pos
+        return None
+
+    # 8cm apart (judgement) where there is room; else bases clear of each
+    # other (they may not overlap, owner review E), searched finer
+    best = search(4.0, lambda g, x, y, s: math.hypot(x - s.x, y - s.y) >= 8.0) or \
+        search(1.0, lambda g, x, y, s: math.hypot(x - s.x, y - s.y)
+               >= g.base_radius + s.base_radius + 0.2)
     return best or [(cx + ox, cy + oy) for ox, oy in offsets]
+
+
+def search_valid_positions(gs, state: "DeploymentState", group) -> Optional[list]:
+    """The last resort when a group's planned spots aren't legal: spots across
+    every rectangle of the active player's zone (nearest each rectangle's
+    centre first, 2cm apart), the block as `grid_positions` lays it out or
+    turned 90 degrees, the first that passes every check (zone, bases apart,
+    coherency, the scenario's own rules). None if there is none."""
+    import math
+    p = state.active_player
+    zone = state.zones[p]
+    n = len(group)
+    cols = n if n <= 3 else (n + 1) // 2
+    rows = 1 if n <= 3 else 2
+    step = max(6.0, 2 * max(s.base_radius for s in group) + 0.2)
+    offs = [((i % cols - (cols - 1) / 2.0) * step, (i // cols - (rows - 1) / 2.0) * step)
+            for i in range(n)]
+    layouts = [offs, [(oy, ox) for ox, oy in offs]]
+    for r in zone.rects():
+        cx, cy = (r.x_min + r.x_max) / 2.0, (r.y_min + r.y_max) / 2.0
+        def steps(lo, hi):
+            if hi - lo < 2.0:
+                return [(lo + hi) / 2.0]           # a line (e.g. a table edge zone)
+            out, v = [], lo + 1.0
+            while v <= hi - 1.0:
+                out.append(v)
+                v += 2.0
+            return out
+        pts = [(math.hypot(x - cx, y - cy), x, y)
+               for x in steps(r.x_min, r.x_max) for y in steps(r.y_min, r.y_max)]
+        for _d, ax, ay in sorted(pts):
+            for lay in layouts:
+                pos = [(ax + ox, ay + oy) for ox, oy in lay]
+                ok, _e = validate_squadron_placement(group, pos, zone, state.placed_ships)
+                if not ok:
+                    continue
+                if state.extra_check is None:
+                    state.__dict__["_found_headings"] = group_headings(gs, state, p, pos)
+                    return pos
+                for h in _heading_options(gs, state, p, pos):
+                    heads = [h] * len(pos) if h is not None else \
+                        [placement_heading(gs, state, p, x, y) for x, y in pos]
+                    if not state.extra_check(group, pos, heads, state.placed_ships):
+                        state.__dict__["_found_headings"] = heads
+                        return pos
+    return None
+
+
+def place_with_headings(gs, state, player, positions):
+    """state.place_group with one heading for the whole group (a squadron
+    faces one way: `group_headings`), or, if the scenario rejects that, each
+    ship's own placement heading (e.g. standby ships tangential to a planet).
+    Returns (ok, errors) of the last try."""
+    per_ship = [placement_heading(gs, state, player, x, y) for x, y in positions]
+    tries = [group_headings(gs, state, player, positions)]
+    if per_ship != tries[0]:
+        tries.append(per_ship)
+    ok, errors = False, []
+    for heads in tries:
+        ok, errors = state.place_group(positions, heads)
+        if ok:
+            break
+    return ok, errors
+
+
+def group_headings(gs, state, player, positions) -> List[float]:
+    """One heading for the whole group (a squadron faces one way): the
+    placement heading at the group's centre."""
+    cx = sum(x for x, _y in positions) / len(positions)
+    cy = sum(y for _x, y in positions) / len(positions)
+    return [placement_heading(gs, state, player, cx, cy)] * len(positions)
+
+
+def _heading_options(gs, state, player, pos):
+    """Headings the last-resort search tries (None: `placement_heading` per
+    ship): the usual one, those of the player's ships already placed (scenarios
+    that make a side face one way), the four table edges."""
+    out = [None, round(group_headings(gs, state, player, pos)[0] % 360.0, 1)]
+    for s in state.placed_ships:
+        if s.player == player and round(s.heading % 360.0, 1) not in out:
+            out.append(round(s.heading % 360.0, 1))
+    out += [h for h in (0.0, 90.0, 180.0, 270.0) if h not in out]
+    return out
 
 
 def facing_enemy(state: "DeploymentState", player: int, x: float, y: float) -> float:
@@ -460,8 +564,12 @@ def auto_place(gs, state: "DeploymentState", player: Optional[int] = None) -> Li
         zone = state.zones[p]
         positions = (auto_positions(gs, group, zone, state.placed_ships, state.next_idx[p])
                      or grid_positions(group, zone, state.placed_ships))
-        headings = [placement_heading(gs, state, p, x, y) for x, y in positions]
-        ok, errors = state.place_group(positions, headings)
+        ok, errors = place_with_headings(gs, state, p, positions)
+        if not ok:
+            found = search_valid_positions(gs, state, group)     # the last resort
+            if found is not None:
+                headings = state.__dict__.pop("_found_headings")
+                ok, errors = state.place_group(found, headings)
         if not ok:
             return [f"{group[0].name}: {e}" for e in errors]
         for ship in state.placed_ships[-len(group):]:

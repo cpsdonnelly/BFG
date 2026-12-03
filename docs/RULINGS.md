@@ -1242,3 +1242,17 @@ Booklet: the Minefield entry's "(not in a planet's gravity well)" should go back
 ("rather than in the gravity well of a planet"); Ciarán has ruled a minefield may be placed in
 a gravity well.
 
+### Deployment: bases apart (owner review E, built 2026-12-03)
+
+Bases may touch (base contact) but never overlap, at deployment for every ship and between a
+squadron's own ships (`deployment.validate_placement`, `validate_squadron_placement`). The
+AI's placement and Auto-Place try their planned spots, then the compact block (also turned 90
+degrees for narrow zones), then `deployment.search_valid_positions`: spots across every
+rectangle of the zone that pass every check, the scenario's own rules included, trying one
+heading for the whole group, each ship's own, the headings of its side's ships already placed
+and the four table edges. Squadrons in scenario auto-placements that alternated slots across
+the centre (Planetary Assault and Destroy the Docks attackers) use the formation-aware
+placement. Readings: a capital squadron formed after Planetary Assault's alert units,
+Macharia's End's vanguard or Destroy the Docks' forces were picked ship by ship is on alert /
+in the vanguard when any of its ships is, and deploys with its first ship's force.
+

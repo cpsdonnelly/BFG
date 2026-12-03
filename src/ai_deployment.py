@@ -21,7 +21,7 @@ import math
 from typing import Callable, List, Optional, Tuple
 
 from .deployment import (COHERENCY_CM, DeploymentState, DeploymentZone, grid_positions,
-                         placement_heading)
+                         placement_heading, place_with_headings)
 from .models import Ship
 
 
@@ -226,12 +226,17 @@ def ai_deploy(gs, state: DeploymentState, player: int,
                                     state.next_idx[player])
                      or _place_positions(gs, state, player, group, rng, log,
                                          clusters.get(group[0].id)))
-        headings = [placement_heading(gs, state, player, x, y) for x, y in positions]
-        ok, errors = state.place_group(positions, headings)
+        ok, errors = place_with_headings(gs, state, player, positions)
         if not ok:
             positions = grid_positions(group, state.zones[player], state.placed_ships)
-            headings = [placement_heading(gs, state, player, x, y) for x, y in positions]
-            ok, errors = state.place_group(positions, headings)
+            ok, errors = place_with_headings(gs, state, player, positions)
+        if not ok:
+            # the last resort: any spot that passes every check
+            from .deployment import search_valid_positions
+            found = search_valid_positions(gs, state, group)
+            if found is not None:
+                positions = found
+                ok, errors = state.place_group(positions, state.__dict__.pop("_found_headings"))
             if not ok:
                 return [f"{group[0].name}: {e}" for e in errors]
         for ship in state.placed_ships[-len(group):]:
