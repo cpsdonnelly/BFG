@@ -558,6 +558,7 @@ class OrdnanceMovementMixin:
         # any attack or hit-and-run raid resolves.
         live_ordnance = [OrdnanceMarker.from_dict(o) for o in self.ctx.gs.ordnance]
         from .waves import ship_attack_plan
+        from . import combat as _combat          # the Pthuxutl disruptor cannon
         self._wave_plan = {}            # attacking marker id -> how it attacks which ship
         planned = set()
         wave_spent = set()              # whole waves removed after attacking (s.25)
@@ -612,6 +613,10 @@ class OrdnanceMovementMixin:
                     if mr_suppress:
                         self.ctx.log(f"  {len(mr_suppress)} multi-role squadron(s) suppress "
                                      f"{s.name}'s turrets instead of attacking")
+                # a Pthuxutl disruptor cannon fires before the turrets
+                if group and _combat.disruptor_vs_ordnance(s, group[0].id, self.ctx.gs, self.ctx.dice):
+                    to_remove_after.update(m.id for m in group)
+                    continue
                 p1 = resolve_bomber_interception(
                     len(group), s, ships, self.ctx.dice, self.ctx.gs,
                     marker=group[0] if group else None)
@@ -689,6 +694,10 @@ class OrdnanceMovementMixin:
 
                     # CAP fighters intercept before the torpedo hits
                     if self._check_cap_intercept(marker, s, to_remove_after):
+                        break
+                    # a Pthuxutl disruptor cannon fires before the turrets
+                    if _combat.disruptor_vs_ordnance(s, marker.id, self.ctx.gs, self.ctx.dice):
+                        to_remove_after.add(marker.id)
                         break
 
                     self.ctx.log(

@@ -75,6 +75,11 @@ WEAPON_TYPES = {
     # target's shields ... holofields, reactive hull saves, and any other
     # special defences" (Rulebook p.69)
     "Warp Cannons": "lance",
+    # Fra'al Battlecruiser: "Ether Cannon: treated as a lance; ... overload all its
+    # shields" (combat.ether_overload); Pthuxutl disruptor cannons "follow the
+    # rules for lances" (their shots at ordnance: combat.disruptor_vs_ordnance)
+    "Ether Cannon": "lance",
+    "Disruptor Cannon": "lance",
     "Cutting Beam": "lance",          # Demiurg: FP1+ (1 + collected blast markers, max 8)
     # Nekulli Whip: "The whisperlance cannon follows the rules for lances"
     "Whisperlance Cannon": "lance",
@@ -107,6 +112,8 @@ WEAPON_RULES = {
     "Zzapp Gunz": {"hits_on": 5, "zzapp": True},
     "Cutting Beam": {"cutting_beam": True},
     "Warp Cannons": {"warp_cannon": True},
+    "Ether Cannon": {"ether_cannon": True},
+    "Disruptor Cannon": {"disruptor_cannon": True},
 }
 
 ARC_CODES = {"L": ["left"], "R": ["right"], "F": ["front"], "Rear": ["rear"],
@@ -540,6 +547,12 @@ def convert_row(row: dict) -> dict:
             or "Fra'al targeting matrix for no extra cost, allowing it to treat all gunnery "
                "targets as closing" in notes):
         special_rules.append("fraal_targeting")           # Fra'al Raider
+    if "Moves and turns as a battleship" in notes:
+        special_rules.append("moves_as_battleship")       # Fra'al Battlecruiser: 15cm turns
+    if "no Come to New Heading" in notes and "ponderous" not in special_rules:
+        special_rules.append("ponderous")                 # (the engine's no-CtNH rule)
+    if "Must attempt to disengage each turn once crippled (+1Ld while doing so)" in notes:
+        special_rules.append("flees_crippled")            # Fra'al Battlecruiser
     if "Chaos" in (row.get("faction_rules") or []):
         from .booklet_options import _built_in_csm
         special_rules += _built_in_csm(row)       # dedicated battleships

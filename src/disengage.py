@@ -133,6 +133,12 @@ def mercenary_must_disengage(ship: Ship, gs: GameState) -> bool:
     return ship.is_crippled
 
 
+def flees_crippled(ship: Ship) -> bool:
+    """Fra'al Battlecruiser: "Must attempt to disengage each turn once crippled
+    (+1Ld while doing so)"."""
+    return "flees_crippled" in (ship.special_rules or []) and ship.is_crippled
+
+
 def forced_disengage_tests(gs: GameState, dice: DiceRoller, player: int) -> List[Dict]:
     """End of a player's movement phase (s.8, s.37): escort squadrons that must
     disengage, ships or squadrons at Leadership 1 or less (Forced
@@ -147,7 +153,7 @@ def forced_disengage_tests(gs: GameState, dice: DiceRoller, player: int) -> List
             continue
         from .eldar import dying_race_disabled
         forced = (s.leadership <= 1 or mercenary_must_disengage(s, gs)
-                  or dying_race_disabled(gs, s))
+                  or dying_race_disabled(gs, s) or flees_crippled(s))
         if s.must_disengage or (forced and s.ship_type == "escort" and s.squadron_id):
             squadrons.setdefault(s.squadron_id, []).append(s)
         elif forced:
@@ -160,6 +166,7 @@ def forced_disengage_tests(gs: GameState, dice: DiceRoller, player: int) -> List
     for s in singles:
         gs.report(f"{s.name} must attempt to disengage"
                    + (" (Demiurg mercenaries)" if mercenary_must_disengage(s, gs)
+                      else " (crippled Fra'al)" if flees_crippled(s)
                       else " (disabled, Dying Race)" if dying_race_disabled(gs, s)
                       else " (Leadership 1 or less)"))
         results.append(attempt_disengage(s, dice, gs, forced=True))
@@ -255,6 +262,10 @@ def get_disengage_ld_modifiers(ship: Ship, gs: GameState) -> Dict:
     if enemy_count > 0:
         total_mod -= enemy_count
         modifiers.append(f"-{enemy_count} Ld (enemies/ordnance within 15cm)")
+
+    if flees_crippled(ship):
+        total_mod += 1
+        modifiers.append("+1 Ld (crippled Fra'al disengaging)")
 
     from .movement import slaanesh_penalty
     if slaanesh_penalty(ship, gs):

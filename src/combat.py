@@ -719,6 +719,32 @@ def fire_at_ordnance(attacker: Ship, weapon: Dict, marker_id: str, gs, dice,
     return {"dice": n, "hits": hits, "removed": removed}
 
 
+def disruptor_vs_ordnance(ship: Ship, marker_id: str, gs, dice) -> bool:
+    """Pthuxutl disruptor cannon (05_rogue-traders.md): it "may fire on any
+    ordnance marker or wave that attacks the ship, making a single roll
+    to-hit immediately before turrets are fired". Readings: the roll needs a
+    6, as any shot at ordnance (s.30); a hit removes the marker or its whole
+    wave; once per attack, whether or not the cannon fired this turn, unless
+    a critical hit has silenced it; it always fires (it costs nothing).
+    Returns True if the attacking ordnance is gone."""
+    w = next((w for w in ship.weapons if w.get("disruptor_cannon")), None)
+    if w is None or ship.status != "active" or weapon_disabled_by_crit(ship, w):
+        return False
+    m = next((o for o in gs.ordnance if o["id"] == marker_id), None)
+    if m is None or m.get("owner_player") == ship.player:
+        return False
+    roll = dice.roll_d6(1, f"{ship.name} disruptor cannon vs {m['ordnance_type']} (6 to hit)")[0]
+    if roll < 6:
+        gs.add_log(f"  {ship.name}'s disruptor cannon misses the incoming ordnance ({roll})")
+        return False
+    from .waves import whole_wave_ids
+    gone = set(whole_wave_ids(gs, marker_id))
+    gs.ordnance = [o for o in gs.ordnance if o["id"] not in gone]
+    gs.add_log(f"  {ship.name}'s disruptor cannon destroys the incoming ordnance "
+               f"({len(gone)} marker(s))")
+    return True
+
+
 def cutting_beam_firepower(ship: Ship, dist: float) -> int:
     """Demiurg cutting beam (lance, 15cm, front): FP 1 + each blast marker the
     ship collected in its movement phase, at most 8; beyond 15cm two markers
@@ -820,11 +846,42 @@ def resolve_lances(attacker: Ship, target: Ship, weapon: Dict,
     if saved:
         result.hits -= saved
         result.bypass_hits = min(getattr(result, "bypass_hits", 0), result.hits)
+    if weapon.get("ether_cannon") and result.hits > 0 and gs is not None:
+        ether_overload(attacker, target, dice, gs)
     result.description = (
         f"{weapon['name']}: Str {strength} lances vs {target.name} "
         f"(4+) = {result.hits} hits")
 
     return result
+
+
+ETHER_TAG = "ether_used:"
+
+
+def ether_overload(attacker: Ship, target: Ship, dice: DiceRoller, gs) -> bool:
+    """The Fra'al Ether Cannon (05_rogue-traders.md): "once per turn, after at
+    least one hit and before damage, roll a D6, and if it beats the target's
+    starting shield value, overload all its shields (place blast markers) then
+    apply damage". The markers go in contact as shield impacts (one per shield
+    still up). Returns True if the shields were overloaded."""
+    a = gs.get_ship_by_id(attacker.id) or attacker
+    tag = f"{ETHER_TAG}{gs.turn_number}"
+    if tag in (a.special_rules or []):
+        return False
+    a.special_rules = [r for r in (a.special_rules or []) if not r.startswith(ETHER_TAG)] + [tag]
+    gs.update_ship(a)
+    roll = dice.roll_d6(1, f"{attacker.name} Ether Cannon: beat {target.name}'s starting "
+                           f"shields ({target.shields_max})")[0]
+    if roll <= (target.shields_max or 0):
+        gs.add_log(f"  Ether Cannon: rolled {roll}, {target.name}'s shields hold")
+        return False
+    t = gs.get_ship_by_id(target.id) or target
+    up = current_shields(t, gs.get_blast_markers())
+    if up > 0:
+        _place_shield_impacts(t, up, gs, origin=(attacker.x, attacker.y), attacker_key=attacker.id)
+    gs.add_log(f"  Ether Cannon: rolled {roll}, {target.name}'s shields OVERLOAD "
+               + (f"({up} blast marker(s))" if up else "(already down)"))
+    return True
 
 
 def lance_strength(attacker: Ship, target: Ship, weapon: Dict, strength: int,
@@ -902,6 +959,10 @@ def lance_expected(attacker: Ship, weapon: Dict, target: Ship,
     if weapon.get("warp_cannon"):
         return n * per_die, n * per_die          # past shields and every defence
     hits, bypass = n * per_die, n * bypass_die
+    if weapon.get("ether_cannon") and (target.shields_max or 0) > 0:
+        # its D6 beats the starting shields: they overload, its hits go past
+        p = max(0.0, 6 - target.shields_max) / 6.0
+        bypass = bypass + (hits - bypass) * p
     if "holofield" in (target.special_rules or []):
         from .eldar import p_holofield_save
         keep = 1.0 - p_holofield_save(dist)

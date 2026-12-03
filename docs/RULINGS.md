@@ -1272,3 +1272,21 @@ the risk from the reload's value (`AIPlayer._armageddon_reload_risk`: 1/36 of th
 and a critical hit, 6/36 of the later shots, valued as the next one every two of its turns
 to the turn limit; judgement on the later shots).
 
+### Fra'al Battlecruiser and Pthuxutl disruptor cannon (05_rogue-traders.md; built 2026-12-03, readings)
+
+Fra'al Battlecruiser: "Moves and turns as a battleship" is the battleship's 15cm before a turn
+(`moves_as_battleship`); no Come to New Heading (`ponderous`); "Must attempt to disengage
+each turn once crippled (+1Ld while doing so)": the forced disengage test at the end of its
+movement phase, as Demiurg mercenaries take it, with +1 Ld (`disengage.flees_crippled`); a
+failed test sends it to the nearest edge as any forced test. Ether Cannon: a lance; once per
+turn, after at least one hit (after holofield / shadowfield saves) and before damage, a D6
+above the target's starting shields places a blast marker per shield still up (shield
+impacts, nearest the firer), so its hits and any later ones meet no shields
+(`combat.ether_overload`); the AI counts the chance in the cannon's own hits.
+Pthuxutl disruptor cannon: a lance; against "any ordnance marker or wave that attacks the
+ship", a single D6 just before the turrets fire (after CAP fighters), wherever the attack is
+resolved (a wave or craft at the ship, a torpedo salvo contacting it). Readings: it needs a 6,
+as any shot at ordnance (s.30); a hit removes the marker or its whole wave; once per attack,
+whether or not it fired in the shooting phase, unless a critical has silenced it; it always
+fires (it costs nothing). The AI's ordnance estimates don't count it yet.
+

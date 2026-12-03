@@ -28,6 +28,8 @@ def turn_distance(ship, special_order: str = "") -> float:
     the move dialogs and every AI planner."""
     rules = getattr(ship, "special_rules", None) or []
     d = MIN_TURN_DISTANCE.get(getattr(ship, "ship_type", ""), 10)
+    if "moves_as_battleship" in rules:
+        d = MIN_TURN_DISTANCE["battleship"]   # Fra'al Battlecruiser
     if special_order == "all_ahead_full" and "necron" in rules:
         d = 20               # inertialess drive (reading: a turn every further 20cm)
     if special_order == "burn_retros" or "in_low_orbit" in rules or "dark_eldar" in rules \

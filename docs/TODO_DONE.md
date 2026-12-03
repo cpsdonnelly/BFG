@@ -278,6 +278,10 @@ Done: To do 2, 3, 6; most of 7.
    Armageddon Gun is spent rolls its two dice; a double 6 breaks the gun and causes a
    critical hit, any other double makes its next shot the last (`combat.armageddon_reload_dice`;
    the AI prices the risk, `AIPlayer._armageddon_reload_risk`; `tests/test_armageddon_gun.py`).
+   The Fra'al Battlecruiser and the Pthuxutl war cruiser (2026-12-03): battleship turning,
+   no Come to New Heading, a forced disengage test each turn once crippled at +1 Ld, the Ether
+   Cannon's shield overload; the disruptor cannon's shot at ordnance attacking its ship
+   (docs/RULINGS.md; `tests/test_rogue_trader_xenos.py`).
 6. Smaller gaps, done: s.40 (`src/celestial.py`): Fighting Sunward doubles the range column
    shifts of gunnery fired at a target in the sunward abeam arc (compass parallel to the
    sunward edge; `optional_rules.set_sunward`, read by `combat.get_column_shifts`, so the AI
