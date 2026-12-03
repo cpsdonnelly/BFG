@@ -2144,6 +2144,15 @@ def resolve_ram(rammer: Ship, target: Ship, dice: DiceRoller,
         n_rammer_dice = (target.hits_max + 1) // 2
     rammer_armor = rammer.armor_prow_value
 
+    # Dark Eldar shadowfields (Remastered, owner ruling 2026-12-03; XR: none):
+    # one save against the ramming attempt; if it succeeds the ram misses and
+    # neither ship takes damage (reading), else the damage is not saved
+    from .dark_eldar import shadowfield_attempt_saved
+    if shadowfield_attempt_saved(game_state, dice, target, "ram", f"ram by {rammer.name}"):
+        return {"target_facing": target_facing, "front_to_front": front_to_front,
+                "target_rolls": [], "target_hits": 0, "rammer_rolls": [],
+                "rammer_hits": 0, "shadowfield_saved": True}
+
     # Both ships face damage: each may brace before the dice are rolled (s.7;
     # the ram's Leadership test has already been passed)
     target_braced = offer_brace(game_state, target, rammer.id, f"{rammer.name} (ram)",

@@ -214,6 +214,9 @@ Ordnance:
   `_anticipated_strike_slots`; existing CAP covers its ship's threats first) go to the carriers
   with the weakest strike per squadron, each taking the exact count that maximises strike +
   gains (`_best_defence_count`). Multi-role carriers plan alone.
+- Dark Eldar shadowfields (owner switches, docs/RULINGS.md): rams and boarding actions are
+  valued x the chance the one save fails (`ram_vp`, `boarding_vp`), teleport and assault
+  boat raids x the chance each raid's save fails (`waves.raid_squadron_value`).
 - Eldar bombers re-roll their D6 of attacks when a fresh roll is worth more expected VP
   (`waves.best_bomber_reroll`); every bomber value counts it (`waves.bombers_reroll`).
 - Strikes (`_strike_option`): every enemy within 3 moves, the planner's fighter / bomber wave

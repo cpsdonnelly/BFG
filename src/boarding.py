@@ -232,6 +232,16 @@ def resolve_boarding(attackers: List[Ship], target: Ship,
         "grapple": bool,            # True if combat was a draw
       }
     """
+    # Dark Eldar shadowfields (Remastered, owner ruling 2026-12-03; XR: none):
+    # one save against a boarding attempt (a fresh one, not a grapple carried
+    # on from an earlier turn); if it succeeds nothing is fought, else the
+    # boarding damage is not saved
+    from .dark_eldar import shadowfield_attempt_saved
+    if (attackers and not any(a.is_grappled for a in attackers)
+            and shadowfield_attempt_saved(gs, dice, target, "board", "boarding attempt")):
+        return {"attacker_roll": 0, "defender_roll": 0, "winner": "none", "damage": 0,
+                "loser_ships": [], "attacker_crits": [], "defender_crits": [],
+                "grapple": False, "shadowfield_saved": True}
     # Sub-plots: Enemy Plans and Secret Intelligence (src/subplots.py)
     if attackers:
         from .subplots import record_boarding

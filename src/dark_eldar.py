@@ -26,9 +26,10 @@ def add_tracking_mark(gs, target, attacker) -> None:
     """A gunnery hit on a shadowfielded ship or squadron: one mark per
     attacking ship or squadron, on every ship of the target's unit, to the end
     of the turn (applied even if the hit was saved by bracing). Owner: an
-    option turns tracking marks off (GameState.rule_tracking_marks); then a
-    shadowfield always saves on 2+."""
-    if not has_shadowfield(target) or not getattr(gs, "rule_tracking_marks", True):
+    option turns tracking marks on (GameState.rule_tracking_marks, off by
+    default, owner ruling 2026-12-03); while off a shadowfield always saves on
+    2+."""
+    if not has_shadowfield(target) or not getattr(gs, "rule_tracking_marks", False):
         return
     key = attacker_unit_key(attacker)
     unit = [s for s in gs.get_ships() if target.squadron_id
@@ -47,6 +48,42 @@ def shadowfield_need(target) -> Optional[int]:
     if not has_shadowfield(target):
         return None
     return min(6, 2 + len(target.tracking_marks or []))
+
+
+# Remastered's shadowfields against attacks XR gives them no protection from
+# (owner rulings 2026-12-03): teleport attacks (a save per raid, like ordnance
+# raids) and ramming / boarding (one save against the attempt, none against
+# the damage if it fails). Each has its own switch on the GameState.
+_ATTEMPT_RULE = {"teleport": "rule_shadowfield_teleport",
+                 "ram": "rule_shadowfield_ram_board",
+                 "board": "rule_shadowfield_ram_board"}
+
+
+def shadowfield_need_vs(gs, target, kind: str) -> Optional[int]:
+    """The shadowfield save against a teleport attack, ram or boarding
+    attempt ("teleport" / "ram" / "board"), or None (no shadowfields, or the
+    owner's Remastered switch for it is off: XR, no protection)."""
+    if not getattr(gs, _ATTEMPT_RULE[kind], True):
+        return None
+    return shadowfield_need(target)
+
+
+def p_shadowfield(need: Optional[int]) -> float:
+    """Chance a shadowfield save on `need`+ succeeds (0 without one)."""
+    return 0.0 if need is None else (7 - need) / 6.0
+
+
+def shadowfield_attempt_saved(gs, dice, target, kind: str, what: str) -> bool:
+    """One shadowfield save against a ram or boarding attempt (Remastered,
+    owner ruling): True if the attempt fails to find its target."""
+    need = shadowfield_need_vs(gs, target, kind)
+    if need is None:
+        return False
+    roll = dice.roll_d6(1, f"{target.name} shadowfield vs {what} ({need}+)")[0]
+    if roll >= need:
+        gs.add_log(f"  {target.name} shadowfield: the {what} fails to find its target")
+        return True
+    return False
 
 
 def shadowfield_saves(dice, target, hits: int, what: str = "hits") -> int:

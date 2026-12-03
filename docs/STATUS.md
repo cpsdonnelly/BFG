@@ -10,6 +10,13 @@
   `tests/test_eldar_ordnance.py`). To do 14's open list trimmed: the old MMS crit items were
   replaced by update 62's table (built), stealth in the AI was built.
 - Next in To do 14: Eldar fighters' 4+ save per wave and first interceptions.
+- Owner rulings, Dark Eldar shadowfields (docs/RULINGS.md, last section): tracking marks
+  off by default; Remastered's save against teleport raids and one save against a ram /
+  boarding attempt, each with a switch (set-up and Advanced settings); the AI values them;
+  assault-boat raid values now count the save. Seeded Eldar check game: replay exact.
+- Open for the owner: Dark Eldar bombers re-rolling attacks (Remastered; XR: normal rules);
+  whether Remastered's ram save replaces XR's +2D6 ram Leadership dice; Eldar fighters'
+  readings (save per wave met; fighters take turns intercepting).
 
 ## Handoff, 2026-12-03 (read this first; written at the end of a long session)
 

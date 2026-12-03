@@ -39,6 +39,7 @@ def test_shadowfield_shift_and_dark_eldar_battery_shift():
 def test_gunnery_hit_places_one_tracking_mark_per_attacker():
     de, gun = _de(), _gun()
     gs = make_gs([de, gun])
+    gs.rule_tracking_marks = True            # the XR rule, off by default (owner)
     dice = DiceStub([1, 1, 1, 1])            # crit checks
     apply_damage(gs.get_ship_by_id("de"), 2, dice, gs, attacker_key="g", gunnery=True)
     apply_damage(gs.get_ship_by_id("de"), 1, dice, gs, attacker_key="g", gunnery=True)
@@ -50,12 +51,13 @@ def test_gunnery_hit_places_one_tracking_mark_per_attacker():
     assert gs.get_ship_by_id("de").tracking_marks == []
 
 
-def test_tracking_marks_can_be_turned_off():
-    """Owner option: with GameState.rule_tracking_marks off, gunnery hits place
-    no marks, so the shadowfield keeps saving on 2+."""
+def test_tracking_marks_are_off_by_default():
+    """Owner ruling 2026-12-03: GameState.rule_tracking_marks is off by
+    default; gunnery hits place no marks, so the shadowfield keeps saving on
+    2+."""
     de, gun = _de(), _gun()
     gs = make_gs([de, gun])
-    gs.rule_tracking_marks = False
+    assert gs.rule_tracking_marks is False
     dice = DiceStub([1, 1])                  # crit checks
     apply_damage(gs.get_ship_by_id("de"), 2, dice, gs, attacker_key="g", gunnery=True)
     t = gs.get_ship_by_id("de")

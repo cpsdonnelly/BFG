@@ -1133,6 +1133,25 @@ def resolve_teleport_attack(attacker: Ship, target: Ship,
     count = len(chosen) if chosen else 1
     if portal_weapon(attacker) is not None:
         count, chosen = portal_raid_count(attacker), None
+    else:
+        # Dark Eldar shadowfields (Remastered, owner ruling 2026-12-03; XR:
+        # no protection): a save against each teleport raid, like ordnance
+        # raids. Necron portals aren't teleports in the normal manner.
+        from .dark_eldar import shadowfield_need_vs
+        need = shadowfield_need_vs(gs, target, "teleport")
+        if need is not None:
+            saves = dice.roll_d6(count, f"{target.name} shadowfield vs teleport raids ({need}+)")
+            kept = [i for i, r in enumerate(saves) if r < need]
+            if len(kept) < count:
+                gs.add_log(f"  {target.name} shadowfield: {count - len(kept)} teleport "
+                           f"raid(s) fail to find their target")
+            if chosen:
+                chosen = [chosen[i] for i in kept]
+            count = len(kept)
+            if count == 0:
+                return {"raid_rolls": [], "failures": 0, "repelled": 0, "crits_applied": [],
+                        "damage": 0, "shadowfield_saved": len(saves),
+                        "brace_wanted": wanted_brace, "brace_passed": brace_passed}
     summary = resolve_raids(count, target, brace_passed, dice, gs,
                             source_name=f"{attacker.name} teleporters",
                             attacker_rules=attacker.special_rules,

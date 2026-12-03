@@ -519,12 +519,16 @@ def bomber_squadron_value(target, gs, suppressed: bool = False, reroll: bool = F
 
 
 def raid_squadron_value(target, gs, owner: int, rules=None, end_phases: int = None,
-                        assault_boat: bool = True) -> float:
+                        assault_boat: bool = True, teleport: bool = False) -> float:
     """Expected VP of one assault boat squadron that reaches the target (s.22:
     one hit-and-run raid, no Armour roll): the mean over a D6 of
     hit_and_run.raid_result_value, with the crews' raid modifiers. `end_phases`:
     the damage control phases its crits face before the target shoots, when the
-    raid lands later (ai_hazards.strike_timeline); default: as if now."""
+    raid lands later (ai_hazards.strike_timeline); default: as if now. A
+    shadowfield's save stops it: an assault boat's raid always (Xenos p.5), a
+    `teleport` raid with the owner's Remastered switch on (dark_eldar.
+    shadowfield_need_vs; not Necron portals, whose callers leave it False)."""
+    from .dark_eldar import shadowfield_need, shadowfield_need_vs, p_shadowfield
     from .dark_eldar import raid_value
     from .hit_and_run import ASSAULT_BOAT_RAID
     # an assault boat's raid (Mucous Membrane -1); teleports pass assault_boat=False
@@ -532,6 +536,10 @@ def raid_squadron_value(target, gs, owner: int, rules=None, end_phases: int = No
                       target, gs, owner, end_phases)
     if "impaler" in (rules or []):
         return impaler_value(target, gs, owner, rules, end_phases, raid)
+    if assault_boat:
+        raid *= 1.0 - p_shadowfield(shadowfield_need(target))
+    elif teleport:
+        raid *= 1.0 - p_shadowfield(shadowfield_need_vs(gs, target, "teleport"))
     return raid
 
 

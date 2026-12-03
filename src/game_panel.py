@@ -359,9 +359,17 @@ class GamePanel(GameFlow):
         tk.Checkbutton(adv_frame, text="Remastered spill-over limit (one round's blast markers "
                        "touch at most the target and one other ship)",
                        variable=spill_var, font=("Consolas", 8)).pack(anchor=tk.W)
-        track_var = tk.BooleanVar(value=getattr(gs, "rule_tracking_marks", True))
-        tk.Checkbutton(adv_frame, text="Dark Eldar shadowfield tracking marks (off: shadowfields "
+        track_var = tk.BooleanVar(value=getattr(gs, "rule_tracking_marks", False))
+        tk.Checkbutton(adv_frame, text="Dark Eldar shadowfield tracking marks (XR; off: shadowfields "
                        "always save on 2+)", variable=track_var,
+                       font=("Consolas", 8)).pack(anchor=tk.W)
+        sf_tele_var = tk.BooleanVar(value=getattr(gs, "rule_shadowfield_teleport", True))
+        tk.Checkbutton(adv_frame, text="Dark Eldar shadowfields save against teleport attacks "
+                       "(Remastered; off: XR)", variable=sf_tele_var,
+                       font=("Consolas", 8)).pack(anchor=tk.W)
+        sf_rb_var = tk.BooleanVar(value=getattr(gs, "rule_shadowfield_ram_board", True))
+        tk.Checkbutton(adv_frame, text="Dark Eldar shadowfields: one save against a ram or "
+                       "boarding attempt (Remastered; off: XR)", variable=sf_rb_var,
                        font=("Consolas", 8)).pack(anchor=tk.W)
         esc_vp_var = tk.BooleanVar(value=getattr(gs, "rule_remastered_escort_vp", False))
         tk.Checkbutton(adv_frame, text="Remastered escort squadron VP (p.121: only a whole "
@@ -530,6 +538,8 @@ class GamePanel(GameFlow):
             from .optional_rules import set_sunward
             set_sunward(gs.rule_fighting_sunward, gs.sunward_edge)
             gs.rule_remastered_escort_vp = esc_vp_var.get()
+            gs.rule_shadowfield_teleport = sf_tele_var.get()
+            gs.rule_shadowfield_ram_board = sf_rb_var.get()
             if not started:
                 inv = {v: k for k, v in aa_labels.items()}
                 gs.turn_system = inv.get(aa_var.get(), "igougo")

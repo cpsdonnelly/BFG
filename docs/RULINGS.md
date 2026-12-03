@@ -902,3 +902,40 @@ Owner answers:
   omission; they score like mines bought as defences, their cost (hull-borer salvo 15,
   antibody squadron 10) to the opponent when the marker is removed, whether it struck,
   detonated or was destroyed (`tyranids.deploy_swarms`, `minefields.orbital_mine_vp`).
+
+### Owner rulings: Dark Eldar shadowfields (2026-12-03; implemented, tested)
+
+Booklet (XR, Xenos p.5): tracking marks raise the 2+ save; shadowfields give no protection
+against boarding, teleport attacks or any attack type not listed. The owner prefers
+Remastered on these points; each is a switch (set-up "Optional Rules" and the in-game
+Advanced settings), so XR can be played as written.
+
+1. **Tracking marks are off by default** (`GameState.rule_tracking_marks = False`): too much
+   to track and an unneeded nerf. Off: gunnery hits place no marks, so the save is always
+   2+. On: the XR rule as before (`dark_eldar.add_tracking_mark`).
+2. **Shadowfields save against teleport attacks** (Remastered; `rule_shadowfield_teleport`,
+   on by default; off: XR, no save). A save per teleport raid, like ordnance raids (honour
+   guards' kept results lose the saved raids); all saved: nothing happens
+   (`hit_and_run.resolve_teleport_attack`). Reading: Necron portals are not covered (the
+   booklet: "not teleports in the normal manner").
+3. **Ramming and boarding: one save against the attempt** (Remastered: "they save once
+   against the ramming or boarding attempt, NOT against any damage suffered if this save
+   fails. They do NOT protect against hits caused by celestial phenomena nor any area effects
+   such as Warp Drive implosions, Necron Nightmare Fields, Chaos Marks of Slaanesh, etc.";
+   `rule_shadowfield_ram_board`, on by default; off: XR, no save). One roll at the shadowfield's
+   save (`dark_eldar.shadowfield_attempt_saved`), only for the Dark Eldar ship being rammed or
+   boarded. Readings: a saved ram misses and neither ship takes damage (`combat.resolve_ram`);
+   a saved boarding action is not fought and nothing is grappled; a grapple carried on from an
+   earlier turn gets no new save (`boarding.resolve_boarding`). XR's +2D6 on the ram
+   Leadership test still applies (open question for the owner: Remastered may replace it).
+   Celestial phenomena and area effects were already unprotected (XR agrees).
+
+The AI counts all three (a disabled rule is never valued): `ai_hazards.ram_vp` and
+`boarding_vp` x the chance the attempt isn't saved; `waves.raid_squadron_value(teleport=True)`
+for teleport raids. Also fixed on the way: the AI's assault-boat raid values now count the
+shadowfield save the engine already rolled (Xenos p.5). Tests:
+`tests/test_shadowfield_remastered.py`, `tests/test_dark_eldar_rules.py`.
+
+Not changed (owner asked to check, 2026-12-03): Dark Eldar bombers re-rolling their number of
+attacks (Remastered). The booklet's Dark Eldar section says Razorwing bombers "follow the
+normal rules for their type", so the engine gives them no re-roll; awaiting the owner's ruling.

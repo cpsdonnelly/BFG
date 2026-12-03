@@ -14,7 +14,7 @@
 Latest (details in CLAUDE.md "Session status", first block; 1902 tests, the sweep 5579
 cases): owner rulings (raid modifiers cancel; Come to New Heading never halves ordnance;
 Subjugation torpedoes are the Raider's; the AA round's default is Command, Movement,
-Shooting, Ordnance A, Ordnance B, End; shadowfield tracking marks can be turned off);
+Shooting, Ordnance A, Ordnance B, End; shadowfield tracking marks can be turned off; off by default since 2026-12-03, docs/RULINGS.md);
 Haemonculi boarding crits are Fires; Fire crits valued by their exact burn
 (`ai_hazards.fire_burn_dist`); one turning-distance rule (`movement.turn_distance`, Dark
 Eldar turn at once in every AI planner); torpedo loads by expected VP; and the special

@@ -88,7 +88,13 @@ class GameState:
     contact_margin_cm: float = 0.2  # wiggle room added to base contact distance checks
     blast_marker_rules: str = "standard"  # s.11: standard | modern | remastered (optional_rules)
     rule_remastered_spillover: bool = False  # s.11 Remastered: one round's markers touch <= 2 ships
-    rule_tracking_marks: bool = True   # Dark Eldar shadowfield tracking marks (owner: can be turned off)
+    # Dark Eldar shadowfields (owner rulings 2026-12-03, docs/RULINGS.md):
+    # tracking marks off by default (the XR rule, optional); Remastered's
+    # save against teleport attacks, and its one save against a ram or
+    # boarding attempt, on by default (off: XR, no protection)
+    rule_tracking_marks: bool = False
+    rule_shadowfield_teleport: bool = True
+    rule_shadowfield_ram_board: bool = True
     rule_remastered_escort_vp: bool = False  # Remastered p.121 escort squadron VP (XR default)
     # s.40 celestial effects (src/celestial.py)
     solar_flare_dice: int = 1

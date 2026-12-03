@@ -384,6 +384,10 @@ Owner: no guessed shares where the rules give an answer.
   VPs. Extra damage is valued as hull hits.
 - **Planned (built, then reverted; To do 33):** lower Leadership also costs the special order the ship would take next turn: the
   order's worth times the drop in its pass chance.
+- **Dark Eldar shadowfields (owner switches, 2026-12-03):** a ram or boarding action on a Dark
+  Eldar ship is worth only the chance its one shadowfield save fails; each teleport or
+  assault boat raid likewise. Eldar bombers re-roll a low number of attacks when a fresh
+  roll is worth more.
 - **Planned (built, then reverted):** boarding crits valued as the engine rolls them on the ship's own table (a D6 on
   the raid table; an escort's 1 damage), with the Haemonculi's Fire and Pain Frenzy's
   re-roll when a Dark Eldar ship inflicts them. They used to count a flat hit.

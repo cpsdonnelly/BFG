@@ -2185,6 +2185,12 @@ Done: To do 2, 3, 6; most of 7.
    identical.
    Checked: a Gothic v Tyranid Hive game (seed 1, normal, every advanced rule) to the end
    in 167s (the Hive won 558-100), its replay identical.
+   Owner rulings, shadowfields (2026-12-03, docs/RULINGS.md): tracking marks off by default
+   (`rule_tracking_marks`); Remastered's save per teleport raid (`rule_shadowfield_teleport`)
+   and one save against a ram / boarding attempt (`rule_shadowfield_ram_board`), both on by
+   default with set-up and Advanced switches; the AI's ram / boarding / teleport values count
+   them, and assault-boat raid values now count the save the engine already rolled
+   (`tests/test_shadowfield_remastered.py`).
 
 20. Port the engine to Rust in a new branch (owner: third-last task, before online play; plan
    section 7; determinism and the window: "Window and port" under the agreed order). Python

@@ -3515,6 +3515,11 @@ def boarding_vp(attacker: Ship, target: Ship, gs) -> float:
                 total -= w * (hull_hits_vp(attacker, gs, 0.0, -diff) + p_lose_crit * crit_a_lose
                               - p_win_crit * crit_t_win
                               + slaves_t * min(-diff, max(0, attacker.hits_remaining)))
+    # Dark Eldar shadowfields (Remastered switch): one save against a fresh
+    # boarding attempt; a saved one is not fought
+    from .dark_eldar import shadowfield_need_vs, p_shadowfield
+    if not attacker.is_grappled:
+        total *= 1.0 - p_shadowfield(shadowfield_need_vs(gs, target, "board"))
     return total / 36.0
 
 
@@ -3533,7 +3538,11 @@ def ram_vp(rammer: Ship, target: Ship, gs) -> float:
         (target.hits_max + 1) // 2
     dealt = rammer.hits_max * p_hit(t_armour)
     taken = back * p_hit(rammer.armor_prow_value)
-    return hull_hits_vp(target, gs, 0.0, dealt) - hull_hits_vp(rammer, gs, 0.0, taken)
+    # Dark Eldar shadowfields (Remastered switch): a saved ramming attempt
+    # misses and neither ship takes damage
+    from .dark_eldar import shadowfield_need_vs, p_shadowfield
+    land = 1.0 - p_shadowfield(shadowfield_need_vs(gs, target, "ram"))
+    return land * (hull_hits_vp(target, gs, 0.0, dealt) - hull_hits_vp(rammer, gs, 0.0, taken))
 
 
 def minefield_risk_vp(ship: Ship, x: float, y: float, gs) -> float:
