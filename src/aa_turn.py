@@ -72,6 +72,8 @@ class AATurn:
         self.gs.turn_number = 1
         self.tracker = EdgeTracker(self.gs, self.cfg.activation)
         self.tc.record_action("game_start", description="Game begins (alternate activation)")
+        from .eldar import dying_race_start
+        dying_race_start(self.gs)                 # Eldar optional rule: +2 hits
         self._start_round()
 
     def _start_round(self) -> None:
@@ -88,6 +90,9 @@ class AATurn:
         from .scenarios import turn_start as _scenario_turn_start
         _scenario_turn_start(self.gs, self.tc.dice)
         self.command_check_failed = {1: False, 2: False}
+        from .eldar import dying_race_turn_start
+        for p in (1, 2):
+            dying_race_turn_start(self.gs, p)
         from .orks import roll_force_fields
         roll_force_fields(self.gs, self.tc.dice)      # kustom force fields, each round
         keep = self.gs.active_player

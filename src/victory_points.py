@@ -105,6 +105,17 @@ def calculate_victory_points(gs: GameState) -> Dict:
         # Awakened Necron capital ships (and their hulks) are worth double VP
         if "necron_awake" in s.special_rules:
             destroyed_vp, crippled_vp = destroyed_vp * 2, crippled_vp * 2
+        # Eldar Dying Race (MMS p.5): disabled ships give 100%, destroyed
+        # capital ships +50% (hulks count as destroyed)
+        from .eldar import DYING_RACE, dying_race_disabled
+        if getattr(gs, "rule_dying_race", False) and DYING_RACE in s.special_rules:
+            if s.status in ("destroyed", "drifting_hulk", "burning_hulk") or s.hits_remaining <= 0:
+                destroyed_vp = destroyed_vp * 3 // 2
+            elif dying_race_disabled(gs, s):
+                result[opponent]["destroyed"] += destroyed_vp
+                result[opponent]["details"].append(
+                    f"{s.name} disabled (Dying Race): +{destroyed_vp} VP")
+                continue
 
         # Capital ships and solo escorts
         if s.status == "destroyed" or s.hits_remaining <= 0:

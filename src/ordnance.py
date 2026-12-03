@@ -2042,10 +2042,13 @@ def impaler_bays(bays) -> bool:
 
 
 def _craft_pool(game_state: GameState, player: int, impaler: bool) -> Tuple[int, int]:
-    """(bays, markers in play) of one launch pool: Impalers or everything else."""
+    """(bays, markers in play) of one launch pool: Impalers or everything else.
+    A ship disabled under the Eldar Dying Race doesn't count its bays."""
+    from .eldar import dying_race_disabled
     bays = sum(w.get("strength", 0)
                for s in game_state.player_ships(player)
                if not s.is_destroyed and not s.is_disengaged
+               and not dying_race_disabled(game_state, s)
                for w in s.weapons if w.get("weapon_type") == "launch_bay"
                and bool(w.get("impaler_bay")) == impaler)
     in_play = sum(1 for o in game_state.ordnance

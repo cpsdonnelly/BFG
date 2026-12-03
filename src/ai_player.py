@@ -3868,8 +3868,9 @@ class AIPlayer:
                 return wanted
             return min(valid, key=lambda v: (ship.distance_to(v), v.id))
         from .necrons import veil_hidden
+        from .eldar import dying_race_disabled
         visible = sorted((e for e in self._live_enemies() if e.status == "active"
-                          and not veil_hidden(e)
+                          and not veil_hidden(e) and not dying_race_disabled(gs, e)
                           and check_los_clear(ship, e, gs.get_phenomena(),
                                               gs.get_blast_markers(), gs.ships).get("clear", True)),
                          key=ship.distance_to)

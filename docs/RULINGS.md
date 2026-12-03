@@ -1080,3 +1080,19 @@ a friendly Navy hulk), after a passed target priority test
 (`necrons.own_hulks_for`). Reading: the Mechanicus rule applies whether the ships are a
 Mechanicus fleet or reserves in another (it sits under Sacred Technology, whose first
 sentence is about reserves).
+
+### Eldar Dying Race (MMS p.5, optional; built 2026-12-03, readings)
+
+An optional rule "with your opponent's agreement": set-up switch `rule_dying_race`, off by
+default. Built (`eldar.dying_race_*`): every Eldar capital ship +2 hits at the start of the
+game (MMS: Ghostships too; XR's note that they don't is not used); at 2 hits or fewer a ship
+is disabled: it may not fire or launch (`scenarios.cannot_attack`), takes no special order but
+Brace for Impact, heads for the nearest table edge (`must_flee`) and takes a disengage test at
+the end of every movement phase (`disengage.forced_disengage_tests`); it is ignored when
+finding the closest target for target priority (the Fire dialog, the AI, lightning arcs), and
+its launch bays leave the fleet's attack craft limit. VP: a disabled ship gives its full value,
+whether it is still on the table or has disengaged; a destroyed one (hulks too) 150%. The AI
+values the hits that disable it as the ship's value and its guns, and the kill as half its
+value more (`ai_hazards._dying_race_hits_vp`). Readings: "the nearest celestial phenomena or
+table edge (player's choice)" is played as the nearest table edge; "must try to avoid danger"
+is left to the flee move; a squadron's order isn't checked for a disabled member.

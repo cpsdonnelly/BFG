@@ -141,8 +141,10 @@ def closest_in_arcs(gs, attacker, weapon) -> dict:
     rng = weapon_range(attacker, weapon) or 0
     out = {}
     for e in gs.get_ships():
+        from .eldar import dying_race_disabled
         if (e.player == attacker.player or e.status != "active" or e.is_destroyed
-                or e.is_disengaged or not check_weapon_in_arc(attacker, weapon, e.x, e.y)
+                or e.is_disengaged or dying_race_disabled(gs, e)
+                or not check_weapon_in_arc(attacker, weapon, e.x, e.y)
                 or shooting_distance(attacker, e) > rng):
             continue
         if not check_los_clear(attacker, e, gs.get_phenomena(), gs.get_blast_markers(),

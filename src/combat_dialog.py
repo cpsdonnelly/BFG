@@ -6,6 +6,7 @@ from .chapter_tactics import weapon_range, shadow_engines_hidden
 from .dark_eldar import mimic_hidden
 from .combat import (check_los_clear, squadron_group, squadron_fire_preview,
                      check_weapon_in_arc)
+from .eldar import dying_race_disabled
 
 
 class _Tooltip:
@@ -404,6 +405,7 @@ class CombatDialogMixin:
         closest_visible = next(
             (e for e in enemies
              if e.status == "active"          # a closest hulk may be ignored (s.34)
+             and not dying_race_disabled(self.ctx.gs, e)   # ignored for target priority
              and check_los_clear(attacker, e, phenomena, blast_markers,
                                  self.ctx.gs.ships)["clear"]),
             None)

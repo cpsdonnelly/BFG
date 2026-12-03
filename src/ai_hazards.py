@@ -1294,7 +1294,34 @@ def _ship_dicts(gs):
     return [sh.to_dict() for sh in gs.get_ships()]
 
 
+def _dying_race_hits_vp(target: Ship, gs, k: int):
+    """Eldar Dying Race (MMS p.5): a capital ship reduced to 2 hits is
+    disabled, worth 100% of its value to the opponent and firing no more;
+    destroyed it is worth 150%. VP of exactly `k` hull hits when they reach
+    either threshold, else None (the usual valuation below the first)."""
+    from .eldar import DYING_RACE
+    if not getattr(gs, "rule_dying_race", False) or DYING_RACE not in (target.special_rules or []):
+        return None
+    from .scenarios import kill_bonus_vp
+    v = ship_value(target, gs)
+    rem = max(1, target.hits_remaining)
+    if k >= rem:                                   # destroyed
+        out = 0.5 * v + kill_bonus_vp(gs, target) \
+            + death_explosion_vp(target, gs, _opponent(target.player))
+        if rem > 2:                                # and disabled on the way
+            out += v + ship_threat_vp(target, gs)
+        return out
+    if rem > 2 and k >= rem - 2:                   # disabled
+        return v + ship_threat_vp(target, gs)
+    if rem <= 2:
+        return 0.0                                 # already disabled: only the kill counts
+    return None
+
+
 def _hits_vp(target: Ship, gs, k: int) -> float:
+    dr = _dying_race_hits_vp(target, gs, k)
+    if dr is not None:
+        return dr
     if target.ship_type == "escort":
         return escort_hits_vp(target, gs, k)
     from .scenarios import kill_bonus_vp, cripple_bonus_vp, admiral_crit_vp, admiral_bonus_vp

@@ -308,3 +308,52 @@ def use_foresight(gs, target, hits: int) -> bool:
     gs.add_log(f"  {target.name}: the Seer Council's Foresight - Brace for Impact after the "
                f"hits are rolled (4+ saves, critical dice re-rolled; once a battle)")
     return True
+
+
+# --- Optional: Dying Race (MMS p.5) -----------------------------------------
+# "With your opponent's agreement: All capital ships have +2 hits. When reduced
+# to 2 hits, Eldar capital ships may do nothing except attempt to disengage,
+# moving towards the nearest celestial phenomena or table edge to do so ...
+# Disabled Eldar ships may not fire or use any special orders except Brace for
+# Impact. Disabled Eldar ships give 100% VPs to the opponent, and destroyed
+# Eldar capital ships give +50% VPs. Disabled ships are ignored for target
+# priority purposes and do not count their launch bays towards the fleet's
+# attack craft limit." GameState.rule_dying_race (off by default).
+DYING_RACE = "dying_race"
+
+
+def dying_race_start(gs) -> None:
+    """At the start of the game: every Eldar capital ship +2 hits (marked, so
+    it is done once)."""
+    if not getattr(gs, "rule_dying_race", False):
+        return
+    for s in gs.get_ships():
+        rules = s.special_rules or []
+        if "eldar_mms" in rules and s.ship_type != "escort" and DYING_RACE not in rules:
+            s.hits_max += 2
+            s.hits_remaining = (s.hits_remaining or 0) + 2
+            s.special_rules = list(rules) + [DYING_RACE]
+            gs.update_ship(s)
+            gs.add_log(f"Dying Race: {s.name} +2 hits ({s.hits_max})")
+
+
+def dying_race_disabled(gs, ship) -> bool:
+    """An Eldar capital ship under the Dying Race reduced to 2 hits or fewer
+    (but not destroyed)."""
+    if not getattr(gs, "rule_dying_race", False):
+        return False
+    if DYING_RACE not in (getattr(ship, "special_rules", None) or []):
+        return False
+    return 0 < (ship.hits_remaining or 0) <= 2
+
+
+def dying_race_turn_start(gs, player: int) -> None:
+    """A disabled ship heads for the edge and tries to disengage every turn
+    (`must_flee`, and the forced test at the end of its movement phase;
+    reading: the nearest table edge rather than a celestial phenomenon)."""
+    for s in gs.get_ships():
+        if (s.player == player and not s.is_destroyed and not s.is_disengaged
+                and not s.must_flee and dying_race_disabled(gs, s)):
+            s.must_flee = True
+            gs.update_ship(s)
+            gs.add_log(f"{s.name} is disabled (Dying Race): it may only try to disengage")

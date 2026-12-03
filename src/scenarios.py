@@ -264,8 +264,8 @@ def cannot_attack(gs, ship) -> bool:
     """A ship that may not shoot or launch ordnance now: on standby / docked
     (on_standby), or a Ghostship held to moving after a failed special order
     (MMS p.20, eldar.ghost_move_only)."""
-    from .eldar import ghost_move_only
-    return on_standby(gs, ship) or ghost_move_only(gs, ship)
+    from .eldar import ghost_move_only, dying_race_disabled
+    return on_standby(gs, ship) or ghost_move_only(gs, ship) or dying_race_disabled(gs, ship)
 
 
 def on_standby(gs, ship) -> bool:

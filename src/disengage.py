@@ -145,7 +145,9 @@ def forced_disengage_tests(gs: GameState, dice: DiceRoller, player: int) -> List
         if (s.player != player or s.is_destroyed or s.is_disengaged
                 or s.must_disengage_tested_turn == gs.turn_number):
             continue
-        forced = s.leadership <= 1 or mercenary_must_disengage(s, gs)
+        from .eldar import dying_race_disabled
+        forced = (s.leadership <= 1 or mercenary_must_disengage(s, gs)
+                  or dying_race_disabled(gs, s))
         if s.must_disengage or (forced and s.ship_type == "escort" and s.squadron_id):
             squadrons.setdefault(s.squadron_id, []).append(s)
         elif forced:
@@ -158,6 +160,7 @@ def forced_disengage_tests(gs: GameState, dice: DiceRoller, player: int) -> List
     for s in singles:
         gs.report(f"{s.name} must attempt to disengage"
                    + (" (Demiurg mercenaries)" if mercenary_must_disengage(s, gs)
+                      else " (disabled, Dying Race)" if dying_race_disabled(gs, s)
                       else " (Leadership 1 or less)"))
         results.append(attempt_disengage(s, dice, gs, forced=True))
         fresh = gs.get_ship_by_id(s.id)

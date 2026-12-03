@@ -102,6 +102,7 @@ class GameState:
     # (Tyranid claws / tendrils) and hit-and-run attack (Necron portals,
     # feeder tendril raids)
     rule_shadowfield_remastered: bool = True
+    rule_dying_race: bool = False      # Eldar optional rule (MMS p.5), with the opponent's agreement
     rule_remastered_escort_vp: bool = False  # Remastered p.121 escort squadron VP (XR default)
     # s.40 celestial effects (src/celestial.py)
     solar_flare_dice: int = 1

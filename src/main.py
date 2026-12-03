@@ -28,7 +28,7 @@ def _apply_rules(gs, setup):
                  "rule_boarding", "rule_ramming", "rule_teleport", "rule_hit_and_run",
                  "rule_turret_suppression_remastered", "rule_subplots", "rule_tracking_marks",
                  "rule_shadowfield_teleport", "rule_shadowfield_ram_board",
-                 "rule_shadowfield_nova", "rule_shadowfield_remastered",
+                 "rule_shadowfield_nova", "rule_shadowfield_remastered", "rule_dying_race",
                  "allow_movement_pass",
                  "turn_limit", "ftl_available_turn", "scenario_mode",
                  "scenario_attacker", "attacker_by_rating", "artefact_submode",
@@ -511,6 +511,8 @@ def _show_setup_dialog(root) -> Optional[dict]:
         ("turret_suppression_remastered",
          "Turret Suppression: Remastered mode (default: XR — fighters give 3 fixed attacks)", False),
         ("subplots", "Sub-plots (booklet p.80: each player rolls one)", False),
+        ("dying_race", "Eldar Dying Race (MMS optional, with your opponent's agreement: "
+         "+2 hits, disabled at 2 hits)", False),
         ("tracking_marks", "Dark Eldar shadowfield tracking marks (XR rule, off by owner "
          "ruling: shadowfields always save on 2+)", False),
         ("shadowfield_teleport", "Dark Eldar shadowfields save against teleport attacks "

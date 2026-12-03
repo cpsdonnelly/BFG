@@ -1677,6 +1677,9 @@ Done: To do 2, 3, 6; most of 7.
    seeded Necron game 242-8 -> 445-38 VP, the default game's result unchanged.
    An escort's move off the table edge is valued as its whole squadron leaving (the rest
    must try to disengage, s.37), not that escort alone (`_off_table_score`).
+   The optional Eldar Dying Race (docs/RULINGS.md, "Eldar Dying Race"; `tests/
+   test_dying_race.py`). The Tomb Complex's craft and the Pylon moved to To do 5, the Harvest
+   Monument's placement to To do 29.
 
 15. Rules bugs found by the code review (`docs/CODE_REVIEW_PLAN.md` section 3). Done
    (`tests/test_review_fixes.py`):

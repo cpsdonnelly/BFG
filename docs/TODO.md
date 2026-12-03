@@ -162,8 +162,10 @@ Done: To do 2, 3, 6; most of 7.
 
 5. Unplayable units. not yet: the reload roll's double / double-6 malfunction (the command
    check keeps only the total) and exterminating planets): special movement (Nicassar
-   Caravan, Kroot Warsphere, Space Hulk), fortress weapons (Ramilies, Fortress-Monastery),
-   Pthuxutl disruptor cannon, Man O' War configuration. (Built so far: TODO_DONE.md 5.)
+   Caravan, Kroot Warsphere, Space Hulk, the Necron Pylon; moved from To do 14), the Necron
+   Tomb Complex's Doom Scythe / Night Scythe / Night Shroud craft (from To do 14), fortress
+   weapons (Ramilies, Fortress-Monastery), Pthuxutl disruptor cannon, Man O' War
+   configuration. (Built so far: TODO_DONE.md 5.)
 
 6. Smaller gaps, done. nothing listed open. (Built so far: TODO_DONE.md 6.)
 
@@ -244,11 +246,10 @@ Done: To do 2, 3, 6; most of 7.
 
 14. Eldar and Necrons. Open list re-checked against the code 2026-12-03 (the old list repeated
    items built since; built: TODO_DONE.md 14 and docs/STATUS.md). Still open:
-   - Eldar: the optional Dying Race; the move dialog's MMS help.
-   - Necrons: the Tomb
-     Complex (its Doom Scythe / Night Scythe / Night Shroud craft) and the Pylon (special
-     movement); the Harvest Monument's "largest capital ship" placement (To do
-     29); the AI's Necron play (it values guns as usual and never plans around power
+   - Eldar: the move dialog's MMS help; the Dying Race's flight towards a celestial
+     phenomenon instead of the edge (the player's choice; the edge is used).
+   - Necrons (the Tomb Complex's craft and the Pylon moved to To do 5, the Harvest Monument's
+     placement to To do 29): the AI's Necron play (it values guns as usual and never plans around power
      conservation or alert levels; ships still leave when the one-turn view says so, see
      CLAUDE.md open question 2).
 
@@ -420,8 +421,9 @@ Done: To do 2, 3, 6; most of 7.
    players' formation setter. (Built so far: TODO_DONE.md 28.)
 
 29. Commander placement. Not yet: secondary commanders (Strategic Commanders, Dracons,
-   Veteran Captains...), the Rogue Trader detachment's man o' war (men o' war aren't built).
-   (Built so far: TODO_DONE.md 29.)
+   Veteran Captains...), the Rogue Trader detachment's man o' war (men o' war aren't built),
+   the Harvest Monument's "largest capital ship" placement (from To do 14). (Built so far:
+   TODO_DONE.md 29.)
 
 30. Exact hit distributions for the AI's threat and VP values. not yet, the sim ships carry
    no special rules; a cached lookup, about 0.4 microseconds a weapon). Not yet: exact

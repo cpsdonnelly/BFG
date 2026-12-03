@@ -265,6 +265,8 @@ class TurnController:
         self.gs.current_phase = "movement"
         # s.2: the roll-off winner's choice (GamePanel._first_turn_roll_off)
         self.gs.active_player = getattr(self.gs, "first_player", 1) or 1
+        from .eldar import dying_race_start
+        dying_race_start(self.gs)                 # Eldar optional rule: +2 hits
         self.save_snapshot("t1_start")
         self.record_action("game_start", description="Game begins")
 
@@ -334,6 +336,8 @@ class TurnController:
             # s.40: solar flares and radiation bursts at the start of each turn
             from .celestial import start_of_turn as _celestial_start
             _celestial_start(self.gs, self.dice)
+            from .eldar import dying_race_turn_start
+            dying_race_turn_start(self.gs, self.gs.active_player)
             for s in self.gs.get_ships():
                 if (s.player == self.gs.active_player and s.must_flee
                         and not s.is_destroyed and not s.is_disengaged):
@@ -538,6 +542,10 @@ class TurnController:
         if order == SpecialOrder.RELOAD_ORDNANCE.value and "necron" in ship.special_rules \
                 and "tomb_complex" not in ship.special_rules:
             result["error"] = "Necron ships may not use Reload Ordnance (Xenos p.39)"
+            return result
+        from .eldar import dying_race_disabled
+        if order != SpecialOrder.BRACE_FOR_IMPACT.value and dying_race_disabled(self.gs, ship):
+            result["error"] = "Disabled (Dying Race): only Brace for Impact"
             return result
         if order == SpecialOrder.BURN_RETROS.value and "eldar_mms" in ship.special_rules:
             result["error"] = "Eldar may not use Burn Retros (MMS p.3)"
