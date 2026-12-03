@@ -1612,7 +1612,7 @@ def hull_save_factor(t: Ship) -> float:
     return 1.0
 
 
-def enemy_fire_plan(gs, player: int) -> dict:
+def enemy_fire_plan(gs, player: int, exclude: str = "") -> dict:
     """Where the enemy's guns are expected to go in its next turn, assuming it
     focuses fire (owner: optimal play concentrates, it doesn't split): each
     enemy battery / lance mount goes wholly to the ship of `player` it adds the
@@ -1621,11 +1621,13 @@ def enemy_fire_plan(gs, player: int) -> dict:
     ship's first mount on a target loses the target's shields), given the
     hits already planned on it: value per hit up to the
     hits it has left, plus half its value times P(those hits finish it).
-    Biggest mounts are placed first. Returns {ship id: expected hits}."""
+    Biggest mounts are placed first. Returns {ship id: expected hits}.
+    `exclude`: a ship of ours taken off the table (it disengages), so the
+    guns that would have gone to it pick other targets."""
     from .geometry import current_shields
     bms = gs.get_blast_markers()
     ours = [s for s in gs.get_ships() if s.player == player
-            and not s.is_destroyed and not s.is_disengaged]
+            and not s.is_destroyed and not s.is_disengaged and s.id != exclude]
     planned = {t.id: 0.0 for t in ours}
     shields = {t.id: current_shields(t, bms) for t in ours}
     firing = set()                     # (enemy id, target id) pairs already shooting
@@ -1669,6 +1671,27 @@ def enemy_fire_plan(gs, player: int) -> dict:
                 firing.add((e.id, best_t.id))
             planned[best_t.id] += best_dh
     return planned
+
+
+def shifted_fire_loss(ship: Ship, gs) -> float:
+    """Expected VP the rest of `ship`'s fleet loses in the enemy's next turn
+    if `ship` leaves the table: the enemy's guns that would have fired at it
+    pick other targets (enemy_fire_plan with and without it; each ship's
+    hits valued by damage_vp, as the plan values them)."""
+    with_it = enemy_fire_plan(gs, ship.player)
+    without = enemy_fire_plan(gs, ship.player, exclude=ship.id)
+    _NEXT_TURN_GUARD.on = True
+    try:
+        out = 0.0
+        for t in gs.get_ships():
+            if t.id == ship.id or t.id not in without:
+                continue
+            a, b = with_it.get(t.id, 0.0), without[t.id]
+            if b > a + 1e-9:
+                out += damage_vp(t, gs, b) - damage_vp(t, gs, a)
+        return max(0.0, out)
+    finally:
+        _NEXT_TURN_GUARD.on = False
 
 
 def incoming_hits(ship: Ship, gs) -> float:
@@ -1770,6 +1793,8 @@ def disengage_gain(ship: Ship, gs, ld: int, contribution: float,
     crippled -> 25%. Leaving concedes 10% (25% if crippled, which a crippled
     ship concedes anyway). Either way the ship's guns are lost this turn (a
     failed test also forbids firing), worth `contribution`.
+    Leaving also moves the enemy's guns onto the rest of the fleet
+    (`shifted_fire_loss`), counted with the VP conceded.
     gain = P(pass) x (risk avoided - extra VP conceded) - contribution. With a
     turn limit the risk is the certainty equivalent of staying (owner: play
     for the win; certainty_equivalent)."""
@@ -1791,6 +1816,11 @@ def disengage_gain(ship: Ship, gs, ld: int, contribution: float,
     from .dark_eldar import greed_binds
     if greed_binds(gs, ship):
         extra = v                          # Insatiable Greed: leaving counts destroyed
+    # The enemy's guns don't go away with the ship: those that would have
+    # fired at it pick other targets in its fleet (owner: values from the
+    # rules; it was counted as risk avoided outright)
+    shifted = shifted_fire_loss(ship, gs)
+    extra += shifted
     # Warp Storm: a ship that leaves may be lost in the warp at the end (the
     # full value instead of the 10% / 25% it concedes)
     q_warp = warp_loss_chance(gs, ship)
@@ -1814,6 +1844,7 @@ def disengage_gain(ship: Ship, gs, ld: int, contribution: float,
         extra = (0.25 if crippled else 0.10) * v_sq
         if not crippled and greed_binds(gs, ship):
             extra = v_sq                   # Insatiable Greed
+        extra += shifted
         if getattr(gs, "turn_limit", None):
             fire = fire_outcomes or [(1.0, contribution)]
             dmg = [(p_wipe, -v_sq), (1 - p_wipe, 0.0)]

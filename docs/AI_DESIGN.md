@@ -384,6 +384,9 @@ Owner: no guessed shares where the rules give an answer.
   VPs. Extra damage is valued as hull hits.
 - **Planned (built, then reverted; To do 33):** lower Leadership also costs the special order the ship would take next turn: the
   order's worth times the drop in its pass chance.
+- **Leaving the battle (2026-12-03):** a ship weighs what it concedes by leaving against the
+  damage it would take by staying, and now also counts that the enemy's guns then turn on
+  the rest of its fleet, so a lone light ship doesn't run as soon as it is targeted.
 - **Dark Eldar shadowfields (owner switches, 2026-12-03):** a ram or boarding action on a Dark
   Eldar ship is worth only the chance its one shadowfield save fails; each teleport or
   assault boat raid likewise, and each nova cannon hit. Eldar and Dark Eldar bombers re-roll

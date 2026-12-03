@@ -1672,6 +1672,9 @@ Done: To do 2, 3, 6; most of 7.
    shooting its own Necron hulks (`_hulk_shot`, the test in `_enforce_target_priority`).
    Mechanicus ships may also fire on friendly Mechanicus hulks (Sacred Technology); no other
    faction may fire on its own hulks (`necrons.own_hulks_for`).
+   The AI's disengage value (every faction): leaving counts the extra damage the rest of
+   the fleet takes when the enemy's guns switch to it (`ai_hazards.shifted_fire_loss`);
+   seeded Necron game 242-8 -> 445-38 VP, the default game's result unchanged.
 
 15. Rules bugs found by the code review (`docs/CODE_REVIEW_PLAN.md` section 3). Done
    (`tests/test_review_fixes.py`):

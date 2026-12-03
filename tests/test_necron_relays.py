@@ -211,3 +211,21 @@ def test_only_necrons_and_mechanicus_fire_on_their_own_hulks():
     gs = make_gs([mech, mhulk, navy, nhulk])
     assert [s.id for s in own_hulks_for(gs, gs.get_ship_by_id("m"))] == ["mh"]
     assert own_hulks_for(gs, gs.get_ship_by_id("n")) == []      # not by non-Mechanicus
+
+
+def test_leaving_moves_the_enemys_guns_onto_the_rest_of_the_fleet():
+    """disengage_gain: the guns that would fire at a ship that leaves pick
+    other targets (ai_hazards.shifted_fire_loss); alone, nothing shifts."""
+    from src.ai_hazards import shifted_fire_loss, disengage_gain
+    big = dict(GUN, strength=12, range_cm=45, arcs=["front", "left", "right", "rear"])
+    foe = make_ship(id="foe", player=2, x=60.0, y=60.0, weapons=[big])
+    me = make_ship(id="me", player=1, x=80.0, y=60.0, hits_max=4, points_value=150)
+    mate = make_ship(id="mate", player=1, x=60.0, y=82.0, hits_max=4, points_value=150)
+    alone = make_gs([foe, me])
+    pair = make_gs([foe, me, mate])
+    assert shifted_fire_loss(alone.get_ship_by_id("me"), alone) == 0.0
+    shift = shifted_fire_loss(pair.get_ship_by_id("me"), pair)
+    assert shift > 0.0
+    g_alone = disengage_gain(alone.get_ship_by_id("me"), alone, 12, 0.0)
+    g_pair = disengage_gain(pair.get_ship_by_id("me"), pair, 12, 0.0)
+    assert g_pair < g_alone

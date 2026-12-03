@@ -248,8 +248,11 @@ Done: To do 2, 3, 6; most of 7.
    - Necrons: the Tomb
      Complex (its Doom Scythe / Night Scythe / Night Shroud craft) and the Pylon (special
      movement); the Harvest Monument's "largest capital ship" placement (To do
-     29); the AI's Necron play (it values guns as usual, never plans around power
-     conservation or alert levels, and phases small ships out early).
+     29); the AI's Necron play (it values guns as usual and never plans around power
+     conservation or alert levels; ships still leave when the one-turn view says so, see
+     CLAUDE.md open question 2); a seeded Necron game (seed 1) had a Dirge escort move off the
+     table edge on turn 5, taking its squadron with it (the AI's movement, not its disengage
+     choice: to look into).
 
 15. Rules bugs found by the code review. Left: `optional_rules.set_ship_source` binding the
    live state (harmless while the expert's sim doesn't use a GameState; revisit in To do

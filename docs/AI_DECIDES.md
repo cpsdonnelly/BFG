@@ -224,6 +224,11 @@ Ordnance:
 - Eldar movement (`_eldar_moves`): a grid of MMS two-leg moves (first turn / length, second
   turn / length; on Come to New Heading also the extra turn after the second move), each legal
   by `validate_movement` and scored where the second leg ends.
+- Disengaging (`ai_hazards.disengage_gain`, every faction): the VP conceded by leaving now
+  includes the extra hits the rest of the fleet takes when the enemy's guns that would have
+  fired at the ship pick other targets (`shifted_fire_loss`: `enemy_fire_plan` with and
+  without it, each ship's hits by `damage_vp`); it used to count all of that fire as risk
+  avoided, so lone light ships (Necron Shrouds) left on turn 2-3.
 - Necron lightning arcs (`_lightning_plan`): Tesla Pylons fire their forced split; otherwise
   every whole-number split between the closest targets of its arcs (no target priority test)
   is valued (`expected_hits`, `added_vp` with the hits committed this phase) and the best
