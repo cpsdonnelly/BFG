@@ -121,3 +121,52 @@ def test_kinship_reserves_two_to_one_with_a_hero():
     own[0] = _row("Eclipse Class Cruiser", ["Shadow Prince (Ld 9)", "Shadow Prince: Hero"])
     errs = fleet_list_errors("eldar_corsair", own + res, 850)
     assert not any("Reserves" in e for e in errs)                 # 1 per 2 with a Hero
+
+
+def test_ghostship_failing_an_order_may_only_move_next_turn():
+    """MMS p.20: "A Ghostship which fails a special order may only move in the
+    following turn"."""
+    from src.eldar import end_of_turn_ghosts, ghost_move_only
+    from src.scenarios import orders_forbidden, cannot_attack
+    g = make_ship(id="g", player=1, leadership=7, special_rules=["eldar_mms", "ghostship"])
+    gs = make_gs([g, make_ship(id="e", player=2)])
+    gs.active_player = 1
+    dice = DiceStub([12])                                # 2D6 = 12: the check fails
+    tc = TurnController(gs, dice)
+    r = tc.issue_special_order(gs.get_ship_by_id("g"), "lock_on")
+    assert not r["success"] and dice._idx == 1
+    assert not ghost_move_only(gs, gs.get_ship_by_id("g"))   # this turn: as normal
+    end_of_turn_ghosts(gs, 1)                            # end of the failing turn
+    gs.active_player = 2
+    assert not cannot_attack(gs, gs.get_ship_by_id("g"))      # the enemy's turn
+    gs.active_player = 1                                 # its following turn
+    g2 = gs.get_ship_by_id("g")
+    assert ghost_move_only(gs, g2) and cannot_attack(gs, g2) and orders_forbidden(gs, g2)
+    assert g2.id not in [s.id for s in tc.get_unfired_ships()]
+    assert g2.id in [s.id for s in tc.get_unmoved_ships()]   # it still moves
+    end_of_turn_ghosts(gs, 1)
+    assert not ghost_move_only(gs, gs.get_ship_by_id("g"))
+
+
+def test_other_ships_failing_orders_are_not_held():
+    from src.eldar import ghost_failed_order, ghost_move_only, end_of_turn_ghosts
+    s = make_ship(id="s", player=1, special_rules=["eldar_mms"])
+    gs = make_gs([s])
+    gs.active_player = 1
+    ghost_failed_order(gs, "s")
+    end_of_turn_ghosts(gs, 1)
+    assert not ghost_move_only(gs, gs.get_ship_by_id("s"))
+
+
+def test_ai_counts_a_ghostships_lost_turn():
+    from src.ai_player import ghost_fail_cost
+    gun = {"name": "Battery", "weapon_type": "battery", "arcs": ["front", "left", "right"],
+           "range_cm": 30, "strength": 8}
+    g = make_ship(id="g", player=1, x=0.0, y=0.0, heading=0.0, weapons=[dict(gun)],
+                  special_rules=["eldar_mms", "ghostship"])
+    plain = make_ship(id="p", player=1, x=0.0, y=5.0, heading=0.0, weapons=[dict(gun)],
+                      special_rules=["eldar_mms"])
+    foe = make_ship(id="e", player=2, x=20.0, y=0.0, points_value=180)
+    gs = make_gs([g, plain, foe])
+    assert ghost_fail_cost(gs, gs.get_ship_by_id("g")) > 0
+    assert ghost_fail_cost(gs, gs.get_ship_by_id("p")) == 0

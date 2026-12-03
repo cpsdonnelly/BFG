@@ -221,6 +221,10 @@ Ordnance:
   follow the switch (`combat.ram_ld_dice(..., gs)`); Necron portal raids x the save's
   failure chance with the Remastered switch (`raid_squadron_value(portal=True)`). The blast
   markers a save places aren't foreseen. Dark Eldar bombers re-roll as Eldar.
+- Ghostships: an order or Brace is tried only when its pass chance x gain beats the failure's
+  cost, which adds the held turn (`ghost_fail_cost`: its next turn's fire and launches,
+  `ship_threat_vp`, and its next order) to the later ships' orders (`_choose_special_order`,
+  `brace_value`).
 - Eldar / Dark Eldar fighters (MMS save per enemy wave) count as 4+ resilient in the
   estimates (`eldar_fighter` / `raptor` craft stats), an approximation.
 - Eldar bombers re-roll their D6 of attacks when a fresh roll is worth more expected VP

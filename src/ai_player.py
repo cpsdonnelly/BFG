@@ -72,6 +72,17 @@ def _brace_hull_hits(gs: GameState, target: Ship, incoming_hits: int,
     return past_shields(total, shields)
 
 
+def ghost_fail_cost(gs: GameState, ship: Ship, full: bool = False) -> float:
+    """What a failed special order costs a Ghostship (MMS p.20: it may only
+    move in its following turn): that turn's shooting and launches
+    (`ship_threat_vp`) and the order it would take then (`next_order_vp`).
+    0 for any other ship."""
+    if "ghostship" not in (ship.special_rules or []):
+        return 0.0
+    from .ai_hazards import ship_threat_vp
+    return ship_threat_vp(ship, gs) + next_order_vp(gs, ship, full=full)
+
+
 def brace_value(gs: GameState, target: Ship, incoming_hits: int,
                 attacker: Ship = None, p_pass: float = None,
                 full_plan: bool = False, group=None) -> float:
@@ -155,8 +166,10 @@ def brace_value(gs: GameState, target: Ship, incoming_hits: int,
             if gain >= bar and p * gain > bar:
                 reroll_cost = (1.0 - p) * bar
                 p = 1.0 - (1.0 - p) ** 2
+    # a Ghostship that fails may only move in its following turn (MMS p.20)
+    ghost = ghost_fail_cost(gs, target, full)
     braced = ([(p * q, d - cost) for q, d in dist(hull / 2.0)]
-              + [((1 - p) * q, d) for q, d in plain])
+              + [((1 - p) * q, d - ghost) for q, d in plain])
     player = target.player
     return (certainty_equivalent(gs, player, braced) - certainty_equivalent(gs, player, plain)
             - reroll_cost)
@@ -532,6 +545,9 @@ class AIPlayer:
             ship = gs.get_ship_by_id(ship.id)
             from .aa_turn import is_locked
             if ship.is_destroyed or ship.is_disengaged or ship.has_fired or is_locked(ship):
+                continue
+            from .scenarios import cannot_attack
+            if cannot_attack(gs, ship):
                 continue
             self._fire_ship(ship)
             actions.mark_fired(tc, ship.id)
@@ -2559,16 +2575,23 @@ class AIPlayer:
         if order_rule(self.gs, ship, "lock_on")[0] == "deny":
             return None       # Tyranid on Instinctive Behaviour: its order is set already
         order = self._pick_special_order(ship)
+        if order is None:
+            return order
+        # a Ghostship that fails may only move in its following turn (MMS p.20)
+        ghost = ghost_fail_cost(self.gs, ship, master_ai(self.gs, self.player))
         plan = getattr(self, "_order_plan", None)
-        if order is None or not plan or ship.id not in plan.get("seq", []):
+        if not ghost and (not plan or ship.id not in plan.get("seq", [])):
             return order
         _o, g, p = self._order_value(ship, order)
-        seq = plan["seq"]
-        later = sum(pp * gg for sid in seq[seq.index(ship.id) + 1:]
-                    for _oo, gg, pp in [plan["orders"].get(sid, (None, 0.0, 0.0))])
-        if g > 0 and p * g < (1 - p) * later:
+        later = 0.0
+        if plan and ship.id in plan.get("seq", []):
+            seq = plan["seq"]
+            later = sum(pp * gg for sid in seq[seq.index(ship.id) + 1:]
+                        for _oo, gg, pp in [plan["orders"].get(sid, (None, 0.0, 0.0))])
+        if g > 0 and p * g < (1 - p) * (later + ghost):
             self.gs.add_log(f"[AI] {ship.name}: skips {order} (worth {p * g:.1f} VP, risks "
-                            f"{(1 - p) * later:.1f} VP of later orders)")
+                            f"{(1 - p) * (later + ghost):.1f} VP of later orders"
+                            + (" and its next turn" if ghost else "") + ")")
             return None
         return order
 
@@ -3142,13 +3165,13 @@ class AIPlayer:
         self._volley_fired = set()          # (ship id, weapon index) used in a squadron volley
         if self.difficulty != "very_easy":
             self._squadron_volleys()
-        from .scenarios import on_standby
+        from .scenarios import cannot_attack
         for ship in gs.player_ships(self.player):
             if ship.is_destroyed or ship.is_disengaged or ship.has_fired:
                 continue
             if ship.has_boarded:                 # boarding: no firing this turn (s.32)
                 continue
-            if on_standby(gs, ship):             # Surprise Attack: on standby
+            if cannot_attack(gs, ship):          # on standby; a held Ghostship
                 continue
             self._fire_ship(ship)
             actions.mark_fired(tc, ship.id)
@@ -3797,7 +3820,7 @@ class AIPlayer:
         enemies = self._live_enemies()
         self._fleet_defence = (self._plan_fleet_defence(enemies)
                                if enemies and self.difficulty != "very_easy" else None)
-        from .scenarios import on_standby
+        from .scenarios import cannot_attack
         # Attack craft first, fleet-wide, then torpedoes and mines (owner): a
         # ship's CAP fighter removes a whole torpedo salvo (s.19, s.26), but only
         # one squadron of a wave, so craft reaching the target in the same phase
@@ -3807,8 +3830,8 @@ class AIPlayer:
             for ship in gs.player_ships(self.player):
                 if ship.is_destroyed or ship.is_disengaged or ship.has_boarded or ship.aa_locked:
                     continue                      # boarding: no launches (s.32)
-                if on_standby(gs, ship):
-                    continue                      # Surprise Attack: on standby
+                if cannot_attack(gs, ship):
+                    continue                      # on standby; a held Ghostship
                 self._launch_ship_ordnance(ship, only)
         self._fleet_defence = None
         if self.difficulty != "very_easy":

@@ -200,3 +200,63 @@ def commands_to_legs(commands):
     if len(legs) == 3 and legs[2][1] == 0:
         extra = legs.pop()[0]
     return legs, extra
+
+
+# --- Ghostships (MMS p.20) -------------------------------------------------
+# "A Ghostship which fails a special order may only move in the following
+# turn." Kept as a special rule counting the owner's turn ends left: 2 when it
+# fails in its own turn (its next turn is the following one), 1 when it fails
+# in the enemy's (a Brace): it is held to moving while 1 is left and it is its
+# own turn, until the end of that turn. In alternate activation the count
+# goes down at the end of each round and a failure always starts at 2.
+GHOST_RULE = "ghost_move_only:"
+
+
+def ghost_failed_order(gs, ship_id: str) -> None:
+    """A Ghostship's special order (Brace included) failed, re-rolls spent."""
+    fresh = gs.get_ship_by_id(ship_id)
+    if fresh is None or "ghostship" not in (fresh.special_rules or []):
+        return
+    # alternate activation: the following turn is always the next round
+    aa = getattr(gs, "turn_system", "igougo") == "aa"
+    n = 2 if (aa or gs.active_player == fresh.player) else 1
+    fresh.special_rules = [r for r in fresh.special_rules if not r.startswith(GHOST_RULE)] \
+        + [f"{GHOST_RULE}{n}"]
+    gs.update_ship(fresh)
+    gs.add_log(f"  {fresh.name} (Ghostship) failed a special order: it may only move "
+               f"in its following turn")
+
+
+def ghost_order_passed(gs, ship_id: str) -> None:
+    """A re-roll passed after all: the failure doesn't stand."""
+    fresh = gs.get_ship_by_id(ship_id)
+    if fresh is None or not any(r.startswith(GHOST_RULE) for r in fresh.special_rules):
+        return
+    fresh.special_rules = [r for r in fresh.special_rules if not r.startswith(GHOST_RULE)]
+    gs.update_ship(fresh)
+
+
+def ghost_move_only(gs, ship) -> bool:
+    """A Ghostship in the turn after failing a special order: it may only move
+    (no shooting, ordnance launches or special orders)."""
+    if getattr(gs, "active_player", None) != getattr(ship, "player", None):
+        return False
+    return f"{GHOST_RULE}1" in (getattr(ship, "special_rules", None) or [])
+
+
+def end_of_turn_ghosts(gs, player: int) -> None:
+    """At the end of a player's turn its held Ghostships count down."""
+    for d in gs.ships:
+        if d.get("player") != player:
+            continue
+        rules = d.get("special_rules") or []
+        out = []
+        for r in rules:
+            if r.startswith(GHOST_RULE):
+                left = int(r.split(":")[1]) - 1
+                if left > 0:
+                    out.append(f"{GHOST_RULE}{left}")
+            else:
+                out.append(r)
+        if out != rules:
+            d["special_rules"] = out

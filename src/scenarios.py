@@ -260,6 +260,14 @@ def _place_planet(gs, kind: str, r: float, x: float, y: float) -> None:
 
 # --- Surprise Attack: standby -------------------------------------------------------
 
+def cannot_attack(gs, ship) -> bool:
+    """A ship that may not shoot or launch ordnance now: on standby / docked
+    (on_standby), or a Ghostship held to moving after a failed special order
+    (MMS p.20, eldar.ghost_move_only)."""
+    from .eldar import ghost_move_only
+    return on_standby(gs, ship) or ghost_move_only(gs, ship)
+
+
 def on_standby(gs, ship) -> bool:
     """Surprise Attack: a defending ship still on standby can't move, shoot,
     launch ordnance, board or teleport (it may brace, repair and use its
@@ -1858,6 +1866,9 @@ def orders_forbidden(gs, ship) -> Optional[str]:
     from .necrons import nightmare_blocked
     if nightmare_blocked(ship):
         return "Nightmare field: no special orders until after the end of its next turn"
+    from .eldar import ghost_move_only
+    if ghost_move_only(gs, ship):
+        return "Ghostship: it failed a special order, so it may only move this turn"
     from .subplots import orders_forbidden as _subplot_forbidden
     why = _subplot_forbidden(gs, ship)
     if why:

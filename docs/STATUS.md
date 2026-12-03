@@ -26,6 +26,9 @@
 - To do 14 continued: Necron power relays crits (lightning arcs / whips can't fire into that
   arc), the starting alert's hostile specials and an early-hit fix, Eldar Kinship reserves
   2:1 with a Hero; To do 14's open list rewritten from a code audit (docs/TODO.md 14).
+- Ghostships that fail a special order may only move in their following turn (MMS p.20), the
+  AI pricing the risk; AA now counts down nightmare-struck ships each round (they never
+  expired there).
 
 ## Handoff, 2026-12-03 (read this first; written at the end of a long session)
 

@@ -244,8 +244,7 @@ Done: To do 2, 3, 6; most of 7.
 
 14. Eldar and Necrons. Open list re-checked against the code 2026-12-03 (the old list repeated
    items built since; built: TODO_DONE.md 14 and docs/STATUS.md). Still open:
-   - Eldar: a Ghostship that fails a special order may only move the following turn; the
-     Seer Council's Foresight (offered, not modelled); the optional Dying Race; Come to New
+   - Eldar: the Seer Council's Foresight (offered, not modelled); the optional Dying Race; Come to New
      Heading's extra turn in the AI's MMS moves; the move dialog's MMS help.
    - Necrons: a lightning arc splitting its firepower between arcs, and its squadron-volley
      path; reinforcements arriving awake; conserving ships phasing out when hulked; firing at

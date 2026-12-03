@@ -1001,3 +1001,16 @@ not nova cannons, Armageddon guns or the star pulse; independent of shields). Th
 direct non-gunnery attacks, Tyranid claws and feeder tendrils, strike from base contact, under
 15cm, where holofields don't work, so To do 14's "holofields against other direct attacks" has
 nothing left to build. Shadowfields are a separate rule (Dark Eldar, the section above).
+
+### Ghostships failing a special order (MMS p.20; readings, 2026-12-03)
+
+"A Ghostship which fails a special order may only move in the following turn." Built
+(`eldar.ghost_failed_order` / `ghost_move_only`, `scenarios.cannot_attack`): in its
+following turn it may move but not shoot (any weapon), launch ordnance or take special
+orders (Brace included); boarding and teleports it can never start anyway. Readings: Brace
+for Impact is a special order, so a failed Brace counts; a failure re-rolled into a pass
+doesn't; one failed in its own turn holds it in its next turn, one failed in the enemy's turn
+(a Brace) in its own turn that follows; in alternate activation, the next round. A squadron's
+failed order holds every Ghostship in it. The AI prices the risk (`ai_player.ghost_fail_cost`:
+the turn's fire and launches, `ship_threat_vp`, and its next order) when choosing an order
+or a Brace.

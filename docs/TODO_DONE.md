@@ -1647,6 +1647,11 @@ Done: To do 2, 3, 6; most of 7.
    Necrons' first movement phase started the count at 1, losing the +2 / specials). Eldar
    Kinship: reserves 2:1 with a Hero in the fleet (`reserve_ratio_with`, both Eldar lists).
    To do 14's open list rewritten from an audit of the code.
+   Ghostships failing a special order may only move in the following turn (docs/RULINGS.md,
+   "Ghostships failing a special order"): `eldar.ghost_*`, `scenarios.cannot_attack` gating
+   the Fire dialog, launches, the AI's fire and launches and `get_unfired_ships`; the AI's
+   `ghost_fail_cost` in its order and Brace choices. Also: alternate activation now counts
+   down nightmare-struck (and held) ships at each round's end (it had no countdown).
 
 15. Rules bugs found by the code review (`docs/CODE_REVIEW_PLAN.md` section 3). Done
    (`tests/test_review_fixes.py`):

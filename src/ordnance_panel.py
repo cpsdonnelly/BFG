@@ -453,10 +453,10 @@ class OrdnancePanel(OrdnanceMovementMixin):
             and not s.get("is_grappled", False)
         ]
         # Keep only ships with loaded ordnance (torps or craft)
-        from .scenarios import on_standby
+        from .scenarios import cannot_attack
         eligible = [s for s in all_active
                     if (s.ordnance_loaded_torps or s.ordnance_loaded_craft)
-                    and not on_standby(self.ctx.gs, s)]
+                    and not cannot_attack(self.ctx.gs, s)]
         if not eligible:
             messagebox.showinfo("No Ordnance", "No ships with loaded ordnance.")
             return
@@ -873,10 +873,10 @@ class OrdnancePanel(OrdnanceMovementMixin):
                       and not s.get("is_disengaged", False)
                       and not s.get("has_boarded", False)
                       and not s.get("is_grappled", False)]
-        from .scenarios import on_standby
+        from .scenarios import cannot_attack
         launchers = [s for s in all_active
                      if (s.ordnance_loaded_torps or s.ordnance_loaded_craft
-                         or s.ordnance_loaded_mines) and not on_standby(self.ctx.gs, s)]
+                         or s.ordnance_loaded_mines) and not cannot_attack(self.ctx.gs, s)]
         if not launchers:
             messagebox.showinfo("No Ordnance", "No ships with loaded ordnance")
             return

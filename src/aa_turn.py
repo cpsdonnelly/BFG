@@ -157,6 +157,13 @@ class AATurn:
             self.phase_index += 1
             self._begin_phase()
             return
+        # The round's end is each ship's turn end: held Ghostships and
+        # nightmare-struck ships count down (IGOUGO: TurnController.end_phase)
+        from .eldar import end_of_turn_ghosts
+        from .necrons import end_of_turn_nightmare
+        for p in (1, 2):
+            end_of_turn_ghosts(self.gs, p)
+            end_of_turn_nightmare(self.gs, p)
         self.gs.turn_number += 1
         self.tc.record_action("turn_start", description=f"=== ROUND {self.round} (AA) ===")
         self._start_round()

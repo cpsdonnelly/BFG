@@ -51,6 +51,11 @@ class ActionRecord:
 
 
 
+def _cannot_attack(gs, ship) -> bool:
+    from .scenarios import cannot_attack
+    return cannot_attack(gs, ship)
+
+
 def _standby(gs, ship) -> bool:
     from .scenarios import on_standby
     return on_standby(gs, ship)
@@ -399,6 +404,8 @@ class TurnController:
             _celestial_end(self.gs, self.gs.active_player)
             from .necrons import end_of_turn_nightmare
             end_of_turn_nightmare(self.gs, self.gs.active_player)
+            from .eldar import end_of_turn_ghosts
+            end_of_turn_ghosts(self.gs, self.gs.active_player)
             # Craftworld Assault: damage to the fortresses / the Spear; undocking
             from .craftworld import end_phase as _cw_end
             _cw_end(self.gs, self.gs.active_player,
@@ -603,6 +610,8 @@ class TurnController:
                            f"(rolled {roll_val} vs Ld {needed})")
         else:
             self.command_check_failed = True
+            from .eldar import ghost_failed_order
+            ghost_failed_order(self.gs, ship.id)
             result["success"] = False
             result["error"] = (f"{order} FAILED (rolled {roll_val} vs Ld {needed}). "
                               f"No more orders this turn.")
@@ -705,6 +714,9 @@ class TurnController:
                              f"(rolled {roll_val} vs Ld {needed})"))
         else:
             self.command_check_failed = True
+            from .eldar import ghost_failed_order
+            for s in ships:
+                ghost_failed_order(self.gs, s.id)
             result["error"] = (f"Squadron order FAILED via {leader.name} "
                                f"(rolled {roll_val} vs Ld {needed}). "
                                f"No more orders this turn.")
@@ -914,6 +926,8 @@ class TurnController:
             self.apply_passed_order(ship, order)
             # Undo the command_check_failed flag since re-roll succeeded
             self.command_check_failed = False
+            from .eldar import ghost_order_passed
+            ghost_order_passed(self.gs, ship.id)
             self.gs.add_log(
                 f"{ship.name}: RE-ROLL {order} PASSED "
                 f"(rolled {roll_val} vs Ld {needed})")
@@ -948,7 +962,7 @@ class TurnController:
         return [s for s in self.gs.player_ships(self.gs.active_player)
                 if (not s.is_destroyed and not s.is_disengaged
                     and s.id not in self.ships_fired and self._aa_ok(s)
-                    and not _standby(self.gs, s))]
+                    and not _cannot_attack(self.gs, s))]
 
     @_rec.logged("mark_moved", lambda r, A: (A["self"].gs, dict(ship=A["ship_id"])))
     def mark_ship_moved(self, ship_id: str):

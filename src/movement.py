@@ -857,6 +857,12 @@ def attempt_brace(ship: Ship, gs: GameState, dice: DiceRoller) -> dict:
         check = do_command_check(ship, "brace_for_impact", dice,
                                  enemy_on_special=enemy_on_special, in_blast=in_blast, gs=gs)
         check["rerolled"] = True
+    if not check["passed"]:
+        from .eldar import ghost_failed_order
+        ghost_failed_order(gs, ship.id)      # MMS p.20: may only move in its next turn
+        fresh = gs.get_ship_by_id(ship.id)
+        if fresh is not None:
+            ship.special_rules = fresh.special_rules
     if check["passed"]:
         if ship.special_order != SpecialOrder.BRACE_FOR_IMPACT.value:
             ship.previous_order = ship.special_order

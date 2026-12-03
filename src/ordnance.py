@@ -2138,6 +2138,10 @@ def launch_attack_craft(ship: Ship, weapon: Dict, craft_type: str,
     if on_standby(game_state, ship):
         game_state.add_log(f"{ship.name} is on standby: no launches")
         return []
+    from .eldar import ghost_move_only
+    if ghost_move_only(game_state, ship):
+        game_state.add_log(f"{ship.name} (Ghostship) may only move this turn: no launches")
+        return []
     if not craft_type_allowed(craft_type, [weapon], game_state):
         game_state.add_log(f"{ship.name}: assault boats can't launch (hit-and-run raids "
                            f"are disabled)")
