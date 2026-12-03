@@ -224,6 +224,10 @@ Ordnance:
 - Eldar movement (`_eldar_moves`): a grid of MMS two-leg moves (first turn / length, second
   turn / length; on Come to New Heading also the extra turn after the second move), each legal
   by `validate_movement` and scored where the second leg ends.
+- Necron lightning arcs (`_lightning_plan`): Tesla Pylons fire their forced split; otherwise
+  every whole-number split between the closest targets of its arcs (no target priority test)
+  is valued (`expected_hits`, `added_vp` with the hits committed this phase) and the best
+  one using two or more targets is fired when it beats the best single target.
 - Seer Council Foresight: used on the first attack where the Brace, passing for certain, is
   worth it (`brace_value(p_pass=1.0)`); no value is held back for a later attack.
 - Ghostships: an order or Brace is tried only when its pass chance x gain beats the failure's

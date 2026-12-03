@@ -128,22 +128,57 @@ def lightning_arc_free(gs, attacker, weapon, target) -> bool:
     no test is needed (reading: also when all the firepower goes to one arc)."""
     if not weapon.get("lightning_arc") or len(weapon.get("arcs") or []) < 2:
         return False
+    arc = attacker.get_target_arc(target.x, target.y).value
+    best = closest_in_arcs(gs, attacker, weapon).get(arc)
+    return best is not None and best.id == target.id
+
+
+def closest_in_arcs(gs, attacker, weapon) -> dict:
+    """{arc: the closest valid enemy (active, in range and line of sight, the
+    weapon able to fire there)} for each of the weapon's firing arcs."""
     from .combat import check_weapon_in_arc, check_los_clear, shooting_distance
     from .chapter_tactics import weapon_range
-    arc = attacker.get_target_arc(target.x, target.y).value
-    if not check_weapon_in_arc(attacker, weapon, target.x, target.y):
-        return False
     rng = weapon_range(attacker, weapon) or 0
-    cands = [e for e in gs.get_ships() if e.player != attacker.player and e.status == "active"
-             and not e.is_destroyed and not e.is_disengaged
-             and attacker.get_target_arc(e.x, e.y).value == arc
-             and check_weapon_in_arc(attacker, weapon, e.x, e.y)
-             and shooting_distance(attacker, e) <= rng
-             and check_los_clear(attacker, e, gs.get_phenomena(), gs.get_blast_markers(),
-                                 gs.ships).get("clear", True)]
-    if not cands:
-        return False
-    return min(cands, key=lambda e: (shooting_distance(attacker, e), e.id)).id == target.id
+    out = {}
+    for e in gs.get_ships():
+        if (e.player == attacker.player or e.status != "active" or e.is_destroyed
+                or e.is_disengaged or not check_weapon_in_arc(attacker, weapon, e.x, e.y)
+                or shooting_distance(attacker, e) > rng):
+            continue
+        if not check_los_clear(attacker, e, gs.get_phenomena(), gs.get_blast_markers(),
+                               gs.ships).get("clear", True):
+            continue
+        arc = attacker.get_target_arc(e.x, e.y).value
+        cur = out.get(arc)
+        if cur is None or (shooting_distance(attacker, e), e.id) < \
+                (shooting_distance(attacker, cur), cur.id):
+            out[arc] = e
+    return out
+
+
+def tesla_pylons(ship, weapon) -> bool:
+    return bool(weapon.get("lightning_arc")) and \
+        "tesla_pylons" in (getattr(ship, "special_rules", None) or [])
+
+
+def tesla_plan(gs, ship, weapon, pool: int) -> list:
+    """Reciprocating Tesla Pylons (Xenos p.43): "increases its total lightning
+    arc firepower by 50%, but must divide its firepower equally between each
+    firing arc (rounding down), even if a given arc has no possible targets.
+    Apply this effect before any other modifications." [(target, firepower)]:
+    each arc's share at the closest valid target in that arc (a lightning arc
+    needs no target priority test for it); an arc with no target loses its
+    share. Readings: the +50% rounds down; arcs sharing a closest target fire
+    one attack at it."""
+    arcs = list(weapon.get("arcs") or ["front"])
+    share = (pool * 3 // 2) // len(arcs)
+    closest = closest_in_arcs(gs, ship, weapon)
+    plan = {}
+    for a in arcs:
+        t = closest.get(a)
+        if t is not None and share > 0:
+            plan[t.id] = (t, plan.get(t.id, (t, 0))[1] + share)
+    return list(plan.values())
 
 
 def own_hulks_for(gs, attacker) -> list:

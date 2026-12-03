@@ -3263,6 +3263,15 @@ class AIPlayer:
                            f"{res['dice']} dice, {'destroyed' if res['hits'] else 'missed'}")
                 continue
 
+            if wtype == "battery" and weapon.get("lightning_arc"):
+                plan = self._lightning_plan(ship, weapon, w_idx)
+                if plan:
+                    for t, _fp in plan:
+                        self._offer_brace(ship, t, [weapon])
+                    actions.fire_split(gs, self.dice, ship.id, w_idx,
+                                       [(t.id, fp) for t, fp in plan], lock_on, tag="[AI] ")
+                    ship = gs.get_ship_by_id(ship.id)
+                    continue
             hulk = self._hulk_shot(ship, weapon) if self.difficulty != "very_easy" else None
             if hulk is not None:
                 enemies = [hulk]                 # worth more than any ship shot (below)
@@ -3284,6 +3293,73 @@ class AIPlayer:
                                  tag="[AI] ")
         if not flushed:
             self._fire_battery_groups(ship, battery_plans, lock_on, phenomena)
+
+    def _lightning_plan(self, ship: Ship, weapon: Dict, w_idx: int):
+        """A lightning arc's firepower split between its arcs (Xenos p.40):
+        [(target, firepower)], or None to fire it as one weapon at one target.
+        Reciprocating Tesla Pylons force the split (`necrons.tesla_plan`).
+        Otherwise, with two or more arcs holding a closest valid target (each
+        free of the target priority test), every whole-number split of the
+        firepower between them is valued (expected hits by `combat.
+        expected_hits`, their VP by `ai_hazards.added_vp`) and the best one
+        using two or more targets is taken when it beats firing everything at
+        the target `_pick_target` would choose."""
+        from .necrons import tesla_pylons, tesla_plan, closest_in_arcs
+        from .combat import expected_hits, shot_weapon, weapon_fire_pool
+        from .ai_hazards import added_vp
+        gs = self.gs
+        pool, _m, err = weapon_fire_pool(ship, weapon, w_idx, 0.0, self.dice, gs)
+        if err or pool <= 0:
+            return None
+        if tesla_pylons(ship, weapon):
+            return tesla_plan(gs, ship, weapon, pool) or None
+        if self.difficulty == "very_easy" or len(weapon.get("arcs") or []) < 2:
+            return None
+        targets = list({t.id: t for t in closest_in_arcs(gs, ship, weapon).values()}.values())
+        if len(targets) < 2:
+            return None
+        memo = {}
+        committed = getattr(self, "_committed", {})
+
+        def hits(t, fp):
+            return expected_hits(ship, shot_weapon(weapon, fp), t, gs)
+
+        def val(t, fp):
+            if fp <= 0:
+                return 0.0
+            if (t.id, fp) not in memo:
+                memo[(t.id, fp)] = added_vp(t, gs, committed.get(t.id, 0.0), hits(t, fp))
+            return memo[(t.id, fp)]
+        targets = sorted(targets, key=lambda t: t.id)[:3]
+        best, best_split = -1.0, None
+
+        def splits(n, k):
+            if k == 1:
+                yield (n,)
+                return
+            for i in range(n + 1):
+                for rest in splits(n - i, k - 1):
+                    yield (i,) + rest
+        for sp in splits(pool, len(targets)):
+            if sum(1 for x in sp if x) < 2:
+                continue
+            v = sum(val(t, fp) for t, fp in zip(targets, sp))
+            if v > best + 1e-9:
+                best, best_split = v, sp
+        # the best single target, as if any were reachable (no test assumed
+        # failed: a split must beat the best one-target shot to be taken)
+        valid = [e for e in self._live_enemies() if check_weapon_in_arc(ship, weapon, e.x, e.y)
+                 and check_weapon_in_range(ship, weapon, e.x, e.y, e)
+                 and check_los_clear(ship, e, gs.get_phenomena(), gs.get_blast_markers(),
+                                     gs.ships).get("clear", True)]
+        single = max((val(e, pool) for e in valid), default=0.0)
+        if best_split is None or best <= single + 1e-9:
+            return None
+        plan = [(t, fp) for t, fp in zip(targets, best_split) if fp]
+        for t, fp in plan:
+            committed[t.id] = committed.get(t.id, 0.0) + hits(t, fp)
+        self._committed = committed
+        return plan
 
     def _fire_battery_groups(self, ship: Ship, plans, lock_on: bool, phenomena) -> None:
         """Fire the ship's planned batteries (owner ruling, s.11 / s.13): those

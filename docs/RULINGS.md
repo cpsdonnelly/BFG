@@ -1051,3 +1051,14 @@ in any of its arcs with no target priority test, all its firepower or a part (sp
 weapon's firepower between targets is already allowed by the engine); any other target needs
 the test as usual (`necrons.lightning_arc_free`, in the Fire dialog and the AI's target
 priority). Reading: "in any proportions" includes all of it at one arc's closest target.
+
+Reciprocating Tesla Pylons and the AI's lightning arc split (Xenos p.40 / p.43; readings,
+2026-12-03): with Tesla Pylons the lightning arc's printed firepower is raised by half,
+rounding down, and divided equally between its firing arcs, rounding down (FP20 L/F/R: 30, 10
+an arc); each share fires at the closest valid target in its arc, one attack each (arcs whose
+closest target is the same ship fire at it together), and an arc with no target loses its
+share; the weapon is then spent. It is resolved automatically in the Fire dialog and by the
+AI (`necrons.tesla_plan`, `FireVolley._fire_tesla`, `actions.fire_split`). Without Tesla
+Pylons the AI splits a multi-arc lightning arc between the closest targets of its arcs when
+the best whole-number split is worth more expected VP than its best single-target shot
+(`AIPlayer._lightning_plan`); players split it by firing part of its firepower at each target.

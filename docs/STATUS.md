@@ -37,7 +37,10 @@
   first game turn arrive awake, firing on own hulks after a target priority test (players
   only; the AI doesn't yet), friendly hits no longer raise the alert.
 - Lightning arcs: the closest target in each of their arcs needs no target priority test
-  (players may split the firepower; the AI doesn't split yet).
+  (players may split the firepower; the AI splits by expected VP).
+- Reciprocating Tesla Pylons built (+50%, equal shares per arc at each arc's closest target,
+  resolved automatically in the Fire dialog and by the AI); `fire_weapons(pools=)` lets one
+  attack use part of a weapon's firepower (recorded, replays exact).
 
 ## Handoff, 2026-12-03 (read this first; written at the end of a long session)
 

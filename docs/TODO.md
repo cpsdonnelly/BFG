@@ -245,11 +245,11 @@ Done: To do 2, 3, 6; most of 7.
 14. Eldar and Necrons. Open list re-checked against the code 2026-12-03 (the old list repeated
    items built since; built: TODO_DONE.md 14 and docs/STATUS.md). Still open:
    - Eldar: the optional Dying Race; the move dialog's MMS help.
-   - Necrons: the AI splitting a lightning arc's firepower between arcs (players can; the AI
-     fires a weapon's whole firepower at one target), and the squadron-volley path; the AI firing at its own hulks (players can; the AI doesn't value denying the
-     enemy the hulk); Reciprocating Tesla Pylons (offered, not
-     modelled); the Tomb Complex (its Doom Scythe / Night Scythe / Night Shroud craft) and the
-     Pylon (special movement); the Harvest Monument's "largest capital ship" placement (To do
+   - Necrons: a lightning arc's split in a squadron volley; the AI firing at its own hulks
+     (players can; the AI doesn't value denying the enemy the hulk); Tesla Pylons in the AI's
+     threat estimates (it fires them right, but values the plain weapon); the Tomb
+     Complex (its Doom Scythe / Night Scythe / Night Shroud craft) and the Pylon (special
+     movement); the Harvest Monument's "largest capital ship" placement (To do
      29); the AI's Necron play (it values guns as usual, never plans around power
      conservation or alert levels, and phases small ships out early).
 

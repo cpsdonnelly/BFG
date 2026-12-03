@@ -220,8 +220,17 @@ class FireVolley:
         fired_weapon_indices = []
         # 1. Settle each weapon's target (target priority decides who is shot)
         self._volley_targets = {}
-        for w_idx, weapon, enabled, target_var, _sv, _av in self.weapon_assignments:
+        self._tesla = {}
+        from .necrons import tesla_pylons, tesla_plan
+        for w_idx, weapon, enabled, target_var, _sv, avail in self.weapon_assignments:
             if not enabled.get():
+                continue
+            if tesla_pylons(self.attacker, weapon):
+                # Reciprocating Tesla Pylons (Xenos p.43): +50%, split equally
+                # between the arcs, each share at the closest target there
+                plan = tesla_plan(self.ctx.gs, self.attacker, weapon, avail)
+                self._tesla[w_idx] = plan
+                self._volley_targets[w_idx] = plan[0][0] if plan else None
                 continue
             target = self._resolve_target(weapon, target_var.get())
             if target is not None:
@@ -237,6 +246,7 @@ class FireVolley:
         siege_done = self._fire_siege_cannons(all_damage, fired_weapon_indices)
 
         asked_kinds = {"battery"}
+        siege_done = set(siege_done) | self._fire_tesla(all_damage, fired_weapon_indices)
         self._fire_battery_groups(all_damage, fired_weapon_indices, siege_done)
         for w_idx, weapon, enabled, target_var, str_var, avail_str in sorted(
                 self.weapon_assignments, key=lambda a: _FIRE_ORDER.get(
@@ -449,6 +459,45 @@ class FireVolley:
             fire_str = avail_str
         return fire_str, avail_str
 
+    def _fire_tesla(self, all_damage, fired_weapon_indices) -> set:
+        """Lightning arcs with Reciprocating Tesla Pylons: each arc's share at
+        its closest target, one attack each (the plan from `_fire_all`); the
+        whole weapon is spent. Returns the weapon indices fired."""
+        from .combat import resolve_battery_group
+        gs = self.ctx.gs
+        done = set()
+        for w_idx, plan in getattr(self, "_tesla", {}).items():
+            weapon = self.attacker.weapons[w_idx]
+            avail = next(a[5] for a in self.weapon_assignments if a[0] == w_idx)
+            done.add(w_idx)
+            fired_weapon_indices.append((w_idx, avail, avail))
+            if not plan:
+                self._log(f"  {weapon['name']}: Tesla Pylons - no target in any arc")
+                continue
+            for target, fp in plan:
+                target = gs.get_ship_by_id(target.id)
+                if target is None or target.is_destroyed:
+                    continue
+
+                def _apply_to(member, n):
+                    fresh = gs.get_ship_by_id(member.id)
+                    if not fresh or fresh.is_destroyed:
+                        return n, True
+                    return self.panel._apply_hits_to_target(
+                        self.attacker, fresh, n, self._log, crit_on=weapon.get("crit_on", 6),
+                        braced=self._braced.get(fresh.id, False), gunnery=True)
+                sr, applied = resolve_battery_group(
+                    self.attacker, target, [shot_weapon(weapon, fp)], self.ctx.dice,
+                    gs.get_blast_markers(), self.lock_on, gs.get_phenomena(), gs.ships,
+                    group=squadron_group(target, gs.get_ships()), apply_hits=_apply_to)
+                self._log(f"  Tesla Pylons: FP{fp} at {target.name} - {sr.description}")
+                if applied is None and sr.hits > 0:
+                    all_damage.setdefault(target.id, []).append(
+                        (sr.hits, "battery", target, weapon.get("crit_on", 6),
+                         self._braced.get(target.id, False)))
+                self._apply_volley_damage(all_damage, final=False)
+        return done
+
     def _fire_battery_groups(self, all_damage, fired_weapon_indices, siege_done):
         """Owner ruling (s.11 / s.13): every macrobattery of one gunnery type
         the ship fires at one target makes ONE roll on their total firepower
@@ -571,7 +620,9 @@ class FireVolley:
             t = self._volley_targets.get(w_idx)
             if t is None or weapon.get("weapon_type") not in kinds:
                 continue
-            by_target.setdefault(t.id, (t, []))[1].append(weapon)
+            for tt, fp in (getattr(self, "_tesla", {}).get(w_idx) or [(t, None)]):
+                w = weapon if fp is None else shot_weapon(weapon, fp)
+                by_target.setdefault(tt.id, (tt, []))[1].append(w)
         for t, weapons in by_target.values():
             group = squadron_group(t, self.ctx.gs.get_ships())
             key = tuple(sorted(m.id for m in group))

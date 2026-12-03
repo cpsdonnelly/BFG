@@ -1663,6 +1663,10 @@ Done: To do 2, 3, 6; most of 7.
    readings").
    Lightning arcs: the closest valid target in each of a multi-arc lightning arc's arcs needs
    no target priority test (`necrons.lightning_arc_free`, Fire dialog and AI).
+   A weapon's firepower split between targets for the AI and forced splits: `fire_weapons(
+   pools=)` (recorded, replayed) and `actions.fire_split`; Reciprocating Tesla Pylons
+   (`necrons.tesla_plan`, the Fire dialog's `_fire_tesla`, `tools/gui_checks/
+   tesla_fire_check.py`); the AI's lightning arc split by expected VP (`_lightning_plan`).
 
 15. Rules bugs found by the code review (`docs/CODE_REVIEW_PLAN.md` section 3). Done
    (`tests/test_review_fixes.py`):

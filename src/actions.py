@@ -208,7 +208,7 @@ def replay_event(gs, tc, dice, ev: dict, contacts=None, panel=None) -> None:
         tc.use_fleet_reroll(ev["player"], ship)
     elif k == "act_fire":
         fire_weapons(gs, dice, ev["ship"], ev["target"], ev["weapons"], ev["lock_on"],
-                     marker_ids=ev.get("markers"), tag=ev.get("tag", ""))
+                     marker_ids=ev.get("markers"), tag=ev.get("tag", ""), pools=ev.get("pools"))
     elif k == "act_siege":
         fire_siege_cannons(gs, dice, ev["ship"], ev["target"], ev["macro"], ev["bc"],
                            ev["lock_on"], tag=ev.get("tag", ""))
@@ -354,16 +354,19 @@ def _hits_fn(gs, dice, crit_on, attacker_id, log, tag, gunnery=False):
 
 @recorder.logged("act_fire", lambda r, A: (A["gs"], dict(
     ship=A["ship_id"], target=A["target_id"], weapons=list(A["w_idxs"]),
-    lock_on=A["lock_on"], markers=A["marker_ids"], tag=A["tag"])))
+    lock_on=A["lock_on"], markers=A["marker_ids"], tag=A["tag"],
+    **({"pools": list(A["pools"])} if A["pools"] else {}))))
 def fire_weapons(gs, dice, ship_id: str, target_id: str, w_idxs, lock_on: bool,
-                 marker_ids=None, log=None, tag: str = ""):
+                 marker_ids=None, log=None, tag: str = "", pools=None):
     """One attack at one target (s.13): the weapons' firepower fixed as they
     fire (random values rolled, Heavy Gunz by range: weapon_fire_pool), then
     macrobatteries of one gunnery type as ONE roll on their total firepower
     (resolve_battery_group), or one lance weapon; a target in a squadron is
     fired on as the squadron, hits nearest first (s.8). Hits applied
     (apply_hits), a Kustom Kannon's load spent. `marker_ids`: the blast
-    markers from before, for gunnery types fired simultaneously.
+    markers from before, for gunnery types fired simultaneously. `pools`:
+    each weapon's firepower for this attack given (part of a weapon split
+    between targets: a lightning arc's shares), instead of its whole pool.
     Returns the ShotResult."""
     from .combat import (weapon_fire_pool, shot_weapon, squadron_group, fire_at_squadron,
                          resolve_battery_group, resolve_lances, spend_kustom_kannon)
@@ -371,7 +374,10 @@ def fire_weapons(gs, dice, ship_id: str, target_id: str, w_idxs, lock_on: bool,
     ship, target = gs.get_ship_by_id(ship_id), gs.get_ship_by_id(target_id)
     weapons = [ship.weapons[i] for i in w_idxs]
     shots = []
-    for i, w in zip(w_idxs, weapons):
+    for k, (i, w) in enumerate(zip(w_idxs, weapons)):
+        if pools:
+            shots.append(shot_weapon(w, pools[k]))
+            continue
         pool, _mode, _err = weapon_fire_pool(ship, w, i, _shoot_dist(ship, target), dice, gs)
         if w.get("strength_dice"):
             log(f"{tag}{ship.name} {w['name']}: rolled {w['strength_dice']} = {pool}")
@@ -403,6 +409,22 @@ def fire_weapons(gs, dice, ship_id: str, target_id: str, w_idxs, lock_on: bool,
         apply_hits(gs, dice, target.id, sr.hits, crit_on, ship.id,
                    bypass_hits=sr.bypass_hits, log=log, tag=tag, gunnery=gunnery)
     return sr
+
+
+def fire_split(gs, dice, ship_id: str, w_idx: int, shares, lock_on: bool, log=None,
+               tag: str = ""):
+    """One weapon's firepower split between targets, one attack at each
+    (`shares`: [(target id, firepower)], e.g. a lightning arc's arcs, Xenos
+    p.40, or Tesla Pylons' forced split): each is a recorded fire_weapons with
+    its share as the pool. Returns the ShotResults."""
+    out = []
+    for tid, fp in shares:
+        t = gs.get_ship_by_id(tid)
+        if t is None or t.is_destroyed or t.is_disengaged or fp <= 0:
+            continue
+        out.append(fire_weapons(gs, dice, ship_id, tid, [w_idx], lock_on, log=log, tag=tag,
+                                pools=[fp]))
+    return out
 
 
 @recorder.logged("act_siege", lambda r, A: (A["gs"], dict(

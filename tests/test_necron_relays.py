@@ -130,3 +130,45 @@ def test_lightning_arc_closest_in_each_arc_needs_no_priority_test():
     assert lightning_arc_free(gs, ship, ARC, t["b"])          # closest in its side arc
     assert not lightning_arc_free(gs, ship, ARC, t["c"])      # not the closest there
     assert not lightning_arc_free(gs, ship, GUN, t["a"])      # only lightning arcs
+
+
+# ── Splitting a lightning arc: Tesla Pylons and the AI's split ─────────────
+ARC20 = dict(ARC, strength=20)
+
+
+def _arc_table(rules=("necron",), weapon=ARC20):
+    n = make_ship(id="n", player=1, x=60.0, y=60.0, heading=0.0, hits_max=8,
+                  special_rules=list(rules), weapons=[dict(weapon)])
+    front = make_ship(id="f", player=2, x=80.0, y=60.0, hits_max=6, hits_remaining=2,
+                      shields_max=1, points_value=150)
+    side = make_ship(id="s", player=2, x=60.0, y=78.0, hits_max=6, hits_remaining=2,
+                     shields_max=1, points_value=150)
+    return make_gs([n, front, side])
+
+
+def test_tesla_pylons_split_equally_and_lose_an_empty_arc():
+    from src.necrons import tesla_plan, tesla_pylons
+    gs = _arc_table(("necron", "tesla_pylons"))
+    n = gs.get_ship_by_id("n")
+    assert tesla_pylons(n, ARC20) and not tesla_pylons(n, GUN)
+    plan = {t.id: fp for t, fp in tesla_plan(gs, n, ARC20, 20)}
+    assert plan == {"f": 10, "s": 10}         # 20 + 50% = 30, 10 an arc; the empty arc's lost
+
+
+def test_fire_split_fires_one_attack_per_share(monkeypatch):
+    from src import actions
+    calls = []
+    monkeypatch.setattr(actions, "fire_weapons",
+                        lambda gs, dice, sid, tid, w, lock, **k: calls.append((tid, k["pools"])))
+    gs = _arc_table()
+    actions.fire_split(gs, DiceStub([]), "n", 0, [("f", 12), ("s", 8)], False)
+    assert calls == [("f", [12]), ("s", [8])]
+
+
+def test_ai_splits_a_lightning_arc_when_two_arcs_each_hold_a_kill():
+    from tests.test_ai_move_candidates import _ai
+    gs0 = _arc_table()
+    ai, gs = _ai(gs0.get_ships())
+    plan = ai._lightning_plan(gs.get_ship_by_id("n"), ARC20, 0)
+    assert plan and {t.id for t, _fp in plan} == {"f", "s"}
+    assert sum(fp for _t, fp in plan) == 20
