@@ -1222,6 +1222,7 @@ class AIPlayer:
         score += self._boarding_reach(ship, fx, fy, enemy)
         score += self._screen_bonus(ship, fx, fy, fh, enemy)
         score += self._explosion_term(ship, fx, fy, enemy)
+        score += self._fire_ship_term(ship, fx, fy, enemy)
         score += self._disengage_spot(ship, fx, fy, fh, enemy)
         score += self._objective_term(ship, fx, fy, enemy)
         score += self._rescue_escape(ship, fx, fy, enemy)
@@ -1236,6 +1237,41 @@ class AIPlayer:
         score += self._dock_term(ship, fx, fy, enemy)
         score -= self._minefield_term(ship, fx, fy, enemy)
         return score
+
+    def _fire_ship_term(self, ship: Ship, x: float, y: float, target: Ship) -> float:
+        """A fire ship (src/fire_ships.py): what detonating where it ends
+        would be worth (`detonation_vp`, it may detonate after its move), in
+        the planner's firepower units (as `_explosion_term`)."""
+        if "fire_ship" not in ship.special_rules or self.difficulty == "very_easy":
+            return 0.0
+        from .fire_ships import detonation_vp, can_detonate
+        from .ai_hazards import value_per_hit
+        if not can_detonate(ship):
+            return 0.0
+        vp = max(0.0, detonation_vp(self.gs, ship, x, y))
+        # the way to its best detonation: at the enemy ship where one is worth
+        # most, in proportion to the distance this move closes (as the
+        # scenarios' exit terms, `_breakthrough`)
+        cache = self.__dict__.setdefault("_fire_target", {})
+        foes = self._live_enemies()
+        key = (ship.id, round(ship.x, 1), round(ship.y, 1),
+               tuple((e.id, round(e.x, 1), round(e.y, 1), e.hits_remaining,
+                      len(e.critical_damage)) for e in foes))
+        if key not in cache:
+            if len(cache) > 500:
+                cache.clear()
+            best = (0.0, None)
+            for e in foes:
+                v = detonation_vp(self.gs, ship, e.x, e.y)
+                if v > best[0]:
+                    best = (v, (e.x, e.y))
+            cache[key] = best
+        best_v, at = cache[key]
+        if at is not None:
+            d0 = math.hypot(ship.x - at[0], ship.y - at[1])
+            d1 = math.hypot(x - at[0], y - at[1])
+            vp = max(vp, best_v * max(0.0, d0 - d1) / max(1.0, d0))
+        return vp / (FP_HITS * max(1.0, value_per_hit(target, self.gs)))
 
     def _minefield_term(self, ship: Ship, x: float, y: float, target: Ship) -> float:
         """Enemy minefields (Rulebook p.67): the expected VP their detection

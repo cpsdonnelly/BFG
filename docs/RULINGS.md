@@ -1295,3 +1295,17 @@ never slowed, free orbit turns, crits +1 damage, four blast markers at 0). Ghost
 weapons are batteries and lances whose hits roll no critical checks (`ghost_light`: hits
 from the Stryxis that meet shields as normal, so not its rams).
 
+### Fire Ships (support assets; built 2026-12-03, readings)
+
+Built (`src/fire_ships.py`, rule `fire_ship`): a fire ship may detonate after any stage of its
+move unless braced (a human is asked, "Auto" the AI's choice); 3D6cm, D3 Fire criticals on
+every ship in range, friend or foe, ordnance in range removed, then it is destroyed (a blast
+marker); destroyed by damage, a D6 of 6 detonates it instead (`combat.resolve_catastrophic`);
+-1 Ld on All Ahead Full. Readings: "during its move" is after any stage (a move can stop at any
+point first); one 3D6 and one D3 for the whole detonation; range base edge to base edge
+(ordnance: within the range of its base); escorts burn as any ship. AI: detonates when the
+expected VP (exact 3D6 range, each ship's D3 fires by `fire_value`, friends against, less the
+fire ship's own value) is positive (judgement: a later, better detonation isn't weighed);
+its moves count the detonation where they end and the way to its best detonation (at the
+enemy ship where one is worth most, in proportion to the distance closed).
+

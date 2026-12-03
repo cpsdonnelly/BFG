@@ -182,7 +182,8 @@ def test_every_playable_ship_has_complete_stats():
             # Tyranid escorts and the either / or Craftworld ships choose their
             # weapons in the fleet builder
             # the Nicassar Rig: gravitic hooks, "no offensive weapons"
-            assert e.weapons or any(r.startswith(("transport:", "hooks:")) for r in e.special_rules) \
+            assert e.weapons or "fire_ship" in e.special_rules \
+                or any(r.startswith(("transport:", "hooks:")) for r in e.special_rules) \
                 or any(r.startswith(("tyranid_slot:weapon", "required_group:eldar_"))
                        for u in e.upgrades_available for r in u.restrictions), e.ship_class
 

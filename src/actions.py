@@ -65,6 +65,8 @@ def apply_move(gs, dice, ship, result: MovementResult, commands, on_aaf: bool,
         resolve_post_move_terrain(gs, ship.id, dice, on_aaf, log=log)
     from .blackstone import after_move as _mds_after_move
     _mds_after_move(gs, dice, ship.id)            # a charging Blackstone's template
+    from .fire_ships import after_move as _fire_ship_after_move
+    _fire_ship_after_move(gs, dice, ship.id)      # a fire ship may detonate
     from .dark_eldar import superstructure_strain
     superstructure_strain(gs, dice, ship.id, commands)
     staged = record_staged_move(gs, ship.id, result, list(commands or []))

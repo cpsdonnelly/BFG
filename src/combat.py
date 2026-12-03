@@ -2414,6 +2414,9 @@ def replace_with_blast_marker(ship: Ship, game_state: GameState) -> None:
 
 def resolve_catastrophic(ship: Ship, dice: DiceRoller, game_state: GameState) -> str:
     """Roll on catastrophic damage table for a destroyed capital ship."""
+    from .fire_ships import destroyed_by_damage
+    if destroyed_by_damage(game_state, dice, ship):
+        return "escort_destroyed"            # a fire ship detonated instead (on a 6)
     if becomes_blast_marker(ship):
         replace_with_blast_marker(ship, game_state)
         return "escort_destroyed"

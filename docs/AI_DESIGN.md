@@ -769,3 +769,7 @@ The Activated Blackstone's Super Mega-Death Shot: the AI charges when a line of 
 worth more than three turns of its warp cannons, fires along the best line when the shot
 comes, disrupts a charge when stopping it is worth more than the damage it takes, and keeps
 its escorts off a charging template.
+
+Fire ships head for the spot where blowing up would hurt the enemy most and detonate when
+that is worth more than keeping them, counting the fires they would start on their own side.
+

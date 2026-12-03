@@ -284,6 +284,9 @@ Done: To do 2, 3, 6; most of 7.
    (docs/RULINGS.md; `tests/test_rogue_trader_xenos.py`).
    The Stryxis Caravan Vessel (2026-12-03): the Rok rules (`roks.ROK_UNITS`), Ghost-Light
    weapons that never cause critical hits (`ghost_light`).
+   The Fire Ship (2026-12-03): detonation after any stage of its move (prompt with "Auto",
+   the AI by expected VP and a move term towards its best detonation), a 6 when destroyed by
+   damage, -1 Ld on All Ahead Full (`src/fire_ships.py`, `tests/test_fire_ships.py`).
 6. Smaller gaps, done: s.40 (`src/celestial.py`): Fighting Sunward doubles the range column
    shifts of gunnery fired at a target in the sunward abeam arc (compass parallel to the
    sunward edge; `optional_rules.set_sunward`, read by `combat.get_column_shifts`, so the AI

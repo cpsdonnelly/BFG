@@ -917,6 +917,9 @@ def command_check_ld(ship: Ship, order: str, gs=None, enemy_on_special: bool = F
     if sp_mod:
         ld += sp_mod
         mods.append(f"sub-plot {sp_mod:+d}")
+    if order == SpecialOrder.ALL_AHEAD_FULL.value and "fire_ship" in ship.special_rules:
+        ld -= 1
+        mods.append("Fire Ship -1")
     if order == SpecialOrder.RELOAD_ORDNANCE.value and "grot_riggers" in ship.special_rules:
         ld += 1
         mods.append("Grot Riggers +1")

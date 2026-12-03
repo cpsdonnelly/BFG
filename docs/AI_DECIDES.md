@@ -318,3 +318,13 @@ cut by `NODE_BUDGET_FOR` (deterministic).
   fortress.
 - Moving (`hazard_vp`, in `move_hazard_vp`): an escort ending touching a charging template is
   lost.
+
+## 13. Fire Ships (`src/fire_ships.py`)
+
+- Detonate (`ai_detonate`, the prompt's "Auto") after a stage of its move when
+  `detonation_vp` is positive: over the exact 3D6 range and D3 Fire criticals, each ship's
+  fires by `fire_value`, enemies for us and friends against, less the fire ship's value.
+  Judgement (To do 33): a later, better detonation isn't weighed.
+- Moving (`_fire_ship_term`): the detonation value where the move ends, or the best
+  detonation (at the enemy ship where one is worth most) in proportion to the distance closed.
+

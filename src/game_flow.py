@@ -68,6 +68,7 @@ class GameFlow(AAPanelMixin):
         tc.gs.mds_fire_hook = self._mds_fire_hook
         tc.gs.edge_choice_hook = self._edge_choice_hook
         tc.gs.flee_target_hook = self._flee_target_hook
+        tc.gs.fire_ship_hook = self._fire_ship_hook
 
         self._game_over = False
         self._ai_thinking = False   # expert AI search running on a worker thread
@@ -499,6 +500,21 @@ class GameFlow(AAPanelMixin):
         return self.ctx.prompt.choose("Low orbit facing",
                       f"{ship.name} enters low orbit touching the edge furthest from the "
                       f"planet. Which way does it face?", FACINGS, best)
+
+    def _fire_ship_hook(self, ship) -> bool:
+        """A fire ship after a stage of its move may detonate (src/fire_ships.py);
+        "Auto" is the AI's choice (`fire_ships.ai_detonate`)."""
+        import threading
+        from .fire_ships import ai_detonate
+        best = ai_detonate(self.ctx.gs, ship)
+        if self.ctx.is_ai_controlled(ship.player, ship) or \
+                threading.current_thread() is not threading.main_thread():
+            return best
+        return self.ctx.prompt.choose(
+            "Fire Ship", f"{ship.name}: detonate now? D3 Fire criticals on every ship within "
+            f"3D6cm (friend or foe), ordnance in range removed; the fire ship is destroyed.",
+            [(f"Auto ({'detonate' if best else 'not yet'})", best), ("Detonate", True),
+             ("Not yet", False)], best)
 
     def _flee_target_hook(self, ship, phenomenon) -> str:
         """Dying Race (MMS p.4): a disabled Eldar ship heads for the nearest

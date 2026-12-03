@@ -447,8 +447,9 @@ def convert_row(row: dict) -> dict:
     # (booklet_options.eldar_configurations)
     from .booklet_options import ELDAR_CONFIGS
     eldar_configured = row["name"] in ELDAR_CONFIGS
+    fire_ship = (notes0 or "").startswith("May detonate (non-braced) during its move")
     if not row["weapons"] and not (transport and ship_type in ("escort", "cruiser")) \
-            and not tyranid_configured and not eldar_configured:
+            and not tyranid_configured and not eldar_configured and not fire_ship:
         # unarmed convoy ships (Fast Clipper) are playable; their cargo is the point
         problems.append(f"no weapon profile ({row.get('armament_raw')})")
     if row["faction"] in UNBUILT_FACTION_RULES:
@@ -646,6 +647,8 @@ def convert_row(row: dict) -> dict:
         special_rules += ["rok_movement", "aaf_2d6"]
         if row["name"] == "Kroot Warsphere":
             special_rules.append("double_troops_max20")
+    if (notes or "").startswith("May detonate (non-braced) during its move"):
+        special_rules.append("fire_ship")         # src/fire_ships.py
     if "Ghost-Light weapons work as normal macrobatteries and lances but can never inflict " \
             "critical damage" in notes:
         special_rules.append("ghost_light")       # Stryxis: its weapons never cause crits
