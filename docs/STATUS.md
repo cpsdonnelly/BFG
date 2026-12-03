@@ -58,7 +58,8 @@
   catastrophic results (asteroid field / warp rift); the Chaos Hulk's fleet rules, the Ork
   Hulk's commanders and kustoms, the Big Mek's hit restore (every ship); the AI's
   weapons-cluster pick computed (no guessed weights); lances only in high-energy systems.
-  Still to do: the hulks' own gravity well and orbits.
+  A hulk's warp rift catches ships at once. High orbit's free turns built for every ship (the
+  AI doesn't plan with them yet). Still to do: the hulks' own gravity well and orbits.
 - Own-hulk fire: Necrons and Mechanicus only (owner reminder; Mechanicus' Sacred
   Technology), each at its own kind's hulks.
 

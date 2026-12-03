@@ -302,6 +302,31 @@ def _validate_eldar(ship: Ship, commands, special_order: str, aaf_bonus: int,
     return result
 
 
+def _signed_turn(cmds) -> float:
+    return sum((c.value if c.action == "turn_left" else -c.value) for c in cmds
+               if c.action in ("turn_left", "turn_right"))
+
+
+def free_orbit_turn(x: float, y: float, heading: float, signed: float) -> bool:
+    """High orbit (core s.41): "a ship may make a free turn when it begins
+    and/or ends its move in high orbit. These free turns must be made towards
+    the centre of the planetary template, or up to 45 degrees in that direction
+    (by the shortest possible angle), whichever is less. Turns made this way do
+    not require any minimum movement distance. They can even be made when a
+    ship cannot normally turn". True if a turn of `signed` degrees (left
+    positive) at (x, y) facing `heading` is such a turn."""
+    if abs(signed) < 1e-9:
+        return False
+    from .optional_rules import high_orbit_planet
+    from types import SimpleNamespace
+    p = high_orbit_planet(SimpleNamespace(x=x, y=y, special_rules=[]))
+    if p is None:
+        return False
+    want = math.degrees(math.atan2(p.y - y, p.x - x)) % 360
+    diff = (want - heading + 180) % 360 - 180            # left positive, to face the centre
+    return signed * diff > 0 and abs(signed) <= min(45.0, abs(diff)) + 0.5
+
+
 def validate_movement(ship: Ship, commands: List[MoveCommand],
                       special_order: str, aaf_bonus: int = 0,
                       blast_markers: List[BlastMarker] = None,
@@ -310,6 +335,70 @@ def validate_movement(ship: Ship, commands: List[MoveCommand],
                       distance_already_moved: float = 0.0,
                       blast_already_crossed: bool = False,
                       distance_since_last_turn: Optional[float] = None) -> MovementResult:
+    """Validate a move (`_validate_movement`), with high orbit's free turns
+    (`free_orbit_turn`): a turn made before any movement (where the ship
+    starts) or after all of it (where it ends) that fits one is free: it
+    needs no minimum distance and uses none of the ship's turns. Eldar MMS
+    moves turn freely anyway."""
+    cmds = list(commands or [])
+    if "eldar_mms" in (ship.special_rules or []) or not cmds:
+        return _validate_movement(ship, cmds, special_order, aaf_bonus, blast_markers,
+                                  table_width, table_height, turns_already_used,
+                                  distance_already_moved, blast_already_crossed,
+                                  distance_since_last_turn)
+    fwd = [i for i, c in enumerate(cmds) if c.action == "forward" and c.value > 0]
+    first, last = (fwd[0], fwd[-1]) if fwd else (len(cmds), len(cmds))
+    lead, mid, tail = cmds[:first], cmds[first:last + 1] if fwd else [], cmds[last + 1:] if fwd else []
+    start = None
+    if lead and distance_already_moved <= 1e-9 and \
+            free_orbit_turn(ship.x, ship.y, ship.heading, _signed_turn(lead)):
+        start = (ship.heading + _signed_turn(lead)) % 360
+    if start is None:
+        mid, lead = lead + mid, []
+    probe = ship if start is None else _dc_replace_ship(ship, heading=start)
+    result = _validate_movement(probe, mid, special_order, aaf_bonus, blast_markers,
+                                table_width, table_height, turns_already_used,
+                                distance_already_moved, blast_already_crossed,
+                                distance_since_last_turn) if mid else None
+    if result is None:
+        result = MovementResult()
+        result.path = [(ship.x, ship.y)]
+        result.final_x, result.final_y = ship.x, ship.y
+        result.final_heading = probe.heading
+    if tail:
+        signed = _signed_turn(tail)
+        if result.valid and free_orbit_turn(result.final_x, result.final_y,
+                                            result.final_heading, signed):
+            result.final_heading = (result.final_heading + signed) % 360
+        else:
+            result = _validate_movement(probe, mid + tail, special_order, aaf_bonus,
+                                        blast_markers, table_width, table_height,
+                                        turns_already_used, distance_already_moved,
+                                        blast_already_crossed, distance_since_last_turn)
+    if start is not None and not fwd and not tail:
+        # turned on the spot in high orbit, no move: still subject to its speed rules
+        check = _validate_movement(ship, [], special_order, aaf_bonus, blast_markers,
+                                   table_width, table_height, turns_already_used,
+                                   distance_already_moved, blast_already_crossed,
+                                   distance_since_last_turn)
+        for e in check.errors:
+            result.add_error(e)
+    return result
+
+
+def _dc_replace_ship(ship: Ship, **changes) -> Ship:
+    import dataclasses
+    return dataclasses.replace(ship, **changes)
+
+
+def _validate_movement(ship: Ship, commands: List[MoveCommand],
+                       special_order: str, aaf_bonus: int = 0,
+                       blast_markers: List[BlastMarker] = None,
+                       table_width: float = 120, table_height: float = 120,
+                       turns_already_used: int = 0,
+                       distance_already_moved: float = 0.0,
+                       blast_already_crossed: bool = False,
+                       distance_since_last_turn: Optional[float] = None) -> MovementResult:
     """
     Validate a sequence of movement commands for a ship.
     Returns a MovementResult with path, errors, warnings.

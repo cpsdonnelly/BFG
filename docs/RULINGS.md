@@ -1148,3 +1148,15 @@ upgrades free with no bonus. The Big Mek's hit restore is now built for every sh
 vessel led by a big mek has no critical damage, it may instead roll to restore one lost hit
 point ... no more than one hit point per turn": `end_phase.big_mek_restore`, the damage
 control roll, one success a hit).
+
+### High orbit free turns (core s.41; built 2026-12-03)
+
+A ship that begins and/or ends its move in a planet's gravity well may make a free turn
+towards the planet's centre, up to 45 degrees or until it faces the centre, whichever is less;
+no minimum distance, even on All Ahead Full or Lock On, combinable with Come to New Heading
+(`movement.free_orbit_turn`, in `validate_movement`): a turn made before any movement (where
+the ship starts) or after all of it (where it ends) that fits is free and uses none of the
+ship's turns; Roks, Warspheres and space hulks get them too (a hulk's "one 45 degree turn
+toward that body, even if it already turned this phase"). Eldar MMS moves turn freely anyway.
+Not yet: the AI planning moves with them (its candidates don't include them), a space hulk's
+own 5cm gravity well (and so orbits round a hulk).

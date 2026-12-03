@@ -264,6 +264,8 @@ Done: To do 2, 3, 6; most of 7.
    Space Hulks (Chaos, Ork) playable, core rules (`src/space_hulks.py`, docs/RULINGS.md,
    "Space Hulks"; `tests/test_space_hulks.py`). Then the Chaos Hulk's fleet rules, commanders on both,
    the Ork Hulk's commander and kustom changes, and the Big Mek's hit restore for every ship.
+   A hulk's warp rift catches ships at once (`space_hulks._rift_catches`). High orbit's free
+   turns for every ship (`movement.free_orbit_turn`; `tests/test_high_orbit_turns.py`).
 6. Smaller gaps, done: s.40 (`src/celestial.py`): Fighting Sunward doubles the range column
    shifts of gunnery fired at a target in the sunward abeam arc (compass parallel to the
    sunward edge; `optional_rules.set_sunward`, read by `combat.get_column_shifts`, so the AI
