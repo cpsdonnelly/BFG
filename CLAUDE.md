@@ -76,8 +76,8 @@ follow its rules (own branch, pull requests, own lines only in the shared status
   turn systems; replays checked. Small leftovers in docs/TODO.md 22.
 - Now: To do 4 and 5 (claimed 2026-12-03): most of 5 done (Roks, hulks, Nicassar, the
   Activated Blackstone, Fra'al, Pthuxutl, Stryxis, Fire Ship, Terminus Est, Man O' War);
-  next the Ramilies / Fortress-Monastery quadrants, then To do 4. Ground facilities and the
-  RT refit tables wait on rules (docs/OPEN_QUESTIONS.md).
+  next the Ramilies / Fortress-Monastery quadrants, then To do 4. Ground facilities wait on
+  rules (docs/OPEN_QUESTIONS.md); Appendix 2's refit effects aren't built (TODO 5).
   To do 35 (machine-independent AI thinking, owner) is unclaimed.
 
 ## Agreed order (details in docs/TODO.md)

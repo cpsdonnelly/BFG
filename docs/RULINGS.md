@@ -1330,6 +1330,6 @@ second on a Grand Galleon or Ship of the Line, one more with 8+ hits; galleon-or
 and each set's own limit); weapons of the same range, type and arc combine into one. The
 booklet's Examples 1 and 2 come out exactly. In the Expedition and Wolf-Pack lists it counts
 in the section its chassis names (`fleet_lists.section_of`). Not built: Fortune (no Rogue
-Trader Fortune is tracked), the Special Refits (the Imperial and Xenos Refits tables aren't in
-the booklet export), its place in a Fleet Detachment.
+Trader Fortune is tracked), the Special Refits (Appendix 2's Imperial and Xenos Refits
+tables; their effects aren't built yet), its place in a Fleet Detachment.
 

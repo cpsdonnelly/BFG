@@ -10,7 +10,8 @@
   markers, Miasma) and the Rogue Trader Man O' War configuration (options, list sections by
   chassis). Each with tests and a seeded check game (replays exact). 2135 tests pass.
 - Blocked on missing rules (docs/OPEN_QUESTIONS.md): ground facilities (Necron Pylon, Tomb
-  Complex, Air Base, Defence Laser Silo, Missile Silo) and the Rogue Trader refit tables.
+  Complex, Air Base, Defence Laser Silo, Missile Silo). (Correction: the Rogue Trader refit
+  tables are in Appendix 2; only their effects are unbuilt, docs/TODO.md 5.)
 - Next in To do 5: the Ramilies Star Fort and the Fortress-Monastery (quadrants: separate
   damage, their crit tables, split orders, rotation, docking, boarding), a large job for a
   fresh session; then To do 4. The remaining unsupported units are only those, the ground

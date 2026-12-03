@@ -395,7 +395,7 @@ RT_LISTS = [
          "(one per two Men O' War) are not in the fleet builder yet.",
          "Men O' War count as the Expedition Flagship (grand galleon, ship of the line) or "
          "Expedition Cruisers (brig, galleon), by their chassis; their Special Refits "
-         "(the Imperial and Xenos Refits tables aren't in the booklet) aren't offered.",
+         "(Appendix 2's Imperial and Xenos Refits, not built yet) aren't offered.",
          "The (0-1) Expedition Flagship needs a fleet of 1000+pts; supporting-fleet "
          "battleships and grand cruisers taken as reserves count against it, other cruisers "
          "against the recommissioned-cruiser limit: not checked.",
@@ -437,7 +437,7 @@ RT_LISTS = [
          "A Problem with Authority: -1Ld while re-rolling.",
          "Men O' War count as Infamous Pirate Ships (grand galleon, ship of the line) or "
          "Pirate Cruisers (brig, galleon), by their chassis; their Special Refits aren't "
-         "offered (the refit tables aren't in the booklet).",
+         "offered (Appendix 2's refits, not built yet).",
          "The Space Marine Strike Cruiser rolls Leadership on the standard table and takes "
          "no Space Marine refits.",
          "At least one escort squadron of 2-6 per capital ship (max four two-hit escorts); "
