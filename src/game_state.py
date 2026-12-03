@@ -58,6 +58,7 @@ class GameState:
     slave_hook = None
     impaler_hook = None        # Dark Eldar Impaler: two raids or a critical hit (human)
     bomber_reroll_hook = None  # Eldar bombers: re-roll the number of attacks? (human)
+    foresight_hook = None      # Eldar Seer Council: use Foresight now? (human)
 
     # Turn limit and scenario settings
     turn_limit: Optional[int] = None           # None = unlimited turns

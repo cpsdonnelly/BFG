@@ -1014,3 +1014,20 @@ doesn't; one failed in its own turn holds it in its next turn, one failed in the
 failed order holds every Ghostship in it. The AI prices the risk (`ai_player.ghost_fail_cost`:
 the turn's fire and launches, `ship_threat_vp`, and its next order) when choosing an order
 or a Brace.
+
+### Owner ruling: the Seer Council's Foresight (2026-12-03; implemented, tested)
+
+MMS p.15: "Foresight Power allows the fleet commander's ship to go onto Brace for Impact
+(automatically) after the dice have been rolled to hit, gaining a 4+ retroactive save against
+each hit scored (re-roll criticals) ... once per battle." **Owner: "(re-roll criticals)" means
+a critical check die that scores a critical is re-rolled** (the second result stands). Built
+(`eldar.use_foresight`, called from `combat._apply_damage`): when the ship, not braced, is about
+to take hull hits from an attack rolled to hit, its owner may use it (a human through
+`GameState.foresight_hook` with "Auto"); the ship goes onto Brace for Impact with no command
+check (its usual effects from then on: half firepower to the end of its next turn), the 4+
+save applies to that attack's hull hits, and that attack's critical dice that score are
+re-rolled. Readings: the critical re-roll is for that attack only (later hits that turn get
+the Brace save as normal); a ship barred from special orders (e.g. a nightmare field) can't
+use it; Fragile's 5+ counts as scoring. The AI and "Auto" use it when the Brace is worth it,
+passing for certain (`ai_player.brace_value(p_pass=1.0)`; judgement: no reserve value kept
+for a later, bigger attack).

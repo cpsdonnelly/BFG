@@ -710,8 +710,8 @@ def eldar_options(row: dict) -> List[Dict]:
                           ["group:commander_rerolls", "requires_any:" + "|".join(names)])
                      for k, c in enumerate(extra, start=1)]
         opts.append(_opt("Seer Council", "+50pts (High Admiral only, not a Hero): Foresight, "
-                         "once a battle a retroactive Brace for the commander's ship (not "
-                         "modelled yet).", 50, {"add_special_rules": ["seer_council"]},
+                         "once a battle a retroactive Brace for the commander's ship (4+ "
+                         "saves, critical dice re-rolled).", 50, {"add_special_rules": ["seer_council"]},
                          ["requires:High Admiral (Ld 10)", "group:eldar_hero_council"]))
     if capital and not ghost and group.startswith("Craftworld"):
         opts.append(_opt("Aspect Warriors", "+20pts: +1 to its boarding actions and all its "

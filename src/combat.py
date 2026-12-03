@@ -1319,6 +1319,15 @@ def _apply_damage(target: Ship, hits: int, dice: DiceRoller,
         remaining_hits -= saves
         target_braced = False
 
+    # Eldar Seer Council (MMS p.15): Foresight braces the commander's ship
+    # after the hits are rolled, once a battle (eldar.use_foresight)
+    foresight = False
+    if not target_braced and remaining_hits > 0 and rolled_to_hit:
+        from .eldar import use_foresight
+        foresight = use_foresight(game_state, target, hits)
+        if foresight:
+            target_braced = True
+
     # Brace saves (4+ per HULL hit only, not shield hits)
     if target_braced and remaining_hits > 0:
         saves = 0
@@ -1386,6 +1395,11 @@ def _apply_damage(target: Ship, hits: int, dice: DiceRoller,
                 crit_roll = dice.roll_d6(1, f"Crit check for hit on {target.name}"
                                          + (f" ({crit_on}+)" if crit_on != 6 else ""))
                 is_crit = crit_roll[0] >= crit_on
+                if is_crit and foresight:
+                    # Foresight's "re-roll criticals" (owner ruling 2026-12-03):
+                    # a critical check die that scores a critical is re-rolled
+                    crit_roll = dice.roll_d6(1, f"Foresight: crit check re-rolled on {target.name}")
+                    is_crit = crit_roll[0] >= crit_on
             if is_crit and not uses_crit_table(target):
                 # Small escorts/defenses take +1 damage instead of a critical
                 target.hits_remaining -= 1

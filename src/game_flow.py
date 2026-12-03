@@ -47,6 +47,7 @@ class GameFlow(AAPanelMixin):
         tc.gs.slave_hook = self._slave_hook
         tc.gs.impaler_hook = self._impaler_hook
         tc.gs.bomber_reroll_hook = self._bomber_reroll_hook
+        tc.gs.foresight_hook = self._foresight_hook
         tc.gs.synapse_hook = self._synapse_hook
         tc.gs.dock_hook = self._dock_hook
         tc.gs.webway_hook = self._webway_hook
@@ -249,6 +250,22 @@ class GameFlow(AAPanelMixin):
             f"Your bombers rolled {roll} for their attacks on {target.name} (less one per "
             f"turret). Re-roll it? The second roll stands, even if it is worse.",
             [("Re-roll", True), ("Keep", False)], best)
+
+    def _foresight_hook(self, target, hits, best):
+        """GameState.foresight_hook (Eldar Seer Council, MMS p.15): ask a
+        human owner whether to use Foresight now, with "Auto" (the choice worth
+        more expected VP). None lets the engine decide."""
+        import threading
+        if (threading.current_thread() is not threading.main_thread()
+                or self.ctx.is_ai_controlled(target.player)):
+            return None
+        return self.ctx.prompt.choose(
+            "Seer Council: Foresight?",
+            f"{target.name} is about to take {hits} hit(s). Use the Seer Council's "
+            f"Foresight (once a battle)? The ship goes onto Brace for Impact now: a 4+ save "
+            f"against each hit, critical dice that score a critical re-rolled, and its "
+            f"firepower halved until the end of its next turn.",
+            [("Use Foresight", True), ("Not now", False)], best)
 
     def _slave_hook(self, owner, target, what, best):
         """GameState.slave_hook (Dark Eldar slave-taking, Xenos p.4): ask a

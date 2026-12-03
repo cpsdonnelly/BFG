@@ -260,3 +260,51 @@ def end_of_turn_ghosts(gs, player: int) -> None:
                 out.append(r)
         if out != rules:
             d["special_rules"] = out
+
+
+# --- Seer Council: Foresight (MMS p.15) --------------------------------------
+FORESIGHT_USED = "foresight_used"
+
+
+def foresight_available(ship) -> bool:
+    """The fleet commander's ship with a Seer Council that hasn't used its
+    Foresight yet (the option needs the High Admiral on the same ship)."""
+    rules = getattr(ship, "special_rules", None) or []
+    return ("seer_council" in rules and FORESIGHT_USED not in rules
+            and getattr(ship, "status", "active") == "active")
+
+
+def use_foresight(gs, target, hits: int) -> bool:
+    """Foresight (MMS p.15): "allows the fleet commander's ship to go onto
+    Brace for Impact (automatically) after the dice have been rolled to hit,
+    gaining a 4+ retroactive save against each hit scored (re-roll
+    criticals)", once a battle. Asked when the ship, not braced, is about to
+    take hull hits from an attack rolled to hit: a human owner through
+    `GameState.foresight_hook` (with "Auto"); the AI and "Auto" use it when
+    the Brace is worth it (ai_player.brace_value, passing for certain). If
+    used, the ship is on Brace for Impact from now (its usual effects) and
+    the save applies to this attack; True."""
+    if gs is None or not foresight_available(target):
+        return False
+    from .scenarios import orders_forbidden
+    if orders_forbidden(gs, target):
+        return False               # reading: no special orders, Foresight's Brace included
+    from .ai_player import brace_value
+    best = brace_value(gs, target, hits, p_pass=1.0) > 0.0
+    hook = getattr(gs, "foresight_hook", None)
+    answer = hook(target, hits, best) if hook is not None else None
+    use = best if answer is None else bool(answer)
+    if not use:
+        return False
+    from .models import SpecialOrder
+    fresh = gs.get_ship_by_id(target.id) or target
+    for s in {id(fresh): fresh, id(target): target}.values():
+        if s.special_order != SpecialOrder.BRACE_FOR_IMPACT.value:
+            s.previous_order = s.special_order
+        s.special_order = SpecialOrder.BRACE_FOR_IMPACT.value
+        s.brace_set_on_turn = gs.turn_number
+        s.special_rules = list(s.special_rules) + [FORESIGHT_USED]
+    gs.update_ship(fresh)
+    gs.add_log(f"  {target.name}: the Seer Council's Foresight - Brace for Impact after the "
+               f"hits are rolled (4+ saves, critical dice re-rolled; once a battle)")
+    return True

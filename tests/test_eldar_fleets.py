@@ -170,3 +170,41 @@ def test_ai_counts_a_ghostships_lost_turn():
     gs = make_gs([g, plain, foe])
     assert ghost_fail_cost(gs, gs.get_ship_by_id("g")) > 0
     assert ghost_fail_cost(gs, gs.get_ship_by_id("p")) == 0
+
+
+def test_seer_council_foresight():
+    """MMS p.15 Foresight: once a battle, after the hits are rolled, the
+    commander's ship braces automatically (4+ saves); a critical check die
+    that scores a critical is re-rolled (owner ruling 2026-12-03)."""
+    from src.combat import apply_damage
+    c = make_ship(id="c", player=1, shields_max=0, hits_max=8, points_value=400,
+                  special_rules=["eldar_mms", "seer_council", "fleet_commander"])
+    gs = make_gs([c, make_ship(id="e", player=2)])
+    asked = []
+    gs.foresight_hook = lambda t, n, best: asked.append(n) or True
+    # three hits: saves 4, 1, 5 (one through); its crit check 6, re-rolled 2: none
+    dice = DiceStub([4, 1, 5, 6, 2])
+    r = apply_damage(gs.get_ship_by_id("c"), 3, dice, gs)
+    c2 = gs.get_ship_by_id("c")
+    assert asked == [3] and r["brace_saves"] == 2 and r["crits"] == []
+    assert c2.hits_remaining == 7 and c2.special_order == "brace_for_impact"
+    assert dice._idx == 5
+    # once a battle: not offered again
+    c2.special_order = "none"
+    gs.update_ship(c2)
+    dice = DiceStub([1])                      # one hit, its crit check
+    apply_damage(gs.get_ship_by_id("c"), 1, dice, gs)
+    assert asked == [3] and dice._idx == 1
+
+
+def test_foresight_declined():
+    from src.combat import apply_damage
+    c = make_ship(id="c", player=1, shields_max=0, hits_max=8,
+                  special_rules=["eldar_mms", "seer_council"])
+    gs = make_gs([c])
+    gs.foresight_hook = lambda t, n, best: False
+    dice = DiceStub([1, 1])                   # two hull hits, their crit checks
+    apply_damage(gs.get_ship_by_id("c"), 2, dice, gs)
+    c2 = gs.get_ship_by_id("c")
+    assert c2.hits_remaining == 6 and "foresight_used" not in c2.special_rules
+    assert dice._idx == 2

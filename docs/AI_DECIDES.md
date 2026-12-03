@@ -224,6 +224,8 @@ Ordnance:
 - Eldar movement (`_eldar_moves`): a grid of MMS two-leg moves (first turn / length, second
   turn / length; on Come to New Heading also the extra turn after the second move), each legal
   by `validate_movement` and scored where the second leg ends.
+- Seer Council Foresight: used on the first attack where the Brace, passing for certain, is
+  worth it (`brace_value(p_pass=1.0)`); no value is held back for a later attack.
 - Ghostships: an order or Brace is tried only when its pass chance x gain beats the failure's
   cost, which adds the held turn (`ghost_fail_cost`: its next turn's fire and launches,
   `ship_threat_vp`, and its next order) to the later ships' orders (`_choose_special_order`,

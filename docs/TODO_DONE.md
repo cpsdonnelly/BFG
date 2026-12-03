@@ -1654,6 +1654,9 @@ Done: To do 2, 3, 6; most of 7.
    down nightmare-struck (and held) ships at each round's end (it had no countdown).
    The AI's MMS moves use Come to New Heading's extra turn after the second move
    (`AIPlayer._eldar_moves`, legal by `validate_movement`).
+   The Seer Council's Foresight (owner ruling on "re-roll criticals"; docs/RULINGS.md):
+   `eldar.use_foresight` from `combat._apply_damage`, `GameState.foresight_hook`, the AI by
+   `brace_value(p_pass=1.0)`.
 
 15. Rules bugs found by the code review (`docs/CODE_REVIEW_PLAN.md` section 3). Done
    (`tests/test_review_fixes.py`):

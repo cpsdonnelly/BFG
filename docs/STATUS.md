@@ -30,6 +30,9 @@
   AI pricing the risk; AA now counts down nightmare-struck ships each round (they never
   expired there).
 - The AI's Eldar moves on Come to New Heading use its extra turn after the second move.
+- The Seer Council's Foresight built (owner: "re-roll criticals" = re-roll a critical check
+  die that scores a critical): an automatic retroactive Brace once a battle, prompt with
+  "Auto", the AI by the Brace's value.
 
 ## Handoff, 2026-12-03 (read this first; written at the end of a long session)
 
