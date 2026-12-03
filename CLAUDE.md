@@ -68,15 +68,14 @@ follow its rules (own branch, pull requests, own lines only in the shared status
 - Ten factions playable plus Dark Eldar and Tyranids; 31 booklet scenarios; both turn
   systems (IGOUGO and alternate activation); the expected-VP AI at six difficulties
   (search depth 0 / 0 / 2 / 3 / 5 / 10 turns); every phase recorded and replayable.
-- Latest (2026-12-03): To do 14, 19 and 36 done; minefields, orbital mines, the Tormentor
-  Spire, scenario points per side; the owner's shadowfield and Eldar fighter rulings.
+- Latest (2026-12-03): To do 14, 19 and 36 done; Roks, Warspheres and Space Hulks playable;
+  high orbit free turns; the owner's shadowfield, fighter, Foresight and own-hulk rulings.
   Handoff: the top of docs/STATUS.md.
 - Team play (To do 22) built: several players a side, each their own fleet, commander and
   re-rolls; mixed human / AI teams; the leader's choices; "Team Game..." in set-up; both
   turn systems; replays checked. Small leftovers in docs/TODO.md 22.
-- Now: To do 4 and 5 (daemonships, Ordos, Inquisitors; unplayable units), claimed 2026-12-03.
-  Done 2026-12-02/03: Eldar / Necron gaps (To do 14), scenario fleets (To do 36), Dark Eldar /
-  Tyranid gaps (To do 19), minefields and orbital mines.
+- Now: To do 4 and 5 (claimed 2026-12-03): Roks / Warspheres / Space Hulks done; next the
+  Nicassar Caravan, Blackstone Fortress, Necron Pylon, Tomb Complex craft (docs/STATUS.md).
   To do 35 (machine-independent AI thinking, owner) is unclaimed.
 
 ## Agreed order (details in docs/TODO.md)

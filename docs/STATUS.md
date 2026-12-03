@@ -1,6 +1,50 @@
 # Session status and history
 
 
+## Handoff, 2026-12-03 late (read this first; end of a long session)
+
+State: branch claude/battlefleet-gothic-simulator-3sUkl, everything committed and pushed,
+2082 tests pass, booklet export 19 (update 63). Active claim: To do 4 and 5 (docs/CLAIMS.md).
+To do 14 is closed (small leftovers in docs/TODO.md 14). Owner rulings from this session are
+the newest sections of docs/RULINGS.md (read them before touching those areas):
+- Dark Eldar shadowfields: tracking marks off by default; Remastered's saves (teleports, one
+  save vs a ram / boarding attempt replacing XR's +2D6 ram dice, a save per nova cannon hit
+  replacing the extra scatter, every strength weapon and raid, a blast marker per save),
+  each a switch. Dark Eldar bombers re-roll attacks like Eldar.
+- Eldar and Dark Eldar fighters: MMS 4+ save once per enemy wave; fighters take turns.
+- Seer Council Foresight ("re-roll criticals" = re-roll a crit die that scores).
+- Own hulks: only Necrons and Mechanicus fire on their own side's hulks, each only at its own
+  kind's; every faction may fire on enemy hulks.
+- Space hulk crits: lances only in high-energy systems (1-2), never weapons clusters (3-4).
+- No guessed AI weights (owner): the weapons-cluster pick is computed from threat values.
+
+Built this session for To do 4 / 5 (details in the dated sections below and TODO_DONE.md 5):
+Ork Roks and Kroot Warspheres (src/roks.py, the Warsphere's scalable hits), Space Hulks
+Chaos and Ork (src/space_hulks.py: movement, orders, crit table, catastrophic -> asteroid
+field / warp rift that catches ships, fleet rules, Ork commanders, own gravity well and
+orbits), the Big Mek's hit restore (every ship), high orbit free turns for every ship and
+the AI using them (movement.free_orbit_turn, AIPlayer._with_orbit_turns).
+
+Open questions for the owner (also in the dated sections): the Ork Hulk's "Default Leadership
+6" read as fixed Ld 6; the Mechanicus own-hulk rule applied to every Mechanicus ship (it sits
+under Sacred Technology, whose first sentence is about reserves).
+
+Found, not yet looked into: a seeded Planetary Assault (seed 3, owner_orks_980 attacking)
+deploys a Basha Lite Kroozer 0.5cm from an Onslaught (pre-existing, same without this work).
+
+Next (To do 5, in this order unless the owner says otherwise): the Nicassar Caravan, the
+Activated Blackstone Fortress (warp cannons, movement), the Necron Pylon, the Tomb Complex's
+craft, the Planet Killer's reload malfunction, fortress weapons (Ramilies, Fortress-
+Monastery), single-ship weapons (Pthuxutl disruptor cannon, Fra'al ether cannon, Stryxis);
+then To do 4 (daemonships, Ordos, Inquisitors, Veteran Bond-Captains; its text repeats
+itself: audit it against the code first, as To do 14's was).
+
+Working notes: build check fleets in the scratchpad by copying an owner fleet and adding
+catalog ships with `to_ship_dict` (fleet_list "" to skip list checks); the headless runner
+takes `--rules` lists (e.g. without celestial effects to watch a unit); `BFG_DUMP_STATE`
+dumps the final state with the log for checking what a unit did.
+
+
 
 ## 2026-12-03 (later): To do 14 started
 
