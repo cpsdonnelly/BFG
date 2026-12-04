@@ -1,7 +1,21 @@
 # Session status and history
 
 
-## 2026-12-03 (latest): more of To do 5
+## 2026-12-04 (latest): the Ramilies Star Fort and the Fortress-Monastery (To do 5)
+
+- Both playable (`src/star_forts.py`): four quadrant ships plus the basilica, split at the
+  start of the game; facing for attacks, ordnance, teleports and area effects; blast markers
+  on a quadrant and its neighbours; the quadrant crit table and the station catastrophe;
+  rotation (an option); neighbour-only massed turrets; only space hulks board them; 0-1 in
+  every Navy / Space Marine list (2000+pts). Also new: s.36's D6 blast markers cleared from
+  each stationary defence's base. 2143 tests; check games (Ramilies IGOUGO and AA,
+  Fortress-Monastery): replays exact. Leftovers in docs/TODO.md 5.
+- Correction: the Rogue Trader refit tables are in Appendix 2 (only their effects aren't
+  built); the open question was withdrawn.
+- Next: To do 4 (daemonships, Ordos, Inquisitors, Veteran Bond-Captains; audit its text
+  against the code first), or Appendix 2's refits if the owner prefers.
+
+## 2026-12-03: more of To do 5
 
 - Built: the Planet Killer's recharge malfunction (doubles on the Reload Ordnance dice), the
   Fra'al Battlecruiser (Ether Cannon, battleship turns, flees when crippled), the Pthuxutl

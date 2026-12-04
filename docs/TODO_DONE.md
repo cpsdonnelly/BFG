@@ -293,6 +293,10 @@ Done: To do 2, 3, 6; most of 7.
    defences, dorsal, prow, port / starboard sets with their limits, like weapons combined),
    in the Expedition and Wolf-Pack lists by chassis (`src/man_o_war.py`,
    `fleet_lists.section_of`; `tests/test_man_o_war.py`, the booklet's Examples 1 and 2).
+   The Ramilies Star Fort and the Fortress-Monastery (2026-12-03): four quadrant ships and a
+   basilica, facing, blast markers, the quadrant crit table, the station catastrophe,
+   rotation, massed turrets, boarding and teleports, fleet-list sections; s.36's defence
+   blast marker roll (`src/star_forts.py`, `tests/test_star_forts.py`).
 6. Smaller gaps, done: s.40 (`src/celestial.py`): Fighting Sunward doubles the range column
    shifts of gunnery fired at a target in the sunward abeam arc (compass parallel to the
    sunward edge; `optional_rules.set_sunward`, read by `combat.get_column_shifts`, so the AI

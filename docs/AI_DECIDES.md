@@ -328,3 +328,10 @@ cut by `NODE_BUDGET_FOR` (deterministic).
 - Moving (`_fire_ship_term`): the detonation value where the move ends, or the best
   detonation (at the enemy ship where one is worth most) in proportion to the distance closed.
 
+## 14. Star forts (`src/star_forts.py`)
+
+- Each quadrant (and the basilica, for its own weapons and orders) decides as an immobile
+  ship; targets are only the quadrant facing the firer (`hidden_from`, in the AI's target
+  lists and its estimates of enemy fire), so ships wanting to hit a weak quadrant must move
+  to its side.
+

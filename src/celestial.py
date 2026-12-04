@@ -72,22 +72,35 @@ def start_of_turn(gs, dice) -> List[str]:
 
 
 def _solar_flare(gs, dice) -> List[str]:
-    from .combat import _place_shield_impacts, apply_damage
-    from .geometry import current_shields
     gs.solar_flare_done = True
     gs.solar_flare_turn = [gs.turn_number, gs.active_player]
-    logs = ["SOLAR FLARE! A blast marker on every ship, sunward side"]
     sun = math.radians(SUN_ANGLE.get(gs.sunward_edge or "north", 90.0))
+    return _flare(gs, dice, lambda s: (s.x + 500 * math.cos(sun), s.y + 500 * math.sin(sun)),
+                  ["SOLAR FLARE! A blast marker on every ship, sunward side"])
+
+
+def solar_flare_at(gs, dice, x: float, y: float, skip=()) -> List[str]:
+    """A solar flare centred on (x, y) (a star fort's hyper-plasma meltdown):
+    the blast marker on the side of each ship facing that point; `skip`, ship
+    ids not affected."""
+    logs = _flare(gs, dice, lambda s: (x, y), ["A solar flare from the meltdown"], set(skip))
+    for line in logs:
+        gs.add_log(line)
+    return logs
+
+
+def _flare(gs, dice, origin_of, logs, skip=frozenset()) -> List[str]:
+    from .combat import _place_shield_impacts, apply_damage
+    from .geometry import current_shields
     from .craftworld import forge_fields
     for s0 in gs.get_ships():
         from .dark_eldar import polarization_field
         if s0.is_destroyed or s0.is_disengaged or _immune(s0) or forge_fields(s0) \
-                or polarization_field(s0):
+                or polarization_field(s0) or s0.id in skip:
             continue                     # a polarisation field (forges, the Tormentor)
         s = gs.get_ship_by_id(s0.id)
         unshielded = current_shields(s, gs.get_blast_markers()) <= 0
-        _place_shield_impacts(s, 1, gs, origin=(s.x + 500 * math.cos(sun),
-                                                  s.y + 500 * math.sin(sun)))
+        _place_shield_impacts(s, 1, gs, origin=origin_of(s))
         if unshielded:
             s = gs.get_ship_by_id(s0.id)
             apply_damage(s, 1, dice, gs, ignores_shields=True, crit_on=4,

@@ -199,13 +199,8 @@ def hulk_catastrophe(gs, ship, result: str, dice) -> bool:
     elif result == "warp_drive_implosion":
         # a warp rift's size (core rules, Warp Rifts): D3x5cm wide, D3x10cm
         # long; reading: lying along the hulk's heading
-        w = dice.roll_d3(f"{ship.name} implodes: warp rift width (D3 x 5cm)") * 5
-        ln = dice.roll_d3(f"{ship.name} implodes: warp rift length (D3 x 10cm)") * 10
-        gs.add_phenomenon(Phenomenon(id=f"hulk_rift_{ship.id}", phenomenon_type="warp_rift",
-                                     x=ship.x, y=ship.y, width=float(ln), height=float(w),
-                                     rotation=ship.heading or 0.0))
-        gs.report(f"  {ship.name} implodes into a warp rift {w}x{ln}cm")
-        _rift_catches(gs, ship, dice)
+        warp_rift_at(gs, dice, ship.x, ship.y, ship.heading or 0.0, f"hulk_rift_{ship.id}",
+                     ship.name, exclude=ship.id)
     else:
         return False
     ship.status = "destroyed"
@@ -214,18 +209,32 @@ def hulk_catastrophe(gs, ship, result: str, dice) -> bool:
     return True
 
 
-def _rift_catches(gs, hulk, dice) -> None:
+def warp_rift_at(gs, dice, x: float, y: float, heading: float, pid: str, name: str,
+                 exclude: str = "") -> None:
+    """A warp rift sized as the core rules' (D3x5cm wide, D3x10cm long) along
+    `heading`, centred at (x, y); every ship it touches is caught at once
+    (`_rift_catches`)."""
+    from .models import Phenomenon
+    w = dice.roll_d3(f"{name} implodes: warp rift width (D3 x 5cm)") * 5
+    ln = dice.roll_d3(f"{name} implodes: warp rift length (D3 x 10cm)") * 10
+    gs.add_phenomenon(Phenomenon(id=pid, phenomenon_type="warp_rift", x=x, y=y,
+                                 width=float(ln), height=float(w), rotation=heading))
+    gs.report(f"  {name} implodes into a warp rift {w}x{ln}cm")
+    _rift_catches(gs, pid, exclude, dice)
+
+
+def _rift_catches(gs, rift_id: str, exclude: str, dice) -> None:
     """"Ships caught are affected immediately": each ship whose base the new
     rift touches takes the warp rift test (core rules: 3D6 against its Ld,
     passed it is repositioned 2D6x10cm away, failed it is lost in the warp;
     `terrain_effects.resolve_warp_rift_navigation`); a hulk caught disappears
     ("Hulks which drift into a rift disappear")."""
     from .terrain_effects import _ship_contacts_phenomenon, resolve_warp_rift_navigation
-    rift = next((p for p in gs.get_phenomena() if p.id == f"hulk_rift_{hulk.id}"), None)
+    rift = next((p for p in gs.get_phenomena() if p.id == rift_id), None)
     if rift is None:
         return
     for s in gs.get_ships():
-        if s.id == hulk.id or s.is_destroyed or s.is_disengaged:
+        if s.id == exclude or s.is_destroyed or s.is_disengaged:
             continue
         if not _ship_contacts_phenomenon(s, rift):
             continue

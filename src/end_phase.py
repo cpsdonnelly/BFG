@@ -268,6 +268,7 @@ def remove_blast_markers(gs: GameState, dice: DiceRoller) -> List[str]:
     # Minefields: D6 blast markers touching each are cleared too (Rulebook p.67)
     from .minefields import end_phase_markers
     logs.extend(end_phase_markers(gs, dice))
+    logs.extend(defence_markers(gs, dice))
     ships = gs.get_ships()
     blast_markers = gs.get_blast_markers()
 
@@ -318,6 +319,31 @@ def remove_blast_markers(gs: GameState, dice: DiceRoller) -> List[str]:
     logs.append(f"Removed {num_remove} blast markers (rolled {roll[0]}, "
                 f"{len(free_markers)} were free)")
 
+    return logs
+
+
+def defence_markers(gs: GameState, dice: DiceRoller) -> List[str]:
+    """s.36: "the player must also roll a D6 for each stationary defence (if
+    any) and remove that many blast markers from its base" (immobile
+    defences). Readings: the player whose turn it is, for its own defences;
+    the markers nearest the defence first. A star fort rolls once for the
+    whole model (its basilica; src/star_forts.py)."""
+    from .star_forts import quadrant_of
+    logs = []
+    for s in gs.get_ships():
+        if (s.player != gs.active_player or "immobile" not in (s.special_rules or [])
+                or quadrant_of(s) is not None or s.status != "active"):
+            continue
+        reach = s.base_radius + BLAST_MARKER_RADIUS_CM
+        on = sorted((bm for bm in gs.get_blast_markers()
+                     if math.hypot(bm.x - s.x, bm.y - s.y) <= reach),
+                    key=lambda bm: (math.hypot(bm.x - s.x, bm.y - s.y), bm.id))
+        if not on:
+            continue
+        n = dice.roll_d6(1, f"{s.name}: blast markers cleared from its base (D6)")[0]
+        gone = {bm.id for bm in on[:n]}
+        gs.blast_markers = [bm for bm in gs.blast_markers if bm.get("id") not in gone]
+        logs.append(f"{s.name}: {len(gone)} blast marker(s) cleared from its base (rolled {n})")
     return logs
 
 

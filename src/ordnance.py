@@ -287,6 +287,13 @@ def get_massed_turret_bonus(ship: Ship, all_ships: List[Ship]) -> int:
             continue
         if ally.player != ship.player:
             continue
+        from .star_forts import station_id, quadrant_of, is_basilica
+        if is_basilica(ally):
+            continue                 # the basilica has no turrets of its own
+        if station_id(ally) and station_id(ally) == station_id(ship) and quadrant_of(ship):
+            # a star fort quadrant masses with its two neighbours only
+            if (quadrant_of(ally)[1] - quadrant_of(ship)[1]) % 4 not in (1, 3):
+                continue
         if ally.is_destroyed or ally.is_disengaged or ally.is_crippled:
             continue
         dist = math.sqrt((ally.x - ship.x)**2 + (ally.y - ship.y)**2)

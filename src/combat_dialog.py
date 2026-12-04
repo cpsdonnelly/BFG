@@ -9,6 +9,9 @@ from .combat import (check_los_clear, squadron_group, squadron_fire_preview,
 from .eldar import dying_race_disabled
 
 
+from .star_forts import hidden_from as _sf_hidden  # noqa: E402
+
+
 class _Tooltip:
     """Small hover tooltip whose text is computed when it is shown."""
 
@@ -185,6 +188,8 @@ class _FireDialog:
                     status = " [HIDDEN: Shadow Engines]"
                 elif mimic_hidden(self.ctx.gs, e, attacker.player):
                     status = " [HIDDEN: Mimic Engine]"
+                elif _sf_hidden(e, attacker.x, attacker.y):
+                    status = " [NOT FACING YOU]"
                 target_options.append(
                     f"{e.name} ({dist:.0f}cm {arc.value})"
                     f"{'' if status else self._squadron_note(weapon, e, ast_range_cap)}"

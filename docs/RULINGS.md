@@ -1333,3 +1333,38 @@ in the section its chassis names (`fleet_lists.section_of`). Not built: Fortune 
 Trader Fortune is tracked), the Special Refits (Appendix 2's Imperial and Xenos Refits
 tables; their effects aren't built yet), its place in a Fleet Detachment.
 
+### Ramilies Star Fort and Fortress-Monastery (Imperium p.87 / p.145-147; core built 2026-12-03, readings)
+
+Model (`src/star_forts.py`): the station deploys as one immobile record; at the start of the
+game it becomes four quadrant ships on its base (front, left, rear, right, each facing its own
+side, each with the profile's 12 hits, 4 shields, 4 turrets, 6+ armour and the quadrant
+weapons) and the basilica (the original record: the basilica weapons, not targetable,
+destroyed with the last quadrant). So each quadrant's damage, crippling at 6 damage points,
+criticals, damage control, special orders (the split orders) and raids are its own. Its Ld is
+rolled once (Ramilies) and shared; the Fortress-Monastery has a fixed Ld 10 and its First
+Company's Terminator honour guard on every quadrant. Rotation is a free option (clockwise /
+anticlockwise), 45 degrees at the start of each of its movement phases.
+Built: the Star Fort / Fortress-Monastery Critical Hits table per quadrant (11 and 12 put the
+same extra damage on every other quadrant, 11 loses the basilica's weapons, 12 rolls again);
+a quadrant at 0 hits is out of play; the last one rolls the station's Catastrophic Damage table
+(wrecked: an asteroid field over its base; collapse: a 15cm field; meltdown: 8 lance shots on
+every ship within 4D6cm, ordnance there removed, a solar flare from it on everything else,
+2D6 blast markers; implosion: 4 lance shots on every ship and ordnance marker within 4D6cm, a
+warp rift, everything else pulled 15cm towards it); massed turrets with the two neighbouring
+quadrants only; only a space hulk may board it; each quadrant's teleports; a 0-1 section in
+each Imperial Navy / Space Marine list (2000+pt fleets); every stationary defence now clears
+D6 blast markers from its base in its player's end phase (s.36; a station once, by its
+basilica).
+Readings: a quadrant's weapons fire into its own quarter (the front arc of its side); an
+attack, raid or teleport hits the quadrant whose quarter holds the attacker's stem (a bearing
+of exactly 45 degrees goes anticlockwise), ordnance the one whose quarter holds the marker
+when it touches, and an area effect (nova cannon, explosion, fire ship) the quadrant facing
+its source; a blast marker on the base counts against the quadrant on its side and its two
+neighbours, never the opposite one; damage meant for the basilica goes round the remaining
+quadrants one hit at a time, front first; a quadrant is worth a quarter of the station's
+cost for victory points; s.36's defence roll is the active player's for its own defences.
+Not built: the basilica acting under every quadrant's orders at once (it takes its own),
+the destroyed quadrant as an asteroid field, docking, the station boarding ships in base
+contact, replacing a planet, the free / bought re-rolls and a commander aboard, the campaign
+rules.
+

@@ -989,6 +989,9 @@ class AIPlayer:
         for e in self._live_enemies():
             if e.status in ("drifting_hulk", "burning_hulk") or not ships_in_base_contact(ship, e):
                 continue
+            from .star_forts import boarding_forbidden
+            if boarding_forbidden(ship, e):
+                continue                  # a star fort: only a space hulk boards it
             g = self._boarding_gain(ship, e)
             if g > 0 and (best is None or g > best[0]):
                 best = (g, e)
@@ -3944,6 +3947,9 @@ class AIPlayer:
                 continue
             if mimic_hidden(self.gs, e, ship.player):
                 continue                  # the Mimic Engine (Xenos p.4)
+            from .star_forts import hidden_from
+            if hidden_from(e, ship.x, ship.y):
+                continue                  # a star fort quadrant facing away / the basilica
             valid.append(e)
         return valid
 
@@ -3966,6 +3972,9 @@ class AIPlayer:
                 continue
             if mimic_hidden(self.gs, e, ship.player):
                 continue                  # the Mimic Engine (Xenos p.4)
+            from .star_forts import hidden_from
+            if hidden_from(e, ship.x, ship.y):
+                continue                  # a star fort quadrant facing away / the basilica
             valid.append(e)
         valid = self._veil_filter(ship, valid)
         if not valid:
@@ -5714,6 +5723,9 @@ class AIPlayer:
         for e in enemies:
             if mimic_hidden(self.gs, e, ship.player):
                 continue          # the Mimic Engine: torpedoes may not be launched at it
+            from .star_forts import is_basilica
+            if is_basilica(e):
+                continue          # the basilica can't be attacked
             # Check current position in arc
             current_in_arc = check_weapon_in_arc(ship, weapon, e.x, e.y)
             # Check predicted position in arc

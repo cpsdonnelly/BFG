@@ -278,9 +278,14 @@ def place_trefoil(ship_cx: float, ship_cy: float, ship_r: float,
 # ── Convenience: count blast markers touching a ship ─────────────────────────
 
 def blast_markers_touching_direct(ship: Ship, blast_markers: List[BlastMarker]) -> List:
-    """Blast markers whose trefoil overlaps the ship's own base circle."""
-    return [bm for bm in blast_markers
-            if circle_touches_trefoil(ship.x, ship.y, ship.base_radius, bm.x, bm.y, bm.heading)]
+    """Blast markers whose trefoil overlaps the ship's own base circle (a star
+    fort quadrant: those on its side and its neighbours', src/star_forts.py)."""
+    out = [bm for bm in blast_markers
+           if circle_touches_trefoil(ship.x, ship.y, ship.base_radius, bm.x, bm.y, bm.heading)]
+    if any(r.startswith("sf_quadrant:") for r in (getattr(ship, "special_rules", None) or [])):
+        from .star_forts import marker_counts
+        out = [bm for bm in out if marker_counts(ship, bm)]
+    return out
 
 
 def count_blast_markers_touching(ship: Ship,

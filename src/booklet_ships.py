@@ -301,9 +301,11 @@ def _convert_weapon(w: dict, craft_map: Dict[str, str],
     if not wtype:
         problems.append(f"{w['name']} not modelled yet")
         return []
-    if w.get("per_quadrant") or w.get("group"):
+    if (w.get("per_quadrant") or w.get("group")) and w.get("group") not in ("Quadrant",
+                                                                            "Basilica"):
         # ("per face" alone, the Chaos Space Hulk's batteries: each listed
-        # mount fires at the full value, as any mount does)
+        # mount fires at the full value, as any mount does); star forts'
+        # quadrant / basilica weapons: src/star_forts.py
         problems.append("fortress weapons not modelled yet")
         return []
     strength = w.get("value_int")
@@ -432,7 +434,8 @@ def convert_row(row: dict) -> dict:
     immobile = (ship_type == "defense" and row.get("speed_raw") == "-"
                 and (notes0.startswith("Immobile")
                      or row["name"] in ("Blackstone Fortress", "Infested Space Station",
-                                        "Tormentor Class Spire", "Nicassar Rig")))
+                                        "Tormentor Class Spire", "Nicassar Rig",
+                                        "Ramilies Star Fort", "Fortress-Monastery")))
     from .roks import ROK_UNITS, CARAVAN_UNITS
     from .space_hulks import HULKS
     if eldar_speeds or immobile or row["name"] in ROK_UNITS + HULKS + CARAVAN_UNITS + (
@@ -520,7 +523,8 @@ def convert_row(row: dict) -> dict:
             else:
                 keep.append(w)
         rows_w = keep
-    weapons = [d for w in rows_w for d in _convert_weapon(w, craft_map, problems)]
+    weapons = [dict(d, sf_group=w["group"]) if w.get("group") in ("Quadrant", "Basilica") else d
+               for w in rows_w for d in _convert_weapon(w, craft_map, problems)]
     weapons += necron_extra + tormentor_extra
     if row["faction"] == "Necrons":
         for d in weapons:
@@ -599,6 +603,8 @@ def convert_row(row: dict) -> dict:
         ld_table, fixed_ld = "", 7
     elif row["name"] == "Tormentor Class Spire":
         ld_table, fixed_ld = "", 8     # "a nominal leadership value of 8" (Xenos p.11)
+    elif row["name"] == "Fortress-Monastery":
+        ld_table, fixed_ld = "", 10    # "Leadership & orders: fixed Ld 10" (Imperium p.145)
     m = re.search(r"Automated Ld (\d+)", notes)
     if m and "demiurg" in (row.get("roster_group") or "").lower() + group_notes.lower():
         # Demiurg commerce vessels: fixed Ld, -1 per point of damage (min 5)
@@ -655,6 +661,13 @@ def convert_row(row: dict) -> dict:
         special_rules += ["rok_movement", "aaf_2d6"]
         if row["name"] == "Kroot Warsphere":
             special_rules.append("double_troops_max20")
+    from .star_forts import UNITS as _STAR_FORTS, RULE as _SF_RULE
+    if row["name"] in _STAR_FORTS:
+        # four quadrants and a basilica (src/star_forts.py); the
+        # Fortress-Monastery's First Company garrison: a Terminator honour guard
+        special_rules.append(_SF_RULE)
+        if row["name"] == "Fortress-Monastery":
+            special_rules.append("terminator_honour_guard")
     if row["name"].startswith("Terminus Est"):
         # Imperium p.51: Ponderous, Miasma of Pestilence (as the Plague Fleet's
         # boon), Hives of Nurgle (src/hives.py)

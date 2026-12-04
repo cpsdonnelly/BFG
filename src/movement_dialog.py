@@ -799,7 +799,9 @@ class MovementDialogMixin:
                    if s.player != ship.player
                    and not s.is_destroyed and not s.is_disengaged
                    and s.status not in ("drifting_hulk", "burning_hulk", "destroyed")]
-        contacted = [e for e in enemies if ships_in_base_contact(ship, e)]
+        from .star_forts import boarding_forbidden
+        contacted = [e for e in enemies if ships_in_base_contact(ship, e)
+                     and not boarding_forbidden(ship, e)]
         if not contacted:
             return
         target_names = ", ".join(e.name for e in contacted)

@@ -1575,6 +1575,9 @@ def _mount_bears(e: Ship, w: dict, t: Ship) -> bool:
     import math as _m
     from .combat import check_weapon_in_arc
     from .combat import night_shield_extra
+    from .star_forts import hidden_from
+    if hidden_from(t, e.x, e.y):
+        return False             # a star fort quadrant facing away / the basilica
     if _m.hypot(e.x - t.x, e.y - t.y) + night_shield_extra(e, t) > \
             (w.get("range_cm") or 0) + (e.speed or 0):
         return False

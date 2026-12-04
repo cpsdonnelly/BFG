@@ -267,6 +267,8 @@ class TurnController:
         self.gs.active_player = getattr(self.gs, "first_player", 1) or 1
         from .eldar import dying_race_start
         dying_race_start(self.gs)                 # Eldar optional rule: +2 hits
+        from .star_forts import expand as _star_forts_expand
+        _star_forts_expand(self.gs)               # star forts: quadrants and basilica
         self.save_snapshot("t1_start")
         self.record_action("game_start", description="Game begins")
 
@@ -344,6 +346,8 @@ class TurnController:
             _hulk_movement_start(self.gs, self.gs.active_player)
             from .blackstone import turn_start as _mds_turn_start
             _mds_turn_start(self.gs, self.gs.active_player, self.dice)
+            from .star_forts import rotate as _star_fort_rotate
+            _star_fort_rotate(self.gs, self.gs.active_player)
             for s in self.gs.get_ships():
                 if (s.player == self.gs.active_player and s.must_flee
                         and not s.is_destroyed and not s.is_disengaged):

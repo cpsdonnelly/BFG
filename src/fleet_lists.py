@@ -375,7 +375,23 @@ def _attach_commanders() -> None:
                             if not u.lower().startswith("fleet commander")]
 
 
+def _attach_stations() -> None:
+    """The Ramilies Star Fort (Imperial Navy) and the Fortress-Monastery (Space
+    Marines): "Its cost is always included in the fleet list ... and it may
+    only be fielded in a fleet of at least 2000 points; in all other respects
+    it is a normal planetary defence choice" (one per Chapter). A 0-1 section
+    in each of their lists (src/star_forts.py)."""
+    for fl, cls in [(f, "Ramilies Star Fort") for f in NAVY_LISTS] + \
+                   [(f, "Fortress-Monastery") for f in SM_LISTS]:
+        if any(cls in sec["ships"] for sec in fl["sections"]):
+            continue
+        fl["sections"].append({"name": "Star Fort" if cls.startswith("Ramilies")
+                               else "Fortress-Monastery", "max": 1,
+                               "class_min_points": {cls: 2000}, "ships": {cls: 875}})
+
+
 _attach_commanders()
+_attach_stations()
 LISTS: Dict[str, Dict] = {fl["key"]: fl for fl in ALL_LISTS}
 
 

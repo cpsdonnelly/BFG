@@ -460,6 +460,8 @@ def effective_battery_firepower(attacker: Ship, weapon: Dict,
         fp = (fp + 1) // 2
     if armament_halved(attacker):
         fp = (fp + 1) // 2         # Navigate the Storm: recovering from the warp
+    if any(c.get("crit_type") == "station_batteries_half" for c in attacker.critical_damage):
+        fp = (fp + 1) // 2         # a star fort quadrant's Macrobatteries Damaged
     if target is not None and _in_field_together(attacker, target):
         fp = (fp + 1) // 2         # s.39: firing inside an asteroid field, half firepower
     return fp
@@ -1278,6 +1280,23 @@ def apply_damage(target: Ship, hits: int, dice: DiceRoller, game_state: GameStat
     (`attacker_key`: a ship, or an ordnance marker credited to the ship that
     launched it) with the target newly crippled or destroyed
     (`GameState.kill_credit`)."""
+    from .star_forts import is_basilica, basilica_damage, quadrant_of, hidden_from
+    if quadrant_of(target) is not None and game_state is not None \
+            and not game_state.__dict__.get("_sf_spread"):
+        # a star fort: an attack (or an area effect: a nova cannon, an
+        # explosion) falls only on the quadrant facing where it comes from
+        src = kwargs.get("origin")
+        if src is None and kwargs.get("attacker_key"):
+            a = game_state.get_ship_by_id(kwargs["attacker_key"])
+            src = (a.x, a.y) if a is not None else None
+        if src is not None and hidden_from(target, src[0], src[1]):
+            return {"shield_hits": 0, "hull_hits": 0, "brace_saves": 0, "crits": [],
+                    "destroyed": False, "crippled": False, "blast_markers_placed": 0,
+                    "unused_hits": hits}
+    if is_basilica(target) and game_state is not None:
+        # "damage that would hit the Basilica is instead distributed by the
+        # opposing player among the remaining quadrants"
+        return basilica_damage(game_state, dice, target, hits, *args, **kwargs)
     was_crippled, was_alive = target.damage_crippled, target.hits_remaining > 0
     result = _apply_damage(target, hits, dice, game_state, *args, **kwargs)
     key = kwargs.get("attacker_key", "")
@@ -1624,11 +1643,18 @@ def roll_critical_hit(target: Ship, dice: DiceRoller, game_state: GameState,
     game_state.report(f"  CRITICAL HIT on {target.name}: {crit_data['name']}")
     if crit_data["crit_type"] == "massive_haemorrhage":
         haemorrhage_spray(target, dice, game_state)
+    if crit_data["crit_type"] in ("basilica_breached", "reactor_struck"):
+        # a star fort: every other quadrant takes the same extra damage
+        from .star_forts import crit_extras
+        crit_extras(game_state, dice, target, crit_data["crit_type"], extra)
     if isinstance(extra, int) and extra > 0:
         target.hits_remaining = max(0, target.hits_remaining - extra)
         game_state.report(f"    Extra damage: {extra} HP")
         if target.hits_remaining <= 0:
             return True
+    if crit_data["crit_type"] == "reactor_struck":
+        # "Roll again on this table and apply the result" (the quadrant hit)
+        return roll_critical_hit(target, dice, game_state, summary, origin=origin)
     if apply_crit_effects(target, crit_data, game_state):
         return True
     if mine_launcher_crit(target, crit_data["crit_type"], dice, game_state):
@@ -2414,6 +2440,11 @@ def replace_with_blast_marker(ship: Ship, game_state: GameState) -> None:
 
 def resolve_catastrophic(ship: Ship, dice: DiceRoller, game_state: GameState) -> str:
     """Roll on catastrophic damage table for a destroyed capital ship."""
+    from .star_forts import quadrant_of, quadrant_lost, is_basilica
+    if quadrant_of(ship) is not None:
+        return quadrant_lost(game_state, dice, ship)      # a star fort quadrant
+    if is_basilica(ship):
+        return "basilica"                                  # destroyed with its last quadrant
     from .fire_ships import destroyed_by_damage
     if destroyed_by_damage(game_state, dice, ship):
         return "escort_destroyed"            # a fire ship detonated instead (on a 6)
@@ -2612,6 +2643,7 @@ def _resolve_crit_cascade(roll_2d6: int, ship: Ship,
     ARMAMENT_CRITS = {"dorsal_armament", "starboard_armament",
                       "port_armament", "prow_armament", "keel_armament",
                       "station_lances", "station_batteries", "station_bays",
+                      "station_batteries_half",
                       # Tyranids: thorax weapons; spore cysts on a ship with none
                       "thorax_armament", "spores_injured", "spores_ruptured"}
     from .tables import crit_table_for

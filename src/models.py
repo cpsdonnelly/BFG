@@ -435,6 +435,7 @@ class Ship:
         Used for crit cascade: if a ship has no prow weapons, a prow armament
         crit cascades to the next highest result."""
         station = {"station_lances": ("lance",), "station_batteries": ("battery",),
+                   "station_batteries_half": ("battery",),
                    "station_bays": ("launch_bay", "torpedo", "mine_launcher")}
         if crit_type in station:
             return any(w.get("weapon_type") in station[crit_type] for w in self.weapons)

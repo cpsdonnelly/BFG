@@ -105,6 +105,9 @@ def check_teleport_eligibility(attacker: Ship, target: Ship,
     """
     if not getattr(gs, "rule_hit_and_run", True):
         return False, "hit-and-run raids are disabled"
+    from .star_forts import hidden_from
+    if hidden_from(target, attacker.x, attacker.y):
+        return False, f"{target.name} isn't the quadrant facing {attacker.name}"
     from .scenarios import on_standby
     if on_standby(gs, attacker):
         return False, "on standby (Surprise Attack)"

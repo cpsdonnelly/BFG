@@ -200,6 +200,27 @@ SPACE_STATION_CRITICAL_HITS = {
 }
 
 
+# Star Fort / Fortress-Monastery Critical Hits Table (Appendix 3, Imperium
+# p.88 / p.147): rolled by each quadrant (src/star_forts.py); 11 and 12 also
+# hit every other quadrant (`star_forts.crit_extras`), 12 rolls again
+STATION_QUADRANT_CRITICAL_HITS = {
+    2:  {"name": "Lances Damaged", "extra_damage": 0, "crit_type": "station_lances", "repairable": True},
+    3:  {"name": "Lances Damaged", "extra_damage": 0, "crit_type": "station_lances", "repairable": True},
+    4:  {"name": "Macrobatteries Damaged", "extra_damage": 0, "crit_type": "station_batteries_half",
+         "repairable": True},
+    5:  {"name": "Launch Bays Damaged", "extra_damage": 0, "crit_type": "station_bays", "repairable": True},
+    6:  {"name": "Reactors Damaged", "extra_damage": 1, "crit_type": "station_reactors", "repairable": True},
+    7:  {"name": "Fire!", "extra_damage": 0, "crit_type": "fire", "repairable": True},
+    8:  {"name": "Hull Breach", "extra_damage": "D3", "crit_type": "quadrant_breach", "repairable": True},
+    9:  {"name": "Command Tower Destroyed", "extra_damage": 0, "crit_type": "command_tower",
+         "repairable": False, "ld_loss": 2},
+    10: {"name": "Shields Collapse", "extra_damage": 0, "crit_type": "shields_collapse", "repairable": False},
+    11: {"name": "Basilica Breached", "extra_damage": "D3", "crit_type": "basilica_breached",
+         "repairable": False},
+    12: {"name": "Reactor Struck", "extra_damage": "D6", "crit_type": "reactor_struck", "repairable": False},
+}
+
+
 # Tormentor Spire Critical Hits Table (Xenos p.12; 08_dark-eldar.md), used
 # instead of the Dark Eldar table. The station's weapon results reuse the
 # Space Station crit types (batteries, phantom lances, ordnance by weapon type);
@@ -243,6 +264,8 @@ def crit_table_for(ship) -> dict:
     """The critical hits table a ship rolls on (Appendix 3 / 5)."""
     if "tormentor_crits" in (getattr(ship, "special_rules", None) or []):
         return TORMENTOR_CRITICAL_HITS
+    if "station_quadrant_crits" in (getattr(ship, "special_rules", None) or []):
+        return STATION_QUADRANT_CRITICAL_HITS
     if "space_station_crits" in (getattr(ship, "special_rules", None) or []):
         return SPACE_STATION_CRITICAL_HITS
     if "eldar_mms" in (getattr(ship, "special_rules", None) or []):

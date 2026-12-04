@@ -1408,7 +1408,20 @@ def options_for(row: dict) -> List[Dict]:
     swap its fleet lists allow and torpedo bomber purchases."""
     return (_options_for(row) + mine_launcher_options(row) + torpedo_bomber_options(row)
             + tau_profile_options(row) + ork_profile_options(row)
-            + pirate_captain_options(row) + warsphere_options(row) + _man_o_war(row))
+            + pirate_captain_options(row) + warsphere_options(row) + _man_o_war(row)
+            + _star_fort(row))
+
+
+def _star_fort(row: dict) -> List[Dict]:
+    """Ramilies / Fortress-Monastery: "before the game the owner chooses
+    whether it rotates" (45 degrees each movement phase, always the same way)."""
+    from .star_forts import UNITS, ROTATE_CW, ROTATE_ACW
+    if row.get("name") not in UNITS:
+        return []
+    return [_opt(name, "Free. The station pivots exactly 45 degrees at the start of each of its "
+                 "movement phases, always this way; allied ships may not dock.", 0,
+                 {"add_special_rules": [name]}, ["group:sf_rotation"])
+            for name in (ROTATE_CW, ROTATE_ACW)]
 
 
 def _man_o_war(row: dict) -> List[Dict]:

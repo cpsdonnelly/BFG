@@ -456,6 +456,7 @@ class OrdnanceMovementMixin:
         player); None for all. forced: {marker id: ship id} contacts made by a
         ship moving into ordnance during its own move; only those resolve, and
         they count as touching whatever the end positions."""
+        from .star_forts import hidden_from as _sf_hidden   # a star fort's quadrants
         from .ordnance import craft_roles
         from .ordnance import (check_torpedo_contact, resolve_torpedo_attack,
                                torpedo_may_attack, is_torpedo_salvo,
@@ -476,6 +477,8 @@ class OrdnanceMovementMixin:
         def touching(m, s):
             if forced is not None:
                 return forced.get(m.id) == s.id
+            if _sf_hidden(s, m.x, m.y):
+                return False     # a star fort: the quadrant on the marker's side
             if is_torpedo_salvo(m):
                 return check_torpedo_contact(m, s) or contact_point(m, s) is not None
             return circle_touches_square(s.x, s.y, s.base_radius, m.x, m.y, m.heading)
