@@ -1413,3 +1413,17 @@ Not built: radical Inquisitors (Purgator, xenos reserves and refits, Malleus Mar
 daemonhosts), the Secret Ploys per Ordo, the gun-cutter swap on Navy / Mechanicus ships with an
 Inquisitor. The AI's teleport values don't count honour guard dice yet (any honour guard).
 
+### God-fleet boons: Warp Beasts, Strands of Fortune, the Berzerker Tide (07_chaos.md; built 2026-12-04, readings)
+
+Built (`src/chaos_boons.py`): Warp Beasts (+25, up to two Mark-of-Tzeentch ships): once per game
+at the start of its shooting phase, D6 automatic damage on one enemy within 15cm past shields
+and every defence (a Brace already on saves); the AI and "Auto" pick the enemy where it is
+worth most expected VP, at the first chance (judgement, To do 33). Strands of Fortune (+25,
+on a commander's ship): the first failed re-roll for its own ship or squadron (special
+orders, Brace, target priority) becomes a pass. The Berzerker Tide: every Mark-of-Khorne ship
+of a Berzerker Fleet (the fleet file's list), after winning a boarding action, may inflict D3
+extra critical hits on the ship boarded (then no special orders until the end of its next
+turn; the AI always takes them, judgement). Readings: Warp Beasts don't stop its guns;
+Strands are spent automatically on the first failed re-roll they can save; the Tide's
+criticals follow a won action. Not built: the Tide's extra attack craft.
+

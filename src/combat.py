@@ -1427,7 +1427,8 @@ def _apply_damage(target: Ship, hits: int, dice: DiceRoller,
     # no reactive hull or exo-plating save ("any other special defences")
     shooter = game_state.get_ship_by_id(attacker_key) if (
         bypass > 0 and game_state is not None and attacker_key) else None
-    warp = shooter is not None and "warp_cannons" in (shooter.special_rules or [])
+    warp = (shooter is not None and "warp_cannons" in (shooter.special_rules or [])) or \
+        bool(game_state is not None and game_state.__dict__.get("_ignore_defences"))
     rh = None if warp else next((int(r.split(":", 1)[1]) for r in target.special_rules
                                  if r.startswith("reactive_hull:")), None)
     if rh is not None and remaining_hits > 0:

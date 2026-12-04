@@ -1030,6 +1030,8 @@ def attempt_brace(ship: Ship, gs: GameState, dice: DiceRoller) -> dict:
         check = do_command_check(ship, "brace_for_impact", dice,
                                  enemy_on_special=enemy_on_special, in_blast=in_blast, gs=gs)
         check["rerolled"] = True
+        from .chaos_boons import strands_rescue
+        check = strands_rescue(gs, ship, check)              # Strands of Fortune
     if not check["passed"]:
         from .eldar import ghost_failed_order
         ghost_failed_order(gs, ship.id)      # MMS p.20: may only move in its next turn

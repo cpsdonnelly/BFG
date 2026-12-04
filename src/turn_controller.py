@@ -366,6 +366,8 @@ class TurnController:
             # an Activated Blackstone's charged Super Mega-Death Shot
             from .blackstone import shooting_start as _mds_shooting
             _mds_shooting(self.gs, self.gs.active_player, self.dice)
+            from .chaos_boons import shooting_start as _beasts
+            _beasts(self.gs, self.gs.active_player, self.dice)     # Warp Beasts
             # Craftworld Assault: the fortresses and the Spear of Light
             from .craftworld import shooting_start as _cw_shooting
             from .scenarios import _dice_for
@@ -951,6 +953,8 @@ class TurnController:
 
         check = do_command_check(ship, order, self.dice,
                                   enemy_on_special, in_blast, gs=self.gs)
+        from .chaos_boons import strands_rescue
+        check = strands_rescue(self.gs, ship, check)          # Strands of Fortune
         passed = check["passed"]
         roll_val = check["roll"]
         needed = check["needed"]

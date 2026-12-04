@@ -361,6 +361,8 @@ def resolve_boarding(attackers: List[Ship], target: Ship,
                                              inflicted_by=attackers)
         if defender_crit:
             summary["defender_crits"].append(defender_crit)
+        from .chaos_boons import tide_crits        # Berzerker Tide (Khorne)
+        tide_crits(gs, dice, attackers, gs.get_ship_by_id(target.id) or target, True)
 
     elif d_total > a_total:
         summary["winner"] = "defender"

@@ -1217,6 +1217,9 @@ GOD_BOONS = [
      "enemies within 15cm gain no left column shift against it"),
     ("Nurgle", "Plague Arks", 5, 3, "plague_ark",
      "a ship that boards or is boarded by it suffers an automatic Plague (Fire) critical"),
+    ("Tzeentch", "Warp Beasts", 25, 2, "warp_beasts",
+     "once per game, D6 automatic damage on one enemy within 15cm, ignoring shields and "
+     "defences (a Brace saves); src/chaos_boons.py"),
 ]
 
 
@@ -1228,6 +1231,12 @@ def god_boon_options(row: dict) -> List[Dict]:
             restr.append("fleet_unique")
         out.append(_opt(f"Boon of {god}: {name}", f"+{cost}pts. {text}.", cost,
                         {"add_special_rules": [rule]}, restr))
+    # Strands of Fortune (+25 on a commander): no Mark needed
+    out.append(_opt("Boon of Tzeentch: Strands of Fortune", "+25pts (on a commander's ship). "
+                    "Once, a failed re-roll for its own ship or squadron becomes a success.", 25,
+                    {"add_special_rules": ["strands_of_fortune"]},
+                    ["requires_any:" + "|".join(commander_names("Chaos")
+                                                + ["Aspiring Champion (+1 Ld, max 9)"])]))
     return out
 
 

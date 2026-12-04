@@ -2936,4 +2936,6 @@ Done: To do 2, 3, 6; most of 7.
 4 (2026-12-04). Veteran Bond-Captains (Rogue Trader Expedition: Ld 8, 50pts, one free re-roll
    for its own ship or squadron, one per two Men O' War; `booklet_options.
    veteran_bond_captain_options`).
+4 (2026-12-04). God-fleet boons: Warp Beasts, Strands of Fortune, the Berzerker Tide's
+   boarding criticals (`src/chaos_boons.py`, `tests/test_chaos_boons.py`).
 

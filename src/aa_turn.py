@@ -144,6 +144,8 @@ class AATurn:
                 _overcharge_start(self.gs, p)
                 from .blackstone import shooting_start as _mds_shooting
                 _mds_shooting(self.gs, p, self.tc.dice)
+                from .chaos_boons import shooting_start as _beasts
+                _beasts(self.gs, p, self.tc.dice)               # Warp Beasts
                 from .craftworld import shooting_start as _cw_shooting
                 _cw_shooting(self.gs, p)
         if ph == "movement":

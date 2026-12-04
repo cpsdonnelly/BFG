@@ -72,6 +72,8 @@ class GameFlow(AAPanelMixin):
         tc.gs.hive_hook = self._hive_hook
         tc.gs.ds_translate_hook = self._ds_translate_hook
         tc.gs.ds_choice_hook = self._ds_choice_hook
+        tc.gs.warp_beasts_hook = self._warp_beasts_hook
+        tc.gs.tide_hook = self._tide_hook
 
         self._game_over = False
         self._ai_thinking = False   # expert AI search running on a worker thread
@@ -527,6 +529,33 @@ class GameFlow(AAPanelMixin):
         if pick is None:
             return None
         return arrival_near(gs, ship, gs.get_ship_by_id(pick))
+
+    def _warp_beasts_hook(self, ship, targets, best):
+        """Warp Beasts (once per game, D6 damage on an enemy within 15cm):
+        which enemy, or not yet ("Auto": `chaos_boons.ai_beast_target`)."""
+        import threading
+        gs = self.ctx.gs
+        if self.ctx.is_ai_controlled(ship.player, ship) or \
+                threading.current_thread() is not threading.main_thread():
+            return best
+        name = gs.get_ship_by_id(best).name if best else "not yet"
+        return self.ctx.prompt.choose(
+            "Warp Beasts", f"{ship.name}: loose the Warp Beasts (once per game: D6 damage past "
+            f"shields and defences; a Brace saves)?",
+            [(f"Auto ({name})", best), ("Not yet", None)] + [(t.name, t.id) for t in targets],
+            best)
+
+    def _tide_hook(self, ship, target, best) -> bool:
+        """The Berzerker Tide after a won boarding action: D3 extra criticals on
+        the ship boarded, then no special orders until the end of its next turn."""
+        import threading
+        if self.ctx.is_ai_controlled(ship.player, ship) or \
+                threading.current_thread() is not threading.main_thread():
+            return best
+        return self.ctx.prompt.choose(
+            "Berzerker Tide", f"{ship.name}: inflict D3 extra critical hits on {target.name}? "
+            f"(then no special orders until the end of its next turn)",
+            [(f"Auto ({'yes' if best else 'no'})", best), ("Yes", True), ("No", False)], best)
 
     def _ds_choice_hook(self, ship, what: str) -> bool:
         """A daemonship at the end of its movement phase: materialise / haunt

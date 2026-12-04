@@ -204,6 +204,8 @@ class FireVolley:
                 self.ctx.gs, self.attacker, "target priority", check["roll"], check["needed"]):
             check = do_command_check(self.attacker, "target_priority", self.ctx.dice,
                                      gs=self.ctx.gs, ld_mod=ld_mod)
+            from .chaos_boons import strands_rescue
+            check = strands_rescue(self.ctx.gs, self.attacker, check)   # Strands of Fortune
         att.target_priority_turn = self.ctx.gs.turn_number
         att.target_priority_passed = check["passed"]
         self.ctx.gs.update_ship(att)

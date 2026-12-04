@@ -86,6 +86,11 @@ def fleet_to_ships(fleet_data: dict, player: int, seat: str = "",
             d["special_rules"] = list(d.get("special_rules") or []) + ["webway_reserve"]
         ships.append(Ship(**d))
 
+    if fleet_data.get("fleet_list") == "chaos_khorne":
+        # the Berzerker Fleet's boon: every Mark-of-Khorne ship (src/chaos_boons.py)
+        for sh in ships:
+            if "mark:khorne" in sh.special_rules and "berzerker_tide" not in sh.special_rules:
+                sh.special_rules = list(sh.special_rules) + ["berzerker_tide"]
     for sh in ships:
         if "daemonship" in sh.special_rules and "ds_warp" not in sh.special_rules:
             # "all daemonships begin off the table" (src/daemonships.py)

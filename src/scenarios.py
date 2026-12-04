@@ -1937,6 +1937,10 @@ def orders_forbidden(gs, ship) -> Optional[str]:
     why = orders_blocked(gs, ship)
     if why:
         return why
+    from .chaos_boons import orders_blocked as _tide_blocked
+    why = _tide_blocked(gs, ship)
+    if why:
+        return why
     from .necrons import nightmare_blocked
     if nightmare_blocked(ship):
         return "Nightmare field: no special orders until after the end of its next turn"
