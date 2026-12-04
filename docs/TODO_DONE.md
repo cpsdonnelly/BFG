@@ -2925,3 +2925,8 @@ Done: To do 2, 3, 6; most of 7.
    firepower units in VP (its `max(1.0, value_per_hit)` floors), a strategy carried over
    between turns (each turn re-plans from scratch). First games: see the session status.
 
+4 (2026-12-04). Chaos daemonships: the upgrade and its limits, starting in the Warp, warp
+   translation, spectral (untouchable, -1 Ld aura), materialising, haunting (repairs on 4+,
+   regaining hits), crippled for VP once crippled; prompts with "Auto", the AI's choices
+   (`src/daemonships.py`, `tests/test_daemonships.py`).
+

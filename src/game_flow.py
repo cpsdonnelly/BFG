@@ -70,6 +70,8 @@ class GameFlow(AAPanelMixin):
         tc.gs.flee_target_hook = self._flee_target_hook
         tc.gs.fire_ship_hook = self._fire_ship_hook
         tc.gs.hive_hook = self._hive_hook
+        tc.gs.ds_translate_hook = self._ds_translate_hook
+        tc.gs.ds_choice_hook = self._ds_choice_hook
 
         self._game_over = False
         self._ai_thinking = False   # expert AI search running on a worker thread
@@ -502,6 +504,47 @@ class GameFlow(AAPanelMixin):
                       f"{ship.name} enters low orbit touching the edge furthest from the "
                       f"planet. Which way does it face?", FACINGS, best)
 
+    def _ds_translate_hook(self, ship):
+        """A daemonship in the Warp at the end of its movement phase: try warp
+        translation next to which capital ship, or wait ("Auto": the AI's)."""
+        import threading
+        from .daemonships import ai_arrival, arrival_near
+        gs = self.ctx.gs
+        best = ai_arrival(gs, ship)
+        if self.ctx.is_ai_controlled(ship.player, ship) or \
+                threading.current_thread() is not threading.main_thread():
+            return best
+        caps = [s for s in gs.get_ships() if s.status == "active" and not s.is_disengaged
+                and s.ship_type in ("cruiser", "battleship") and s.id != ship.id]
+        name = gs.get_ship_by_id(best[0]).name if best else "wait"
+        opts = [(f"Auto ({name})", "auto"), ("Wait in the Warp", None)] + \
+            [(f"Next to {s.name}", s.id) for s in caps]
+        pick = self.ctx.prompt.choose(
+            "Warp translation", f"{ship.name}: translate from the Warp (2+ on a D6) to "
+            f"within 20cm of a capital ship?", opts, "auto")
+        if pick == "auto":
+            return best
+        if pick is None:
+            return None
+        return arrival_near(gs, ship, gs.get_ship_by_id(pick))
+
+    def _ds_choice_hook(self, ship, what: str) -> bool:
+        """A daemonship at the end of its movement phase: materialise / haunt
+        ("Auto": `daemonships.ai_materialise` / `ai_haunt`)."""
+        import threading
+        from .daemonships import ai_materialise, ai_haunt
+        best = (ai_materialise if what == "materialise" else ai_haunt)(self.ctx.gs, ship)
+        if self.ctx.is_ai_controlled(ship.player, ship) or \
+                threading.current_thread() is not threading.main_thread():
+            return best
+        text = ("materialise now? (a Leadership test: failed, half armament this turn; no "
+                "special orders until the end of its next turn)" if what == "materialise"
+                else "return to the Warp (haunting)? It may come back later by warp "
+                     "translation, repairing on 4+ meanwhile.")
+        return self.ctx.prompt.choose(
+            "Daemonship", f"{ship.name}: {text}",
+            [(f"Auto ({'yes' if best else 'no'})", best), ("Yes", True), ("No", False)], best)
+
     def _hive_hook(self, ship, spots, left, best):
         """Terminus Est's Hives of Nurgle after a stage of its move: blast
         markers along that path, at most `left` (minimal form: the path's
@@ -810,8 +853,9 @@ class GameFlow(AAPanelMixin):
         # 1. Damage control: "the player whose turn it is rolls for his or her
         # ships first" (s.36)
         active = gs.active_player
+        from .daemonships import haunting
         for ship in sorted(gs.get_ships(), key=lambda s: s.player != active):
-            if ship.is_destroyed or ship.is_disengaged:
+            if ship.is_destroyed or (ship.is_disengaged and not haunting(ship)):
                 continue
             if ship.status in ("drifting_hulk", "burning_hulk"):
                 continue
@@ -1165,8 +1209,9 @@ class GameFlow(AAPanelMixin):
     def _resolve_unextinguished_fires(self):
         """After damage control: each fire still burning deals 1 damage."""
         from .end_phase import resolve_fire_damage
+        from .daemonships import haunting
         for ship in self.ctx.gs.get_ships():
-            if ship.is_destroyed or ship.is_disengaged:
+            if ship.is_destroyed or (ship.is_disengaged and not haunting(ship)):
                 continue
             if ship.status in ("drifting_hulk", "burning_hulk"):
                 continue

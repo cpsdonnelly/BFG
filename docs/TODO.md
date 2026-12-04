@@ -102,7 +102,7 @@ Done: To do 2, 3, 6; most of 7.
 
 4. Named commanders. not yet: Rath's random refits and bought re-rolls, his battleship
    placement and the 1500 / 1000pt minimums, Abaddon's "You Have Failed Me", O'Mesme's crew
-   skills, the Dominus Astra / Se'arle O'Mesme ships), daemonships, god-fleet boons (built:
+   skills, the Dominus Astra / Se'arle O'Mesme ships), god-fleet boons (built:
    `booklet_options.GOD_BOONS`, only in their god's fleet list, needing that Mark: Veil of
    Lust (gunnery at it shifts right), Siren's Summon (0-2: enemy ships within 15cm fail
    every command check, Brace included; no plain Leadership tests either: a voluntary

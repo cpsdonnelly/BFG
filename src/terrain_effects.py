@@ -307,6 +307,10 @@ def resolve_post_move_terrain(gs: GameState, ship_id: str, dice: DiceRoller,
         return u
 
     updated = gs.get_ship_by_id(ship_id)
+    if updated is not None and "ds_spectral" in updated.special_rules:
+        for f in ("in_asteroid_field", "in_warp_rift", "in_dust_cloud"):
+            _clear(f)
+        return                      # a spectral daemonship ignores celestial phenomena
     if not updated or updated.is_disengaged:
         if updated:
             for f in ("in_asteroid_field", "in_warp_rift", "in_dust_cloud"):

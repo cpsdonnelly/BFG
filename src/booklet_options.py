@@ -1180,10 +1180,28 @@ def chaos_options(row: dict) -> List[Dict]:
                       "each launch bay's strength is halved (rounding up).", 0,
                       {"set_craft": {"stormbird": 20}, "halve_bays": True},
                       ["group:chaos_craft"] + need)]
-    return marks + csm + storm + god_boon_options(row)
+    return marks + csm + storm + god_boon_options(row) + daemonship_options(row)
 
 
 STORMBIRDS = "Stormbird gunships"
+DAEMONSHIP = "Daemonship"
+# 07_chaos.md: "Upgrade cost by size: Battleship +50, Grand Cruiser +30, Heavy
+# Cruiser or Cruiser +25"; light cruisers can't be (the fleet lists)
+_DAEMON_COST = {"Battleships": 50, "Grand Cruisers": 30, "Heavy Cruisers": 25, "Cruisers": 25}
+
+
+def daemonship_options(row: dict) -> List[Dict]:
+    """The daemonship upgrade (src/daemonships.py), in the lists that allow it
+    (fleet_lists `list_options`); not a ship that always has a Chaos Space
+    Marine crew (a daemonship can't have one)."""
+    cost = _DAEMON_COST.get(row.get("roster_group") or "")
+    if cost is None or "csm_crew" in _built_in_csm(row):
+        return []
+    return [_opt(DAEMONSHIP, f"+{cost}pts. Begins in the Warp and arrives by warp "
+                 "translation; spectral (untouchable, -1 Ld to enemies within 15cm) until it "
+                 "materialises; may return to the Warp to haunt. Never squadroned; no Chaos "
+                 "Space Marine crew, Chaos Lord or Warmaster aboard. One per full 1000pts.",
+                 cost, {"add_special_rules": ["daemonship"]})]
 
 # God-fleet boons (07_chaos.md; offered only in that god's fleet list,
 # "Boon of <god>:"). Built: Veil of Lust, Siren's Summon, Miasma of Pestilence

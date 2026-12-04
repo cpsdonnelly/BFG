@@ -335,3 +335,10 @@ cut by `NODE_BUDGET_FOR` (deterministic).
   lists and its estimates of enemy fire), so ships wanting to hit a weak quadrant must move
   to its side.
 
+## 15. Daemonships (`src/daemonships.py`)
+
+- Translate (`ai_arrival`, "Auto"): always, 12cm from the enemy capital ship worth most on the
+  side away from its fleet, a broadside on it. Materialise (`ai_materialise`): when an enemy is
+  in range and arc of its guns. Haunt (`ai_haunt`): when solid and crippled. All judgement
+  (To do 33).
+

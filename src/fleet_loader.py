@@ -86,6 +86,11 @@ def fleet_to_ships(fleet_data: dict, player: int, seat: str = "",
             d["special_rules"] = list(d.get("special_rules") or []) + ["webway_reserve"]
         ships.append(Ship(**d))
 
+    for sh in ships:
+        if "daemonship" in sh.special_rules and "ds_warp" not in sh.special_rules:
+            # "all daemonships begin off the table" (src/daemonships.py)
+            sh.special_rules = list(sh.special_rules) + ["ds_warp"]
+            sh.status = "reserve"
     return ships
 
 

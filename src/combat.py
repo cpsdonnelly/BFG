@@ -1281,6 +1281,10 @@ def apply_damage(target: Ship, hits: int, dice: DiceRoller, game_state: GameStat
     launched it) with the target newly crippled or destroyed
     (`GameState.kill_credit`)."""
     from .star_forts import is_basilica, basilica_damage, quadrant_of, hidden_from
+    if "ds_spectral" in (target.special_rules or []):
+        return {"shield_hits": 0, "hull_hits": 0, "brace_saves": 0, "crits": [],
+                "destroyed": False, "crippled": False, "blast_markers_placed": 0,
+                "unused_hits": hits}           # a spectral daemonship can't be harmed
     if quadrant_of(target) is not None and game_state is not None \
             and not game_state.__dict__.get("_sf_spread"):
         # a star fort: an attack (or an area effect: a nova cannon, an

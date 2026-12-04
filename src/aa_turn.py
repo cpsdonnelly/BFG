@@ -166,7 +166,9 @@ class AATurn:
             from .navigate_storm import aa_movement_end
             aa_movement_end(self.gs, self.tc.dice)
             from .space_hulks import set_orbits
+            from .daemonships import movement_end as _ds_movement_end
             for p in (1, 2):
+                _ds_movement_end(self.gs, p, self.tc.dice)   # daemonships
                 set_orbits(self.gs, p)                  # stationary orbits round hulks
             from .dark_eldar import webway_arrivals     # Webway Portal reserves
             for p in (1, 2):

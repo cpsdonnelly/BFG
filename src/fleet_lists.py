@@ -581,6 +581,21 @@ def _chaos_option_errors(cfg: Dict, rows: List[Dict], points: int) -> List[str]:
         for m, n in taken.items():
             if n > 1:
                 errors.append(f"{m}: one of each Mark, each on a different ship ({n} chosen).")
+    if cfg.get("daemonships"):
+        n = sum(1 for r in rows if "Daemonship" in r.get("upgrades", []))
+        if n > points // 1000:
+            errors.append(f"Daemonships: {n}, one per full 1000pts ({points // 1000}).")
+        for r in rows:
+            ups = r.get("upgrades", [])
+            if "Daemonship" not in ups:
+                continue
+            if "Chaos Space Marine crew" in ups:
+                errors.append(f"{r['entry'].ship_class}: a daemonship can't have a Chaos Space "
+                              f"Marine crew.")
+            if any(u.startswith(("Chaos Lord", "Chaos Warmaster", "Warmaster Abaddon"))
+                   for u in ups):
+                errors.append(f"{r['entry'].ship_class}: a daemonship can't carry a Chaos Lord "
+                              f"or Warmaster.")
     if cfg.get("csm_per_750"):
         n = sum(1 for r in rows if "Chaos Space Marine crew" in r.get("upgrades", []))
         if n > points // 750:

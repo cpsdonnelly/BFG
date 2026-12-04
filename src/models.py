@@ -296,6 +296,8 @@ class Ship:
         Space Hulks are never crippled."""
         if "never_crippled" in self.special_rules:
             return False
+        if "ds_crippled" in self.special_rules and self.hits_remaining > 0:
+            return True      # a daemonship crippled at any point (it may regain hits)
         return self.hits_remaining <= self.hits_max // 2 and self.hits_remaining > 0
 
     @property

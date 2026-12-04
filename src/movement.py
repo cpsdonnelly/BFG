@@ -158,8 +158,9 @@ def blast_markers_to_slow(ship: Ship) -> int:
     from .chapter_tactics import tactical_reserves_barge
     if ("demiurg_commerce" in ship.special_rules or "necron" in ship.special_rules
             or "rok_movement" in ship.special_rules or "space_hulk" in ship.special_rules
-            or "caravan_movement" in ship.special_rules):
-        return 10 ** 6       # Absorber fields / Necron hulls / Roks / hulks / Caravans: never slowed
+            or "caravan_movement" in ship.special_rules or "ds_spectral" in ship.special_rules):
+        return 10 ** 6       # Absorber fields / Necron hulls / Roks / hulks / Caravans /
+                             # spectral daemonships: never slowed
     return 2 if tactical_reserves_barge(ship) else 1
 
 
@@ -853,6 +854,7 @@ def slaanesh_penalty(ship: Ship, gs) -> int:
         return 0
     for o in gs.get_ships():
         if (o.player != ship.player and "mark:slaanesh" in o.special_rules
+                and "ds_spectral" not in o.special_rules    # a spectral daemonship's Mark
                 and not o.is_destroyed and not o.is_disengaged
                 and math.hypot(o.x - ship.x, o.y - ship.y) - o.base_radius - ship.base_radius
                 <= 15.0):
@@ -912,6 +914,10 @@ def command_check_ld(ship: Ship, order: str, gs=None, enemy_on_special: bool = F
     if slaanesh_penalty(ship, gs):
         ld -= 1
         mods.append("Mark of Slaanesh -1")
+    from .daemonships import ld_aura
+    if ld_aura(gs, ship):
+        ld -= 1
+        mods.append("spectral daemonship -1")
     from .subplots import command_check_modifier
     sp_mod = command_check_modifier(ship, order)
     if sp_mod:

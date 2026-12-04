@@ -142,7 +142,9 @@ def resolve_damage_control(ship: Ship, dice: DiceRoller, gs: GameState,
         return logs
 
     # Ork kustom upgrades: Mad Meks repair on 4+; a Big Mek rolls an extra D6
-    need = 4 if ("mad_meks" in ship.special_rules or "necron" in ship.special_rules) else 6  # Necrons: 4+
+    from .daemonships import haunting
+    need = 4 if ("mad_meks" in ship.special_rules or "necron" in ship.special_rules
+                 or haunting(ship)) else 6  # Necrons, a haunting daemonship: 4+
     if "big_mek" in ship.special_rules:
         num_dice += 1
     rolls = dice.roll_d6(num_dice, f"{ship.name} damage control ({need}+ to repair)")
@@ -230,7 +232,9 @@ def get_repair_info(ship: Ship, dice: DiceRoller, gs: GameState) -> Dict:
         return {"sixes": 0, "repairable": [], "num_dice": 0}
 
     # Ork kustom upgrades: Mad Meks repair on 4+; a Big Mek rolls an extra D6
-    need = 4 if ("mad_meks" in ship.special_rules or "necron" in ship.special_rules) else 6  # Necrons: 4+
+    from .daemonships import haunting
+    need = 4 if ("mad_meks" in ship.special_rules or "necron" in ship.special_rules
+                 or haunting(ship)) else 6  # Necrons, a haunting daemonship: 4+
     if "big_mek" in ship.special_rules:
         num_dice += 1
     rolls = dice.roll_d6(num_dice, f"{ship.name} damage control ({need}+ to repair)")
@@ -348,12 +352,15 @@ def defence_markers(gs: GameState, dice: DiceRoller) -> List[str]:
 
 
 def remove_brace_orders(gs: GameState) -> List[str]:
-    """
+    """(Also the end of a turn for daemonships: `daemonships.turn_end`.)
+
     End-of-turn brace cleanup.
     - Expire Brace For Impact if set on a previous turn, restoring previous_order.
     - Clear brace_failed_vs for ALL ships (failed attempts are per-turn, not persistent).
     """
     logs = []
+    from .daemonships import turn_end as _ds_turn_end
+    _ds_turn_end(gs)
     for ship in gs.get_ships():
         needs_update = False
 
@@ -399,8 +406,9 @@ def resolve_end_phase(gs: GameState, dice: DiceRoller,
     all_logs.append("=== END PHASE ===")
 
     # 1. Damage control (both players' ships)
+    from .daemonships import haunting
     for ship in gs.get_ships():
-        if ship.is_destroyed or ship.is_disengaged:
+        if ship.is_destroyed or (ship.is_disengaged and not haunting(ship)):
             continue
         if ship.status in ("drifting_hulk", "burning_hulk"):
             continue  # hulks don't repair
@@ -414,7 +422,7 @@ def resolve_end_phase(gs: GameState, dice: DiceRoller,
 
     # 2. Fires not extinguished by damage control each deal 1 damage
     for ship in gs.get_ships():
-        if ship.is_destroyed or ship.is_disengaged:
+        if ship.is_destroyed or (ship.is_disengaged and not haunting(ship)):
             continue
         fire_logs = resolve_fire_damage(ship, dice, gs)
         all_logs.extend(fire_logs)

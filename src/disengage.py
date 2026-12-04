@@ -263,6 +263,11 @@ def get_disengage_ld_modifiers(ship: Ship, gs: GameState) -> Dict:
         total_mod -= enemy_count
         modifiers.append(f"-{enemy_count} Ld (enemies/ordnance within 15cm)")
 
+    from .daemonships import ld_aura
+    if ld_aura(gs, ship):
+        total_mod -= 1
+        modifiers.append("-1 Ld (spectral daemonship within 15cm)")
+
     if flees_crippled(ship):
         total_mod += 1
         modifiers.append("+1 Ld (crippled Fra'al disengaging)")

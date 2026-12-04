@@ -57,8 +57,7 @@ _CRUSADE_UNENFORCED = [
     "Abaddon the Despoiler (Ld10, 195pts, fleet 1000+pts, must ride the Planet Killer if "
     "present) is not in the fleet builder yet.",
     "Marks of Chaos (one of each, each on a different capital ship; Undivided on the "
-    "commander's ship only), Chaos Space Marine crews (+35, not on daemonships) and "
-    "daemonships (one capital ship per full 1000pts, not light cruisers): not checked.",
+    "commander's ship only): not checked.",
     "Dedicated battle barges must be the flagship with a Warmaster aboard (a Chaos Lord if "
     "the Planet Killer is present), except Wage of Sin; each can't join a fleet with its "
     "rival god's Mark unless Abaddon leads it.",
@@ -92,8 +91,9 @@ def _god_list(key: str, name: str, ship: str, rival: str, boons: str) -> Dict:
         # only their own god's Mark (+15); CSM crews on any capital ship;
         # Terminators on battleships and grand cruisers with CSM
         "list_options": [f"Mark of {god}", "Chaos Space Marine crew", "Chaos Terminators",
-                         f"Boon of {god}:"],
-        "chaos_options": {"marks_need": "leader_or_csm", "terminators": True},
+                         f"Boon of {god}:", "Daemonship"],
+        "chaos_options": {"marks_need": "leader_or_csm", "terminators": True,
+                          "daemonships": True},
         "sections": _chaos_core_sections(
             dict(_CRUSADE_BS, **{ship: _DEDICATED[ship]}), {ship: 1}) + [
             {"name": "Escorts", "ships": dict(_CHAOS_ESC)}],
@@ -142,8 +142,8 @@ CHAOS_LISTS = [
      ],
      "reserves": ["chaos_incursion", "chaos_renegades"],
      "reserve_excludes": ["Chaos Space Hulk"],
-     "list_options": ["Mark of ", "Chaos Space Marine crew", "Warmaster Abaddon"],
-     "chaos_options": {"marks_unique": True},
+     "list_options": ["Mark of ", "Chaos Space Marine crew", "Warmaster Abaddon", "Daemonship"],
+     "chaos_options": {"marks_unique": True, "daemonships": True},
      "unenforced": list(_CHAOS_UNENFORCED) + list(_CRUSADE_UNENFORCED) + [
          "A Chaos Space Hulk, if taken, must be the fleet flagship."]},
     {"key": "chaos_renegades", "faction": "chaos", "name": "Renegades Fleet (Imperium p.57)",

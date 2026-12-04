@@ -77,8 +77,8 @@ def faces(quadrant, x: float, y: float) -> bool:
 def hidden_from(target, x: float, y: float) -> bool:
     """A station part that an attack from (x, y) can't target: the basilica
     always; a quadrant whose quarter doesn't hold the attacker."""
-    if is_basilica(target):
-        return True
+    if is_basilica(target) or "ds_spectral" in (getattr(target, "special_rules", None) or []):
+        return True                     # (a spectral daemonship: src/daemonships.py)
     return quadrant_of(target) is not None and not faces(target, x, y)
 
 
@@ -92,6 +92,9 @@ def boarding_forbidden(attacker, target) -> bool:
     """"Cannot be boarded by ships, only by a space hulk": a station part may
     be boarded only by a space hulk, and only the quadrant on its side (never
     the basilica)."""
+    if "ds_spectral" in (getattr(target, "special_rules", None) or []) or \
+            "ds_spectral" in (getattr(attacker, "special_rules", None) or []):
+        return True                     # a spectral daemonship can't be touched or touch
     if not is_part(target):
         return False
     if "space_hulk" not in (getattr(attacker, "special_rules", None) or []):

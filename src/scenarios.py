@@ -265,7 +265,8 @@ def cannot_attack(gs, ship) -> bool:
     (on_standby), or a Ghostship held to moving after a failed special order
     (MMS p.20, eldar.ghost_move_only)."""
     from .eldar import ghost_move_only, dying_race_disabled
-    return on_standby(gs, ship) or ghost_move_only(gs, ship) or dying_race_disabled(gs, ship)
+    return (on_standby(gs, ship) or ghost_move_only(gs, ship) or dying_race_disabled(gs, ship)
+            or "ds_spectral" in (ship.special_rules or []))     # a spectral daemonship
 
 
 def on_standby(gs, ship) -> bool:
@@ -1932,6 +1933,10 @@ def orders_forbidden(gs, ship) -> Optional[str]:
     defending flagship during the defender's first turn."""
     if "no_special_orders" in (ship.special_rules or []):
         return "it cannot use special orders"     # Activated Blackstone Fortress
+    from .daemonships import orders_blocked
+    why = orders_blocked(gs, ship)
+    if why:
+        return why
     from .necrons import nightmare_blocked
     if nightmare_blocked(ship):
         return "Nightmare field: no special orders until after the end of its next turn"

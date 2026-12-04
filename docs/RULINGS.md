@@ -1368,3 +1368,26 @@ the destroyed quadrant as an asteroid field, docking, the station boarding ships
 contact, replacing a planet, the free / bought re-rolls and a commander aboard, the campaign
 rules.
 
+### Chaos daemonships (07_chaos.md, Imperium pp.21-22; built 2026-12-04, readings)
+
+Built (`src/daemonships.py`): the upgrade (+50 battleship, +30 grand cruiser, +25 heavy
+cruiser or cruiser; not light cruisers nor ships that always have a Chaos Space Marine crew)
+in the Black Crusade and god-fleet lists, one per full 1000pts, never with a Chaos Space
+Marine crew or a Chaos Lord / Warmaster aboard, never squadroned. It starts in the Warp (off
+the table). At the end of its player's movement phase: in the Warp, it may translate (a D6, 2+
+arrives spectral within 20cm of a capital ship, facing any way; back from haunting it may
+regain hits: D6 +1 battleship +1 per full turn haunting, 4-5 one hit, 6+ two); spectral, it
+may materialise unless in base contact with an enemy (a Leadership test, failed: half
+armament to the end of the turn; no special orders until the end of its next turn); on the
+table, it may return to the Warp (haunting: removed as disengaged, repairing on 4+, its fires
+still burning). Spectral: never a target or harmed, fires and launches nothing, takes no
+orders, not slowed by blast markers, ignores celestial phenomena, its Mark doesn't affect
+enemies; enemy vessels within 15cm take -1 Ld on command checks and disengage tests. Once
+crippled it stays crippled for victory points.
+Readings: it materialises only in its own movement phases, never the phase it arrived; its
+player picks the arrival spot (a human picks the capital ship, the spot is 12cm from it away
+from its fleet; the AI the enemy capital ship worth most); "a full turn haunting" counts its
+own player's turns. AI (judgement, To do 33): always translates, materialises when an enemy
+is in range of its guns, haunts when solid and crippled. Not built: the assault points /
+Exterminatus exclusions (no daemonship is offered those anyway), the campaign rules.
+
