@@ -100,65 +100,16 @@ Done: To do 2, 3, 6; most of 7.
    "not if Stormbird gunships taken" (Stormbirds, To do 4), the Explorer's Bor'kan price.
    (Built so far: TODO_DONE.md 3.)
 
-4. Named commanders. not yet: Rath's random refits and bought re-rolls, his battleship
-   placement and the 1500 / 1000pt minimums, Abaddon's "You Have Failed Me", O'Mesme's crew
-   skills, the Dominus Astra / Se'arle O'Mesme ships), god-fleet boons (built:
-   `booklet_options.GOD_BOONS`, only in their god's fleet list, needing that Mark: Veil of
-   Lust (gunnery at it shifts right), Siren's Summon (0-2: enemy ships within 15cm fail
-   every command check, Brace included; no plain Leadership tests either: a voluntary
-   disengage test can't be taken (`blocked`, a squadron tests from a member outside 15cm),
-   forced tests fail (asteroid / warp rift navigation, guided torpedo control, Heed the
-   Machine Spirit), the AI's disengage value knows it; `tests/test_sirens_summon_ld.py`;
-   sign-off answer 50: a forced disengage test (an escort leaving the table, Leadership 1 or
-   less, Demiurg mercenaries) within 15cm fails with its normal result, `forced=True`),
-   Miasma of Pestilence (no left shift within 15cm; ordnance attacking it destroyed on a 6
-   as through blast markers, `ordnance_movement._resolve_ship_contacts`; the AI counts it
-   and the Modern / Remastered blast-contact roll via `ai_hazards.attack_survival` in
-   `best_route` and the torpedo planners; `tools/gui_checks/miasma_check.py`), Plague Arks
-   (0-3: a Fire critical on the other side of a boarding action); not yet: the Berzerker
-   Tide, Warp Beasts, Strands of Fortune; also built: Mark of Chaos Undivided,
-   `src/chaos_undivided.py`: on the Warmaster's / Lord's ship, 25pts; once per game before a
-   command check the fleet takes its Ld until the end of that player's turn, Ld changes
-   meanwhile kept; `GameState.undivided_hook`, a human is asked with "Auto (best)", the AI
-   uses it when the test gains 0.25 pass chance or the fleet a point of Ld on average
-   (judgement); not yet offered before plain Leadership tests; Stormbird gunships,
-   `booklet_options.STORMBIRDS`: on a Chaos Space Marine vessel, no cost given, the bays
-   carry only Stormbirds (multi-role, as Thunderhawks: 4+, 20cm) at half strength each,
-   rounding up, and exclude torpedo bombers), Ork kustom upgrades / clans (built:
-   `booklet_options.ORK_KUSTOMS` on a Boss's or Nob's ship, one each, Big Boss +1, Mega Boss
-   +2 (`kustom_count_errors`): Extra Turrets +2 max 6, Extra Power Field +1 shield, Mad Meks
-   repairs on 4+, Mega Armoured Boarding Parties (crew +2, raids +1, enemy raids -1), Grot
-   Riggers +1 Ld on Reload, Soopa Tellyporta 30cm (capital ships), More Dakka offered but
-   not modelled; the Ork Nob (20); a Big Mek's extra repair die; clans Goffs (ram tests
-   pass, turrets in boarding actions they start) and Evil Sunz (+2D6cm AAF) at +50% of the
-   Boss, on his own ship only; not yet: Bad Moons, Deathskulls, Blood Axes, Snakebites, More
-   Dakka, Nobz per 500pts, clan authority over further ships),
-   the rest of the secondary commanders (Veteran Bond-Captains, Inquisitors; built: Elite
-   Daemonhunters, Elite Captains, Bond-Captains, the Grey Knights Grand Master, see "Engine
-   notes"), Inquisition Ordos. not yet: the Berzerker Tide, Warp Beasts, Strands of Fortune;
-   also built: Mark of Chaos Undivided, `src/chaos_undivided.py`: on the Warmaster's /
-   Lord's ship, 25pts; once per game before a command check the fleet takes its Ld until the
-   end of that player's turn, Ld changes meanwhile kept; `GameState.undivided_hook`, a human
-   is asked with "Auto (best)", the AI uses it when the test gains 0.25 pass chance or the
-   fleet a point of Ld on average (judgement); not yet offered before plain Leadership
-   tests; Stormbird gunships, `booklet_options.STORMBIRDS`: on a Chaos Space Marine vessel,
-   no cost given, the bays carry only Stormbirds (multi-role, as Thunderhawks: 4+, 20cm) at
-   half strength each, rounding up, and exclude torpedo bombers), Ork kustom upgrades /
-   clans (built: `booklet_options.ORK_KUSTOMS` on a Boss's or Nob's ship, one each, Big Boss
-   +1, Mega Boss +2 (`kustom_count_errors`): Extra Turrets +2 max 6, Extra Power Field +1
-   shield, Mad Meks repairs on 4+, Mega Armoured Boarding Parties (crew +2, raids +1, enemy
-   raids -1), Grot Riggers +1 Ld on Reload, Soopa Tellyporta 30cm (capital ships), More
-   Dakka offered but not modelled; the Ork Nob (20); a Big Mek's extra repair die; clans
-   Goffs (ram tests pass, turrets in boarding actions they start) and Evil Sunz (+2D6cm AAF)
-   at +50% of the Boss, on his own ship only; not yet: Bad Moons, Deathskulls, Blood Axes,
-   Snakebites, More Dakka, Nobz per 500pts, clan authority over
-   further ships), the rest of the secondary commanders (Veteran Bond-Captains, Inquisitors;
-   built: Elite Daemonhunters, Elite Captains, Bond-Captains, the Grey Knights Grand Master,
-   see "Engine notes"), Inquisition Ordos. not yet: Bad Moons, Deathskulls, Blood Axes,
-   Snakebites, More Dakka, Nobz per 500pts, clan authority over
-   further ships), the rest of the secondary commanders (Veteran Bond-Captains, Inquisitors;
-   built: Elite Daemonhunters, Elite Captains, Bond-Captains, the Grey Knights Grand Master,
-   see "Engine notes"), Inquisition Ordos. (Built so far: TODO_DONE.md 4.)
+4. Named commanders, Chaos, Orks, secondary commanders, Inquisition (audited against the code
+   2026-12-04; what is built: TODO_DONE.md 4). Open:
+   - Lord Admiral Rath: his random refits, bought re-rolls, battleship placement and the
+     1500 / 1000pt minimums. Abaddon's "You Have Failed Me". Kor'O'Mesme's crew skills; the
+     Dominus Astra and Se'arle O'Mesme ships.
+   - God-fleet boons: the Berzerker Tide, Warp Beasts, Strands of Fortune. Mark of Chaos
+     Undivided before plain Leadership tests.
+   - Orks: More Dakka (offered, not modelled); the clans Bad Moons, Deathskulls, Blood Axes,
+     Snakebites; Nobz per 500pts; clan authority over further ships.
+   - Secondary commanders: Veteran Bond-Captains, Inquisitors. The Inquisition Ordos.
 
 5. Unplayable units. Not yet: the Planet Killer exterminating planets; the AI choosing to
    orbit a space hulk (the rules and the AI's free turns are built, docs/RULINGS.md); the
