@@ -2933,4 +2933,7 @@ Done: To do 2, 3, 6; most of 7.
    Detachment, retinues, the Ordo upgrades (Battle Sisters, Celestians, hellfire sentry guns,
    Deathwatch kill-teams / Terminators, Grey Knight Purifiers / Paladins / Interceptors) and
    the Ordo checks (`src/inquisition.py`, `tests/test_inquisition.py`).
+4 (2026-12-04). Veteran Bond-Captains (Rogue Trader Expedition: Ld 8, 50pts, one free re-roll
+   for its own ship or squadron, one per two Men O' War; `booklet_options.
+   veteran_bond_captain_options`).
 

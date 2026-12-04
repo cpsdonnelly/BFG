@@ -390,9 +390,11 @@ RT_LISTS = [
      "reserves": _NAVY_KEYS + ["admech_explorator", "sm_crusade", "sm_dominion",
                                "chaos_incursion", "chaos_black_crusade", "chaos_renegades",
                                "tau_empire"],
+     "list_options": ["Veteran Bond-Captain"],
+     "vet_bond_captains": True,
      "unenforced": [
-         "Fleet commander (0-1 Rogue Trader, required at 750+pts) and Veteran Bond-Captains "
-         "(one per two Men O' War) are not in the fleet builder yet.",
+         "Fleet commander (0-1 Rogue Trader, required at 750+pts) is not in the fleet "
+         "builder yet. A Veteran Bond-Captain's re-roll serves its own ship or squadron only.",
          "Men O' War count as the Expedition Flagship (grand galleon, ship of the line) or "
          "Expedition Cruisers (brig, galleon), by their chassis; their Special Refits "
          "(Appendix 2's Imperial and Xenos Refits, not built yet) aren't offered.",

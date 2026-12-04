@@ -109,7 +109,7 @@ Done: To do 2, 3, 6; most of 7.
      Undivided before plain Leadership tests.
    - Orks: More Dakka (offered, not modelled); the clans Bad Moons, Deathskulls, Blood Axes,
      Snakebites; Nobz per 500pts; clan authority over further ships.
-   - Secondary commanders: Veteran Bond-Captains. Inquisition leftovers: radical Inquisitors
+   - Inquisition leftovers: radical Inquisitors
      (Purgator, xenos reserves / refits, Malleus Marks and daemonhosts), the Secret Ploys per
      Ordo, the gun-cutter swap with an Inquisitor aboard.
 

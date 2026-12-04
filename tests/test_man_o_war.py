@@ -61,3 +61,17 @@ def test_counts_in_the_section_its_chassis_names():
     ex = LISTS["rt_expedition"]
     assert section_of(ex, E.ship_class, ["MoW chassis: Grand Galleon"])["name"] == \
         "Expedition Flagship"
+
+
+def test_veteran_bond_captains_one_per_two_men_o_war():
+    from src.fleet_lists import fleet_list_errors
+    from src.booklet_options import VET_BOND_CAPTAIN
+    d = E.to_ship_dict(name="m", player=1, upgrades=[
+        "MoW P/S set: Small Macrobatteries 30cm FP6", VET_BOND_CAPTAIN])
+    assert d["leadership"] == 8 and d["own_rerolls"] == 1
+    set1 = "MoW P/S set: Small Macrobatteries 30cm FP6"
+    rows = [{"entry": E, "upgrades": [set1, VET_BOND_CAPTAIN], "list": "rt_expedition"},
+            {"entry": E, "upgrades": [set1], "list": "rt_expedition"}]
+    assert not any("Veteran Bond" in x for x in fleet_list_errors("rt_expedition", rows, 1000, []))
+    rows[1]["upgrades"].append(VET_BOND_CAPTAIN)
+    assert any("Veteran Bond" in x for x in fleet_list_errors("rt_expedition", rows, 1000, []))

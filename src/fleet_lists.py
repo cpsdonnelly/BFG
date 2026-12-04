@@ -935,6 +935,13 @@ def fleet_list_errors(main_key: Optional[str], rows: List[Dict], fleet_points: i
                 errors.append(f"{r['entry'].ship_class}: only {', '.join(allowed)} vessels "
                               f"may be taken as reserves.")
 
+    # Rogue Trader Expedition: Veteran Bond-Captains, one per two Men O' War
+    if main.get("vet_bond_captains"):
+        vbc = sum(1 for r in rows if "Veteran Bond-Captain (Ld 8)" in r.get("upgrades", []))
+        mows = sum(1 for r in rows if r["entry"].ship_class == "Rogue Trader Man O' War (base Brig)")
+        if vbc > mows // 2:
+            errors.append(f"Veteran Bond-Captains: {vbc}, one per two Men O' War ({mows // 2}).")
+
     # Inquisitors and the Ordos (src/inquisition.py)
     from .inquisition import fleet_errors as _inq_errors
     errors += _inq_errors(rows, [d["key"] for d in dets])

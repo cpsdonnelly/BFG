@@ -1427,7 +1427,27 @@ def options_for(row: dict) -> List[Dict]:
     return (_options_for(row) + mine_launcher_options(row) + torpedo_bomber_options(row)
             + tau_profile_options(row) + ork_profile_options(row)
             + pirate_captain_options(row) + warsphere_options(row) + _man_o_war(row)
-            + _star_fort(row) + _inquisition(row))
+            + _star_fort(row) + _inquisition(row) + veteran_bond_captain_options(row))
+
+
+VET_BOND_CAPTAIN = "Veteran Bond-Captain (Ld 8)"
+
+
+def veteran_bond_captain_options(row: dict) -> List[Dict]:
+    """Rogue Trader Expedition Fleet (05_rogue-traders.md): "Veteran
+    Bond-Captains. Up to one per two Men O' War; Ld8 50, one free re-roll for
+    its own ship or squadron" (fleet_lists `list_options`; the limit:
+    `fleet_lists`). Offered on Men O' War and Rogue Trader convoy ships.
+    Reading: the re-roll serves its own ship or squadron only (an escort
+    squadron with a convoy ship elsewhere in the fleet isn't offered it)."""
+    if row.get("faction") != "Rogue Traders" or row.get("roster_group") not in (
+            "Man O' War", "Convoy Ships"):
+        return []
+    return [_opt(VET_BOND_CAPTAIN, "Secondary commander, 50pts (one per two Men O' War): Ld 8, "
+                 "one free re-roll for this ship or its squadron.", 50,
+                 {"set": {"leadership": 8, "leadership_table": "", "own_rerolls": 1},
+                  "add_special_rules": ["secondary_commander"]},
+                 ["group:fleet_commander"])]
 
 
 def _inquisition(row: dict) -> List[Dict]:
