@@ -92,7 +92,9 @@ def _crew_damage_bonus(ship: Ship) -> int:
     # "Ships may only use the largest applicable bonus" (s.32); Eldar (MMS)
     # +1s from a High Admiral's / Dragon Prince's bodyguard and Aspect Warriors
     # are their own boarding modifiers, added on top
-    crew = max([_CREW_DAMAGE_BONUSES.get(rule, 0) for rule in ship.special_rules] or [0])
+    from .inquisition import crew_bonus
+    crew = max([_CREW_DAMAGE_BONUSES.get(rule, 0) for rule in ship.special_rules]
+               + [crew_bonus(ship.special_rules)])   # a Battle Sister detachment
     return crew + sum(_EXTRA_BOARDING.get(r, 0) for r in ship.special_rules)
 
 
@@ -271,6 +273,12 @@ def resolve_boarding(attackers: List[Ship], target: Ship,
         a_rating += pack
         gs.add_log(f"  Pack Hunter Protocols: +{pack} troop rating")
     d_rating = troop_rating(target, target.is_grappled, defending=True)
+    if "hellfire_sentry_guns" in target.special_rules:
+        # Ordo Xenos hellfire sentry guns: +2D3 troop rating defending
+        extra = dice.roll_d3(f"{target.name} hellfire sentry guns (D3)") + \
+            dice.roll_d3(f"{target.name} hellfire sentry guns (D3)")
+        d_rating += extra
+        gs.add_log(f"  {target.name}'s hellfire sentry guns: +{extra} troops")
 
     # Modifiers: each ship's weaknesses add to the OPPONENT's roll
     # Attacker's modifiers (from target's perspective)
@@ -303,6 +311,10 @@ def resolve_boarding(attackers: List[Ship], target: Ship,
     # Grey Knights side would lose.
     a_gk = any("knights_of_titan" in a.special_rules for a in attackers)
     d_gk = "knights_of_titan" in target.special_rules
+    # An Inquisitorial retinue forces the attacker to re-roll a boarding action
+    # against its ship (cancelled by an attacker who can re-roll too); reading:
+    # when the attacker would win
+    d_gk = d_gk or ("inq_retinue" in target.special_rules and not a_gk)
     if (a_gk and a_total < d_total) or (d_gk and d_total < a_total):
         gs.add_log(f"  Knights of Titan: {'attackers' if a_gk else target.name} "
                    f"re-roll the boarding action ({a_total} vs {d_total})")

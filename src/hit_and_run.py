@@ -74,8 +74,9 @@ def teleport_range(ship: Ship) -> int:
     an Ork Soopa Tellyporta makes it 30cm."""
     if "soopa_tellyporta" in ship.special_rules:
         return 30
-    honour_guard = ("terminator_honour_guard" in ship.special_rules
-                    or "veteran_honour_guard" in ship.special_rules)
+    honour_guard = any(r in ship.special_rules for r in (
+        "terminator_honour_guard", "veteran_honour_guard", "hg_pick1_plus2", "hg_pick2_plus2",
+        "teleport_reroll", "celestians"))       # the Ordos' honour guards count as ones
     return 20 if honour_guard else 10
 
 
@@ -83,7 +84,12 @@ def teleport_raid_rolls(ship: Ship, dice: DiceRoller, target_name: str) -> Optio
     """Honour guards (Space Marine Teleport Assault): a Veteran honour guard rolls
     2D6 and uses one result, a Terminator honour guard rolls 3D6 and uses two
     (each a raid). The best results are used. None without an honour guard."""
-    if "terminator_honour_guard" in ship.special_rules:
+    from .inquisition import teleport_dice
+    ordo = teleport_dice(ship.special_rules)
+    if ordo is not None:
+        n, keep, _bonus = ordo
+        who = "Ordo"
+    elif "terminator_honour_guard" in ship.special_rules:
         n, keep, who = 3, 2, "Terminator"
     elif "veteran_honour_guard" in ship.special_rules:
         n, keep, who = 2, 1, "Veteran"
@@ -198,6 +204,9 @@ def _raid_roll_modifier(attacker_rules: List[str], target: Ship) -> int:
     from it. Defaults to 0 when no relevant rules are present.
     """
     bonus = sum(_RAID_ATTACK_BONUS.get(r, 0) for r in attacker_rules)
+    if "teleport_attack" in attacker_rules and any(
+            r in attacker_rules for r in ("hg_pick1_plus2", "hg_pick2_plus2")):
+        bonus = 2          # Deathwatch / Grey Knight Purifiers and the like: +2 instead
     penalty = sum(_RAID_DEFENSE_PENALTY.get(r, 0) for r in target.special_rules)
     # Tyranid Mucous Membrane (biomorph): assault boats (Impalers too, a kind
     # of assault boat) attacking the ship suffer a further -1
@@ -983,8 +992,16 @@ def resolve_raids(num_raids: int, target: Ship, brace_passed: bool,
         else:
             wants = reroll_failed and no_effect
         if wants:
-            gs.add_log(f"  Raid {i+1}: rolled {roll} — Wings of Fury re-roll")
+            gs.add_log(f"  Raid {i+1}: rolled {roll} — re-rolled")
             roll = dice.roll_d6(1, f"{source_name} raid {i+1} re-roll on {target.name}")[0]
+            effective = roll + mod
+        elif ("inq_retinue" in target.special_rules and reroll_fn is None and not reroll_failed
+              and not no_effect):
+            # an Inquisitorial retinue forces the attacker to re-roll a raid
+            # that would work (cancelled by an attacker who may re-roll)
+            gs.add_log(f"  Raid {i+1}: rolled {roll} — {target.name}'s Inquisitorial retinue "
+                       f"forces a re-roll")
+            roll = dice.roll_d6(1, f"{source_name} raid {i+1} re-roll (retinue) on {target.name}")[0]
             effective = roll + mod
         summary["raid_rolls"].append(roll)
 
@@ -1156,10 +1173,12 @@ def resolve_teleport_attack(attacker: Ship, target: Ship,
                 return {"raid_rolls": [], "failures": 0, "repelled": 0, "crits_applied": [],
                         "damage": 0, "shadowfield_saved": len(saves),
                         "brace_wanted": wanted_brace, "brace_passed": brace_passed}
+    from .inquisition import teleport_reroll
     summary = resolve_raids(count, target, brace_passed, dice, gs,
                             source_name=f"{attacker.name} teleporters",
-                            attacker_rules=attacker.special_rules,
-                            preset_rolls=chosen)
+                            attacker_rules=list(attacker.special_rules) + ["teleport_attack"],
+                            preset_rolls=chosen,
+                            reroll_failed=teleport_reroll(attacker.special_rules))
     summary["brace_wanted"] = wanted_brace
     summary["brace_passed"] = brace_passed
     return summary

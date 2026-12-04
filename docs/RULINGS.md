@@ -1391,3 +1391,25 @@ own player's turns. AI (judgement, To do 33): always translates, materialises wh
 is in range of its guns, haunts when solid and crippled. Not built: the assault points /
 Exterminatus exclusions (no daemonship is offered those anyway), the campaign rules.
 
+### Inquisitors, the Ordos and their upgrades (04_inquisition-grey-knights.md; built 2026-12-04, readings)
+
+Built (`src/inquisition.py`): Inquisitors (Ld 9, 50pts) and the Inquisitor Lord (Ld 10, 75pts,
+0-1), each of one Ordo, on any Imperial Navy, Adeptus Mechanicus, Space Marine or Inquisition
+capital ship, with up to two re-rolls (25 / 50); the Inquisitorial Fleet Detachment needs 1-3
+of them; Elite Captains (and their re-roll) offered on the joined fleet's ships too;
+Inquisitorial retinues (+15; attackers re-roll a boarding action that would win and a raid
+that would work against the ship; cancelled by an attacker who may re-roll); the Ordo
+upgrades: Battle Sister detachment (crew +1, +2 with Celestians), Celestian bodyguards
+(teleport results re-rolled; 2D6 pick one with Battle Sisters), hellfire sentry guns (+2D3
+troops defending), Deathwatch kill-team / Grey Knight Purifiers (teleport 2D6 pick one, +2
+instead of other bonuses), Deathwatch Terminators / Grey Knight Paladins on the Lord's ship
+(3D6 pick two, +2 each), Grey Knight Interceptors (Banisher battle barges / strike cruisers:
+teleport results re-rolled), the Banisher's Purifiers on a Brother-Captain's or the Inquisitor
+Lord's ship; one honour guard a ship (they double teleport range and bring Teleport Assault);
+an Ordo upgrade needs an Inquisitor of that Ordo in the fleet; a ship never mixes Ordos.
+Readings: "may force an attacker to re-roll" is used whenever it would help the defender; the
+teleport re-roll is taken on a raid that would have no effect (as Wings of Fury's default).
+Not built: radical Inquisitors (Purgator, xenos reserves and refits, Malleus Marks and
+daemonhosts), the Secret Ploys per Ordo, the gun-cutter swap on Navy / Mechanicus ships with an
+Inquisitor. The AI's teleport values don't count honour guard dice yet (any honour guard).
+

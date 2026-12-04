@@ -2929,4 +2929,8 @@ Done: To do 2, 3, 6; most of 7.
    translation, spectral (untouchable, -1 Ld aura), materialising, haunting (repairs on 4+,
    regaining hits), crippled for VP once crippled; prompts with "Auto", the AI's choices
    (`src/daemonships.py`, `tests/test_daemonships.py`).
+4 (2026-12-04). Inquisitors (Ld 9 / Lord Ld 10, one Ordo each, re-rolls), 1-3 in the
+   Detachment, retinues, the Ordo upgrades (Battle Sisters, Celestians, hellfire sentry guns,
+   Deathwatch kill-teams / Terminators, Grey Knight Purifiers / Paladins / Interceptors) and
+   the Ordo checks (`src/inquisition.py`, `tests/test_inquisition.py`).
 

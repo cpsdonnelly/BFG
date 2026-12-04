@@ -118,8 +118,12 @@ def test_dominion_reserves_per_strike_cruisers():
 def test_inquisition_detachment_joins_navy_and_limits_cruisers():
     assert "inq_detachment" in [d["key"] for d in detachments_for("navy_gothic")]
     own = rows("Gothic Cruiser", "Lunar Cruiser", "Tyrant Cruiser", list_key="navy_gothic")
-    inq = rows("Inquisitorial Cruiser", list_key="inq_detachment")
+    inq = rows("Inquisitorial Cruiser", list_key="inq_detachment",
+               upgrades=["Inquisitor (Ordo Hereticus, Ld 9)"])
     assert fleet_list_errors("navy_gothic", own + inq, 1500, ["inq_detachment"]) == []
+    no_inq = rows("Inquisitorial Cruiser", list_key="inq_detachment")
+    assert any("1-3 Inquisitors" in e for e in
+               fleet_list_errors("navy_gothic", own + no_inq, 1500, ["inq_detachment"]))
     inq2 = inq + rows("Inquisitorial Cruiser", list_key="inq_detachment")
     assert any("Inquisitorial Cruisers" in e
                for e in fleet_list_errors("navy_gothic", own + inq2, 1500, ["inq_detachment"]))

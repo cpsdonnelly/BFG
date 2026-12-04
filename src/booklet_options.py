@@ -1427,7 +1427,12 @@ def options_for(row: dict) -> List[Dict]:
     return (_options_for(row) + mine_launcher_options(row) + torpedo_bomber_options(row)
             + tau_profile_options(row) + ork_profile_options(row)
             + pirate_captain_options(row) + warsphere_options(row) + _man_o_war(row)
-            + _star_fort(row))
+            + _star_fort(row) + _inquisition(row))
+
+
+def _inquisition(row: dict) -> List[Dict]:
+    from .inquisition import options
+    return options(row)
 
 
 def _star_fort(row: dict) -> List[Dict]:

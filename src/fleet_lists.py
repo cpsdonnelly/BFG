@@ -282,7 +282,9 @@ INQ_LISTS = [
          "Grey Knights Strike Cruiser": (3, ["Grey Knights Grand Master (Ld 10)",
                                              "Elite Daemonhunter: Grey Knights Brother-Captain (Ld 9)"])},
      "reserves": [],
-     "list_options": ["Vortex Torpedoes", "Elite Daemonhunter:", "Grey Knights Grand Master"],
+     "list_options": ["Vortex Torpedoes", "Elite Daemonhunter:", "Grey Knights Grand Master",
+                      "Inquisitorial retinue", "Grey Knight Purifiers (Banisher)",
+                      "Grey Knight Interceptors"],
      "unenforced": [
          "Honour guards, retinues and the Grand Master's Paladins are not in the fleet "
          "builder yet; Elite Daemonhunters on escort squadrons aren't offered (capital ships "
@@ -303,7 +305,10 @@ INQ_LISTS = [
          {"name": "Grey Knights Strike Cruisers", "max": 3, "per_points": 500, "or_part": True,
           "ships": {"Grey Knights Strike Cruiser": 165}},
      ],
-     "list_options": ["Inferno Torpedoes", "Vortex Torpedoes", "Elite Captain"],
+     "list_options": ["Inferno Torpedoes", "Vortex Torpedoes", "Elite Captain",
+                      "Inquisitor (Ordo", "Inquisitor Lord (Ordo", "Inquisitor: ",
+                      "Inquisitorial retinue", "Ordo Hereticus:", "Ordo Xenos:",
+                      "Ordo Malleus:"],
      "unenforced": [
          "Elite Captains need a fleet led by an Inquisitor (not checked).",
          "1-3 Inquisitors (each of one Ordo) must be included; only the Inquisitor Lord option "
@@ -929,6 +934,10 @@ def fleet_list_errors(main_key: Optional[str], rows: List[Dict], fleet_points: i
             if not any(sec.startswith(a) for a in allowed):
                 errors.append(f"{r['entry'].ship_class}: only {', '.join(allowed)} vessels "
                               f"may be taken as reserves.")
+
+    # Inquisitors and the Ordos (src/inquisition.py)
+    from .inquisition import fleet_errors as _inq_errors
+    errors += _inq_errors(rows, [d["key"] for d in dets])
 
     # Options a list doesn't allow
     keys = [main_key] + [d["key"] for d in dets]

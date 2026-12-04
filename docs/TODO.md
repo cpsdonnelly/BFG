@@ -109,7 +109,9 @@ Done: To do 2, 3, 6; most of 7.
      Undivided before plain Leadership tests.
    - Orks: More Dakka (offered, not modelled); the clans Bad Moons, Deathskulls, Blood Axes,
      Snakebites; Nobz per 500pts; clan authority over further ships.
-   - Secondary commanders: Veteran Bond-Captains, Inquisitors. The Inquisition Ordos.
+   - Secondary commanders: Veteran Bond-Captains. Inquisition leftovers: radical Inquisitors
+     (Purgator, xenos reserves / refits, Malleus Marks and daemonhosts), the Secret Ploys per
+     Ordo, the gun-cutter swap with an Inquisitor aboard.
 
 5. Unplayable units. Not yet: the Planet Killer exterminating planets; the AI choosing to
    orbit a space hulk (the rules and the AI's free turns are built, docs/RULINGS.md); the
@@ -404,6 +406,7 @@ Done: To do 2, 3, 6; most of 7.
    line at the ships as they stand, two turns before it fires (`blackstone.ai_charge_choice`;
    the direction itself is chosen when it fires, exactly); the AI doesn't move capital ships
    to disrupt a charge on purpose (it decides only when one ends touching the template);
+   the AI's teleport values ignore honour guard dice (Space Marine and Ordo ones alike);
    the Hives of Nurgle's markers are valued only for the enemy shields they knock down, not
    as cover from fire and ordnance (`hives.spot_vp`); fire ships and the Pthuxutl disruptor
    cannon aren't in the enemy's hazard estimates. - Boarding crits on the target's own table: `hit_and_run.boarding_crit_value`
