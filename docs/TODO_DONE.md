@@ -2943,4 +2943,7 @@ Done: To do 2, 3, 6; most of 7.
 4 (2026-12-08). Ork Mob Rule (escort squadrons' command checks on their size, after
    another unit's failure too; `ork_clans.mob_ld`).
 4 (2026-12-08). The Berzerker Tide's extra attack craft (`chaos_boons.tide_launch`).
+4 (2026-12-08). Mark of Chaos Undivided before plain Leadership tests (disengaging,
+   navigation, guided torpedoes, ramming, materialising and the scenarios' tests;
+   `chaos_undivided.before_test`).
 

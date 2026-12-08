@@ -107,6 +107,8 @@ def declare_ram(gs, dice, ship_id: str, target_id: str) -> bool:
     if "goffs" in ship.special_rules:
         passed = True
     else:
+        from .chaos_undivided import before_test as _undivided
+        _undivided(gs, ship, "ramming")
         total = sum(dice.roll_d6(n, f"{ship.name} ram Leadership test ({n}D6)"))
         passed = total <= ship.leadership
     if passed:

@@ -409,6 +409,8 @@ def guided_control(marker: OrdnanceMarker, game_state: GameState, dice: DiceRoll
             # Siren's Summon: no Leadership tests within 15cm of it
             logs.append(f"  {ship.name} can't take the {label} test (Siren's Summon)")
             return 99                          # counts as failed
+        from .chaos_undivided import before_test as _undivided
+        _undivided(game_state, ship, label)
         roll = dice.roll_2d6(f"{ship.name} {label} (Ld {ship.leadership})")
         if roll > ship.leadership and reroll_fn is not None and reroll_fn(ship.player, ship, roll):
             logs.append(f"  {ship.name} rolled {roll}: fleet re-roll")

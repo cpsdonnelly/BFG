@@ -299,6 +299,9 @@ def _standby_tests(gs, dice) -> None:
         ships = [s for s in gs.get_ships() if _group_key(s) == key and not s.is_destroyed]
         if not ships:
             continue
+        from .chaos_undivided import before_test as _undivided
+        _undivided(gs, max(ships, key=lambda s: (s.leadership, s.id)), "going to full alert")
+        ships = [gs.get_ship_by_id(s.id) or s for s in ships]
         ld = max(s.leadership for s in ships)
         roll = dice.roll_2d6(f"Surprise Attack: {ships[0].name} goes to full alert (Ld {ld})")
         if roll <= ld:
@@ -2376,6 +2379,10 @@ def end_of_game(gs, dice) -> bool:
             key = s.squadron_id if (s.ship_type == "escort" and s.squadron_id) else s.id
             groups.setdefault(key, []).append(s)
     for members in groups.values():
+        from .chaos_undivided import before_test as _undivided
+        _undivided(gs, max(members, key=lambda s: (s.leadership, s.id)),
+                   "returning through the warp")
+        members = [gs.get_ship_by_id(m.id) or m for m in members]
         ld = max(m.leadership for m in members)
         roll = dice.roll_2d6(f"Warp Storm: {members[0].name} returns through the warp (Ld {ld})")
         if roll > ld:

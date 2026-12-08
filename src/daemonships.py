@@ -223,6 +223,8 @@ def materialise(gs, dice, ship_id: str) -> bool:
     _set_rules(gs, ship_id, add=[f"{NO_ORDERS}{gs.turn_number + step}"],
                drop_prefixes=(SPECTRAL, NO_ORDERS))
     s = gs.get_ship_by_id(ship_id)
+    from .chaos_undivided import before_test as _undivided
+    _undivided(gs, s, "materialising")
     roll = dice.roll_2d6(f"{s.name} materialises: Leadership test (Ld {s.leadership})")
     if roll > s.leadership:
         _set_rules(gs, ship_id, add=["half_armament", f"ds_half:{gs.turn_number}"])

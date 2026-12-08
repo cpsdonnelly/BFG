@@ -98,6 +98,14 @@ def resolve_asteroid_navigation(ship: Ship, dice: DiceRoller,
     """
     num_dice = 3 if on_aaf else 2
     from .subplots import leadership as _sp_ld
+    if "tyranid" not in ship.special_rules and "auto_ld_tests" not in ship.special_rules \
+            and not (ship.ship_type == "escort" and (
+                "chapter_tactic:shadow_engines" in ship.special_rules
+                or "eldar_mms" in ship.special_rules)):
+        from .movement import sirens_summon as _siren
+        if not _siren(ship, gs):
+            from .chaos_undivided import before_test as _undivided
+            _undivided(gs, ship, "asteroid navigation")
     ld = _sp_ld(gs, ship)            # Fleet Experience / Blood Bond
     if "tyranid" in ship.special_rules:
         ld = 10                      # Tyranid navigation: always Ld 10 (Xenos p.105)
@@ -205,6 +213,11 @@ def resolve_warp_rift_navigation(ship: Ship, dice: DiceRoller,
     """
     eldar = "eldar_mms" in ship.special_rules
     from .subplots import leadership as _sp_ld
+    if "tyranid" not in ship.special_rules:
+        from .movement import sirens_summon as _siren
+        if not _siren(ship, gs):
+            from .chaos_undivided import before_test as _undivided
+            _undivided(gs, ship, "warp rift navigation")
     ld = (10 if "tyranid" in ship.special_rules else _sp_ld(gs, ship)) - (2 if eldar else 0)
     from .movement import fleet_reroll_offered, sirens_summon
     siren = sirens_summon(ship, gs)

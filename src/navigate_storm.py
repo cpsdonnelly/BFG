@@ -303,6 +303,8 @@ def end_of_movement(gs, player: int, dice) -> None:
             continue
         ship.special_rules = [r for r in ship.special_rules if r != MATERIALISING]
         ship.is_disengaged = False
+        from .chaos_undivided import before_test as _undivided
+        _undivided(gs, ship, "recovering from the warp")
         roll = dice.roll_2d6(f"{ship.name} recovers from the warp (Ld {ship.leadership})")
         if roll > ship.leadership:
             ship.special_rules = sorted(set(ship.special_rules) | {HALF_ARMAMENT})

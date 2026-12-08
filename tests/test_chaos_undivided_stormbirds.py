@@ -48,3 +48,22 @@ def test_options():
     assert all(w["craft_types"] == ["stormbird"] for w in bays)
     # not with torpedo bombers
     assert ship_option_errors(dev, [CSM_CREW, STORMBIRDS, "Attack craft: torpedo bombers"])
+
+
+def test_plain_leadership_tests_offer_it():
+    from src.disengage import attempt_disengage
+    from src.terrain_effects import resolve_asteroid_navigation
+    lord = make_ship(id="l", player=1, leadership=9, special_rules=["mark:undivided"])
+    low = make_ship(id="a", player=1, leadership=6, x=80.0, y=80.0)
+    gs = make_gs([lord, low])
+    asked = []
+    gs.undivided_hook = lambda s, lead, label: asked.append(label) or True
+    dice = DiceStub([8])                  # 8 passes at Ld 9 (no other modifiers)
+    out = attempt_disengage(gs.get_ship_by_id("a"), dice, gs)
+    assert asked == ["disengage"] and out["success"] and dice._idx == 1
+    gs = make_gs([lord, low])
+    gs.undivided_hook = lambda s, lead, label: asked.append(label) or True
+    dice = DiceStub([4, 5])               # 2D6 = 9 passes at Ld 9
+    r = resolve_asteroid_navigation(gs.get_ship_by_id("a"), dice, gs)
+    assert dice._idx == 2
+    assert asked[-1] == "asteroid navigation" and r["passed"] and r["needed"] == 9

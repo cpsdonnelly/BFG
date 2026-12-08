@@ -3,6 +3,13 @@ Chaos Warmaster's or Lord's ship; once per game, before a Leadership test or
 command check, the whole fleet may use the marked ship's Leadership until the
 end of the turn.
 
+Offered before command checks (`movement.do_command_check`: special orders,
+Brace, target priority, reloads) and plain Leadership tests (`before_test`:
+disengaging, asteroid and warp rift navigation, guided torpedoes, ramming,
+materialising, Navigate the Storm, Surprise Attack's alert, the Warp Storm's
+return). Not offered for a test at a fixed Ld (Heed the Machine Spirit, the
+Nightmare field) nor where its rules make the test automatic.
+
 The boost raises each of the player's ships to the marked ship's Ld (never
 lowers one) and is undone at the end of that player's turn, keeping any Ld
 change that happened meanwhile (e.g. Bridge Smashed -3)."""
@@ -67,6 +74,18 @@ def offer(gs, ship: Ship, label: str) -> bool:
         activate(gs, ship.player)
         return True
     return False
+
+
+def before_test(gs, ship: Ship, label: str) -> Ship:
+    """Before a plain Leadership test: offer the Mark (`offer`); if it is used,
+    `ship` (the caller's copy) takes its boosted Leadership. Returns `ship`."""
+    if gs is None or ship is None:
+        return ship
+    if offer(gs, ship, label):
+        fresh = gs.get_ship_by_id(ship.id)
+        if fresh is not None:
+            ship.leadership = fresh.leadership
+    return ship
 
 
 def ai_wants_undivided(gs, ship: Ship, lead: Ship, label: str) -> bool:

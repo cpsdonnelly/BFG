@@ -1419,6 +1419,20 @@ Not built: radical Inquisitors (Purgator, xenos reserves and refits, Malleus Mar
 daemonhosts), the Secret Ploys per Ordo, the gun-cutter swap on Navy / Mechanicus ships with an
 Inquisitor. The AI's teleport values don't count honour guard dice yet (any honour guard).
 
+### Mark of Chaos Undivided (07_chaos.md; built earlier, plain Leadership tests 2026-12-08, readings)
+
+Built (`src/chaos_undivided.py`): on the Warmaster's or Lord's ship; once per game, before a
+Leadership test or command check, the whole fleet uses the marked ship's Leadership (never
+lowering a ship's own) until the end of that player's turn; changes meanwhile (Bridge
+Smashed) are kept when it ends. Offered before command checks (orders, Brace, target
+priority) and, since 2026-12-08, before plain Leadership tests: disengaging (a squadron once,
+for its best ship), asteroid and warp rift navigation, guided torpedoes, ramming, a
+daemonship materialising, Navigate the Storm's recovery, Surprise Attack's alert and the
+Warp Storm's return. Readings: it is offered only when it would raise the testing ship's Ld;
+not for tests at a fixed Ld (Heed the Machine Spirit, the Nightmare field) or ones its rules
+make automatic or forbid (Siren's Summon). AI (judgement, To do 33): used when it adds at
+least 0.25 to this test's pass chance, or any gain while the fleet averages a full point.
+
 ### God-fleet boons: Warp Beasts, Strands of Fortune, the Berzerker Tide (07_chaos.md; built 2026-12-04, readings)
 
 Built (`src/chaos_boons.py`): Warp Beasts (+25, up to two Mark-of-Tzeentch ships): once per game

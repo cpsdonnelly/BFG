@@ -95,6 +95,9 @@ def squadron_disengage_test(ships: List[Ship], dice: DiceRoller, gs: GameState,
         return {"success": False, "roll": 0, "needed": 0, "blocked": True,
                 "modifiers": ["Siren's Summon: no Leadership tests"],
                 "ships": [s.id for s in ships]}
+    from .chaos_undivided import before_test as _undivided
+    _undivided(gs, max(able, key=lambda s: (s.leadership, s.id)), "disengage")
+    able = [gs.get_ship_by_id(s.id) or s for s in able]
     best_ship, best = max(((s, get_disengage_ld_modifiers(s, gs)) for s in able),
                           key=lambda pair: pair[1]["effective_ld"])
     ld = best["effective_ld"]
@@ -332,6 +335,9 @@ def attempt_disengage(ship: Ship, dice: DiceRoller, gs: GameState,
         return {"success": False, "roll": 0, "needed": 0, "blocked": True,
                 "modifiers": ["Siren's Summon: no Leadership tests"], "ships": [ship.id]}
 
+    if "auto_ld_tests" not in ship.special_rules:
+        from .chaos_undivided import before_test as _undivided
+        _undivided(gs, ship, "disengage")
     ld_info = get_disengage_ld_modifiers(ship, gs)
     ld = ld_info["effective_ld"]
 
