@@ -2942,4 +2942,5 @@ Done: To do 2, 3, 6; most of 7.
    per 500pts (`src/ork_clans.py`, `tests/test_ork_clans.py`).
 4 (2026-12-08). Ork Mob Rule (escort squadrons' command checks on their size, after
    another unit's failure too; `ork_clans.mob_ld`).
+4 (2026-12-08). The Berzerker Tide's extra attack craft (`chaos_boons.tide_launch`).
 

@@ -9,13 +9,17 @@
   boarding may inflict D3 extra critical hits (then no special orders until
   end of its next turn); any Mark-of-Khorne ship with a launch bay within 20cm
   of an enemy ship or ordnance may launch up to D3 extra attack-craft markers
-  (then cannot launch next turn)". Not built: the extra attack craft.
+  (then cannot launch next turn)".
 
 Readings (docs/RULINGS.md): Warp Beasts are let loose at the start of its
 shooting phase (they don't stop its guns); Strands of Fortune are spent on
 the first failed re-roll they can save; the Berzerker Tide applies to every
 Mark-of-Khorne ship of a Berzerker Fleet (the fleet file's list) and its extra
-crits are taken when the boarding action is won. Pure logic."""
+crits are taken when the boarding action is won; the extra attack craft are
+launched at the end of the shooting phase by a ship that launched attack craft
+in it (the same type as its first marker), within 20cm of an enemy ship or
+enemy ordnance; they don't count against the fleet's launch limit; "cannot
+launch next turn": its bays can't be reloaded in its next turn. Pure logic."""
 from __future__ import annotations
 
 import math
@@ -27,6 +31,8 @@ WARP_BEASTS, BEASTS_USED = "warp_beasts", "warp_beasts_used"
 STRANDS, STRANDS_USED = "strands_of_fortune", "strands_used"
 BERZERKER = "berzerker_tide"
 TIDE_NO_ORDERS = "tide_no_orders:"
+TIDE_NO_LAUNCH = "tide_no_launch:"
+TIDE_RANGE = 20.0
 
 
 # ── Warp Beasts ─────────────────────────────────────────────────────────────
@@ -166,3 +172,88 @@ def ai_tide(gs, ship, target) -> bool:
     ship's special orders (judgement: always, To do 33: the orders' value
     isn't computed)."""
     return True
+
+
+def _next_turn(gs) -> int:
+    return gs.turn_number + (1 if getattr(gs, "turn_system", "igougo") == "aa" else 2)
+
+
+def tide_launchers(gs, player: int):
+    """(ship, craft type) for each Berzerker ship of `player` that launched
+    attack craft this turn, with an enemy ship or enemy ordnance within 20cm."""
+    from .ordnance import ATTACK_CRAFT_TYPES
+    out = []
+    for s in gs.get_ships():
+        if s.player != player or s.status != "active" or s.is_disengaged \
+                or BERZERKER not in (s.special_rules or []) \
+                or reload_blocked(gs, s) \
+                or not any(w.get("weapon_type") == "launch_bay" for w in s.weapons):
+            continue
+        mine = [o for o in gs.ordnance if o.get("launched_by") == s.id
+                and o.get("launched_turn") == gs.turn_number
+                and o.get("ordnance_type") in ATTACK_CRAFT_TYPES
+                and "tide_extra" not in (o.get("special_rules") or [])]
+        if not mine:
+            continue
+        near = any(e.player != player and e.status == "active" and not e.is_disengaged
+                   and math.hypot(e.x - s.x, e.y - s.y) - e.base_radius - s.base_radius
+                   <= TIDE_RANGE for e in gs.get_ships()) or \
+            any(o.get("owner_player") not in (None, player)
+                and math.hypot(o["x"] - s.x, o["y"] - s.y) - s.base_radius <= TIDE_RANGE
+                for o in gs.ordnance)
+        if near:
+            out.append((s, mine[0]))
+    return out
+
+
+def tide_launch(gs, dice, player: int) -> None:
+    """End of the shooting phase: the Berzerker Tide's extra attack craft
+    (`gs.tide_launch_hook(ship, best)` for a human; the AI: `ai_tide_launch`)."""
+    with _rec.flow():
+        for s, first in tide_launchers(gs, player):
+            best = ai_tide_launch(gs, s)
+            hook = getattr(gs, "tide_launch_hook", None)
+            if hook(s, best) if hook is not None else best:
+                launch_extra(gs, dice, s.id, first["id"])
+
+
+@_rec.logged("tide_launch", lambda r, A: (A["gs"], dict(ship=A["ship_id"],
+                                                        like=A["like_id"])))
+def launch_extra(gs, dice, ship_id: str, like_id: str) -> int:
+    """D3 extra markers like `like_id` (its type and stats), placed on the
+    ship; then its bays can't reload in its next turn."""
+    from .models import OrdnanceMarker
+    s = gs.get_ship_by_id(ship_id)
+    like = next(o for o in gs.ordnance if o["id"] == like_id)
+    n = (dice.roll_d6(1, f"{s.name} Berzerker Tide: extra attack craft (D3)")[0] + 1) // 2
+    for i in range(n):
+        m = OrdnanceMarker.from_dict(dict(like))
+        m.id = f"tide_{s.id}_{gs.turn_number}_{gs.next_serial()}"
+        m.x, m.y = s.x + (i + 1) * 1.5, s.y - 2.0
+        m.cap_ship_id = ""
+        m.special_rules = [r for r in (like.get("special_rules") or [])] + \
+            ["tide_extra", "no_launch_limit"]
+        m.wave_id = ""
+        gs.add_ordnance(m)
+    b = gs.get_ship_by_id(ship_id)
+    b.special_rules = [r for r in b.special_rules if not r.startswith(TIDE_NO_LAUNCH)] \
+        + [f"{TIDE_NO_LAUNCH}{_next_turn(gs)}"]
+    gs.update_ship(b)
+    gs.report(f"{s.name}'s Berzerker Tide: {n} extra {like['ordnance_type'].replace('_', ' ')}"
+              f" marker(s); its bays can't reload next turn")
+    return n
+
+
+def reload_blocked(gs, ship) -> bool:
+    """Its bays can't be reloaded this turn (it launched the Tide's extra craft)."""
+    for r in getattr(ship, "special_rules", None) or []:
+        if r.startswith(TIDE_NO_LAUNCH) and gs.turn_number <= int(r[len(TIDE_NO_LAUNCH):]):
+            return True
+    return False
+
+
+def ai_tide_launch(gs, ship) -> bool:
+    """Launch the extra craft (judgement, To do 33: always; the lost reload
+    next turn isn't weighed against them)."""
+    return True
+

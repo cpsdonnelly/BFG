@@ -164,6 +164,10 @@ class AATurn:
 
     def advance(self) -> None:
         """To the next phase; after the end phase, the next round."""
+        if self.phase == "shooting":
+            from .chaos_boons import tide_launch as _tide_launch
+            for p in (1, 2):
+                _tide_launch(self.gs, self.tc.dice, p)   # the Berzerker Tide's craft
         if self.phase == "movement":
             from .navigate_storm import aa_movement_end
             aa_movement_end(self.gs, self.tc.dice)

@@ -433,6 +433,10 @@ class TurnController:
             from .craftworld import end_phase as _cw_end
             _cw_end(self.gs, self.gs.active_player,
                     _dice_for(self.gs, self.gs.active_player, self.dice))
+        if current == "shooting":
+            # the Berzerker Tide's extra attack craft (Khorne)
+            from .chaos_boons import tide_launch as _tide_launch
+            _tide_launch(self.gs, self.dice, self.gs.active_player)
         if current == "ordnance":
             # Torpedo bomber salvos have limited fuel (s.21)
             from .ordnance import remove_spent_salvos
@@ -811,8 +815,14 @@ class TurnController:
         ship.special_order = order
         if order == SpecialOrder.RELOAD_ORDNANCE.value:
             from .ordnance import reload_ship_ordnance
+            from .chaos_boons import reload_blocked as _tide_blocked
+            held = _tide_blocked(self.gs, ship) and not ship.ordnance_loaded_craft
             for line in reload_ship_ordnance(ship):
                 self.gs.add_log(line)
+            if held:                  # the Berzerker Tide: no launch this turn
+                ship.ordnance_loaded_craft = False
+                self.gs.add_log(f"{ship.name}: its bays can't reload this turn (the "
+                                f"Berzerker Tide's extra craft)")
         self.gs.update_ship(ship)
         if order == SpecialOrder.RELOAD_ORDNANCE.value:
             # Macharia's End: recharging after a missed overcharged shot

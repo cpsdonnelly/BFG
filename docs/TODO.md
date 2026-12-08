@@ -105,8 +105,7 @@ Done: To do 2, 3, 6; most of 7.
    - Lord Admiral Rath: his random refits, bought re-rolls, battleship placement and the
      1500 / 1000pt minimums. Abaddon's "You Have Failed Me". Kor'O'Mesme's crew skills; the
      Dominus Astra and Se'arle O'Mesme ships.
-   - The Berzerker Tide's extra attack craft (D3 extra markers within 20cm of an enemy). Mark
-     of Chaos Undivided before plain Leadership tests.
+   - Mark of Chaos Undivided before plain Leadership tests.
    - Orks: clan authority over further ships; the AI's pass chances with Mob Rule.
    - Inquisition leftovers: radical Inquisitors
      (Purgator, xenos reserves / refits, Malleus Marks and daemonhosts), the Secret Ploys per

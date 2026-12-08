@@ -45,3 +45,43 @@ def test_fleet_load_gives_the_khorne_fleet_its_tide():
                                                         upgrades=["Mark of Khorne"])
     s = fleet_to_ships({"ships": [d], "fleet_list": "chaos_khorne"}, 1)[0]
     assert "berzerker_tide" in s.special_rules
+
+
+def test_berzerker_tide_extra_attack_craft_then_no_reload():
+    bay = {"name": "Launch Bays", "weapon_type": "launch_bay", "strength": 2,
+           "craft_types": ["fighter", "bomber"]}
+    a = make_ship(id="a", player=1, x=50.0, y=50.0, weapons=[bay],
+                  special_rules=["mark:khorne", "berzerker_tide"])
+    t = make_ship(id="t", player=2, x=65.0, y=50.0)
+    gs = make_gs([a, t])
+    from src.ordnance import launch_attack_craft, fleet_craft_slots
+    launch_attack_craft(gs.get_ship_by_id("a"), bay, "bomber", 2, gs)
+    assert fleet_craft_slots(gs, 1) == 0
+    dice = DiceStub([5])                          # D3 = 3
+    cb.tide_launch(gs, dice, 1)
+    extra = [o for o in gs.ordnance if "tide_extra" in o["special_rules"]]
+    assert dice._idx == 1 and len(extra) == 3 and len(gs.ordnance) == 5
+    assert all(o["ordnance_type"] == "bomber" for o in extra)
+    assert fleet_craft_slots(gs, 1) == 0          # extras outside the launch limit
+    cb.tide_launch(gs, DiceStub([]), 1)           # once a launch
+    assert len(gs.ordnance) == 5
+    from src.turn_controller import TurnController
+    tc = TurnController.__new__(TurnController)
+    tc.gs = gs
+    gs.turn_number += 2                           # its next turn (IGOUGO)
+    tc.apply_passed_order(gs.get_ship_by_id("a"), "reload_ordnance")
+    assert not gs.get_ship_by_id("a").ordnance_loaded_craft
+    gs.turn_number += 2
+    tc.apply_passed_order(gs.get_ship_by_id("a"), "reload_ordnance")
+    assert gs.get_ship_by_id("a").ordnance_loaded_craft
+
+
+def test_berzerker_tide_craft_need_an_enemy_within_20cm():
+    bay = {"name": "Launch Bays", "weapon_type": "launch_bay", "strength": 2,
+           "craft_types": ["fighter"]}
+    a = make_ship(id="a", player=1, x=50.0, y=50.0, weapons=[bay],
+                  special_rules=["mark:khorne", "berzerker_tide"])
+    gs = make_gs([a, make_ship(id="t", player=2, x=100.0, y=50.0)])
+    from src.ordnance import launch_attack_craft
+    launch_attack_craft(gs.get_ship_by_id("a"), bay, "fighter", 1, gs)
+    assert cb.tide_launchers(gs, 1) == []
