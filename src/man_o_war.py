@@ -5,8 +5,8 @@ weapon and port / starboard weapon sets, each a ship option with its points.
 
 "Any weapons sharing the same range, type, and firing arc must be combined
 into a single weapon" (`merge_weapons`). Not built: Fortune (not tracked for
-any Rogue Trader option, docs/TODO.md) and the Special Refits (Appendix 2's
-Imperial and Xenos Refits tables; their effects aren't built yet, docs/TODO.md 5).
+any Rogue Trader option, docs/TODO.md). The Special Refits (up to two from
+Appendix 2's tables): booklet_options.refit_purchases, src/refits.py.
 Every option name starts "MoW"."""
 from __future__ import annotations
 

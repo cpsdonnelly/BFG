@@ -99,6 +99,7 @@ def resolve_asteroid_navigation(ship: Ship, dice: DiceRoller,
     num_dice = 3 if on_aaf else 2
     from .subplots import leadership as _sp_ld
     if "tyranid" not in ship.special_rules and "auto_ld_tests" not in ship.special_rules \
+            and "refit:mgdf" not in ship.special_rules \
             and not (ship.ship_type == "escort" and (
                 "chapter_tactic:shadow_engines" in ship.special_rules
                 or "eldar_mms" in ship.special_rules)):
@@ -110,7 +111,8 @@ def resolve_asteroid_navigation(ship: Ship, dice: DiceRoller,
     if "tyranid" in ship.special_rules:
         ld = 10                      # Tyranid navigation: always Ld 10 (Xenos p.105)
 
-    if "auto_ld_tests" in ship.special_rules:
+    if "auto_ld_tests" in ship.special_rules or "refit:mgdf" in ship.special_rules:
+        # (also a Magneto-Gravitic Deflector Field, Xenos refit)
         gs.add_log(f"  {ship.name} navigates the asteroid field (automatic pass)")
         return {"passed": True, "roll": 0, "needed": ld, "damage": 0}
     # Shadow Engines: escort squadrons automatically pass to navigate asteroids;
@@ -286,7 +288,8 @@ def resolve_gas_dust_contact(ship: Ship, dice: DiceRoller,
     result = {"speed_penalty": 5, "damage": 0}
     if "demiurg_commerce" in ship.special_rules or "necron" in ship.special_rules:
         return {"speed_penalty": 0, "damage": 0}      # Absorber fields / Necrons: immune
-    if "eldar_mms" in ship.special_rules:
+    if "eldar_mms" in ship.special_rules or "refit:nav_shields" in ship.special_rules:
+        # Navigational Shields (refit): no speed loss to clouds;
         # Eldar suffer no movement penalties for celestial phenomena (MMS p.3);
         # the cloud's other effects (as a blast marker) still apply
         result["speed_penalty"] = 0

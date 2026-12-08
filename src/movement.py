@@ -158,7 +158,8 @@ def blast_markers_to_slow(ship: Ship) -> int:
     from .chapter_tactics import tactical_reserves_barge
     if ("demiurg_commerce" in ship.special_rules or "necron" in ship.special_rules
             or "rok_movement" in ship.special_rules or "space_hulk" in ship.special_rules
-            or "caravan_movement" in ship.special_rules or "ds_spectral" in ship.special_rules):
+            or "caravan_movement" in ship.special_rules or "ds_spectral" in ship.special_rules
+            or "refit:nav_shields" in ship.special_rules):     # Navigational Shields
         return 10 ** 6       # Absorber fields / Necron hulls / Roks / hulks / Caravans /
                              # spectral daemonships: never slowed
     return 2 if tactical_reserves_barge(ship) else 1
@@ -826,8 +827,10 @@ def _blast_marker_damage(ship: Ship, gs: GameState, dice: DiceRoller) -> bool:
     """Core rules s.11: a ship with no shields, or permanently disabled ones,
     that moves through blast markers takes 1 damage on a D6 roll of 6 (once
     per move). Returns True if the ship was destroyed."""
-    if ship.effective_shields > 0 or "necron" in ship.special_rules:
-        return False             # Necrons: immune to blast marker damage (Xenos p.40)
+    if ship.effective_shields > 0 or "necron" in ship.special_rules \
+            or "refit:mgdf" in ship.special_rules:
+        return False             # Necrons: immune to blast marker damage (Xenos p.40);
+        #                          a Magneto-Gravitic Deflector Field (Xenos refit)
     from .dark_eldar import spectral_or_polarized
     if spectral_or_polarized(ship):
         return False             # Spectral Plating (Xenos p.5) / a Polarization Field

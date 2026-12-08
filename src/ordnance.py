@@ -14,6 +14,16 @@ from .dice import DiceRoller
 TORPEDO_SPEED_DEFAULT = 30
 
 
+def rail_bonus(marker, game_state) -> float:
+    """Rail-Accelerated Torpedoes (Xenos refit): +10cm on the turn launched."""
+    if "refit:rail_torps" in (marker.special_rules or []) \
+            and marker.launched_turn == game_state.turn_number \
+            and marker.ordnance_type.startswith("torpedo") \
+            and marker.ordnance_type != OrdnanceType.TORPEDO_BOMBER.value:
+        return 10.0
+    return 0.0
+
+
 def move_ordnance(marker: OrdnanceMarker, game_state: GameState, dice=None):
     """Move a single ordnance marker forward along its heading.
     Tau guided missiles are player-controlled and should be moved via the dialog,
@@ -67,8 +77,9 @@ def move_ordnance(marker: OrdnanceMarker, game_state: GameState, dice=None):
         return
 
     rad = math.radians(marker.heading)
-    marker.x += marker.speed * math.cos(rad)
-    marker.y += marker.speed * math.sin(rad)
+    speed = marker.speed + rail_bonus(marker, game_state)
+    marker.x += speed * math.cos(rad)
+    marker.y += speed * math.sin(rad)
 
 
 def craft_target_point(marker: OrdnanceMarker,

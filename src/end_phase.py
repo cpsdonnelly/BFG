@@ -80,24 +80,27 @@ def big_mek_restore(ship: Ship, dice: DiceRoller, gs: GameState) -> List[str]:
     damaged (max one per turn)". The roll is the damage control roll (a die a
     hit left, halved touching blast markers, the Big Mek's extra die, Mad
     Meks' 4+); one success restores a hit."""
-    if "big_mek" not in ship.special_rules or ship.hits_remaining >= ship.hits_max:
+    xr = "refit:extra_repair" in ship.special_rules   # Extraordinary Repair Systems
+    if ("big_mek" not in ship.special_rules and not xr) or ship.hits_remaining >= ship.hits_max:
         return []
-    hulk = "space_hulk" in ship.special_rules
+    hulk = "space_hulk" in ship.special_rules and "big_mek" in ship.special_rules
     if ship.critical_damage and not hulk:
         return []
+    who = "the Big Mek" if "big_mek" in ship.special_rules else "Extraordinary Repair Systems"
     n = ship.hits_remaining + _extra_dice(ship)
     if count_blast_markers_touching(ship, gs.get_blast_markers()) > 0:
         n = (n + 1) // 2
-    n += 1                                          # the Big Mek's extra die
+    if "big_mek" in ship.special_rules:
+        n += 1                                      # the Big Mek's extra die
     need = 4 if "mad_meks" in ship.special_rules else 6
-    rolls = dice.roll_d6(n, f"{ship.name} Big Mek restores a hit ({need}+)")
+    rolls = dice.roll_d6(n, f"{ship.name} {who}: restore a hit ({need}+)")
     if not any(r >= need for r in rolls):
-        return [f"{ship.name}: the Big Mek restores nothing"]
+        return [f"{ship.name}: {who} restore nothing"]
     fresh = gs.get_ship_by_id(ship.id) or ship
     fresh.hits_remaining = min(fresh.hits_max, fresh.hits_remaining + 1)
     gs.update_ship(fresh)
     ship.hits_remaining = fresh.hits_remaining
-    return [f"{ship.name}: the Big Mek restores a hit ({fresh.hits_remaining}/{fresh.hits_max})"]
+    return [f"{ship.name}: {who} restore a hit ({fresh.hits_remaining}/{fresh.hits_max})"]
 
 
 def _on_repaired(ship: Ship, crit: dict) -> None:

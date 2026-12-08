@@ -155,7 +155,7 @@ def check_teleport_eligibility(attacker: Ship, target: Ship,
         return False, f"{attacker.name} is too small to perform teleport attacks"
 
     from .combat import shooting_distance
-    dist = shooting_distance(attacker, target)      # Night Shields +10cm
+    dist = shooting_distance(attacker, target, teleport=True)   # Night Shields +10cm
     max_range = teleport_range(attacker)
     if dist > max_range:
         return False, f"{target.name} is {dist:.1f}cm away (max {max_range}cm)"

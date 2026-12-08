@@ -180,6 +180,12 @@ def radical_options(row: dict) -> List[Dict]:
                         "an Inquisitor, Elite Captain or battle sisters.", 0,
                         {"add_special_rules": ["purgator"]}, ["fleet_max:1"]))
     if _ship_type(row) in ("cruiser", "battleship"):
+        # Xenos: "a vessel embarking an Ordo Xenos Inquisitor may purchase one
+        # upgrade from the Xenos Refits table at the normal cost"
+        from .refits import purchase_options
+        out += purchase_options(row, which=("Xenos",), prefix="Radical Ordo Xenos: ", limit=1,
+                                extra=["requires_any:" + "|".join(
+                                    inquisitor_name("Xenos", lord) for lord in (False, True))])
         for god, text in CHAOS_MARKS.items():
             out.append(_opt(f"{MALLEUS_MARK}{god.title()}", f"+15pts (its Ordo Malleus "
                             f"Inquisitor): {text}. No Grey Knights in the fleet.", 15,
@@ -257,6 +263,11 @@ def fleet_errors(rows: List[dict], detachment_keys: List[str]) -> List[str]:
                     and o not in fleet_ordos:
                 errors.append(f"{r['entry'].ship_class}: {u} needs an Ordo {o} Inquisitor in "
                               f"the fleet.")
+    if any(u.startswith("Radical Ordo Xenos:") for r in rows for u in r.get("upgrades", [])) \
+            and any(r["entry"].faction == "space_marines"
+                    or any("Deathwatch" in u for u in r.get("upgrades", [])) for r in rows):
+        errors.append("No xenos refits with Space Marines or the Deathwatch in the fleet "
+                      "(radical Ordo Xenos).")
     if any(u.startswith(MALLEUS_MARK) for r in rows for u in r.get("upgrades", [])) and any(
             r["entry"].ship_class.startswith("Grey Knights")
             or any("Grey Knight" in u for u in r.get("upgrades", [])) for r in rows):

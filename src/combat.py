@@ -65,23 +65,29 @@ def check_weapon_in_arc(ship: Ship, weapon: Dict, target_x: float, target_y: flo
 NIGHT_SHIELD_CM = 10.0
 
 
-def night_shield_extra(attacker, target) -> float:
+def night_shield_extra(attacker, target, teleport: bool = False) -> float:
     """Dark Eldar Tormentor Night Shields (Xenos p.11): "Any enemy ship
     targeting a Tormentor counts as being 10cm further away than it actually is
     for the purposes of determining range and effects of all shooting and
     teleport attacks"."""
     if target is None or attacker is None:
         return 0.0
-    if "night_shields" in (getattr(target, "special_rules", None) or []) \
-            and getattr(attacker, "player", None) != getattr(target, "player", None):
+    if getattr(attacker, "player", None) == getattr(target, "player", None):
+        return 0.0
+    rules = getattr(target, "special_rules", None) or []
+    if "night_shields" in rules:
+        return NIGHT_SHIELD_CM
+    if "refit:refraction_shield" in rules and not teleport:
+        # Refraction Shield (Xenos refit): "treat it as 10cm further away ... for
+        # the purposes of measuring range for direct fire weapons"
         return NIGHT_SHIELD_CM
     return 0.0
 
 
-def shooting_distance(attacker, target) -> float:
+def shooting_distance(attacker, target, teleport: bool = False) -> float:
     """The range from `attacker` to `target` for shooting and teleports
-    (Night Shields add 10cm)."""
-    return attacker.distance_to(target) + night_shield_extra(attacker, target)
+    (Night Shields add 10cm; a Refraction Shield 10cm for shooting only)."""
+    return attacker.distance_to(target) + night_shield_extra(attacker, target, teleport)
 
 
 def check_weapon_in_range(ship: Ship, weapon: Dict,
@@ -140,6 +146,8 @@ def get_column_shifts(ship: Ship, target_ship: Ship,
     # between them (los column_shifts is 0 or 1); in contact (Modern /
     # Remastered) it is still at most one
     line = los.get("column_shifts", 0)
+    if "refit:piercing_ammo" in ship.special_rules and not los.get("dust_clouds_crossed"):
+        line = 0             # Piercing Ammunition (Xenos refit): no shift for blast markers
     shifts += blast_gunnery_shift(ship, target_ship, line, blast_markers, all_ships)
 
     # Targeting matrix upgrade (Imperial Mars)

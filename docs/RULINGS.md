@@ -1474,6 +1474,22 @@ The named flagships (built 2026-12-08, `booklet_options.named_flagship_options`)
 Astra, an Emperor option at no extra cost (365) in the Bakka list, and the Se'arle O'Mesme, a
 Custodian option +70 (400) whose bays carry Tiger Sharks as well as Mantas; each 0-1, only in
 its commander's fleet, who must ride it (`fleet_lists.named_commander_errors`).
+The Engine Refits and the Xenos Refits (built 2026-12-08, `src/refits.py`): Arrester Engines
+(+1 Ld on All Ahead Full / Burn Retros), Navigational Shields (never slowed by blast markers
+or clouds), Auxiliary Power Relays (+5cm), Secondary Reactors, Manoeuvring Thrusters (-5cm
+before turning), Silent Running (+2 Ld disengaging; failed, 10cm straight ahead, always taken:
+judgement), Signal Jamming Array (it and its squadron never count as Enemy Contacts), the
+Magneto-Gravitic Deflector Field (no blast-marker damage, asteroid tests passed), Refraction
+Shield (+10cm range for enemy direct fire, as Night Shields; not teleports), Extraordinary
+Repair Systems (with no critical damage, a damage-control roll restores a hit on a 6, as a Big
+Mek), Rail-Accelerated Torpedoes (+10cm the turn launched; re-rolled without torpedoes),
+Piercing Ammunition (no shift for blast markers in the line of fire; dust clouds still shift),
+the Xenos Weapon Emplacement (a 60cm FP1 L/F/R dorsal lance, or +1 to a standard lance with that
+range and arcs). Not built: Evasive Jets, Gravity Anchor, Jink Engines (never offered or
+rolled). Bought (`booklet_options.refit_purchases`, at the tables' points; a shared name is one
+refit): a Man O' War up to two, a Carrack one, a Xenos Cutter one Xenos refit of 10pts or less,
+a radical Ordo Xenos Inquisitor's ship one Xenos refit (none with Space Marines or the
+Deathwatch in the fleet). Fortune isn't tracked.
 Kor'O'Mesme (Tau): his ship has Improved Logic Engines and the Superior Pilots crew skill (its
 fighters, bombers and multi-role craft acting as either get a 4+ save, or improve theirs by 1
 to 2+ at best; set when launched, `ordnance.pilots_save`; a combined squadron launch only when

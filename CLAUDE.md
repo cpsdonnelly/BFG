@@ -76,9 +76,9 @@ follow its rules (own branch, pull requests, own lines only in the shared status
   turn systems; replays checked. Small leftovers in docs/TODO.md 22.
 - Now: To do 4 and 5 (claimed 2026-12-03). To do 4 nearly done (2026-12-08: Mob Rule, clan
   authority, Abaddon, Rath and the Imperial Ship / Weapon refits, Kor'O'Mesme, Inquisition
-  ploys / gun-cutters / radicals; left: the radical Ordo Xenos, daemonhosts). To do 5's
+  ploys / gun-cutters / radicals; left: the radical Ordo Xenos's reserves, daemonhosts). To do 5's
   leftovers in docs/TODO.md 5. Ground facilities wait on rules (docs/OPEN_QUESTIONS.md);
-  Appendix 2's Engine and Xenos refit effects aren't built (TODO 5).
+  Appendix 2's Evasive Jets, Gravity Anchor and Jink Engines aren't built (TODO 5).
   To do 35 (machine-independent AI thinking, owner) is unclaimed.
 
 ## Agreed order (details in docs/TODO.md)

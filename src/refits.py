@@ -38,6 +38,47 @@ WEAPON_REFITS = {
     5: ("Targeting Matrix", "targeting_matrix"),
     6: ("Motion-Tracking Targeters", "refit:motion_tracking"),
 }
+# Engine Refits (Imperial; Xenos where it differs) and the Xenos Ship / Weapon
+# Refits; a name shared by both tables is one refit (Appendix 2). Not built:
+# Evasive Jets, Gravity Anchor, Jink Engines (UNBUILT: never rolled or offered).
+ENGINE_REFITS = {
+    1: ("Arrester Engines", "refit:arrester"),
+    2: ("Navigational Shields", "refit:nav_shields"),
+    3: ("Auxiliary Power Relays", "refit:aux_power"),
+    4: ("Secondary Reactors", "secondary_reactors"),
+    5: ("Manoeuvring Thrusters", "refit:manoeuvring_thrusters"),
+    6: ("Evasive Jets", "refit:evasive_jets"),
+}
+XENOS_ENGINE_REFITS = {
+    1: ("Silent Running", "refit:silent_running"),
+    2: ("Navigational Shields", "refit:nav_shields"),
+    3: ("Auxiliary Power Relays", "refit:aux_power"),
+    4: ("Secondary Reactors", "secondary_reactors"),
+    5: ("Gravity Anchor", "refit:gravity_anchor"),
+    6: ("Jink Engines", "refit:jink_engines"),
+}
+XENOS_SHIP_REFITS = {
+    1: ("Improved Logic Engines", "refit:logic_engines"),
+    2: ("Signal Jamming Array", "refit:signal_jamming"),
+    3: ("Magneto-Gravitic Deflector Field", "refit:mgdf"),
+    4: ("Reinforced Hull", "refit:reinforced_hull"),
+    5: ("Refraction Shield", "refit:refraction_shield"),
+    6: ("Extraordinary Repair Systems", "refit:extra_repair"),
+}
+XENOS_WEAPON_REFITS = {
+    1: ("Extra Turrets", "refit:extra_turrets"),
+    2: ("Auto-loaders", "refit:auto_loaders"),
+    3: ("Rail-Accelerated Torpedoes", "refit:rail_torps"),
+    4: ("Piercing Ammunition", "refit:piercing_ammo"),
+    5: ("Xenos Weapon Emplacement", "refit:xenos_emplacement"),
+    6: ("Motion-Tracking Targeters", "refit:motion_tracking"),
+}
+UNBUILT = {"refit:evasive_jets", "refit:gravity_anchor", "refit:jink_engines"}
+# Points (Appendix 2: 5 / 5 / 10 / 10 / 20 / 20 by D6 on every sub-table)
+COST_BY_ROLL = {1: 5, 2: 5, 3: 10, 4: 10, 5: 20, 6: 20}
+XENOS_LANCE = {"name": "Dorsal Lance (Xenos Weapon Emplacement)", "weapon_type": "lance",
+               "range_cm": 60, "strength": 1, "arcs": ["left", "front", "right"],
+               "location": "Dorsal"}
 PRIDE = "pride_of_bakka"                       # Rath: rolls both before the game
 
 ORDNANCE_TYPES = ("torpedo", "launch_bay", "mine_launcher")
@@ -60,6 +101,11 @@ def can_take(ship: Dict, rule: str) -> bool:
     if rule == "refit:auto_loaders" and not any(
             w.get("weapon_type") in ORDNANCE_TYPES for w in ship.get("weapons") or []):
         return False
+    if rule in UNBUILT:
+        return False                  # not built yet: re-rolled (docs/TODO.md 5)
+    if rule == "refit:rail_torps" and not any(
+            w.get("weapon_type") == "torpedo" for w in ship.get("weapons") or []):
+        return False                  # (reading: no torpedoes, nothing to refit)
     return True
 
 
@@ -76,7 +122,32 @@ def apply(ship: Dict, rule: str) -> Dict:
         d["shields_max"] = (d.get("shields_max") or 0) + 1
     elif rule == "refit:extra_turrets":
         d["turrets"] = (d.get("turrets") or 0) + 1
+    elif rule == "refit:aux_power":
+        d["speed"] = (d.get("speed") or 0) + 5
+    elif rule == "refit:manoeuvring_thrusters":
+        d["special_rules"].append("turn_distance_minus5")
+    elif rule == "refit:xenos_emplacement":
+        # "a Dorsal Lance (60cm, FP1, L/F/R) ... always a basic lance. However,
+        # if the ship already has a standard lance with the same range and
+        # firing arcs, add +1 to that weapon's firepower instead"
+        same = next((w for w in d.get("weapons") or [] if w.get("weapon_type") == "lance"
+                     and w.get("range_cm") == 60 and set(w.get("arcs") or [])
+                     == {"left", "front", "right"} and not _special_lance(w)), None)
+        d["weapons"] = [dict(w) for w in d.get("weapons") or []]
+        if same is not None:
+            for w in d["weapons"]:
+                if w == same:
+                    w["strength"] = (w.get("strength") or 0) + 1
+                    break
+        else:
+            d["weapons"].append(dict(XENOS_LANCE))
     return d
+
+
+def _special_lance(w) -> bool:
+    """Not a standard lance: pulsars, phantom lances, cutting beams and the like."""
+    return any(w.get(k) for k in ("pulsar", "phantom", "cutting_beam", "particle_whip",
+                                  "zzapp", "hits_on"))
 
 
 def roll_on(table: Dict, ship: Dict, roller, label: str) -> Optional[int]:
@@ -115,6 +186,8 @@ def pride_of_bakka(gs, dice, ai_dice=None) -> List[str]:
 # ── Effects read by the engine ──────────────────────────────────────────────
 
 def order_ld_bonus(ship, order: str) -> int:
+    if order in ("all_ahead_full", "burn_retros") and has(ship, "refit:arrester"):
+        return 1
     if order == "reload_ordnance" and has(ship, "refit:auto_loaders"):
         return 1
     if order == "lock_on" and has(ship, "refit:fire_control"):
@@ -128,3 +201,37 @@ def motion_tracking(ship, value: int) -> Optional[int]:
             "all_ahead_full", "burn_retros", "come_to_new_heading"):
         return math.ceil(value * 0.75)
     return None
+
+
+# ── Buying refits (where a faction rule or fleet list allows it) ───────────
+
+IMPERIAL_TABLES = (("Engine", ENGINE_REFITS), ("Ship", SHIP_REFITS), ("Weapon", WEAPON_REFITS))
+XENOS_TABLES = (("Engine", XENOS_ENGINE_REFITS), ("Ship", XENOS_SHIP_REFITS),
+                ("Weapon", XENOS_WEAPON_REFITS))
+
+
+def purchase_options(row: dict, which=("Imperial", "Xenos"), prefix: str = "",
+                     max_cost: int = 99, limit: int = 2, extra=()) -> List[Dict]:
+    """Options to buy refits at their points (`refit` effect): one per refit
+    name (a name shared by both tables is one refit, `group:refit_<rule>`), at
+    most `limit` on the ship (`max_group:refits`). Unbuilt refits aren't offered."""
+    out, seen = [], {}
+    for table_name, tables in (("Imperial", IMPERIAL_TABLES), ("Xenos", XENOS_TABLES)):
+        if table_name not in which:
+            continue
+        for cat, table in tables:
+            for n, (name, rule) in table.items():
+                cost = COST_BY_ROLL[n]
+                if rule in UNBUILT or cost > max_cost:
+                    continue
+                opt_name = f"{prefix}{table_name} refit: {name}"
+                if (rule, table_name) in seen:
+                    continue
+                seen[(rule, table_name)] = True
+                out.append({"name": opt_name,
+                            "description": f"+{cost}pts. {cat} Refit (Appendix 2).",
+                            "points_cost": cost, "effect": {"refit": rule},
+                            "restrictions": [f"group:refit_{rule}",
+                                             f"max_group:refits:{limit}"] + list(extra)})
+    return out
+

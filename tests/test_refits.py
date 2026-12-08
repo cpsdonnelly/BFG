@@ -93,3 +93,71 @@ def test_named_flagships():
     assert any("embarked" in e for e in named_commander_errors(rows, 2000))
     rows = [{"entry": emp, "upgrades": ["The Dominus Astra", "Lord Admiral Rath (Ld 10)"]}]
     assert named_commander_errors(rows, 2000) == []
+
+
+def test_engine_and_xenos_refit_stats():
+    d = dict(ship_type="cruiser", speed=20, hits_max=8, hits_remaining=8, special_rules=[],
+             weapons=[{"name": "Dorsal Lances", "weapon_type": "lance", "range_cm": 60,
+                       "strength": 2, "arcs": ["left", "front", "right"]}])
+    d2 = refits.apply(d, "refit:aux_power")
+    assert d2["speed"] == 25
+    d3 = refits.apply(d, "refit:xenos_emplacement")
+    assert [w["strength"] for w in d3["weapons"]] == [3] and d["weapons"][0]["strength"] == 2
+    d4 = refits.apply(dict(d, weapons=[]), "refit:xenos_emplacement")
+    assert d4["weapons"][0]["range_cm"] == 60 and d4["weapons"][0]["strength"] == 1
+    d5 = refits.apply(d, "refit:manoeuvring_thrusters")
+    assert "turn_distance_minus5" in d5["special_rules"]
+    assert not refits.can_take(d, "refit:jink_engines")          # not built: re-rolled
+    assert not refits.can_take(d, "refit:rail_torps")             # no torpedoes
+
+
+def test_refraction_shield_signal_jamming_and_mgdf():
+    from src.combat import shooting_distance
+    from src.necrons import enemy_contacts
+    from src.movement import blast_markers_to_slow
+    a = make_ship(id="a", player=1, x=0.0, y=0.0)
+    t = make_ship(id="t", player=2, x=30.0, y=0.0, special_rules=["refit:refraction_shield"])
+    assert shooting_distance(a, t) == 40.0 and shooting_distance(a, t, teleport=True) == 30.0
+    j = make_ship(id="j", player=2, special_order="lock_on",
+                  special_rules=["refit:signal_jamming"])
+    gs = make_gs([a, j])
+    assert not enemy_contacts(gs, gs.get_ship_by_id("a"))
+    assert blast_markers_to_slow(make_ship(special_rules=["refit:nav_shields"])) > 100
+
+
+def test_silent_running_and_extraordinary_repairs():
+    from src.disengage import get_disengage_ld_modifiers, attempt_disengage
+    from src.end_phase import big_mek_restore
+    s = make_ship(id="s", player=1, x=50.0, y=50.0, heading=0.0, leadership=6,
+                  special_rules=["refit:silent_running"])
+    gs = make_gs([s])
+    assert get_disengage_ld_modifiers(gs.get_ship_by_id("s"), gs)["effective_ld"] == 8
+    attempt_disengage(gs.get_ship_by_id("s"), DiceStub([12]), gs)
+    assert abs(gs.get_ship_by_id("s").x - 60.0) < 1e-9
+    r = make_ship(id="r", hits_max=8, hits_remaining=5, special_rules=["refit:extra_repair"])
+    gs = make_gs([r])
+    dice = DiceStub([1, 2, 3, 4, 6])
+    big_mek_restore(gs.get_ship_by_id("r"), dice, gs)
+    assert dice._idx == 5 and gs.get_ship_by_id("r").hits_remaining == 6
+
+
+def test_refit_purchases_where_the_booklet_allows_them():
+    from src.ship_catalog import find_ship_class
+    from src.booklet_options import ship_option_errors
+    mow = find_ship_class("Rogue Trader Man O' War (base Brig)")
+    names = {u.name for u in mow.upgrades_available}
+    assert "Imperial refit: Targeting Matrix" in names and "Xenos refit: Refraction Shield" in names
+    assert "Xenos refit: Jink Engines" not in names                 # not built
+    assert not [e for e in ship_option_errors(mow, ["Imperial refit: Targeting Matrix",
+                                                    "Xenos refit: Refraction Shield"])
+                if "refit" in e]
+    three = ["Imperial refit: Targeting Matrix", "Xenos refit: Refraction Shield",
+             "Imperial refit: Extra Turrets"]
+    assert any("At most 2" in e for e in ship_option_errors(mow, three))
+    cutter = find_ship_class("Xenos Cutter")
+    costs = {u.points_cost for u in cutter.upgrades_available if "refit:" in u.name}
+    assert max(costs) <= 10
+    lunar = find_ship_class("Lunar Cruiser")
+    opt = next(u for u in lunar.upgrades_available
+               if u.name == "Radical Ordo Xenos: Xenos refit: Signal Jamming Array")
+    assert any("Ordo Xenos" in r for r in opt.restrictions)

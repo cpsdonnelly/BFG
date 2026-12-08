@@ -369,11 +369,15 @@ def veil_hidden(ship) -> bool:
 
 def enemy_contacts(gs, ship) -> bool:
     """Enemy Contacts (s.6) for this ship's command check: an enemy ship on
-    special orders, a negative energy veil's ship never counting."""
+    special orders, a negative energy veil's ship never counting, nor a ship
+    with a Signal Jamming Array (Xenos refit) and its squadron."""
+    ships = gs.get_ships()
+    jammed = {s.squadron_id or s.id for s in ships if "refit:signal_jamming" in s.special_rules}
     return any(s.player != ship.player and not s.is_destroyed and not s.is_disengaged
                and (s.special_order or "none") not in ("none", "")
                and "negative_energy_veil" not in s.special_rules
-               for s in gs.get_ships())
+               and (s.squadron_id or s.id) not in jammed
+               for s in ships)
 
 
 def nebuloscope_bonus(gs, ship) -> int:

@@ -1476,7 +1476,25 @@ def options_for(row: dict) -> List[Dict]:
             + tau_profile_options(row) + ork_profile_options(row)
             + pirate_captain_options(row) + warsphere_options(row) + _man_o_war(row)
             + _star_fort(row) + _inquisition(row) + veteran_bond_captain_options(row)
-            + named_flagship_options(row) + _radical(row))
+            + named_flagship_options(row) + _radical(row) + refit_purchases(row))
+
+
+def refit_purchases(row: dict) -> List[Dict]:
+    """Where the booklet lets a ship buy Appendix 2 refits (05_rogue-traders.md):
+    a Man O' War's Special Refits ("up to two total from the Imperial and/or
+    Xenos Refits tables"), a Carrack's "one refit only: an Imperial or Xenos
+    refit", a Xenos Cutter squadron's "one Xenos Refit costing 10pts or less
+    (applied to all)". Fortune isn't tracked. The radical Ordo Xenos's Xenos
+    refit: inquisition.radical_options."""
+    from .refits import purchase_options
+    name = row.get("name") or ""
+    if name == "Rogue Trader Man O' War (base Brig)":
+        return purchase_options(row, limit=2)
+    if name == "Rogue Trader Carrack":
+        return purchase_options(row, limit=1)
+    if name == "Xenos Cutter":
+        return purchase_options(row, which=("Xenos",), max_cost=10, limit=1)
+    return []
 
 
 def _radical(row: dict) -> List[Dict]:
@@ -1769,12 +1787,16 @@ def ship_option_errors(entry, chosen: List[str]) -> List[str]:
     """Problems with one ship's chosen options: two from one group, or an
     option without the one it requires."""
     by_name = {u.name: u for u in entry.upgrades_available}
-    errors, groups = [], {}
+    errors, groups, capped = [], {}, {}
     for name in chosen:
         u = by_name.get(name)
         if u is None:
             continue
         for r in u.restrictions:
+            if r.startswith("max_group:"):
+                # at most N options of a kind on the ship (refits bought)
+                _t, key, most = r.split(":")
+                capped.setdefault(key, [int(most), []])[1].append(name)
             if r.startswith("group:"):
                 groups.setdefault(r[6:], []).append(name)
             elif r.startswith("requires:") and r[9:] not in chosen:
@@ -1791,6 +1813,10 @@ def ship_option_errors(entry, chosen: List[str]) -> List[str]:
     for names in groups.values():
         if len(names) > 1:
             errors.append(f"Choose only one of: {', '.join(names)}.")
+    for key, (most, names) in capped.items():
+        if len(names) > most:
+            errors.append(f"At most {most} {key.replace('_', ' ')} on one ship "
+                          f"({len(names)} chosen).")
     # Groups one option of which must be taken (Dark Eldar Kabal Variants)
     required = {r[len("required_group:"):] for u in entry.upgrades_available
                 for r in u.restrictions if r.startswith("required_group:")}

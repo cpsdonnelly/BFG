@@ -102,7 +102,7 @@ Done: To do 2, 3, 6; most of 7.
 
 4. Named commanders, Chaos, Orks, secondary commanders, Inquisition (audited against the code
    2026-12-04; what is built: TODO_DONE.md 4). Open:
-   - Inquisition leftovers: the radical Ordo Xenos (xenos reserves, Xenos refits) and Malleus
+   - Inquisition leftovers: the radical Ordo Xenos's xenos reserves and the Malleus
      daemonhosts (no cost in the booklet: docs/OPEN_QUESTIONS.md).
 
 5. Unplayable units. Not yet: the Planet Killer exterminating planets; the AI choosing to
@@ -115,10 +115,10 @@ Done: To do 2, 3, 6; most of 7.
    Scythe / Night Shroud craft (from To do 14); fortress
    weapons: the Ramilies / Fortress-Monastery's leftovers (docs/RULINGS.md, "Ramilies Star
    Fort and Fortress-Monastery": the basilica under every quadrant's orders, docking, the
-   station boarding, re-rolls and a commander aboard, a planet replacement); the Man O' War's Special Refits (Appendix 2's Imperial and Xenos
-   Refits tables: the Imperial Ship and Weapon Refits' effects built 2026-12-08, src/refits.py;
-   the Engine Refits and the Xenos tables not yet; the Carrack, Xenos Cutters and
-   Pirate strike cruiser buy from them too) and its place in a Fleet Detachment (counted by chassis
+   station boarding, re-rolls and a commander aboard, a planet replacement); the refits Evasive Jets, Gravity
+   Anchor and Jink Engines (the rest of Appendix 2's tables built 2026-12-08, src/refits.py; the
+   three aren't offered or rolled); the Xenos Cutters' refit kept the same across a squadron;
+   the Man O' War's place in a Fleet Detachment (counted by chassis
    subtype in the joined fleet); Fortune (not tracked for any Rogue Trader option). (Built so far: TODO_DONE.md 5.)
    Daemonships: Reload Ordnance / Brace for Impact while haunting (off the table).
 

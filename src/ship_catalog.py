@@ -116,6 +116,10 @@ class ShipClassEntry:
 def apply_upgrade_effect(d: dict, effect: dict) -> None:
     """Apply one option's effect to a ship dict (fleet building, and gifts
     rolled at game start such as Vault of Technology)."""
+    if effect.get("refit"):
+        # an Appendix 2 refit (src/refits.py: its rule and stat / weapon changes)
+        from .refits import apply as _apply_refit
+        d.update(_apply_refit(d, effect["refit"]))
     if "add_special_rule" in effect:
         d["special_rules"].append(effect["add_special_rule"])
     d["special_rules"] += list(effect.get("add_special_rules", []))

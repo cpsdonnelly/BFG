@@ -274,6 +274,9 @@ def get_disengage_ld_modifiers(ship: Ship, gs: GameState) -> Dict:
     if flees_crippled(ship):
         total_mod += 1
         modifiers.append("+1 Ld (crippled Fra'al disengaging)")
+    if "refit:silent_running" in ship.special_rules:
+        total_mod += 2
+        modifiers.append("+2 Ld (Silent Running)")
 
     from .movement import slaanesh_penalty
     if slaanesh_penalty(ship, gs):
@@ -374,6 +377,14 @@ def attempt_disengage(ship: Ship, dice: DiceRoller, gs: GameState,
             # A capital ship that fails falls out of its squadron for good (s.37)
             gs.report(f"{ship.name} falls out of squadron {ship.squadron_id}")
             ship.squadron_id = ""
+        if "refit:silent_running" in ship.special_rules:
+            # Silent Running (Xenos refit): "if it fails the leadership test, it
+            # may move directly forward exactly 10cm (ignoring blast markers and
+            # celestial phenomena)". Reading: always taken (judgement, To do 33)
+            rad = math.radians(ship.heading)
+            ship.x += 10.0 * math.cos(rad)
+            ship.y += 10.0 * math.sin(rad)
+            gs.report(f"{ship.name} runs silent: 10cm directly forward")
         gs.update_ship(ship)
         gs.report(
             f"{ship.name} disengage FAILED (rolled {roll} vs Ld {ld}). "
