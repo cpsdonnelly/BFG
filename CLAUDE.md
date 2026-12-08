@@ -74,10 +74,11 @@ follow its rules (own branch, pull requests, own lines only in the shared status
 - Team play (To do 22) built: several players a side, each their own fleet, commander and
   re-rolls; mixed human / AI teams; the leader's choices; "Team Game..." in set-up; both
   turn systems; replays checked. Small leftovers in docs/TODO.md 22.
-- Now: To do 4 and 5 (claimed 2026-12-03): 5 nearly done (Roks, hulks, Nicassar, the
-  Activated Blackstone, Fra'al, Pthuxutl, Stryxis, Fire Ship, Terminus Est, Man O' War, the
-  Ramilies / Fortress-Monastery quadrants; leftovers in docs/TODO.md 5); next To do 4. Ground facilities wait on
-  rules (docs/OPEN_QUESTIONS.md); Appendix 2's Engine and Xenos refit effects aren't built (TODO 5).
+- Now: To do 4 and 5 (claimed 2026-12-03). To do 4 nearly done (2026-12-08: Mob Rule, clan
+  authority, Abaddon, Rath and the Imperial Ship / Weapon refits, Kor'O'Mesme, Inquisition
+  ploys / gun-cutters / radicals; left: the radical Ordo Xenos, daemonhosts). To do 5's
+  leftovers in docs/TODO.md 5. Ground facilities wait on rules (docs/OPEN_QUESTIONS.md);
+  Appendix 2's Engine and Xenos refit effects aren't built (TODO 5).
   To do 35 (machine-independent AI thinking, owner) is unclaimed.
 
 ## Agreed order (details in docs/TODO.md)

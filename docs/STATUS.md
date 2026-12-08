@@ -1,7 +1,27 @@
 # Session status and history
 
 
-## 2026-12-04 (latest): the Ramilies Star Fort and the Fortress-Monastery (To do 5)
+## 2026-12-08 (latest): To do 4 nearly done
+
+- Built (each with tests; seeded check games replay exactly): Ork Mob Rule and clan
+  authority over further ships (Big / Mega Boss slots, no mixed-clan squadrons, re-rolls only
+  within a clan); the Berzerker Tide's extra attack craft; Mark of Chaos Undivided before plain
+  Leadership tests; Abaddon's "You Have Failed Me" (`src/abaddon.py`); Lord Admiral Rath (the
+  Pride of Bakka's random refits, bought re-rolls, battleship, 1500pts) with the Imperial Ship
+  and Weapon Refit effects (`src/refits.py`); Kor'O'Mesme's Superior Pilots and Logic Engines;
+  the Dominus Astra and the Se'arle O'Mesme; the Inquisition's Secret Ploys per Ordo,
+  gun-cutter swap, radical Hereticus Purgator and Malleus Marks; the AI's Mob Rule pass
+  chances and its re-rolls weighing Abaddon's wrath. Daemonship fixes (spectral ships don't
+  repair or burn; edge-to-edge aura and reach; a capital-ship anchor). The headless runner now
+  makes the window's pre-battle rolls (torpedo types, Vault of Technology, Rath, the Purgator's
+  -2 Ld: `fleet_loader.pre_battle_rolls`). 2188 tests.
+- New readings for the owner: docs/OPEN_QUESTIONS.md (the Tide's extra craft, Abaddon's wrath,
+  the radical Inquisitors' costs).
+- Left in To do 4: the radical Ordo Xenos (xenos reserves, Xenos refits) and Malleus
+  daemonhosts (no cost in the booklet). Next: the Xenos and Engine refit tables (To do 5, also
+  the radical Xenos and the Man O' War), then To do 13.
+
+## 2026-12-04: the Ramilies Star Fort and the Fortress-Monastery (To do 5)
 
 - Both playable (`src/star_forts.py`): four quadrant ships plus the basilica, split at the
   start of the game; facing for attacks, ordnance, teleports and area effects; blast markers
