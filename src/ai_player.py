@@ -2788,7 +2788,8 @@ class AIPlayer:
         / Blood Bond, Under Fire -1 (not Necrons), Mark of Slaanesh -1,
         sub-plot modifiers, Grot Riggers +1 on Reload, Enemy Contacts +1 (the
         Cobra's sensors +2, nebuloscope pylons, a veiled Shroud not counted),
-        the Ld 0-10 clamp; automatic passes; Siren's Summon), and 0 when the
+        the Ld 0-10 clamp; automatic passes; Siren's Summon; an Ork escort
+        squadron's Mob Rule), and 0 when the
         order can't be tried at all (a failed check earlier this turn, s.2;
         a scenario forbidding orders; a Tyranid on instinct). With `gain_vp` (the order's worth if it
         passes) a commander re-roll is counted (owner, To do 33): the
@@ -2811,6 +2812,17 @@ class AIPlayer:
         tc = getattr(self, "tc", None)
         if tc is not None and tc.checks_blocked(ship):
             return 0.0
+        if ship.squadron_id:
+            # Ork Mob Rule: the squadron tests on its size when that's better
+            # or another unit has failed (TurnController.issue_squadron_order)
+            from .ork_clans import mob_ld
+            mates = [s for s in gs.get_ships() if s.squadron_id == ship.squadron_id
+                     and s.player == ship.player]
+            mob = mob_ld(gs, mates)
+            if mob and (getattr(tc, "command_check_failed", False)
+                        or mob > ship.leadership):
+                import dataclasses
+                ship = dataclasses.replace(ship, leadership=mob)
         need = command_check_ld(ship, order, gs, in_blast=count_blast_markers_touching(
             ship, gs.get_blast_markers()) > 0)
         if need["auto"] == "pass":

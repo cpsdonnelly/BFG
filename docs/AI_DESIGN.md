@@ -773,3 +773,7 @@ its escorts off a charging template.
 Fire ships head for the spot where blowing up would hurt the enemy most and detonate when
 that is worth more than keeping them, counting the fires they would start on their own side.
 
+
+Abaddon's re-rolls: before spending one, the AI counts what his wrath would cost if the re-roll
+failed too (a hit on his own ship, or half his guns turned on the offender), so it spends them
+a little more sparingly. Ork escort squadrons count on Mob Rule when they plan their orders.

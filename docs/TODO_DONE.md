@@ -2959,4 +2959,5 @@ Done: To do 2, 3, 6; most of 7.
 4 (2026-12-08). Inquisition: a Secret Ploys sub-plot per Ordo; the gun-cutter swap with an
    Inquisitor aboard.
 4 (2026-12-08). Radical Inquisitors: the Hereticus Purgator vessel, the Malleus Marks of Chaos.
+4 (2026-12-08). The AI's pass chances with Mob Rule; its re-roll choices weigh Abaddon's wrath.
 

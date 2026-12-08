@@ -1492,7 +1492,7 @@ then, it is left to its fate: no bonus and no more of his re-rolls. Readings pen
 owner (docs/OPEN_QUESTIONS.md): "at least half its firepower" as half of each weapon that
 bears, rounded up, chosen automatically (no prompt); "not in range or fire arc" judged in
 that shooting phase; the damage to his own ship rolls criticals; the bonus is per ship.
-AI: its re-roll choices don't yet weigh the risk of his wrath (To do 33).
+AI: its re-roll choices weigh the expected cost of his wrath (docs/AI_DECIDES.md 16).
 
 ### God-fleet boons: Warp Beasts, Strands of Fortune, the Berzerker Tide (07_chaos.md; built 2026-12-04, readings)
 
@@ -1530,8 +1530,8 @@ Mob Rule (built 2026-12-08): an Ork escort squadron of two or more ships tests o
 of members (max Ld 8; Blood Axes +2), modifiers applied after, even when another unit has
 failed a check that turn; a squadron that failed a check this turn can't try again either
 way. Reading: used automatically when its Ld beats the leader's or another unit has already
-failed (`ork_clans.mob_ld`, in `TurnController.issue_squadron_order`). The AI's pass-chance
-estimates don't use it yet.
+failed (`ork_clans.mob_ld`, in `TurnController.issue_squadron_order`). The AI's pass chances use it
+too (`AIPlayer._pass_chance`).
 Clan authority (built 2026-12-08): a ship given "Clan: X (under a Boss's authority)" (free)
 carries clan X's bonus; the fleet builder allows such ships or escort squadrons (a squadron
 counts once) up to its X Bosses' further slots (Big Boss 1, Mega Boss 2; the Boss's own escort

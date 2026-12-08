@@ -342,3 +342,19 @@ cut by `NODE_BUDGET_FOR` (deterministic).
   in range and arc of its guns. Haunt (`ai_haunt`): when solid and crippled. All judgement
   (To do 33).
 
+## 16. Named commanders and the Ork Mob Rule
+
+- Abaddon's re-rolls (`abaddon.wrath_cost`): a failed re-roll costs his wrath, so a re-roll's
+  bar (`ai_rerolls.should_reroll`) rises by the chance the re-roll fails (on the ship's Ld)
+  times that cost, and the planner's value of trying an order with a re-roll behind it
+  (`with_reroll`) loses the failed re-roll's share of it. The cost: on his own ship 1 hit's VP
+  (`hits_vp`); on another, the expected hits of half of each of his guns that bear on it now,
+  less its shields. Judgement (To do 33): a survivor's +1 Ld and an abandoned ship's lost
+  re-rolls aren't counted.
+- Mob Rule: the AI's pass chance for an Ork escort squadron's order (`_pass_chance`) uses the
+  squadron's size as its Ld when the engine would (better than the leader's, or another unit
+  has failed this turn).
+- The Berzerker Tide's extra craft and the Tide's criticals: always taken (judgement).
+- Mark of Chaos Undivided: used when it adds 0.25 to this test's pass chance, or any gain while
+  the fleet averages a full point of Ld from it (judgement).
+

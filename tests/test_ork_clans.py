@@ -73,3 +73,13 @@ def test_clan_authority_slots_mixed_squadrons_and_re_rolls():
     b = make_ship(special_rules=["clan:goffs"])
     assert reroll_clan_blocked(b, make_ship(special_rules=["clan:snakebites"]))
     assert not reroll_clan_blocked(b, make_ship(special_rules=[]))
+
+
+def test_ai_pass_chance_counts_mob_rule():
+    from src import ai_player
+    from src.ai_hazards import p_sum_at_most
+    sq = [make_ship(id=f"o{i}", player=1, faction="orks", ship_type="escort", squadron_id="s",
+                    leadership=5, x=50.0 + 3 * i, y=50.0) for i in range(6)]
+    gs = make_gs(sq + [make_ship(id="e", player=2, x=150.0, y=150.0)])
+    p = ai_player.order_reader(gs, 1)._pass_chance(gs.get_ship_by_id("o0"), "lock_on")
+    assert abs(p - p_sum_at_most(2, 6)) < 1e-9       # six ships: Ld 6 beats Ld 5

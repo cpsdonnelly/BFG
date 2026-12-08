@@ -181,3 +181,36 @@ def wrath(gs, dice, lord_id: str, offender_id: str) -> Optional[str]:
         gs.update_ship(s)
         gs.report(f"  {s.name} survives Abaddon's wrath: +1 Ld for the rest of the game")
     return "fired"
+
+
+# ── The AI ──────────────────────────────────────────────────────────────────
+
+def wrath_cost(gs, ship) -> float:
+    """Expected VP the fleet loses if Abaddon's re-roll for `ship` fails again:
+    on his own ship 1 damage (`hits_vp`); otherwise half of each of his gunnery
+    and lance weapons that bear on it now (`combat.expected_hits`, less its
+    shields), valued as hits on it (interpolated between whole hits). Judgement
+    (To do 33): the +1 Ld a survivor gains and the re-rolls an abandoned ship
+    loses aren't counted. 0 when the re-roll isn't Abaddon's."""
+    from .ai_hazards import hits_vp
+    from .geometry import current_shields
+    if gs is None or ship is None:
+        return 0.0
+    lord = abaddon_ship(gs, ship.player)
+    if lord is None or not lord.rerolls_remaining:
+        return 0.0
+    if lord.id == ship.id:
+        return hits_vp(lord, gs, 1)
+    from .combat import expected_hits
+    group = [s for s in _group(gs, ship) if not s.is_disengaged]
+    hits = 0.0
+    for w in lord.weapons:
+        if w.get("weapon_type") not in ("battery", "lance") or not bearing(lord, w, group):
+            continue
+        half = dict(w, strength=((w.get("strength") or 0) + 1) // 2)
+        half.pop("strength_dice", None)
+        hits += expected_hits(lord, half, ship, gs)
+    hull = max(0.0, hits - current_shields(ship, gs.get_blast_markers()))
+    lo = int(hull)
+    return (1 - (hull - lo)) * hits_vp(ship, gs, lo) + (hull - lo) * hits_vp(ship, gs, lo + 1)
+

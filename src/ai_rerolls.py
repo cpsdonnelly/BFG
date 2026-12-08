@@ -235,6 +235,13 @@ def should_reroll(ship: Ship, label: str, gs, left: int, context: Optional[dict]
     if left <= 0:
         return False
     bar = spend_bar(ship, gs, left)
+    # Abaddon's re-roll failing again costs his wrath (src/abaddon.py): the
+    # cost at the ship's own chance of failing the re-roll (its Ld, unmodified)
+    from .abaddon import wrath_cost
+    cost = wrath_cost(gs, ship)
+    if cost > 0:
+        from .ai_hazards import p_sum_at_most
+        bar += (1.0 - p_sum_at_most(2, ship.leadership)) * cost
     if bar <= 0:
         return True
     return importance(ship, label, gs, context) >= bar
@@ -274,4 +281,6 @@ def with_reroll(ship: Ship, gs, p: float, gain: float,
     bar = spend_bar(ship, gs, left)
     if gain + extra < bar:
         return base                     # the AI wouldn't spend one on it
-    return base + (1.0 - p) * max(0.0, p * (gain + extra) - bar)
+    from .abaddon import wrath_cost       # Abaddon's wrath if the re-roll fails too
+    return base + (1.0 - p) * max(0.0, p * (gain + extra) - bar
+                                  - (1.0 - p) * wrath_cost(gs, ship))

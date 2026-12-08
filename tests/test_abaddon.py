@@ -63,3 +63,16 @@ def test_out_of_reach_the_offender_is_left_to_its_fate():
     off = gs.get_ship_by_id("o")
     assert ab.ABANDONED in off.special_rules and off.leadership == o.leadership
     assert ab.reroll_refused(gs, gs.get_ship_by_id("ab"), off)
+
+
+def test_ai_counts_his_wrath_before_re_rolling():
+    from src.ai_hazards import hits_vp
+    from src.ai_rerolls import should_reroll
+    gs = make_gs([_lord(hits_max=12, points_value=400),
+                  make_ship(id="far", player=1, x=150.0, y=150.0)])
+    lord = gs.get_ship_by_id("ab")
+    assert abs(ab.wrath_cost(gs, lord) - hits_vp(lord, gs, 1)) < 1e-9
+    assert ab.wrath_cost(gs, gs.get_ship_by_id("far")) == 0.0   # no gun bears: no hits
+    other = make_gs([make_ship(id="x", player=1)])
+    assert ab.wrath_cost(other, other.get_ship_by_id("x")) == 0.0   # no Abaddon
+    assert isinstance(should_reroll(lord, "Brace for Impact", gs, 1), bool)
