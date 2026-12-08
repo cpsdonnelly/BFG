@@ -44,8 +44,8 @@ What is left is for Ciarán to decide; each item is built as described until the
   destroyed, deployment), so none of these units is playable. Can the rules be added to the
   booklet, or given here?
 - **The Berzerker Tide's extra attack craft (new reading, 2026-12-08).** "May launch up to
-  D3 extra attack-craft markers (then cannot launch next turn)". Built: at the end of the
-  shooting phase, by a Mark-of-Khorne ship that launched attack craft in it, with an enemy
+  D3 extra attack-craft markers (then cannot launch next turn)". Built: right after the
+  phase's launches, by a Mark-of-Khorne ship that launched attack craft in it, with an enemy
   ship or enemy ordnance within 20cm (base edges); D3 markers of the type it launched first;
   they don't count against the fleet's launch limit (otherwise a carrier that just launched
   every bay could rarely use it); its bays then can't reload in its next turn. Confirm: the

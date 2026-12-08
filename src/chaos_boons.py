@@ -16,8 +16,9 @@ shooting phase (they don't stop its guns); Strands of Fortune are spent on
 the first failed re-roll they can save; the Berzerker Tide applies to every
 Mark-of-Khorne ship of a Berzerker Fleet (the fleet file's list) and its extra
 crits are taken when the boarding action is won; the extra attack craft are
-launched at the end of the shooting phase by a ship that launched attack craft
-in it (the same type as its first marker), within 20cm of an enemy ship or
+launched right after this phase's launches (the engine launches at the start
+of the ordnance phase, standing for the end of the shooting phase) by a ship
+that launched attack craft in it (the same type as its first marker), within 20cm of an enemy ship or
 enemy ordnance; they don't count against the fleet's launch limit; "cannot
 launch next turn": its bays can't be reloaded in its next turn. Pure logic."""
 from __future__ import annotations
@@ -207,7 +208,7 @@ def tide_launchers(gs, player: int):
 
 
 def tide_launch(gs, dice, player: int) -> None:
-    """End of the shooting phase: the Berzerker Tide's extra attack craft
+    """After the phase's launches: the Berzerker Tide's extra attack craft
     (`gs.tide_launch_hook(ship, best)` for a human; the AI: `ai_tide_launch`)."""
     with _rec.flow():
         for s, first in tide_launchers(gs, player):

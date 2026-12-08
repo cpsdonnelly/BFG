@@ -1431,8 +1431,8 @@ of a Berzerker Fleet (the fleet file's list), after winning a boarding action, m
 extra critical hits on the ship boarded (then no special orders until the end of its next
 turn; the AI always takes them, judgement). Readings: Warp Beasts don't stop its guns;
 Strands are spent automatically on the first failed re-roll they can save; the Tide's
-criticals follow a won action. The Tide's extra attack craft (built 2026-12-08): at the end
-of the shooting phase a Mark-of-Khorne ship of the fleet that launched attack craft in it,
+criticals follow a won action. The Tide's extra attack craft (built 2026-12-08): right after
+the phase's launches a Mark-of-Khorne ship of the fleet that launched attack craft in it,
 with an enemy ship or enemy ordnance within 20cm, may add D3 markers of its first marker's
 type, placed on it, outside the fleet's launch limit; its bays then can't reload in its next
 turn (`chaos_boons.tide_launch`, `reload_blocked`). Readings pending the owner

@@ -889,6 +889,11 @@ class OrdnanceMovementMixin:
             for line in _minefield_phase(gs_, self.ctx.dice, owner,
                                          getattr(gs_, "minefield_hook", None)):
                 self.ctx.log(line)
+        # the Berzerker Tide's extra attack craft (Khorne), after this phase's
+        # launches and before anything moves
+        from .chaos_boons import tide_launch as _tide_launch
+        for owner in owners:
+            _tide_launch(gs_, self.ctx.dice, owner)
 
         # The AI player whose turn it isn't (IGOUGO; alternate activation runs
         # both players' AI ordnance phases): at the start of this ordnance phase

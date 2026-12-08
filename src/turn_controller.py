@@ -433,10 +433,6 @@ class TurnController:
             from .craftworld import end_phase as _cw_end
             _cw_end(self.gs, self.gs.active_player,
                     _dice_for(self.gs, self.gs.active_player, self.dice))
-        if current == "shooting":
-            # the Berzerker Tide's extra attack craft (Khorne)
-            from .chaos_boons import tide_launch as _tide_launch
-            _tide_launch(self.gs, self.dice, self.gs.active_player)
         if current == "ordnance":
             # Torpedo bomber salvos have limited fuel (s.21)
             from .ordnance import remove_spent_salvos
