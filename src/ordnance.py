@@ -2029,6 +2029,16 @@ def craft_stats(craft_type: str, bay_weapons: List[Dict]) -> Tuple[str, float, i
     return o_type, speed, resilient
 
 
+def pilots_save(rules, o_type: str, resilient: int) -> int:
+    """Superior Pilots (Xenos crew skill; Kor'O'Mesme's ship): fighters, bombers
+    and multi-role craft that act as either gain a 4+ save, or improve one they
+    have by 1 (best 2+)."""
+    if "superior_pilots" not in (rules or []) or not (
+            {"fighter", "bomber"} & set(craft_roles(o_type))):
+        return resilient
+    return max(2, resilient - 1) if resilient else 4
+
+
 def bay_launch_capacity(ship: Ship, bay_weapons: List[Dict],
                         dice: Optional[DiceRoller] = None) -> Tuple[int, List[str]]:
     """Squadrons this ship may launch now: one per launch bay (s.18). Random bay
@@ -2188,7 +2198,7 @@ def launch_attack_craft(ship: Ship, weapon: Dict, craft_type: str,
             launched_by=ship.id, x=ship.x, y=ship.y,
             heading=ship.heading, speed=speed,
             launched_turn=game_state.turn_number,
-            resilient_save=resilient,
+            resilient_save=pilots_save(ship.special_rules, o_type, resilient),
             special_rules=list(ship.special_rules) + (
                 ["tiger_shark"] if craft_type == "tiger_shark" else [])
             + (["impaler"] if craft_type == "impaler" else []),

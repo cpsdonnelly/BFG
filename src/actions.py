@@ -1110,7 +1110,7 @@ def launch_bays(gs, dice, ship_id: str, bay_idxs, heading: float, composition, c
     they may form a wave. Returns {"launched"} or {"error", "title"}."""
     import math
     from .models import OrdnanceMarker
-    from .ordnance import bay_launch_capacity, craft_stats, craft_roles
+    from .ordnance import bay_launch_capacity, craft_stats, craft_roles, pilots_save
     log = log or gs.add_log
     ship = gs.get_ship_by_id(ship_id)
     bay_weapons = [ship.weapons[i] for i in bay_idxs]
@@ -1159,7 +1159,7 @@ def launch_bays(gs, dice, ship_id: str, bay_idxs, heading: float, composition, c
                 x=px if assign_cap else ship.x + (i - count / 2) * 1.5,
                 y=py if assign_cap else ship.y,
                 heading=heading, strength=1, speed=spd, launched_turn=gs.turn_number,
-                resilient_save=resil, cap_ship_id=pid,
+                resilient_save=pilots_save(ship.special_rules, o_type, resil), cap_ship_id=pid,
                 special_rules=list(ship.special_rules))
             gs.add_ordnance(marker)
             launched_ids.append(marker.id)
@@ -1181,7 +1181,8 @@ def launch_bays(gs, dice, ship_id: str, bay_idxs, heading: float, composition, c
                     ordnance_type=o_type, owner_player=ship.player,
                     launched_by=ship.id, x=x0 + (i + 1) * 1.5, y=y0 + 2.0,
                     heading=heading, strength=1, speed=spd, launched_turn=gs.turn_number,
-                    resilient_save=resil, cap_ship_id=pid if on_cap else "",
+                    resilient_save=pilots_save(ship.special_rules, o_type, resil),
+                    cap_ship_id=pid if on_cap else "",
                     special_rules=list(ship.special_rules))
                 gs.add_ordnance(marker)
                 launched_ids.append(marker.id)
@@ -1349,7 +1350,7 @@ def combined_craft_launch(gs, dice, ship_ids, heading: float, composition, at, r
     of the contributors (random strengths rolled now), up to the fleet's free
     slots, launched together at `at`, optionally as one wave."""
     from .models import OrdnanceMarker
-    from .ordnance import bay_launch_capacity, craft_stats
+    from .ordnance import bay_launch_capacity, craft_stats, pilots_save
     log = log or gs.add_log
     contributors = [gs.get_ship_by_id(i) for i in ship_ids]
     player = contributors[0].player
@@ -1381,7 +1382,9 @@ def combined_craft_launch(gs, dice, ship_ids, heading: float, composition, at, r
                 id=f"combined_craft_{player}_{ct}_{gs.turn_number}_{gs.next_serial()}",
                 ordnance_type=o_type, owner_player=player, launched_by=contributors[0].id,
                 x=at[0] + (i - count / 2) * 1.5, y=at[1], heading=heading, strength=1,
-                speed=spd, launched_turn=gs.turn_number, resilient_save=resil,
+                speed=spd, launched_turn=gs.turn_number,
+                resilient_save=pilots_save(set.intersection(
+                    *(set(c.special_rules) for c in contributors)), o_type, resil),
                 special_rules=sorted(set.intersection(
                     *(set(c.special_rules) for c in contributors))))
             gs.add_ordnance(marker)

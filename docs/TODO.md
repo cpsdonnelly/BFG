@@ -102,7 +102,7 @@ Done: To do 2, 3, 6; most of 7.
 
 4. Named commanders, Chaos, Orks, secondary commanders, Inquisition (audited against the code
    2026-12-04; what is built: TODO_DONE.md 4). Open:
-   - Kor'O'Mesme's crew skills; the Dominus Astra and Se'arle O'Mesme ships.
+   - The Dominus Astra and Se'arle O'Mesme ships (not in the booklet's rosters).
    - Orks: clan authority over further ships; the AI's pass chances with Mob Rule.
    - The AI's re-roll choices weighing Abaddon's wrath on a failed re-roll.
    - Inquisition leftovers: radical Inquisitors

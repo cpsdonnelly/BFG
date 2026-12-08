@@ -1451,6 +1451,10 @@ On), Turbo Weapons (no right shift beyond 30cm), Targeting Matrix, Motion-Tracki
 (on All Ahead Full, Burn Retros or Come to New Heading its macrobatteries and lances lose 25%
 rounding up, read as Tactical Reserves: ceil(0.75 x FP)). Not built: the Engine Refits, the
 Dominus Astra (not in the catalog), Rath's campaign rule.
+Kor'O'Mesme (Tau): his ship has Improved Logic Engines and the Superior Pilots crew skill (its
+fighters, bombers and multi-role craft acting as either get a 4+ save, or improve theirs by 1
+to 2+ at best; set when launched, `ordnance.pilots_save`; a combined squadron launch only when
+every contributor has it). Not built: the Se'arle O'Mesme (not in the catalog).
 
 ### Abaddon's "You Have Failed Me for the Last Time..." (07_chaos.md; built 2026-12-08, readings)
 

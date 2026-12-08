@@ -780,14 +780,15 @@ def secondary_commander_options(faction: str) -> List[Dict]:
 # turn controller), a free Chaos Space Marine crew and Terminators, his retinue
 # doubling the troop rating, "You Have Failed Me..." (src/abaddon.py). The
 # fleet sizes and Rath's battleship: fleet_lists.named_commander_errors. Kor'O'Mesme (any Tau list): Ld 9, 110, two free
-# re-rolls; not yet: Superior Pilots / Improved Logic Engines (crew skills).
+# re-rolls, Superior Pilots (`ordnance.pilots_save`) and Improved Logic Engines on his ship.
 NAMED_COMMANDERS = {
     "Imperial Navy": [("Lord Admiral Rath (Ld 10)", 10, 150, 2,
                        ["inspiring_presence", "pride_of_bakka"])],
     "Chaos": [("Warmaster Abaddon (Ld 10)", 10, 195, 1,
                ["abaddon", "csm_crew", "space_marine_crew", "teleport_assault",
                 "terminator_honour_guard", "doubles_troops"])],
-    "Tau & Allies": [("Kor'O'Mesme (Ld 9)", 9, 110, 2, [])],
+    "Tau & Allies": [("Kor'O'Mesme (Ld 9)", 9, 110, 2,
+                      ["superior_pilots", "refit:logic_engines"])],
 }
 
 

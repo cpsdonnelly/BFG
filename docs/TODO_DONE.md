@@ -2951,4 +2951,5 @@ Done: To do 2, 3, 6; most of 7.
 4 (2026-12-08). Lord Admiral Rath: the Pride of Bakka's random refits (the Imperial Ship and
    Weapon Refit effects, `src/refits.py`), bought re-rolls, his battleship, the 1500pt (and
    Abaddon's 1000pt) minimum; the pre-battle rolls shared by the window and the headless runner.
+4 (2026-12-08). Kor'O'Mesme's Superior Pilots and Improved Logic Engines.
 

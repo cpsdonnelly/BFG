@@ -59,3 +59,17 @@ def test_rath_fleet_checks():
     assert any("1500+" in e for e in errs) and any("battleship" in e for e in errs)
     rows = [{"entry": emp, "upgrades": ["Lord Admiral Rath (Ld 10)"]}]
     assert named_commander_errors(rows, 1500) == []
+
+
+def test_kor_o_mesme_superior_pilots():
+    from src.ordnance import pilots_save, launch_attack_craft
+    assert pilots_save(["superior_pilots"], "fighter", 0) == 4
+    assert pilots_save(["superior_pilots"], "bomber", 4) == 3
+    assert pilots_save(["superior_pilots"], "assault_boat", 0) == 0
+    assert pilots_save([], "fighter", 0) == 0
+    bay = {"name": "Launch Bays", "weapon_type": "launch_bay", "strength": 2,
+           "craft_types": ["fighter"]}
+    s = make_ship(id="m", weapons=[bay], special_rules=["superior_pilots"])
+    gs = make_gs([s])
+    launch_attack_craft(gs.get_ship_by_id("m"), bay, "fighter", 1, gs)
+    assert gs.ordnance[0]["resilient_save"] == 4
