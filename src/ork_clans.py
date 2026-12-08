@@ -97,3 +97,35 @@ def deathskulls_raid(target, effective: int, gs) -> int:
     if best != effective:
         gs.add_log(f"  {target.name} (Deathskulls): raid result {effective} -> {best}")
     return best
+
+
+# ── Mob Rule ────────────────────────────────────────────────────────────────
+
+MOB_FAILED = "mob_failed:"
+
+
+def mob_ld(gs, ships) -> "int | None":
+    """Mob Rule (11_orks.md): an Ork escort squadron with at least two ships
+    left "may attempt a command check using its current number of members as
+    its Ld value (max Ld8)" (Blood Axes +2 while using it; the usual modifiers
+    still apply). None if it can't: not an Ork escort squadron of two or more,
+    or it already failed a command check this turn."""
+    ships = [s for s in ships if s.status == "active" and not s.is_disengaged]
+    if len(ships) < 2 or any(s.ship_type != "escort" or s.faction != "orks" for s in ships):
+        return None
+    if gs is not None and any(f"{MOB_FAILED}{gs.turn_number}" in (s.special_rules or [])
+                              for s in ships):
+        return None
+    ld = min(8, len(ships))
+    if any("blood_axes" in (s.special_rules or []) for s in ships):
+        ld += 2
+    return ld
+
+
+def mark_mob_failed(gs, ships) -> None:
+    for s in ships:
+        f = gs.get_ship_by_id(s.id)
+        if f is not None:
+            f.special_rules = [r for r in f.special_rules if not r.startswith(MOB_FAILED)] \
+                + [f"{MOB_FAILED}{gs.turn_number}"]
+            gs.update_ship(f)

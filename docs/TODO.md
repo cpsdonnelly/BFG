@@ -107,7 +107,7 @@ Done: To do 2, 3, 6; most of 7.
      Dominus Astra and Se'arle O'Mesme ships.
    - The Berzerker Tide's extra attack craft (D3 extra markers within 20cm of an enemy). Mark
      of Chaos Undivided before plain Leadership tests.
-   - Orks: clan authority over further ships; Mob Rule (escort squadrons' command checks).
+   - Orks: clan authority over further ships; the AI's pass chances with Mob Rule.
    - Inquisition leftovers: radical Inquisitors
      (Purgator, xenos reserves / refits, Malleus Marks and daemonhosts), the Secret Ploys per
      Ordo, the gun-cutter swap with an Inquisitor aboard.

@@ -516,7 +516,18 @@ class TurnController:
         if not self.command_check_failed:
             return False
         ships = ships if isinstance(ships, (list, tuple)) else [ships]
-        return not any("gryphon_knight" in (s.special_rules or []) for s in ships)
+        if any("gryphon_knight" in (s.special_rules or []) for s in ships):
+            return False
+        # Ork Mob Rule: "may be attempted even if another ship or squadron in
+        # the fleet has failed a command check on the same turn"
+        from .ork_clans import mob_ld
+        sq = ships[0].squadron_id if ships and ships[0].squadron_id else None
+        if sq:
+            mates = [s for s in self.gs.get_ships() if s.squadron_id == sq
+                     and s.player == ships[0].player]
+            if mob_ld(self.gs, mates) is not None:
+                return False
+        return True
 
     def can_issue_special_order(self, ship: Ship) -> bool:
         """Check if this ship can attempt a special order."""
@@ -724,11 +735,23 @@ class TurnController:
             if s["player"] != leader.player and not Ship.from_dict(s).is_destroyed
         )
 
-        check = do_command_check(leader, order, self.dice, enemy_on_special, in_blast,
+        # Ork Mob Rule: the squadron's size as its Ld (max 8), when better than
+        # the leader's or when another unit has already failed a check (reading:
+        # chosen automatically)
+        from .ork_clans import mob_ld, mark_mob_failed
+        mob = mob_ld(self.gs, ships)
+        tester = leader
+        if mob is not None and (self.command_check_failed or mob > leader.leadership):
+            import dataclasses
+            tester = dataclasses.replace(leader, leadership=mob)
+            self.gs.add_log(f"  Squadron {leader.squadron_id}: Mob Rule (Ld {mob})")
+        check = do_command_check(tester, order, self.dice, enemy_on_special, in_blast,
                                  gs=self.gs)
         passed = check["passed"]
         roll_val = check["roll"]
         needed = check["needed"]
+        if not passed and mob is not None:
+            mark_mob_failed(self.gs, ships)      # no second attempt either way
 
         result: Dict = {"success": passed, "leader": leader.name,
                         "roll": roll_val, "needed": needed,

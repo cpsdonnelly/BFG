@@ -1439,5 +1439,10 @@ score); up to two Nobz per 500pts or portion thereof. Readings: the choices are 
 by expected value: Bad Moons re-roll a roll below the dice's average, More Dakka one below
 average once Bad Moons is spent or absent; Deathskulls take whichever of -1 / 0 / +1 the
 enemy values least (a tie goes lower). Not built: a Boss's authority over further ships
-(the bonus is on his own ship), Mob Rule (and Blood Axes' bonus to it).
-
+(the bonus is on his own ship).
+Mob Rule (built 2026-12-08): an Ork escort squadron of two or more ships tests on its number
+of members (max Ld 8; Blood Axes +2), modifiers applied after, even when another unit has
+failed a check that turn; a squadron that failed a check this turn can't try again either
+way. Reading: used automatically when its Ld beats the leader's or another unit has already
+failed (`ork_clans.mob_ld`, in `TurnController.issue_squadron_order`). The AI's pass-chance
+estimates don't use it yet.

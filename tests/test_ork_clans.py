@@ -37,3 +37,18 @@ def test_snakebites_and_nobz_limit():
     rows = [{"entry": e, "upgrades": ["Ork Nob"], "list": "orks_green_tide"} for _ in range(3)]
     assert any("Nobz" in x for x in fleet_list_errors("orks_green_tide", rows, 500, []))
     assert not any("Nobz" in x for x in fleet_list_errors("orks_green_tide", rows, 750, []))
+
+
+def test_mob_rule_size_as_ld_and_after_another_failure():
+    from src.turn_controller import TurnController
+    esc = [make_ship(id=f"e{i}", player=1, ship_type="escort", faction="orks", squadron_id="sq",
+                     leadership=5, x=50.0 + 3 * i, y=50.0) for i in range(6)]
+    gs = make_gs(esc)
+    gs.current_phase = "movement"
+    tc = TurnController(gs, DiceStub([7]))        # 7 <= Ld 6? no: fails at Ld 6
+    tc.command_check_failed = True                # another unit already failed
+    assert not tc.checks_blocked([gs.get_ship_by_id("e0")])
+    res = tc.issue_squadron_order([gs.get_ship_by_id(f"e{i}") for i in range(6)], "lock_on")
+    assert res["needed"] == 6 and not res["success"]
+    assert tc.checks_blocked([gs.get_ship_by_id("e0")])          # no second attempt
+    assert oc.mob_ld(gs, [gs.get_ship_by_id("e0")]) is None      # one ship: no mob
