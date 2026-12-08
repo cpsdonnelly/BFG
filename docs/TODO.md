@@ -104,8 +104,8 @@ Done: To do 2, 3, 6; most of 7.
    2026-12-04; what is built: TODO_DONE.md 4). Open:
    - Orks: the AI's pass chances with Mob Rule.
    - The AI's re-roll choices weighing Abaddon's wrath on a failed re-roll.
-   - Inquisition leftovers: radical Inquisitors
-     (Purgator, xenos reserves / refits, Malleus Marks and daemonhosts).
+   - Inquisition leftovers: the radical Ordo Xenos (xenos reserves, Xenos refits) and Malleus
+     daemonhosts (no cost in the booklet: docs/OPEN_QUESTIONS.md).
 
 5. Unplayable units. Not yet: the Planet Killer exterminating planets; the AI choosing to
    orbit a space hulk (the rules and the AI's free turns are built, docs/RULINGS.md); the

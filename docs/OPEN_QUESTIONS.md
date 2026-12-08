@@ -56,6 +56,11 @@ What is left is for Ciarán to decide; each item is built as described until the
   phase. Confirm: "at least half its gunnery and lance firepower" as half of what can bear
   (not half the ship's total, which a single broadside may not reach); the reach judged in that
   phase; the 1 damage to his own ship rolling criticals like a hit; +1 Ld per surviving ship.
+- **Radical Inquisitors (new, 2026-12-08).** The booklet gives no points cost for the Ordo
+  Malleus daemonhosts ("any capital ship may embark daemonhosts (+D3 crew damage but -2 Ld)")
+  nor for designating a Hereticus Purgator vessel. Built: the Purgator free; daemonhosts not
+  offered until a cost is given. Also confirm: the Purgator counts as an Exterminator on top
+  of the scenario's nominations, and the -2 Ld applies from the start of the battle.
 - **Planet Killer recharge (new reading).** Every roll made for the Reload Ordnance check
   counts for the double / double-6 malfunction, a re-rolled check too, passed or failed.
 

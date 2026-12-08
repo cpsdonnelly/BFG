@@ -307,7 +307,7 @@ INQ_LISTS = [
      "list_options": ["Inferno Torpedoes", "Vortex Torpedoes", "Elite Captain",
                       "Inquisitor (Ordo", "Inquisitor Lord (Ordo", "Inquisitor: ",
                       "Inquisitorial retinue", "Ordo Hereticus:", "Ordo Xenos:",
-                      "Ordo Malleus:"],
+                      "Ordo Malleus:", "Radical Ordo"],
      "unenforced": [
          "Elite Captains need a fleet led by an Inquisitor (not checked).",
          "1-3 Inquisitors (each of one Ordo) must be included; only the Inquisitor Lord option "

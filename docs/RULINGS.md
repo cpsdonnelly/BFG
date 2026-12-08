@@ -1426,6 +1426,18 @@ free, a Navy or Mechanicus carrier with an Inquisitor aboard): every bay carries
 gun-cutters at half strength, each bay halved rounding up (reading, as the standing ruling on
 halving a capital ship's weapons: S3 + S3 make 2 + 2).
 
+Radical Inquisitors (built 2026-12-08, `inquisition.radical_options`; not in a Banisher fleet):
+Ordo Hereticus, a Purgator vessel (one battleship or Inquisitorial Cruiser, free): an
+Exterminator in the Exterminatus scenario besides the nominations; each Fire critical it or
+its ordnance rolls on an enemy brings a second Fire (`purgator_fires`); every other capital
+ship of the fleet -2 Ld from the start unless it carries an Inquisitor, Elite Captain or battle
+sisters (`purgator_leadership`, in the pre-battle rolls). Ordo Malleus: a Mark of Chaos (not
+Undivided) +15 on the ship with the Malleus Inquisitor, with the Chaos Marks' rules; then no
+Grey Knights ship or honour guard in the fleet. Readings: the Purgator's free cost (the text
+gives none); Fires from melta torpedoes aren't doubled (only rolled criticals). Not built: the
+Malleus daemonhosts (no cost in the booklet: docs/OPEN_QUESTIONS.md), the Xenos radical's
+reserves and Xenos refits.
+
 ### Mark of Chaos Undivided (07_chaos.md; built earlier, plain Leadership tests 2026-12-08, readings)
 
 Built (`src/chaos_undivided.py`): on the Warmaster's or Lord's ship; once per game, before a

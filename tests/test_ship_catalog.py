@@ -221,7 +221,8 @@ def test_booklet_ships_without_options_have_no_upgrades():
         *[f"Inquisitor{' Lord' if lord else ''} (Ordo {o}, Ld {10 if lord else 9})"
           for o in ("Hereticus", "Xenos", "Malleus") for lord in (False, True)],
         "Inquisitor", "Elite Captain (+1 Ld, max 9)", "Elite Captain", "Inquisitorial retinue",
-        "Ordo Hereticus", "Ordo Xenos", "Ordo Malleus", "Grey Knight Purifiers (Banisher)"}
+        "Ordo Hereticus", "Ordo Xenos", "Ordo Malleus", "Grey Knight Purifiers (Banisher)",
+        "Radical Ordo Malleus"}
 
 
 def test_old_defense_spelling_still_resolves():

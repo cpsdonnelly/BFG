@@ -1476,7 +1476,12 @@ def options_for(row: dict) -> List[Dict]:
             + tau_profile_options(row) + ork_profile_options(row)
             + pirate_captain_options(row) + warsphere_options(row) + _man_o_war(row)
             + _star_fort(row) + _inquisition(row) + veteran_bond_captain_options(row)
-            + named_flagship_options(row))
+            + named_flagship_options(row) + _radical(row))
+
+
+def _radical(row: dict) -> List[Dict]:
+    from .inquisition import radical_options
+    return radical_options(row)
 
 
 DOMINUS_ASTRA, SEARLE = "The Dominus Astra", "The Se'arle O'Mesme"

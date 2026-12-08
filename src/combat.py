@@ -1546,9 +1546,19 @@ def _apply_damage(target: Ship, hits: int, dice: DiceRoller,
                     summary["destroyed"] = True
                     break
             elif is_crit:
+                fires = sum(1 for c in target.critical_damage if c.get("crit_type") == "fire")
                 if roll_critical_hit(target, dice, game_state, summary, origin=origin):
                     summary["destroyed"] = True
                     break
+                new = sum(1 for c in target.critical_damage
+                          if c.get("crit_type") == "fire") - fires
+                if new > 0:
+                    from .inquisition import purgator_fires
+                    if purgator_fires(game_state, attacker_key, target):
+                        # a Purgator vessel's Fire critical causes two Fires
+                        # (the bonus Fire causes no more): radical Hereticus
+                        add_fire_crits(target, new, game_state, write=False)
+                        summary.setdefault("crits", []).append("Fire! (Purgator)")
                 if gunnery and _pyro_acid_attacker(game_state, attacker_key):
                     # Pyro-acid batteries (Xenos p.107): a critical hit they
                     # cause comes with an extra Fire

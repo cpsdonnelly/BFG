@@ -117,12 +117,16 @@ def nominate_exterminators(gs) -> List[str]:
              and not s.is_destroyed]
     special = [s for s in ships if s.ship_class in ("Planet Killer",
                                                     "Activated Blackstone Fortress")]
+    purgators = [s for s in ships if "purgator" in s.special_rules]
     if special:
         chosen = special[:1]
     else:
         pts = sum(s.points_value or 0 for s in gs.get_ships() if s.player == att)
         n = -(-pts // 1000) if pts else 0
         chosen = sorted(ships, key=lambda s: (-s.hits_max, -(s.points_value or 0), s.id))[:n]
+    # a radical Hereticus Purgator vessel "always counts as an Exterminator"
+    # (reading: on top of the nominations, if not already one)
+    chosen = chosen + [s for s in purgators if s not in chosen]
     for s in chosen:
         need = 4 if s in special else _need_for(s)
         keep_prow = s in special or need == 3

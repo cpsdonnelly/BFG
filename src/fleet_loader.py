@@ -280,5 +280,7 @@ def pre_battle_rolls(gs, dice, ai_dice=None, choose_gift=None):
     logs = list(roll_torpedo_types(gs, dice, ai_dice=ai_dice))
     logs += roll_vault_of_technology(gs, dice, ai_dice=ai_dice, choose_fn=choose_gift)
     logs += pride_of_bakka(gs, dice, ai_dice=ai_dice)
+    from .inquisition import purgator_leadership
+    logs += purgator_leadership(gs)             # a radical Hereticus Purgator vessel
     return logs
 

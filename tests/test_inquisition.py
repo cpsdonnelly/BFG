@@ -64,3 +64,38 @@ def test_gun_cutter_swap_with_an_inquisitor_aboard():
                        upgrades=["Inquisitor (Ordo Xenos, Ld 9)", "Inquisitor: gun-cutters"])
     bays = [w for w in d["weapons"] if w.get("weapon_type") == "launch_bay"]
     assert [(w["strength"], w["craft_types"]) for w in bays] == [(1, ["gun_cutter"])] * 2
+
+
+def test_radical_hereticus_purgator():
+    from tests.conftest import make_ship, make_gs, DiceStub
+    from src.ship_catalog import find_ship_class
+    from src import inquisition as inq
+    from src.combat import apply_damage
+    cr = find_ship_class("Inquisitorial Cruiser")
+    assert inq.PURGATOR in {u.name for u in cr.upgrades_available}
+    p = make_ship(id="p", player=1, ship_type="cruiser", leadership=8, special_rules=["purgator"])
+    a = make_ship(id="a", player=1, ship_type="cruiser", leadership=8)
+    b = make_ship(id="b", player=1, ship_type="cruiser", leadership=8, special_rules=["inquisitor"])
+    e = make_ship(id="e", player=1, ship_type="escort", leadership=8)
+    gs = make_gs([p, a, b, e])
+    inq.purgator_leadership(gs)
+    assert [gs.get_ship_by_id(i).leadership for i in "pabe"] == [8, 6, 8, 8]
+    t = make_ship(id="t", player=2, hits_max=8, shields_max=0)
+    gs = make_gs([p, t])
+    # one hull hit: crit check 6, then the critical table 2D6 = 7 (Fire!)
+    dice = DiceStub([6, 7])
+    apply_damage(gs.get_ship_by_id("t"), 1, dice, gs, attacker_key="p")
+    fires = [c for c in gs.get_ship_by_id("t").critical_damage if c["crit_type"] == "fire"]
+    assert dice._idx == 2 and len(fires) == 2
+
+
+def test_radical_malleus_marks_bar_grey_knights():
+    from src.ship_catalog import find_ship_class
+    from src import inquisition as inq
+    lunar, gk = find_ship_class("Lunar Cruiser"), find_ship_class("Grey Knights Strike Cruiser")
+    opt = next(u for u in lunar.upgrades_available if u.name == inq.MALLEUS_MARK + "Khorne")
+    assert opt.points_cost == 15
+    rows = [{"entry": lunar, "upgrades": ["Inquisitor (Ordo Malleus, Ld 9)",
+                                          inq.MALLEUS_MARK + "Khorne"]},
+            {"entry": gk, "upgrades": []}]
+    assert any("No Grey Knights" in e for e in inq.fleet_errors(rows, ["inq_detachment"]))

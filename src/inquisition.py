@@ -23,7 +23,9 @@ Inquisitorial Fleet Detachment / Banisher Fleet's `list_options`):
 with an Inquisitor or Elite Captain aboard ("may purchase upgrades as if it were
 an Inquisition vessel"). Navy and Mechanicus carriers with an Inquisitor
 aboard may swap their craft for gun-cutters. The Secret Ploys per Ordo:
-`subplots.faction_subplots`. Not built: the radical Inquisitors. Pure data / logic."""
+`subplots.faction_subplots`. Radical Inquisitors: the Hereticus Purgator vessel
+and the Malleus Marks of Chaos (`radical_options`); not built: Malleus
+daemonhosts, the Xenos reserves and Xenos refits. Pure data / logic."""
 from __future__ import annotations
 
 import re
@@ -153,6 +155,83 @@ def options(row: dict) -> List[Dict]:
     return out
 
 
+# ── Radical Inquisitors (p.64; the Detachment's "an Inquisitor may be made a
+# radical"; a Banisher fleet may not) ──────────────────────────────────────
+
+PURGATOR = "Radical Ordo Hereticus: Purgator vessel"
+MALLEUS_MARK = "Radical Ordo Malleus: Mark of "
+MALLEUS_INQS = [inquisitor_name("Malleus", lord) for lord in (False, True)]
+
+
+def radical_options(row: dict) -> List[Dict]:
+    """Hereticus: "one battleship or Inquisitorial Cruiser in the fleet may be
+    designated as a Purgator vessel"; Malleus: "a ship with an Ordo Malleus
+    Inquisitor may take a Mark of Chaos (except Undivided) for +15 pts". Not
+    built: Malleus daemonhosts (no cost given), the Xenos reserves and refits."""
+    from .booklet_ships import _ship_type
+    from .booklet_options import CHAOS_MARKS
+    if row.get("faction") not in FACTIONS or (row.get("name") or "").startswith("Grey Knights"):
+        return []
+    out: List[Dict] = []
+    if _ship_type(row) == "battleship" or row.get("name") == "Inquisitorial Cruiser":
+        out.append(_opt(PURGATOR, "Free (an Ordo Hereticus Inquisitor in the fleet): always "
+                        "an Exterminator; each Fire critical it or its ordnance inflicts "
+                        "causes two Fires; every other capital ship -2 Ld unless it carries "
+                        "an Inquisitor, Elite Captain or battle sisters.", 0,
+                        {"add_special_rules": ["purgator"]}, ["fleet_max:1"]))
+    if _ship_type(row) in ("cruiser", "battleship"):
+        for god, text in CHAOS_MARKS.items():
+            out.append(_opt(f"{MALLEUS_MARK}{god.title()}", f"+15pts (its Ordo Malleus "
+                            f"Inquisitor): {text}. No Grey Knights in the fleet.", 15,
+                            dict({"add_special_rules": [f"mark:{god}"]},
+                                 **({"stat_delta": {"hits_max": 1}} if god == "nurgle"
+                                    else {})),
+                            ["group:chaos_mark", "requires_any:" + "|".join(MALLEUS_INQS)]))
+    return out
+
+
+PURGATOR_EXEMPT = ("inquisitor", "secondary_commander", "battle_sisters", "purgator")
+
+
+def purgator_leadership(gs) -> List[str]:
+    """Before the battle, after Leadership is rolled: with a Purgator vessel in
+    the fleet every other capital ship operates at -2 Ld unless it embarks an
+    Inquisitor, Elite Captain or battle sister detachment."""
+    logs = []
+    for p in sorted({d["player"] for d in gs.ships}):
+        if not any("purgator" in (d.get("special_rules") or []) and d["player"] == p
+                   for d in gs.ships):
+            continue
+        for d in gs.ships:
+            rules = d.get("special_rules") or []
+            if d["player"] != p or d.get("ship_type") not in ("cruiser", "battleship") \
+                    or any(r in rules for r in PURGATOR_EXEMPT) or "purgator_ld" in rules:
+                continue
+            d["leadership"] = (d.get("leadership") or 0) - 2
+            d["special_rules"] = list(rules) + ["purgator_ld"]
+            logs.append(f"{d.get('name')}: -2 Ld alongside the Purgator vessel "
+                        f"(Ld {d['leadership']})")
+    return logs
+
+
+def attacker_ship(gs, key):
+    """The ship behind an attack: itself, or the launcher of an ordnance marker."""
+    if not key or gs is None:
+        return None
+    s = gs.get_ship_by_id(key)
+    if s is not None:
+        return s
+    m = next((o for o in gs.ordnance if o.get("id") == key), None)
+    return gs.get_ship_by_id(m.get("launched_by")) if m else None
+
+
+def purgator_fires(gs, attacker_key, target) -> bool:
+    """A Fire critical the Purgator vessel or its ordnance inflicts on an enemy."""
+    a = attacker_ship(gs, attacker_key)
+    return a is not None and "purgator" in (a.special_rules or []) \
+        and a.player != target.player
+
+
 # ── Fleet checks ────────────────────────────────────────────────────────────
 
 def fleet_errors(rows: List[dict], detachment_keys: List[str]) -> List[str]:
@@ -178,6 +257,10 @@ def fleet_errors(rows: List[dict], detachment_keys: List[str]) -> List[str]:
                     and o not in fleet_ordos:
                 errors.append(f"{r['entry'].ship_class}: {u} needs an Ordo {o} Inquisitor in "
                               f"the fleet.")
+    if any(u.startswith(MALLEUS_MARK) for r in rows for u in r.get("upgrades", [])) and any(
+            r["entry"].ship_class.startswith("Grey Knights")
+            or any("Grey Knight" in u for u in r.get("upgrades", [])) for r in rows):
+        errors.append("No Grey Knights may be taken with Marks of Chaos (radical Ordo Malleus).")
     if any(ELITE_CAPTAIN in r.get("upgrades", []) for r in rows) and not inqs \
             and "inq_detachment" in detachment_keys:
         errors.append("Elite Captains need a fleet led by an Inquisitor.")
