@@ -107,7 +107,7 @@ def test_engine_and_xenos_refit_stats():
     assert d4["weapons"][0]["range_cm"] == 60 and d4["weapons"][0]["strength"] == 1
     d5 = refits.apply(d, "refit:manoeuvring_thrusters")
     assert "turn_distance_minus5" in d5["special_rules"]
-    assert not refits.can_take(d, "refit:jink_engines")          # not built: re-rolled
+    assert not refits.can_take(d, "refit:gravity_anchor")        # not built: re-rolled
     assert not refits.can_take(d, "refit:rail_torps")             # no torpedoes
 
 
@@ -147,7 +147,7 @@ def test_refit_purchases_where_the_booklet_allows_them():
     mow = find_ship_class("Rogue Trader Man O' War (base Brig)")
     names = {u.name for u in mow.upgrades_available}
     assert "Imperial refit: Targeting Matrix" in names and "Xenos refit: Refraction Shield" in names
-    assert "Xenos refit: Jink Engines" not in names                 # not built
+    assert "Xenos refit: Gravity Anchor" not in names                # not built
     assert not [e for e in ship_option_errors(mow, ["Imperial refit: Targeting Matrix",
                                                     "Xenos refit: Refraction Shield"])
                 if "refit" in e]
@@ -161,3 +161,31 @@ def test_refit_purchases_where_the_booklet_allows_them():
     opt = next(u for u in lunar.upgrades_available
                if u.name == "Radical Ordo Xenos: Xenos refit: Signal Jamming Array")
     assert any("Ordo Xenos" in r for r in opt.restrictions)
+
+
+def test_jink_engines():
+    from src.actions import apply_hits
+    t = make_ship(id="t", player=2, leadership=8, hits_max=8, shields_max=0,
+                  special_rules=["refit:jink_engines"])
+    a = make_ship(id="a", player=1, x=t.x + 20.0)
+    gs = make_gs([a, t])
+    refits.jink_start(gs, DiceStub([7]), 1)               # 7 <= Ld 8: it jinks
+    assert f"jink:{gs.turn_number}" in gs.get_ship_by_id("t").special_rules
+    dice = DiceStub([6, 2, 1, 1])                         # saves: one 6; then a crit check
+    apply_hits(gs, dice, "t", 2, 6, "a")
+    assert dice._idx == 3 and gs.get_ship_by_id("t").hits_remaining == 7
+    b = gs.get_ship_by_id("t")
+    b.special_order = "brace_for_impact"
+    gs.update_ship(b)
+    assert refits.jink_saves(gs, DiceStub([]), gs.get_ship_by_id("t"), 2, "a") == 0
+
+
+def test_xenos_cutter_squadron_shares_its_refit():
+    from src.ship_catalog import find_ship_class
+    from src.fleet_lists import cutter_refit_errors
+    c = find_ship_class("Xenos Cutter")
+    rows = [{"entry": c, "squadron_id": "a", "upgrades": ["Xenos refit: Extra Turrets"]},
+            {"entry": c, "squadron_id": "a", "upgrades": ["Xenos refit: Extra Turrets"]}]
+    assert cutter_refit_errors(rows) == []
+    rows[1]["upgrades"] = []
+    assert cutter_refit_errors(rows)

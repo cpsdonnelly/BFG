@@ -112,3 +112,21 @@ def test_translation_needs_a_capital_ship():
     esc = make_ship(id="esc", player=2, x=100.0, y=60.0, ship_type="escort")
     gs = make_gs([_ds(), esc])
     assert not ds.translate(gs, DiceStub([]), "d", "esc", 90.0, 60.0, 0.0)
+
+
+def test_reload_ordnance_while_haunting():
+    torps = {"name": "Prow torps", "weapon_type": "torpedo", "strength": 6, "range_cm": 30,
+             "arcs": ["front"]}
+    d = _ds(status="disengaged", is_disengaged=True, ordnance_loaded_torps=False,
+            special_rules=["daemonship", "ds_warp", "ds_haunt:1"], weapons=[torps])
+    gs = make_gs([d])
+    gs.turn_number = 3
+    gs.ds_translate_hook = lambda s: None               # it stays in the Warp
+    ds.movement_end(gs, 1, DiceStub([6]))               # 6 <= Ld 8: reloaded
+    assert gs.get_ship_by_id("d").ordnance_loaded_torps
+    d2 = _ds(status="disengaged", is_disengaged=True, ordnance_loaded_torps=False,
+             special_rules=["daemonship", "ds_warp", "ds_haunt:1"], weapons=[torps])
+    gs = make_gs([d2])
+    gs.ds_translate_hook = lambda s: None
+    ds.movement_end(gs, 1, DiceStub([]), checks_blocked=True)   # a check failed earlier
+    assert not gs.get_ship_by_id("d").ordnance_loaded_torps

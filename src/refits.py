@@ -40,7 +40,7 @@ WEAPON_REFITS = {
 }
 # Engine Refits (Imperial; Xenos where it differs) and the Xenos Ship / Weapon
 # Refits; a name shared by both tables is one refit (Appendix 2). Not built:
-# Evasive Jets, Gravity Anchor, Jink Engines (UNBUILT: never rolled or offered).
+# Evasive Jets, Gravity Anchor (UNBUILT: never rolled or offered).
 ENGINE_REFITS = {
     1: ("Arrester Engines", "refit:arrester"),
     2: ("Navigational Shields", "refit:nav_shields"),
@@ -73,7 +73,7 @@ XENOS_WEAPON_REFITS = {
     5: ("Xenos Weapon Emplacement", "refit:xenos_emplacement"),
     6: ("Motion-Tracking Targeters", "refit:motion_tracking"),
 }
-UNBUILT = {"refit:evasive_jets", "refit:gravity_anchor", "refit:jink_engines"}
+UNBUILT = {"refit:evasive_jets", "refit:gravity_anchor"}
 # Points (Appendix 2: 5 / 5 / 10 / 10 / 20 / 20 by D6 on every sub-table)
 COST_BY_ROLL = {1: 5, 2: 5, 3: 10, 4: 10, 5: 20, 6: 20}
 XENOS_LANCE = {"name": "Dorsal Lance (Xenos Weapon Emplacement)", "weapon_type": "lance",
@@ -234,4 +234,57 @@ def purchase_options(row: dict, which=("Imperial", "Xenos"), prefix: str = "",
                             "restrictions": [f"group:refit_{rule}",
                                              f"max_group:refits:{limit}"] + list(extra)})
     return out
+
+
+# ── Jink Engines (Xenos Engine Refit) ───────────────────────────────────────
+# "At the start of the shooting phase, the ship may take a leadership test. If
+# it is passed, the ship gains a 6+ saving throw against hits from enemy direct
+# fire weapons until the end of the turn. This save cannot be used while
+# braced." Readings: tested at the start of each shooting phase in which the
+# enemy fires (IGOUGO: the enemy's; alternate activation: every one), always
+# taken (a failed test costs nothing); the save is rolled for each hit before
+# shields, never while braced.
+JINK = "jink:"
+
+
+def jink_start(gs, dice, shooter: int) -> None:
+    """The ships the shooter's enemies own with Jink Engines test Leadership."""
+    from . import recorder as _rec
+    with _rec.flow():
+        for s in gs.get_ships():
+            if s.player == shooter or s.status != "active" or s.is_disengaged \
+                    or "refit:jink_engines" not in s.special_rules \
+                    or f"{JINK}{gs.turn_number}" in s.special_rules:
+                continue
+            jink_test(gs, dice, s.id)
+
+
+def jink_test(gs, dice, ship_id: str) -> bool:
+    from .chaos_undivided import before_test
+    s = before_test(gs, gs.get_ship_by_id(ship_id), "Jink Engines")
+    roll = dice.roll_2d6(f"{s.name} Jink Engines: Leadership test (Ld {s.leadership})")
+    if roll > s.leadership:
+        gs.report(f"{s.name} fails to jink (rolled {roll})")
+        return False
+    fresh = gs.get_ship_by_id(ship_id)
+    fresh.special_rules = [r for r in fresh.special_rules if not r.startswith(JINK)] \
+        + [f"{JINK}{gs.turn_number}"]
+    gs.update_ship(fresh)
+    gs.report(f"{s.name} jinks (rolled {roll}): a 6+ save against direct fire this turn")
+    return True
+
+
+def jink_saves(gs, dice, target, hits: int, attacker_id: str) -> int:
+    """Hits saved by an active jink (6+ each); none while braced."""
+    if hits <= 0 or f"{JINK}{gs.turn_number}" not in (target.special_rules or []) \
+            or target.special_order == "brace_for_impact":
+        return 0
+    a = gs.get_ship_by_id(attacker_id) if attacker_id else None
+    if a is not None and a.player == target.player:
+        return 0
+    rolls = dice.roll_d6(hits, f"{target.name} Jink Engines saves (6+)")
+    n = sum(1 for r in rolls if r >= 6)
+    if n:
+        gs.report(f"  {target.name} jinks clear of {n} hit(s)")
+    return n
 

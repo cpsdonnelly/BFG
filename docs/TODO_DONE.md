@@ -2962,4 +2962,6 @@ Done: To do 2, 3, 6; most of 7.
 4 (2026-12-08). The AI's pass chances with Mob Rule; its re-roll choices weigh Abaddon's wrath.
 5 / 4 (2026-12-08). Appendix 2's Engine and Xenos refits (all but Evasive Jets, Gravity Anchor,
    Jink Engines) and buying refits: Man O' War, Carrack, Xenos Cutters, the radical Ordo Xenos.
+5 (2026-12-08). Jink Engines; Reload Ordnance while haunting (daemonships); a Xenos Cutter
+   squadron's one refit.
 

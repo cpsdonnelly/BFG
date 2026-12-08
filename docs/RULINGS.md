@@ -1390,8 +1390,9 @@ from its fleet; the AI the enemy capital ship worth most); "a full turn haunting
 own player's turns. AI (judgement, To do 33): always translates, materialises when an enemy
 is in range of its guns, haunts when solid and crippled. Not built: the assault points /
 Exterminatus exclusions (no daemonship is offered those anyway), the campaign rules,
-Reload Ordnance and Brace for Impact while haunting (the command phase offers only ships on
-the table).
+Brace for Impact while haunting (nothing it could save off the table). Reload Ordnance while
+haunting (built 2026-12-08, `daemonships.warp_reload`): tested at the end of its movement phase,
+unless a command check has failed that turn or it may not take orders; the AI always tries.
 Checked 2026-12-08: the 20cm reach and the 15cm aura are measured base edge to base edge;
 the ship it arrives by must be an active capital ship on the table (not itself); a spectral
 daemonship rolls no damage control and takes no fire damage (`end_phase_skipped`), a haunting
@@ -1485,8 +1486,11 @@ Repair Systems (with no critical damage, a damage-control roll restores a hit on
 Mek), Rail-Accelerated Torpedoes (+10cm the turn launched; re-rolled without torpedoes),
 Piercing Ammunition (no shift for blast markers in the line of fire; dust clouds still shift),
 the Xenos Weapon Emplacement (a 60cm FP1 L/F/R dorsal lance, or +1 to a standard lance with that
-range and arcs). Not built: Evasive Jets, Gravity Anchor, Jink Engines (never offered or
-rolled). Bought (`booklet_options.refit_purchases`, at the tables' points; a shared name is one
+range and arcs), Jink Engines (`refits.jink_start` / `jink_saves`: a Leadership test at the
+start of each shooting phase the enemy fires in, always taken; passed, a 6+ save before
+shields against each hit from enemy direct fire to the end of the turn, never while braced).
+Not built: Evasive Jets, Gravity Anchor (never offered or rolled). A Xenos Cutter squadron
+carries one refit for all its ships (`fleet_lists.cutter_refit_errors`). Bought (`booklet_options.refit_purchases`, at the tables' points; a shared name is one
 refit): a Man O' War up to two, a Carrack one, a Xenos Cutter one Xenos refit of 10pts or less,
 a radical Ordo Xenos Inquisitor's ship one Xenos refit (none with Space Marines or the
 Deathwatch in the fleet). Fortune isn't tracked.

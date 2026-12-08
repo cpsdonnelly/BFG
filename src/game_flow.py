@@ -574,15 +574,17 @@ class GameFlow(AAPanelMixin):
         """A daemonship at the end of its movement phase: materialise / haunt
         ("Auto": `daemonships.ai_materialise` / `ai_haunt`)."""
         import threading
-        from .daemonships import ai_materialise, ai_haunt
-        best = (ai_materialise if what == "materialise" else ai_haunt)(self.ctx.gs, ship)
+        from .daemonships import ai_materialise, ai_haunt, ai_reload
+        best = {"materialise": ai_materialise, "reload": ai_reload}.get(
+            what, ai_haunt)(self.ctx.gs, ship)
         if self.ctx.is_ai_controlled(ship.player, ship) or \
                 threading.current_thread() is not threading.main_thread():
             return best
-        text = ("materialise now? (a Leadership test: failed, half armament this turn; no "
-                "special orders until the end of its next turn)" if what == "materialise"
-                else "return to the Warp (haunting)? It may come back later by warp "
-                     "translation, repairing on 4+ meanwhile.")
+        text = {"materialise": "materialise now? (a Leadership test: failed, half armament "
+                               "this turn; no special orders until the end of its next turn)",
+                "reload": "Reload Ordnance in the Warp? (a command check)"}.get(
+            what, "return to the Warp (haunting)? It may come back later by warp "
+                  "translation, repairing on 4+ meanwhile.")
         return self.ctx.prompt.choose(
             "Daemonship", f"{ship.name}: {text}",
             [(f"Auto ({'yes' if best else 'no'})", best), ("Yes", True), ("No", False)], best)

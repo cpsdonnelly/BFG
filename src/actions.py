@@ -344,6 +344,13 @@ def apply_hits(gs, dice, target_id: str, hits: int, crit_on: int = 6, attacker_i
     if not t or (t.is_destroyed and not hulk):
         return hits, True
     braced = t.special_order == SpecialOrder.BRACE_FOR_IMPACT.value
+    from .refits import jink_saves
+    saved = jink_saves(gs, dice, t, hits, attacker_id)    # Jink Engines (Xenos refit)
+    if saved:
+        hits -= saved
+        bypass_hits = min(bypass_hits, hits)
+        if hits <= 0:
+            return 0, False
     if origin is None and attacker_id:
         src = gs.get_ship_by_id(attacker_id)
         origin = (src.x, src.y) if src else None

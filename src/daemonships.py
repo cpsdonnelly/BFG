@@ -115,11 +115,22 @@ def ld_aura(gs, ship) -> int:
 
 # ── The end of its movement phase ───────────────────────────────────────────
 
-def movement_end(gs, player: int, dice) -> None:
+def movement_end(gs, player: int, dice, checks_blocked: bool = False) -> None:
+    """`checks_blocked`: a command check failed this turn (s.2: no more orders)."""
     with _rec.flow():
         for s in gs.get_ships():
             if s.player != player or not is_daemonship(s) or s.is_destroyed:
                 continue
+            if haunting(s) and not checks_blocked and needs_reload(s) \
+                    and not orders_blocked(gs, s):
+                # "It may use Reload Ordnance ... in the Warp with no Leadership
+                # bonus to the enemy" (reading: tested here, at the end of its
+                # movement phase, its only step while off the table)
+                hook = getattr(gs, "ds_choice_hook", None)
+                if hook(s, "reload") if hook is not None else ai_reload(gs, s):
+                    if not warp_reload(gs, dice, s.id):
+                        checks_blocked = True
+                s = gs.get_ship_by_id(s.id)
             if in_warp(s):
                 hook = getattr(gs, "ds_translate_hook", None)
                 choice = hook(s) if hook is not None else ai_arrival(gs, s)
@@ -138,6 +149,31 @@ def movement_end(gs, player: int, dice) -> None:
             want = hook(s, "haunt") if hook is not None else ai_haunt(gs, s)
             if want:
                 haunt(gs, s.id)
+
+
+def needs_reload(s) -> bool:
+    has = {w.get("weapon_type") for w in s.weapons}
+    return ("torpedo" in has and not s.ordnance_loaded_torps) or (
+        "launch_bay" in has and not s.ordnance_loaded_craft) or (
+        "mine_launcher" in has and not s.ordnance_loaded_mines)
+
+
+@_rec.logged("ds_reload", lambda r, A: (A["gs"], dict(ship=A["ship_id"], passed=r)))
+def warp_reload(gs, dice, ship_id: str) -> bool:
+    """Reload Ordnance while haunting: a command check with no Enemy Contacts
+    bonus (an off-table ship is no contact either way)."""
+    from .movement import do_command_check
+    from .ordnance import reload_ship_ordnance
+    s = gs.get_ship_by_id(ship_id)
+    check = do_command_check(s, "reload_ordnance", dice, gs=gs)
+    if not check["passed"]:
+        gs.report(f"{s.name} fails to reload in the Warp (rolled {check['roll']})")
+        return False
+    s = gs.get_ship_by_id(ship_id)
+    for line in reload_ship_ordnance(s):
+        gs.report(line + " (in the Warp)")
+    gs.update_ship(s)
+    return True
 
 
 def _contact_enemy(gs, s) -> bool:
@@ -325,6 +361,12 @@ def ai_materialise(gs, ship) -> bool:
                     check_weapon_in_range(ship, w, e.x, e.y, e):
                 return True
     return False
+
+
+def ai_reload(gs, ship) -> bool:
+    """Reload while haunting whenever it can (judgement, To do 33: tested last
+    in the phase, so a failure blocks no other order)."""
+    return True
 
 
 def ai_haunt(gs, ship) -> bool:

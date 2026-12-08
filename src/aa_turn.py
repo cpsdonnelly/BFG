@@ -148,6 +148,8 @@ class AATurn:
                 _beasts(self.gs, p, self.tc.dice)               # Warp Beasts
                 from .abaddon import shooting_start as _wrath
                 _wrath(self.gs, p, self.tc.dice)                # Abaddon's wrath
+                from .refits import jink_start
+                jink_start(self.gs, self.tc.dice, p)            # Jink Engines
                 from .craftworld import shooting_start as _cw_shooting
                 _cw_shooting(self.gs, p)
         if ph == "movement":
@@ -172,7 +174,8 @@ class AATurn:
             from .space_hulks import set_orbits
             from .daemonships import movement_end as _ds_movement_end
             for p in (1, 2):
-                _ds_movement_end(self.gs, p, self.tc.dice)   # daemonships
+                _ds_movement_end(self.gs, p, self.tc.dice,   # daemonships
+                                 checks_blocked=self.tc.command_check_failed)
                 set_orbits(self.gs, p)                  # stationary orbits round hulks
             from .dark_eldar import webway_arrivals     # Webway Portal reserves
             for p in (1, 2):

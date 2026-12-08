@@ -733,6 +733,7 @@ def fleet_list_errors(main_key: Optional[str], rows: List[Dict], fleet_points: i
 
     errors += commander_placement_errors(main_key, rows)          # To do 29
     errors += named_commander_errors(rows, points_limit)
+    errors += cutter_refit_errors(rows)
 
     # Mine launcher swap on a light cruiser: only where its list places it in
     # the Cruisers category (update 58, sign-off answer 49)
@@ -1027,6 +1028,22 @@ def named_commander_errors(rows: List[Dict], points_limit: Optional[int]) -> Lis
             errors.append(f"{ship} is only in a fleet led by {who.split(' (')[0]}.")
         elif led[0] is not flag[0]:
             errors.append(f"{who.split(' (')[0]} must be embarked on {ship}.")
+    return errors
+
+
+def cutter_refit_errors(rows: List[Dict]) -> List[str]:
+    """Xenos Cutters: "Config per squadron: buy one Xenos Refit costing 10pts or
+    less (applied to all)" (05_rogue-traders.md): every Cutter of a squadron
+    carries the same refit (or none)."""
+    errors = []
+    squads: Dict[str, set] = {}
+    for r in rows:
+        if r["entry"].ship_class == "Xenos Cutter" and r.get("squadron_id"):
+            refit = tuple(sorted(u for u in r.get("upgrades", []) if "refit:" in u))
+            squads.setdefault(r["squadron_id"], set()).add(refit)
+    for sid, kinds in sorted(squads.items()):
+        if len(kinds) > 1:
+            errors.append(f"Xenos Cutter squadron {sid}: one refit for the whole squadron.")
     return errors
 
 

@@ -115,12 +115,10 @@ Done: To do 2, 3, 6; most of 7.
    Scythe / Night Shroud craft (from To do 14); fortress
    weapons: the Ramilies / Fortress-Monastery's leftovers (docs/RULINGS.md, "Ramilies Star
    Fort and Fortress-Monastery": the basilica under every quadrant's orders, docking, the
-   station boarding, re-rolls and a commander aboard, a planet replacement); the refits Evasive Jets, Gravity
-   Anchor and Jink Engines (the rest of Appendix 2's tables built 2026-12-08, src/refits.py; the
-   three aren't offered or rolled); the Xenos Cutters' refit kept the same across a squadron;
-   the Man O' War's place in a Fleet Detachment (counted by chassis
+   station boarding, re-rolls and a commander aboard, a planet replacement); the refits Evasive Jets and Gravity
+   Anchor (the rest of Appendix 2's tables built 2026-12-08, src/refits.py; the two aren't
+   offered or rolled); the Man O' War's place in a Fleet Detachment (counted by chassis
    subtype in the joined fleet); Fortune (not tracked for any Rogue Trader option). (Built so far: TODO_DONE.md 5.)
-   Daemonships: Reload Ordnance / Brace for Impact while haunting (off the table).
 
 6. Smaller gaps, done. nothing listed open. (Built so far: TODO_DONE.md 6.)
 
