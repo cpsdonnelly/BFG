@@ -82,3 +82,33 @@ def test_ai_choices_and_upgrade_limits():
                            base_cost=180) for _ in range(2)]
     errs = validate_fleet(rows, "chaos_black_crusade", "", 1500)
     assert any("Daemonships: 2" in x for x in errs)
+
+
+def test_spectral_no_repairs_or_fire_haunting_both():
+    sp = _ds(status="active", special_rules=["daemonship", "ds_spectral"])
+    ha = _ds(id="h", status="disengaged", is_disengaged=True,
+             special_rules=["daemonship", "ds_warp", "ds_haunt:1"])
+    solid = _ds(id="s", status="active", special_rules=["daemonship"])
+    assert ds.end_phase_skipped(sp) and not ds.end_phase_skipped(ha)
+    assert not ds.end_phase_skipped(solid)
+
+
+def test_aura_and_reach_measured_base_edge_to_base_edge():
+    d = _ds(status="active", special_rules=["daemonship", "ds_spectral"], x=60.0, y=60.0)
+    gs = make_gs([d])
+    r = gs.get_ship_by_id("d").base_radius
+    e = make_ship(id="e", player=2, x=60.0 + 15.0 + 2 * r - 0.1, y=60.0)
+    gs = make_gs([d, e])
+    assert ds.ld_aura(gs, gs.get_ship_by_id("e")) == -1     # 15cm between the bases
+    foe = make_ship(id="f", player=2, x=100.0, y=60.0)
+    gs = make_gs([_ds(), foe])
+    fr, dr = gs.get_ship_by_id("f").base_radius, gs.get_ship_by_id("d").base_radius
+    x = 100.0 - 20.0 - fr - dr + 0.1                            # 20cm base to base: kept
+    assert ds.translate(gs, DiceStub([4]), "d", "f", x, 60.0, 0.0)
+    assert gs.get_ship_by_id("d").x == x
+
+
+def test_translation_needs_a_capital_ship():
+    esc = make_ship(id="esc", player=2, x=100.0, y=60.0, ship_type="escort")
+    gs = make_gs([_ds(), esc])
+    assert not ds.translate(gs, DiceStub([]), "d", "esc", 90.0, 60.0, 0.0)

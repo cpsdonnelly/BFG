@@ -126,6 +126,7 @@ Done: To do 2, 3, 6; most of 7.
    Refits tables: in the booklet, their effects not built yet; the Carrack, Xenos Cutters and
    Pirate strike cruiser buy from them too) and its place in a Fleet Detachment (counted by chassis
    subtype in the joined fleet); Fortune (not tracked for any Rogue Trader option). (Built so far: TODO_DONE.md 5.)
+   Daemonships: Reload Ordnance / Brace for Impact while haunting (off the table).
 
 6. Smaller gaps, done. nothing listed open. (Built so far: TODO_DONE.md 6.)
 

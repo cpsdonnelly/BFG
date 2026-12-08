@@ -54,6 +54,19 @@ def haunting(ship) -> bool:
     return WARP in rules and any(r.startswith(HAUNT) for r in rules)
 
 
+def end_phase_skipped(ship) -> bool:
+    """No damage control and no fire damage in the end phase: destroyed,
+    disengaged (but a haunting daemonship still repairs and burns), or a
+    spectral daemonship ("no ... repairs", not harmed "by fire criticals")."""
+    if ship.is_destroyed or spectral(ship):
+        return True
+    return ship.is_disengaged and not haunting(ship)
+
+
+def _edge_gap(a, b) -> float:
+    return math.hypot(a.x - b.x, a.y - b.y) - a.base_radius - b.base_radius
+
+
 def _tag(rules, prefix: str) -> Optional[int]:
     for r in rules or []:
         if r.startswith(prefix):
@@ -95,7 +108,7 @@ def ld_aura(gs, ship) -> int:
         return 0
     for d in gs.get_ships():
         if d.player != ship.player and spectral(d) and not d.is_disengaged \
-                and d.distance_to(ship) <= AURA:
+                and _edge_gap(d, ship) <= AURA + 1e-6:
             return -1
     return 0
 
@@ -142,14 +155,14 @@ def translate(gs, dice, ship_id: str, near_id: str, x: float, y: float, heading:
     another turn. A daemonship back from haunting may regain hits."""
     s = gs.get_ship_by_id(ship_id)
     near = gs.get_ship_by_id(near_id)
-    if s is None or near is None or not in_warp(s):
+    if s is None or near is None or not in_warp(s) or not anchor_ok(near, s):
         return False
     r = dice.roll_d6(1, f"{s.name} warp translation (2+ arrives)")[0]
     if r < 2:
         gs.report(f"{s.name} fails to translate from the Warp (rolled 1)")
         return False
-    if math.hypot(x - near.x, y - near.y) - near.base_radius > REACH + 1e-6:
-        x, y = _nearest_in_reach(near, x, y)
+    if math.hypot(x - near.x, y - near.y) - near.base_radius - s.base_radius > REACH + 1e-6:
+        x, y = _nearest_in_reach(near, x, y, s.base_radius)
     started = _tag(s.special_rules, HAUNT)
     s = gs.get_ship_by_id(ship_id)
     s.x, s.y, s.heading = x, y, heading % 360.0
@@ -163,9 +176,16 @@ def translate(gs, dice, ship_id: str, near_id: str, x: float, y: float, heading:
     return True
 
 
-def _nearest_in_reach(near, x, y) -> Tuple[float, float]:
+def anchor_ok(near, s) -> bool:
+    """"Any capital ship on the table (friend or foe)", not itself."""
+    return near.id != s.id and near.status == "active" and not near.is_disengaged \
+        and near.ship_type in ("cruiser", "battleship")
+
+
+def _nearest_in_reach(near, x, y, own_r: float = 0.0) -> Tuple[float, float]:
+    """Within 20cm base edge to base edge."""
     d = math.hypot(x - near.x, y - near.y) or 1.0
-    k = (REACH + near.base_radius) / d
+    k = (REACH + near.base_radius + own_r) / d
     return near.x + (x - near.x) * k, near.y + (y - near.y) * k
 
 

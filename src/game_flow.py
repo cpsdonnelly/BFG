@@ -74,6 +74,7 @@ class GameFlow(AAPanelMixin):
         tc.gs.ds_choice_hook = self._ds_choice_hook
         tc.gs.warp_beasts_hook = self._warp_beasts_hook
         tc.gs.tide_hook = self._tide_hook
+        tc.gs.tide_launch_hook = self._tide_launch_hook
 
         self._game_over = False
         self._ai_thinking = False   # expert AI search running on a worker thread
@@ -557,6 +558,18 @@ class GameFlow(AAPanelMixin):
             f"(then no special orders until the end of its next turn)",
             [(f"Auto ({'yes' if best else 'no'})", best), ("Yes", True), ("No", False)], best)
 
+    def _tide_launch_hook(self, ship, best) -> bool:
+        """The Berzerker Tide at the end of the shooting phase: D3 extra attack
+        craft markers, then its bays can't reload in its next turn."""
+        import threading
+        if self.ctx.is_ai_controlled(ship.player, ship) or \
+                threading.current_thread() is not threading.main_thread():
+            return best
+        return self.ctx.prompt.choose(
+            "Berzerker Tide", f"{ship.name}: launch D3 extra attack craft markers? (then its "
+            f"bays can't reload in its next turn)",
+            [(f"Auto ({'yes' if best else 'no'})", best), ("Yes", True), ("No", False)], best)
+
     def _ds_choice_hook(self, ship, what: str) -> bool:
         """A daemonship at the end of its movement phase: materialise / haunt
         ("Auto": `daemonships.ai_materialise` / `ai_haunt`)."""
@@ -882,9 +895,9 @@ class GameFlow(AAPanelMixin):
         # 1. Damage control: "the player whose turn it is rolls for his or her
         # ships first" (s.36)
         active = gs.active_player
-        from .daemonships import haunting
+        from .daemonships import end_phase_skipped
         for ship in sorted(gs.get_ships(), key=lambda s: s.player != active):
-            if ship.is_destroyed or (ship.is_disengaged and not haunting(ship)):
+            if end_phase_skipped(ship):
                 continue
             if ship.status in ("drifting_hulk", "burning_hulk"):
                 continue
@@ -1238,9 +1251,9 @@ class GameFlow(AAPanelMixin):
     def _resolve_unextinguished_fires(self):
         """After damage control: each fire still burning deals 1 damage."""
         from .end_phase import resolve_fire_damage
-        from .daemonships import haunting
+        from .daemonships import end_phase_skipped
         for ship in self.ctx.gs.get_ships():
-            if ship.is_destroyed or (ship.is_disengaged and not haunting(ship)):
+            if end_phase_skipped(ship):
                 continue
             if ship.status in ("drifting_hulk", "burning_hulk"):
                 continue

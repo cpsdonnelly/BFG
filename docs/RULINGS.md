@@ -1389,7 +1389,13 @@ player picks the arrival spot (a human picks the capital ship, the spot is 12cm 
 from its fleet; the AI the enemy capital ship worth most); "a full turn haunting" counts its
 own player's turns. AI (judgement, To do 33): always translates, materialises when an enemy
 is in range of its guns, haunts when solid and crippled. Not built: the assault points /
-Exterminatus exclusions (no daemonship is offered those anyway), the campaign rules.
+Exterminatus exclusions (no daemonship is offered those anyway), the campaign rules,
+Reload Ordnance and Brace for Impact while haunting (the command phase offers only ships on
+the table).
+Checked 2026-12-08: the 20cm reach and the 15cm aura are measured base edge to base edge;
+the ship it arrives by must be an active capital ship on the table (not itself); a spectral
+daemonship rolls no damage control and takes no fire damage (`end_phase_skipped`), a haunting
+one does both.
 
 ### Inquisitors, the Ordos and their upgrades (04_inquisition-grey-knights.md; built 2026-12-04, readings)
 

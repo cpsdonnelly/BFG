@@ -406,9 +406,9 @@ def resolve_end_phase(gs: GameState, dice: DiceRoller,
     all_logs.append("=== END PHASE ===")
 
     # 1. Damage control (both players' ships)
-    from .daemonships import haunting
+    from .daemonships import end_phase_skipped
     for ship in gs.get_ships():
-        if ship.is_destroyed or (ship.is_disengaged and not haunting(ship)):
+        if end_phase_skipped(ship):
             continue
         if ship.status in ("drifting_hulk", "burning_hulk"):
             continue  # hulks don't repair
@@ -422,7 +422,7 @@ def resolve_end_phase(gs: GameState, dice: DiceRoller,
 
     # 2. Fires not extinguished by damage control each deal 1 damage
     for ship in gs.get_ships():
-        if ship.is_destroyed or (ship.is_disengaged and not haunting(ship)):
+        if end_phase_skipped(ship):
             continue
         fire_logs = resolve_fire_damage(ship, dice, gs)
         all_logs.extend(fire_logs)
