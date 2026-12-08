@@ -17,9 +17,12 @@
   -2 Ld: `fleet_loader.pre_battle_rolls`). 2188 tests.
 - New readings for the owner: docs/OPEN_QUESTIONS.md (the Tide's extra craft, Abaddon's wrath,
   the radical Inquisitors' costs).
-- Left in To do 4: the radical Ordo Xenos (xenos reserves, Xenos refits) and Malleus
-  daemonhosts (no cost in the booklet). Next: the Xenos and Engine refit tables (To do 5, also
-  the radical Xenos and the Man O' War), then To do 13.
+- Also (later the same day): Appendix 2's Engine and Xenos refits (all but Evasive Jets,
+  Gravity Anchor, Jink Engines) and buying them: Man O' War (two), Carrack (one), Xenos
+  Cutters (one of 10pts or less), the radical Ordo Xenos (one Xenos refit). 2192 tests.
+- Left in To do 4: the radical Ordo Xenos's xenos reserves; Malleus daemonhosts (no cost in
+  the booklet). To do 5: the three engine refits above, and the other leftovers in TODO.md 5.
+  Then To do 13.
 
 ## 2026-12-04: the Ramilies Star Fort and the Fortress-Monastery (To do 5)
 
