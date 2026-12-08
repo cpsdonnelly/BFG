@@ -2964,4 +2964,5 @@ Done: To do 2, 3, 6; most of 7.
    Jink Engines) and buying refits: Man O' War, Carrack, Xenos Cutters, the radical Ordo Xenos.
 5 (2026-12-08). Jink Engines; Reload Ordnance while haunting (daemonships); a Xenos Cutter
    squadron's one refit.
+5 (2026-12-08). Evasive Jets and Gravity Anchor: every Appendix 2 refit is built.
 

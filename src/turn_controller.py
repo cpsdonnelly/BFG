@@ -370,8 +370,9 @@ class TurnController:
             _beasts(self.gs, self.gs.active_player, self.dice)     # Warp Beasts
             from .abaddon import shooting_start as _wrath
             _wrath(self.gs, self.gs.active_player, self.dice)      # Abaddon's wrath
-            from .refits import jink_start
+            from .refits import jink_start, evasive_start
             jink_start(self.gs, self.dice, self.gs.active_player)  # Jink Engines
+            evasive_start(self.gs, self.dice, self.gs.active_player)   # Evasive Jets
             # Craftworld Assault: the fortresses and the Spear of Light
             from .craftworld import shooting_start as _cw_shooting
             from .scenarios import _dice_for
@@ -398,6 +399,8 @@ class TurnController:
             from .daemonships import movement_end as _ds_movement_end
             _ds_movement_end(self.gs, self.gs.active_player, self.dice,
                              checks_blocked=self.command_check_failed)
+            from .refits import anchor_end
+            anchor_end(self.gs, self.gs.active_player)     # Gravity Anchor (Xenos refit)
             from .space_hulks import set_orbits
             set_orbits(self.gs, self.gs.active_player)     # stationary orbits round hulks
             # Navigate the Storm: materialising ships return to normal

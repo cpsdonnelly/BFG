@@ -357,4 +357,9 @@ cut by `NODE_BUDGET_FOR` (deterministic).
 - The Berzerker Tide's extra craft and the Tide's criticals: always taken (judgement).
 - Mark of Chaos Undivided: used when it adds 0.25 to this test's pass chance, or any gain while
   the fleet averages a full point of Ld from it (judgement).
+- Refits with choices (`src/refits.py`): Evasive Jets turn when the enemy's expected VP on the
+  ship (guns in arc and range now, `combat.expected_hits`, past shields, `damage_vp`) falls by
+  more than next turn's planned order is worth; Gravity Anchor pivots when our guns' expected
+  VP in the coming shooting phase less the enemy's on us rises; Jink Engines always test.
+  Judgement (To do 33): the enemy's next move and the test's chance aren't weighed.
 

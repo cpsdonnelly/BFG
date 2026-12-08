@@ -1940,6 +1940,9 @@ def orders_forbidden(gs, ship) -> Optional[str]:
     why = orders_blocked(gs, ship)
     if why:
         return why
+    from .refits import evasive_blocked
+    if evasive_blocked(gs, ship):
+        return "Evasive Jets: no special orders in its next turn"
     from .chaos_boons import orders_blocked as _tide_blocked
     why = _tide_blocked(gs, ship)
     if why:

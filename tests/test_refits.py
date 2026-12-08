@@ -107,7 +107,6 @@ def test_engine_and_xenos_refit_stats():
     assert d4["weapons"][0]["range_cm"] == 60 and d4["weapons"][0]["strength"] == 1
     d5 = refits.apply(d, "refit:manoeuvring_thrusters")
     assert "turn_distance_minus5" in d5["special_rules"]
-    assert not refits.can_take(d, "refit:gravity_anchor")        # not built: re-rolled
     assert not refits.can_take(d, "refit:rail_torps")             # no torpedoes
 
 
@@ -147,7 +146,7 @@ def test_refit_purchases_where_the_booklet_allows_them():
     mow = find_ship_class("Rogue Trader Man O' War (base Brig)")
     names = {u.name for u in mow.upgrades_available}
     assert "Imperial refit: Targeting Matrix" in names and "Xenos refit: Refraction Shield" in names
-    assert "Xenos refit: Gravity Anchor" not in names                # not built
+    assert "Xenos refit: Gravity Anchor" in names
     assert not [e for e in ship_option_errors(mow, ["Imperial refit: Targeting Matrix",
                                                     "Xenos refit: Refraction Shield"])
                 if "refit" in e]
@@ -189,3 +188,35 @@ def test_xenos_cutter_squadron_shares_its_refit():
     assert cutter_refit_errors(rows) == []
     rows[1]["upgrades"] = []
     assert cutter_refit_errors(rows)
+
+
+def test_evasive_jets():
+    s = make_ship(id="s", player=2, leadership=8, heading=0.0,
+                  special_rules=["refit:evasive_jets"])
+    gs = make_gs([s])
+    assert refits.evasive_turn(gs, DiceStub([8]), "s", -45.0)
+    t = gs.get_ship_by_id("s")
+    assert t.heading == 315.0
+    from src.scenarios import orders_forbidden
+    gs.turn_number += 1
+    assert orders_forbidden(gs, gs.get_ship_by_id("s"))
+    gs.turn_number += 1
+    assert not orders_forbidden(gs, gs.get_ship_by_id("s"))
+    assert not refits.evasive_turn(gs, DiceStub([9]), "s", 45.0)      # failed: no turn
+    assert gs.get_ship_by_id("s").heading == 315.0
+    assert refits.ai_evasive(gs, gs.get_ship_by_id("s")) == 0       # no enemy guns: no turn
+
+
+def test_gravity_anchor_pivots_toward_the_guns():
+    gun = {"name": "Port battery", "weapon_type": "battery", "strength": 6, "range_cm": 45,
+           "arcs": ["left"]}
+    s = make_ship(id="s", player=1, heading=0.0, x=50.0, y=50.0, weapons=[gun],
+                  special_rules=["refit:gravity_anchor"])
+    e = make_ship(id="e", player=2, x=50.0 + 20.0 * 0.7071, y=50.0 + 20.0 * 0.7071,
+                  points_value=180)
+    gs = make_gs([s, e])
+    from src.combat import check_weapon_in_arc
+    d = refits.ai_anchor(gs, gs.get_ship_by_id("s"))
+    refits.anchor_end(gs, 1)
+    t = gs.get_ship_by_id("s")
+    assert d != 0 and check_weapon_in_arc(t, gun, e.x, e.y)

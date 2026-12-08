@@ -78,7 +78,7 @@ follow its rules (own branch, pull requests, own lines only in the shared status
   authority, Abaddon, Rath and the Imperial Ship / Weapon refits, Kor'O'Mesme, Inquisition
   ploys / gun-cutters / radicals; left: the radical Ordo Xenos's reserves, daemonhosts). To do 5's
   leftovers in docs/TODO.md 5. Ground facilities wait on rules (docs/OPEN_QUESTIONS.md);
-  Appendix 2's Evasive Jets, Gravity Anchor and Jink Engines aren't built (TODO 5).
+  every Appendix 2 refit is built (src/refits.py).
   To do 35 (machine-independent AI thinking, owner) is unclaimed.
 
 ## Agreed order (details in docs/TODO.md)

@@ -1489,7 +1489,13 @@ the Xenos Weapon Emplacement (a 60cm FP1 L/F/R dorsal lance, or +1 to a standard
 range and arcs), Jink Engines (`refits.jink_start` / `jink_saves`: a Leadership test at the
 start of each shooting phase the enemy fires in, always taken; passed, a 6+ save before
 shields against each hit from enemy direct fire to the end of the turn, never while braced).
-Not built: Evasive Jets, Gravity Anchor (never offered or rolled). A Xenos Cutter squadron
+Evasive Jets (`refits.evasive_start`: at the start of the enemy's shooting phase a Leadership
+test, then a 45° pivot where it stands; no special orders to the end of the next game turn)
+and Gravity Anchor (`refits.anchor_end`: at the end of its movement phase, outside gravity
+wells, an extra 45° pivot). AI (judgement, To do 33): Evasive Jets turn when the enemy's
+expected VP on the ship as both stand drops by more than the order it would give up next turn
+(`ai_player.next_order`); Gravity Anchor turns when our guns' expected VP in the coming
+shooting phase less the enemy's on us rises. A Xenos Cutter squadron
 carries one refit for all its ships (`fleet_lists.cutter_refit_errors`). Bought (`booklet_options.refit_purchases`, at the tables' points; a shared name is one
 refit): a Man O' War up to two, a Carrack one, a Xenos Cutter one Xenos refit of 10pts or less,
 a radical Ordo Xenos Inquisitor's ship one Xenos refit (none with Space Marines or the

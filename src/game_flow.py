@@ -75,6 +75,8 @@ class GameFlow(AAPanelMixin):
         tc.gs.warp_beasts_hook = self._warp_beasts_hook
         tc.gs.tide_hook = self._tide_hook
         tc.gs.tide_launch_hook = self._tide_launch_hook
+        tc.gs.evasive_hook = self._evasive_hook
+        tc.gs.anchor_hook = self._anchor_hook
 
         self._game_over = False
         self._ai_thinking = False   # expert AI search running on a worker thread
@@ -557,6 +559,33 @@ class GameFlow(AAPanelMixin):
             "Berzerker Tide", f"{ship.name}: inflict D3 extra critical hits on {target.name}? "
             f"(then no special orders until the end of its next turn)",
             [(f"Auto ({'yes' if best else 'no'})", best), ("Yes", True), ("No", False)], best)
+
+    def _anchor_hook(self, ship, best) -> float:
+        """Gravity Anchor at the end of its movement phase: an extra 45° turn
+        ("Auto": `refits.ai_anchor`)."""
+        import threading
+        if self.ctx.is_ai_controlled(ship.player, ship) or \
+                threading.current_thread() is not threading.main_thread():
+            return best
+        name = {45.0: "turn +45°", -45.0: "turn -45°"}.get(best, "no")
+        return self.ctx.prompt.choose(
+            "Gravity Anchor", f"{ship.name}: make the gravity anchor's extra 45° turn?",
+            [(f"Auto ({name})", best), ("Turn +45°", 45.0), ("Turn -45°", -45.0),
+             ("No", 0)], best)
+
+    def _evasive_hook(self, ship, best) -> float:
+        """Evasive Jets at the start of the enemy shooting phase: a Leadership
+        test, then a 45° turn ("Auto": `refits.ai_evasive`)."""
+        import threading
+        if self.ctx.is_ai_controlled(ship.player, ship) or \
+                threading.current_thread() is not threading.main_thread():
+            return best
+        name = {45.0: "turn +45°", -45.0: "turn -45°"}.get(best, "no")
+        return self.ctx.prompt.choose(
+            "Evasive Jets", f"{ship.name}: fire the evasive jets? (a Leadership test; passed, "
+            f"it turns 45° and can't take special orders in its next turn)",
+            [(f"Auto ({name})", best), ("Turn +45°", 45.0), ("Turn -45°", -45.0),
+             ("No", 0)], best)
 
     def _tide_launch_hook(self, ship, best) -> bool:
         """The Berzerker Tide at the end of the shooting phase: D3 extra attack

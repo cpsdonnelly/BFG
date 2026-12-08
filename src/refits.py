@@ -40,7 +40,7 @@ WEAPON_REFITS = {
 }
 # Engine Refits (Imperial; Xenos where it differs) and the Xenos Ship / Weapon
 # Refits; a name shared by both tables is one refit (Appendix 2). Not built:
-# Evasive Jets, Gravity Anchor (UNBUILT: never rolled or offered).
+# (every refit is built).
 ENGINE_REFITS = {
     1: ("Arrester Engines", "refit:arrester"),
     2: ("Navigational Shields", "refit:nav_shields"),
@@ -73,7 +73,7 @@ XENOS_WEAPON_REFITS = {
     5: ("Xenos Weapon Emplacement", "refit:xenos_emplacement"),
     6: ("Motion-Tracking Targeters", "refit:motion_tracking"),
 }
-UNBUILT = {"refit:evasive_jets", "refit:gravity_anchor"}
+UNBUILT: set = set()
 # Points (Appendix 2: 5 / 5 / 10 / 10 / 20 / 20 by D6 on every sub-table)
 COST_BY_ROLL = {1: 5, 2: 5, 3: 10, 4: 10, 5: 20, 6: 20}
 XENOS_LANCE = {"name": "Dorsal Lance (Xenos Weapon Emplacement)", "weapon_type": "lance",
@@ -287,4 +287,148 @@ def jink_saves(gs, dice, target, hits: int, attacker_id: str) -> int:
     if n:
         gs.report(f"  {target.name} jinks clear of {n} hit(s)")
     return n
+
+
+# ── Evasive Jets (Imperial Engine Refit) ────────────────────────────────────
+# "At the start of the enemy shooting phase, the ship may take a leadership
+# test. If the test is passed, the ship immediately turns 45° in the direction
+# of your choice and cannot go on special orders during its next turn."
+# Readings: the turn is a pivot where it stands; "its next turn" lasts to the
+# end of the next game turn (IGOUGO and alternate activation alike).
+EVASIVE_NO_ORDERS = "evasive_no_orders:"
+
+
+def evasive_start(gs, dice, shooter: int) -> None:
+    from . import recorder as _rec
+    with _rec.flow():
+        for s in gs.get_ships():
+            if s.player == shooter or s.status != "active" or s.is_disengaged \
+                    or "refit:evasive_jets" not in s.special_rules:
+                continue
+            best = ai_evasive(gs, s)
+            hook = getattr(gs, "evasive_hook", None)
+            turn = hook(s, best) if hook is not None else best
+            if turn:
+                evasive_turn(gs, dice, s.id, turn)
+
+
+def evasive_turn(gs, dice, ship_id: str, degrees: float) -> bool:
+    from .chaos_undivided import before_test
+    s = before_test(gs, gs.get_ship_by_id(ship_id), "Evasive Jets")
+    roll = dice.roll_2d6(f"{s.name} Evasive Jets: Leadership test (Ld {s.leadership})")
+    if roll > s.leadership:
+        gs.report(f"{s.name}'s evasive jets fail (rolled {roll})")
+        return False
+    fresh = gs.get_ship_by_id(ship_id)
+    fresh.heading = (fresh.heading + degrees) % 360.0
+    fresh.special_rules = [r for r in fresh.special_rules if not r.startswith(EVASIVE_NO_ORDERS)] \
+        + [f"{EVASIVE_NO_ORDERS}{gs.turn_number + 1}"]
+    gs.update_ship(fresh)
+    gs.report(f"{s.name} fires its evasive jets: turns {degrees:+.0f} (no special orders "
+              f"in its next turn)")
+    return True
+
+
+def evasive_blocked(gs, ship) -> bool:
+    for r in getattr(ship, "special_rules", None) or []:
+        if r.startswith(EVASIVE_NO_ORDERS) and gs.turn_number <= int(r[len(EVASIVE_NO_ORDERS):]):
+            return True
+    return False
+
+
+def _bears_now(a, w, t) -> bool:
+    from .combat import check_weapon_in_arc, check_weapon_in_range
+    return w.get("weapon_type") in ("battery", "lance") \
+        and check_weapon_in_arc(a, w, t.x, t.y) and check_weapon_in_range(a, w, t.x, t.y, t)
+
+
+def _fire_vp(gs, ship) -> float:
+    """Expected VP of the enemy's guns on `ship` as both stand now (every
+    battery / lance in arc and range: `combat.expected_hits`, by the armour and
+    aspect the ship shows), past its shields."""
+    from .ai_hazards import past_shields, damage_vp
+    from .combat import expected_hits
+    from .geometry import current_shields
+    lam = sum(expected_hits(e, w, ship, gs) for e in gs.get_ships()
+              if e.player != ship.player and e.status == "active" and not e.is_disengaged
+              for w in e.weapons if _bears_now(e, w, ship))
+    return damage_vp(ship, gs, past_shields(lam, current_shields(ship, gs.get_blast_markers())))
+
+
+def ai_evasive(gs, ship) -> float:
+    """The turn (+45 / -45) whose saving in the enemy's expected fire (by the
+    armour and aspect it then shows) beats the special order it gives up next
+    turn (the planned order's gain, `ai_player.next_order`), or 0. Judgement (To do 33): the test's chance and our own next
+    turn's arcs aren't weighed (it may turn again in its own move)."""
+    import dataclasses
+    from .ai_player import next_order
+    now = _fire_vp(gs, ship)
+    if now <= 0:
+        return 0
+    cost = next_order(gs, ship)[1] or 0.0
+    best, gain = 0, 0.0
+    for d in (45.0, -45.0):
+        turned = dataclasses.replace(ship, heading=(ship.heading + d) % 360.0)
+        g = now - _fire_vp(gs, turned) - cost
+        if g > gain + 1e-9:
+            best, gain = d, g
+    return best
+
+
+# ── Gravity Anchor (Xenos Engine Refit) ─────────────────────────────────────
+# "Once per turn, the ship may make an extra 45° turn at the end of its move.
+# This refit has no effect while the ship is actually in a gravity well."
+# Reading: taken at the end of its movement phase (a pivot where it stands),
+# once a turn.
+
+def anchor_end(gs, player: int) -> None:
+    from . import recorder as _rec
+    from .low_orbit import in_gravity_well
+    with _rec.flow():
+        for s in gs.get_ships():
+            if s.player != player or s.status != "active" or s.is_disengaged \
+                    or "refit:gravity_anchor" not in s.special_rules \
+                    or in_gravity_well(gs, s):
+                continue
+            best = ai_anchor(gs, s)
+            hook = getattr(gs, "anchor_hook", None)
+            turn = hook(s, best) if hook is not None else best
+            if turn:
+                anchor_turn(gs, s.id, turn)
+
+
+def anchor_turn(gs, ship_id: str, degrees: float) -> None:
+    s = gs.get_ship_by_id(ship_id)
+    s.heading = (s.heading + degrees) % 360.0
+    gs.update_ship(s)
+    gs.report(f"{s.name} swings on its gravity anchor: {degrees:+.0f}")
+
+
+def _own_fire_vp(gs, ship) -> float:
+    """Expected VP of the ship's guns in the shooting phase that follows: each
+    battery / lance in arc and range of an enemy, at the one where its hits are
+    worth most (`combat.expected_hits` x `value_per_hit`)."""
+    from .ai_hazards import value_per_hit
+    from .combat import expected_hits
+    foes = [e for e in gs.get_ships() if e.player != ship.player and e.status == "active"
+            and not e.is_disengaged]
+    return sum(max((expected_hits(ship, w, e, gs) * value_per_hit(e, gs) for e in foes
+                    if _bears_now(ship, w, e)), default=0.0) for w in ship.weapons)
+
+
+def ai_anchor(gs, ship) -> float:
+    """The pivot (+45 / -45) that most raises our guns' expected VP in the
+    shooting phase that follows, less the enemy's on us as things stand
+    (`_fire_vp`; they move before they fire, so that part is rough), or 0.
+    Judgement (To do 33): the enemy's next move isn't weighed."""
+    import dataclasses
+    def worth(s):
+        return _own_fire_vp(gs, s) - _fire_vp(gs, s)
+    now = worth(ship)
+    best, gain = 0, 0.0
+    for d in (45.0, -45.0):
+        g = worth(dataclasses.replace(ship, heading=(ship.heading + d) % 360.0)) - now
+        if g > gain + 1e-9:
+            best, gain = d, g
+    return best
 
