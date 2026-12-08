@@ -151,7 +151,8 @@ def resolve_asteroid_navigation(ship: Ship, dice: DiceRoller,
         if fleet_reroll_offered(gs, ship, "asteroid navigation", roll, ld):
             roll2 = sum(dice.roll_d6(num_dice,
                 f"{ship.name} asteroid fleet re-roll ({num_dice}D6 vs Ld {ld})"))
-            passed = roll2 <= ld
+            from .abaddon import after_reroll
+            passed = after_reroll(gs, dice, ship, {"passed": roll2 <= ld})["passed"]
             result["roll"], result["passed"] = roll2, passed
 
     if not passed:
@@ -230,7 +231,8 @@ def resolve_warp_rift_navigation(ship: Ship, dice: DiceRoller,
         passed = roll <= ld
     if not passed and not siren and fleet_reroll_offered(gs, ship, "warp rift navigation", roll, ld):
         roll = sum(dice.roll_d6(3, f"{ship.name} warp rift fleet re-roll (3D6 vs Ld {ld})"))
-        passed = roll <= ld
+        from .abaddon import after_reroll
+        passed = after_reroll(gs, dice, ship, {"passed": roll <= ld})["passed"]
 
     result = {"passed": passed, "roll": roll, "needed": ld}
 

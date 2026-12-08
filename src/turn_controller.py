@@ -368,6 +368,8 @@ class TurnController:
             _mds_shooting(self.gs, self.gs.active_player, self.dice)
             from .chaos_boons import shooting_start as _beasts
             _beasts(self.gs, self.gs.active_player, self.dice)     # Warp Beasts
+            from .abaddon import shooting_start as _wrath
+            _wrath(self.gs, self.gs.active_player, self.dice)      # Abaddon's wrath
             # Craftworld Assault: the fortresses and the Spear of Light
             from .craftworld import shooting_start as _cw_shooting
             from .scenarios import _dice_for
@@ -890,6 +892,8 @@ class TurnController:
         ship or squadron), else the fleet commander's.
         Returns True if successful, False if none available.
         """
+        from .abaddon import note_reroll, reroll_refused
+        note_reroll(self.gs, None, ship)
         holder = self._own_reroll_holder(ship)
         if holder is not None:
             holder.own_rerolls -= 1
@@ -906,6 +910,9 @@ class TurnController:
             self.gs.add_log(f"War Host re-roll used ({self._war_host_rerolls(player, ship)} left)")
             return True
         if not flagship or flagship.rerolls_remaining <= 0:
+            return False
+        if reroll_refused(self.gs, flagship, ship):
+            self.gs.add_log(f"Abaddon has left {ship.name} to its fate: no re-roll")
             return False
         # Bridge Smashed (or an alien table's result 9): the commander is dead
         if commander_dead(flagship):
@@ -927,6 +934,7 @@ class TurnController:
 
         flagship.rerolls_remaining -= 1
         self.gs.update_ship(flagship)
+        note_reroll(self.gs, flagship, ship)      # "You Have Failed Me" (src/abaddon.py)
         self.gs.add_log(
             f"Fleet commander re-roll used! "
             f"({flagship.rerolls_remaining} remaining)")
@@ -984,8 +992,8 @@ class TurnController:
         check = do_command_check(ship, order, self.dice,
                                   enemy_on_special, in_blast, gs=self.gs,
                                   ld_mod=2 if "blood_axes" in ship.special_rules else 0)
-        from .chaos_boons import strands_rescue
-        check = strands_rescue(self.gs, ship, check)          # Strands of Fortune
+        from .abaddon import after_reroll
+        check = after_reroll(self.gs, self.dice, ship, check)  # Strands; "You Have Failed Me"
         passed = check["passed"]
         roll_val = check["roll"]
         needed = check["needed"]

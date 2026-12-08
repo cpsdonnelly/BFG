@@ -415,6 +415,9 @@ def guided_control(marker: OrdnanceMarker, game_state: GameState, dice: DiceRoll
         if roll > ship.leadership and reroll_fn is not None and reroll_fn(ship.player, ship, roll):
             logs.append(f"  {ship.name} rolled {roll}: fleet re-roll")
             roll = dice.roll_2d6(f"{ship.name} {label} re-roll (Ld {ship.leadership})")
+            from .abaddon import after_reroll   # Strands; "You Have Failed Me"
+            if after_reroll(game_state, dice, ship, {"passed": roll <= ship.leadership})["passed"]:
+                roll = min(roll, ship.leadership)
         return roll
 
     roll = test(launcher, "guides torpedoes")

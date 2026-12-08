@@ -50,6 +50,12 @@ What is left is for Ciarán to decide; each item is built as described until the
   they don't count against the fleet's launch limit (otherwise a carrier that just launched
   every bay could rarely use it); its bays then can't reload in its next turn. Confirm: the
   launch limit, the craft type, and "cannot launch next turn" as a blocked reload.
+- **Abaddon's "You Have Failed Me" (new reading, 2026-12-08).** Built: his wrath at the start
+  of his next shooting phase, each gunnery and lance weapon that can bear on the offender
+  firing half its firepower (rounded up) at it, chosen automatically, the rest free for the
+  phase. Confirm: "at least half its gunnery and lance firepower" as half of what can bear
+  (not half the ship's total, which a single broadside may not reach); the reach judged in that
+  phase; the 1 damage to his own ship rolling criticals like a hit; +1 Ld per surviving ship.
 - **Planet Killer recharge (new reading).** Every roll made for the Reload Ordnance check
   counts for the double / double-6 malfunction, a re-rolled check too, passed or failed.
 

@@ -1054,8 +1054,8 @@ def target_priority_test(gs, dice, tc, ship_id: str, want_reroll=None, tag: str 
             and tc.use_fleet_reroll(att.player, att):
         check = do_command_check(att, "target_priority", dice, gs=gs, ld_mod=ld_mod)
         rerolled = True
-        from .chaos_boons import strands_rescue
-        check = strands_rescue(gs, att, check)               # Strands of Fortune
+        from .abaddon import after_reroll
+        check = after_reroll(gs, dice, att, check)           # Strands; "You Have Failed Me"
     att = gs.get_ship_by_id(ship_id) or att
     att.target_priority_turn = gs.turn_number
     att.target_priority_passed = check["passed"]

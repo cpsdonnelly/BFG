@@ -1433,6 +1433,21 @@ not for tests at a fixed Ld (Heed the Machine Spirit, the Nightmare field) or on
 make automatic or forbid (Siren's Summon). AI (judgement, To do 33): used when it adds at
 least 0.25 to this test's pass chance, or any gain while the fleet averages a full point.
 
+### Abaddon's "You Have Failed Me for the Last Time..." (07_chaos.md; built 2026-12-08, readings)
+
+Built (`src/abaddon.py`): when Abaddon's re-roll is spent on a command check or Leadership
+test and the re-roll fails too (after Strands of Fortune), aboard his own ship it takes 1
+damage (past shields like an automatic hit; a Brace saves; criticals as usual); otherwise his
+ship marks the offender, and at the start of his next shooting phase each of his gunnery and
+lance weapons that can bear on it (in arc and range of any of its ships) fires half its
+firepower, rounded up, at it (as if it were enemy; the rest stays for the phase). Its
+survivors get +1 Ld for the rest of the game (once a ship). If none of his weapons can bear
+then, it is left to its fate: no bonus and no more of his re-rolls. Readings pending the
+owner (docs/OPEN_QUESTIONS.md): "at least half its firepower" as half of each weapon that
+bears, rounded up, chosen automatically (no prompt); "not in range or fire arc" judged in
+that shooting phase; the damage to his own ship rolls criticals; the bonus is per ship.
+AI: its re-roll choices don't yet weigh the risk of his wrath (To do 33).
+
 ### God-fleet boons: Warp Beasts, Strands of Fortune, the Berzerker Tide (07_chaos.md; built 2026-12-04, readings)
 
 Built (`src/chaos_boons.py`): Warp Beasts (+25, up to two Mark-of-Tzeentch ships): once per game

@@ -2946,4 +2946,6 @@ Done: To do 2, 3, 6; most of 7.
 4 (2026-12-08). Mark of Chaos Undivided before plain Leadership tests (disengaging,
    navigation, guided torpedoes, ramming, materialising and the scenarios' tests;
    `chaos_undivided.before_test`).
+4 (2026-12-08). Abaddon's "You Have Failed Me for the Last Time..." (`src/abaddon.py`); Strands
+   of Fortune now also after re-rolled navigation and guided-torpedo tests.
 
