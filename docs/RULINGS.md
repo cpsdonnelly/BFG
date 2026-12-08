@@ -1513,3 +1513,11 @@ failed a check that turn; a squadron that failed a check this turn can't try aga
 way. Reading: used automatically when its Ld beats the leader's or another unit has already
 failed (`ork_clans.mob_ld`, in `TurnController.issue_squadron_order`). The AI's pass-chance
 estimates don't use it yet.
+Clan authority (built 2026-12-08): a ship given "Clan: X (under a Boss's authority)" (free)
+carries clan X's bonus; the fleet builder allows such ships or escort squadrons (a squadron
+counts once) up to its X Bosses' further slots (Big Boss 1, Mega Boss 2; the Boss's own escort
+squadron is free), no squadron mixing two clans, and a commander's re-rolls never go to a ship
+of another clan (ships without a clan exempt; `ork_clans.authority_errors`,
+`reroll_clan_blocked`). Readings: an unclanned ship in a clan squadron isn't flagged; Snakebites
+count as a clan for the re-roll restriction.
+

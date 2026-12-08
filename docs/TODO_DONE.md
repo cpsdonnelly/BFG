@@ -2954,4 +2954,6 @@ Done: To do 2, 3, 6; most of 7.
 4 (2026-12-08). Kor'O'Mesme's Superior Pilots and Improved Logic Engines.
 4 (2026-12-08). The Dominus Astra and the Se'arle O'Mesme (named flagships as options on the
    Emperor and the Custodian, with their commanders' fleet checks).
+4 (2026-12-08). Ork clan authority over further ships (Big / Mega Boss slots), no mixed-clan
+   squadrons, re-rolls only within a clan.
 
