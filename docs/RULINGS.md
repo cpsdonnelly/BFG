@@ -1566,3 +1566,22 @@ of another clan (ships without a clan exempt; `ork_clans.authority_errors`,
 `reroll_clan_blocked`). Readings: an unclanned ship in a clan squadron isn't flagged; Snakebites
 count as a clan for the re-roll restriction.
 
+### Rogue Trader Fortune (05_rogue-traders.md; built 2026-12-08, readings)
+
+Built (`src/fortune.py`, checked in the fleet builder): the Warrant of Trade origin, an option
+on the fleet commander's ship (required), sets the base rating; +1 for each point of the Rogue
+Trader convoy ships' transport capacity (halves rounded down on the total; Cargo Modules
+count), +50% (down) by Imperial Trade Mandate, halved (up) by Ministorum Bequest; Exiled from
+Power +1 a non-Rogue-Trader capital ship. Spent: options' Fortune (Man O' War chassis,
+shields, prow lances, an extra port / starboard set 2; Bond-Captains 1), the hired classes
+(Escort Carrier / Convoy Monitor 2, recommissioned and pirate cruisers 1, the pirate strike
+cruiser 2, Demiurg / Kroot mercenaries 1-2), refits (a Man O' War's first in a category 1, the
+second 2...; a Carrack's 1), Xenos Cutter squadrons in a Detachment (1 for 1-3, 2 for 4-6), a
+Wolf-Pack's xenos escort squadrons (1 each); Self-Promotion 1 a non-Rogue-Trader capital ship.
+Recognition of Service / Cloak and Dagger: a Man O' War's third refit of one table, none of the
+other. Readings: only the Rogue Trader lists' own ships count (not a Detachment's host fleet);
+"non-Rogue-Trader" means allies of convenience, not the classes that "count as Rogue Trader
+vessels"; every Rogue Trader convoy ship's transport counts (Escort Carriers and Convoy
+Monitors too). Not built: a Wolf-Pack escort squadron's exemption (1 Fortune), the pirate strike
+cruiser's refits.
+

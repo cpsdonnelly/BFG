@@ -152,7 +152,9 @@ def test_refit_purchases_where_the_booklet_allows_them():
                 if "refit" in e]
     three = ["Imperial refit: Targeting Matrix", "Xenos refit: Refraction Shield",
              "Imperial refit: Extra Turrets"]
-    assert any("At most 2" in e for e in ship_option_errors(mow, three))
+    from src.fortune import fortune_errors           # two, or three by Warrant of Trade
+    rows = [{"entry": mow, "upgrades": three + ["Warrant of Trade: Exiled from Power"]}]
+    assert any("up to 2 Special Refits" in e for e in fortune_errors(rows, "rt_expedition"))
     cutter = find_ship_class("Xenos Cutter")
     costs = {u.points_cost for u in cutter.upgrades_available if "refit:" in u.name}
     assert max(costs) <= 10

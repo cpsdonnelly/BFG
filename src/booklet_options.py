@@ -748,7 +748,7 @@ SECONDARY = {
     "Imperial Navy": ("Strategic Commander (+1 Ld, max 9)", "ld_bonus:1:9", 30, 3, 15),
     "Chaos": ("Aspiring Champion (+1 Ld, max 9)", "ld_bonus:1:9", 30, None, 15),
     "Adeptus Mechanicus": ("Magos Explorator (Ld 8)", 8, 25, 3, None),
-    # Rogue Trader Fleet Detachment (list-gated): Fortune isn't modelled
+    # Rogue Trader Fleet Detachment (list-gated): 1 Fortune each (src/fortune.py)
     "Rogue Traders": ("Bond-Captain (+1 Ld, max 8)", "ld_bonus:1:8", 10, 3, 15),
 }
 
@@ -763,8 +763,10 @@ def secondary_commander_options(faction: str) -> List[Dict]:
               else {"set": {"leadership": ld, "leadership_table": ""},
                     "add_special_rules": ["secondary_commander"]})
     restr = ["group:fleet_commander"] + ([f"fleet_max:{most}"] if most else [])
-    opts = [{"name": name, "description": f"Secondary commander, {cost}pts.",
-             "points_cost": cost, "effect": effect, "restrictions": restr}]
+    opts = [{"name": name, "description": f"Secondary commander, {cost}pts"
+             + (" and 1 Fortune." if faction == "Rogue Traders" else "."),
+             "points_cost": cost, "effect": effect, "restrictions": restr,
+             "fortune": 1 if faction == "Rogue Traders" else 0}]
     if rr:
         opts.append({"name": f"{name.split(' (')[0]}: re-roll",
                      "description": f"+{rr}pts: one re-roll for this ship or its squadron only.",
@@ -1476,7 +1478,13 @@ def options_for(row: dict) -> List[Dict]:
             + tau_profile_options(row) + ork_profile_options(row)
             + pirate_captain_options(row) + warsphere_options(row) + _man_o_war(row)
             + _star_fort(row) + _inquisition(row) + veteran_bond_captain_options(row)
-            + named_flagship_options(row) + _radical(row) + refit_purchases(row))
+            + named_flagship_options(row) + _radical(row) + refit_purchases(row)
+            + _warrants(row))
+
+
+def _warrants(row: dict) -> List[Dict]:
+    from .fortune import warrant_options
+    return warrant_options(row.get("faction") or "")
 
 
 def refit_purchases(row: dict) -> List[Dict]:
@@ -1484,12 +1492,12 @@ def refit_purchases(row: dict) -> List[Dict]:
     a Man O' War's Special Refits ("up to two total from the Imperial and/or
     Xenos Refits tables"), a Carrack's "one refit only: an Imperial or Xenos
     refit", a Xenos Cutter squadron's "one Xenos Refit costing 10pts or less
-    (applied to all)". Fortune isn't tracked. The radical Ordo Xenos's Xenos
+    (applied to all)". Their Fortune: src/fortune.py. The radical Ordo Xenos's Xenos
     refit: inquisition.radical_options."""
     from .refits import purchase_options
     name = row.get("name") or ""
     if name == "Rogue Trader Man O' War (base Brig)":
-        return purchase_options(row, limit=2)
+        return purchase_options(row, limit=3)    # two, or three by Warrant (src/fortune.py)
     if name == "Rogue Trader Carrack":
         return purchase_options(row, limit=1)
     if name == "Xenos Cutter":

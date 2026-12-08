@@ -734,6 +734,8 @@ def fleet_list_errors(main_key: Optional[str], rows: List[Dict], fleet_points: i
     errors += commander_placement_errors(main_key, rows)          # To do 29
     errors += named_commander_errors(rows, points_limit)
     errors += cutter_refit_errors(rows)
+    from .fortune import fortune_errors
+    errors += fortune_errors(rows, main_key)          # Rogue Trader Fortune
 
     # Mine launcher swap on a light cruiser: only where its list places it in
     # the Cruisers category (update 58, sign-off answer 49)

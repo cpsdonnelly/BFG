@@ -21,6 +21,8 @@ class UpgradeEntry:
     effect: Dict = field(default_factory=dict)
     # Optional restrictions: "flagship_only", "cruiser_only", "escort_only", etc.
     restrictions: List[str] = field(default_factory=list)
+    # Rogue Trader Fortune cost (src/fortune.py), besides the points
+    fortune: int = 0
 
 
 # ---------------------------------------------------------------------------

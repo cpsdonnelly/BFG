@@ -4,8 +4,7 @@ turrets, no weapons) built up from chassis, defences, a dorsal weapon, a prow
 weapon and port / starboard weapon sets, each a ship option with its points.
 
 "Any weapons sharing the same range, type, and firing arc must be combined
-into a single weapon" (`merge_weapons`). Not built: Fortune (not tracked for
-any Rogue Trader option, docs/TODO.md). The Special Refits (up to two from
+into a single weapon" (`merge_weapons`). Fortune: src/fortune.py. The Special Refits (up to two from
 Appendix 2's tables): booklet_options.refit_purchases, src/refits.py.
 Every option name starts "MoW"."""
 from __future__ import annotations
@@ -22,8 +21,10 @@ CRAFT = {"craft_types": ["fighter", "bomber"], "craft_speeds": {"fighter": 30, "
 
 
 def _opt(name, desc, cost, effect, restrictions=()):
+    import re
+    m = re.search(r"\((\d+) Fortune", desc)       # its Fortune cost (src/fortune.py)
     return {"name": name, "description": desc, "points_cost": cost, "effect": effect,
-            "restrictions": list(restrictions)}
+            "restrictions": list(restrictions), "fortune": int(m.group(1)) if m else 0}
 
 
 def _w(name, wtype, rng, strength, arcs, **kw):
@@ -69,12 +70,12 @@ def options(row: dict) -> List[Dict]:
         return []
     big = "requires_any:" + "|".join(CHASSIS)
     out = [
-        _opt(GALLEON, "+20pts (2 Fortune, not tracked). +2 Hits, -5cm speed, a dorsal weapon.",
+        _opt(GALLEON, "+20pts (2 Fortune). +2 Hits, -5cm speed, a dorsal weapon.",
              20, {"stat_delta": {"hits_max": 2, "speed": -5}}, ["group:mow_chassis"]),
-        _opt(GRAND, "+40pts (4 Fortune, not tracked). +4 Hits, -5cm speed, a second port / "
+        _opt(GRAND, "+40pts (4 Fortune). +4 Hits, -5cm speed, a second port / "
              "starboard weapon set.", 40, {"stat_delta": {"hits_max": 4, "speed": -5}},
              ["group:mow_chassis"]),
-        _opt(LINE, "+60pts (6 Fortune, not tracked). +6 Hits, -10cm speed, a battleship with a "
+        _opt(LINE, "+60pts (6 Fortune). +6 Hits, -10cm speed, a battleship with a "
              "dorsal weapon and a second port / starboard set; no Come to New Heading.", 60,
              {"stat_delta": {"hits_max": 6, "speed": -10},
               "set": {"ship_type": "battleship"}, "add_special_rules": ["ponderous"]},
@@ -83,9 +84,9 @@ def options(row: dict) -> List[Dict]:
              {"stat_delta": {"turrets": 1}}),
         _opt("MoW: +1 Turret (2)", "+10pts. A second +1 turret.", 10,
              {"stat_delta": {"turrets": 1}}, ["requires:MoW: +1 Turret"]),
-        _opt("MoW: +1 Shield", "+15pts (1 Fortune, not tracked). +1 shield.", 15,
+        _opt("MoW: +1 Shield", "+15pts (1 Fortune). +1 shield.", 15,
              {"stat_delta": {"shields_max": 1}}),
-        _opt("MoW: +2 Shields", "+30pts (2 Fortune, not tracked). +2 shields; 10+ hits only "
+        _opt("MoW: +2 Shields", "+30pts (2 Fortune). +2 shields; 10+ hits only "
              "(Grand Galleon or Ship of the Line).", 30, {"stat_delta": {"shields_max": 2}},
              ["requires_any:" + GRAND + "|" + LINE]),
         _opt("MoW: 6+ Prow Armour", "+20pts. 6+ prow armour.", 20,
@@ -97,7 +98,7 @@ def options(row: dict) -> List[Dict]:
         _opt("MoW dorsal: Lances 60cm FP2", "+35pts. Dorsal lances (L/F/R); Galleon or Ship "
              "of the Line.", 35, {"merge_weapons": [_w("Dorsal Lances", "lance", 60, 2, LFR)]},
              ["group:mow_dorsal", "requires_any:" + GALLEON + "|" + LINE]),
-        _opt("MoW prow: Lances 30cm FP3", "+25pts (1 Fortune, not tracked). Prow lances (F); "
+        _opt("MoW prow: Lances 30cm FP3", "+25pts (1 Fortune). Prow lances (F); "
              "Brig only.", 25, {"merge_weapons": [_w("Prow Lances", "lance", 30, 3, F)]},
              ["group:mow_prow", "excludes_group:mow_chassis"]),
         _opt("MoW prow: Macrobatteries 60cm FP6", "+25pts. Prow macrobatteries (L/F/R); not a "

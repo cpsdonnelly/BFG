@@ -322,7 +322,8 @@ _RT_CONVOY = [
 _MOW_CLASS = "Rogue Trader Man O' War (base Brig)"
 _RT_MOW = ("Men O' War (\"Rogue Trader Man O' War: Varies\") are designed from a chassis and "
            "aren't offered by this list yet.")
-_RT_FORTUNE = "Fortune costs and the fleet's Fortune rating are not tracked."
+_RT_FORTUNE = ("Fortune (src/fortune.py) isn't charged for a Wolf-Pack escort squadron's "
+               "exemption or the pirate strike cruiser's refits.")
 _RT_CONVOY_LIMITS = (
     "Transport capacity limits (Mass Conveyor no more than 75%, Carracks no more than one "
     "third; Escort Carriers and Convoy Monitors one per point of transport capacity) and "

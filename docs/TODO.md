@@ -116,7 +116,8 @@ Done: To do 2, 3, 6; most of 7.
    weapons: the Ramilies / Fortress-Monastery's leftovers (docs/RULINGS.md, "Ramilies Star
    Fort and Fortress-Monastery": the basilica under every quadrant's orders, docking, the
    station boarding, re-rolls and a commander aboard, a planet replacement); the Man O' War's place in a Fleet Detachment (counted by chassis
-   subtype in the joined fleet); Fortune (not tracked for any Rogue Trader option). (Built so far: TODO_DONE.md 5.)
+   subtype in the joined fleet); Fortune's leftovers (a Wolf-Pack escort squadron's exemption, the
+   pirate strike cruiser's refits). (Built so far: TODO_DONE.md 5.)
 
 6. Smaller gaps, done. nothing listed open. (Built so far: TODO_DONE.md 6.)
 
