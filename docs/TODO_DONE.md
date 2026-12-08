@@ -2956,4 +2956,6 @@ Done: To do 2, 3, 6; most of 7.
    Emperor and the Custodian, with their commanders' fleet checks).
 4 (2026-12-08). Ork clan authority over further ships (Big / Mega Boss slots), no mixed-clan
    squadrons, re-rolls only within a clan.
+4 (2026-12-08). Inquisition: a Secret Ploys sub-plot per Ordo; the gun-cutter swap with an
+   Inquisitor aboard.
 

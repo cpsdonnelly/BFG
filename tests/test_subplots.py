@@ -285,3 +285,20 @@ def test_business_as_usual_effects():
     th = sp_mod.has(gs, 1, "treasure_haul")
     assert th["holder"] == "f" and th["revealed"]
     assert sp_mod.treasure_controller(gs, th) == 2
+
+
+def test_secret_ploys_one_per_ordo():
+    a = make_ship(id="a", player=1, upgrades=["Inquisitor (Ordo Xenos, Ld 9)"])
+    b = make_ship(id="b", player=1, upgrades=["Inquisitor Lord (Ordo Malleus, Ld 10)"])
+    c = make_ship(id="c", player=1, upgrades=["Inquisitor (Ordo Xenos, Ld 9)"])
+    gs = _gs(a, b, c, make_ship(id="e", player=2))
+    assert sp_mod.ploy_ordos(gs, 1) == ["Malleus", "Xenos"]
+    dice = DiceStub([1, 2])
+    sps = sp_mod.faction_subplots(gs, 1, dice)
+    assert dice._idx == 2 and [sp["table"] for sp in sps] == ["ploys", "ploys"]
+    assert len({sp["slot"] for sp in sps}) == 2
+    banisher = make_ship(id="l", player=1, upgrades=["Ordo Malleus Inquisitor Lord (Ld 10)"])
+    elite = make_ship(id="x", player=1,
+                      upgrades=["Elite Daemonhunter: Ordo Malleus Inquisitor (Ld 9)"])
+    assert sp_mod.ploy_ordos(_gs(banisher, make_ship(id="e", player=2)), 1) == ["Malleus"]
+    assert sp_mod.ploy_ordos(_gs(elite, make_ship(id="e", player=2)), 1) == []

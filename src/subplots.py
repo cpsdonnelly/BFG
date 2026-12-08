@@ -99,7 +99,8 @@ def get(gs, player: int) -> Optional[Dict]:
 
 
 def all_for(gs, player: int) -> List[Dict]:
-    """Every sub-plot the player has: the rolled one and a faction one."""
+    """Every sub-plot the player has: the rolled one, a faction one, a Secret
+    Ploys one per Ordo."""
     subs = getattr(gs, "subplots", None) or {}
     return [sp for k, sp in sorted(subs.items()) if k.split(":")[0] == str(player)]
 
@@ -125,8 +126,8 @@ def faction_subplot(gs, player: int, dice) -> Optional[Dict]:
     Mechanicus, ships don't carry their list) the Quest for Knowledge; a fleet
     with Rogue Trader convoy ships the Business as Usual table, unless the
     scenario already scores its convoy ships (Convoy / Navigate the Storm /
-    narrative Convoy defender, Planetary Assault attacker); an Ordo Malleus
-    fleet led by an Inquisitor Lord a random Secret Ploys sub-plot."""
+    narrative Convoy defender, Planetary Assault attacker). The Inquisitors'
+    Secret Ploys: `faction_subplots`."""
     from .scenarios import defender
     ships = [s for s in gs.get_ships() if s.player == player]
     mode = getattr(gs, "scenario_mode", "")
@@ -143,16 +144,49 @@ def faction_subplot(gs, player: int, dice) -> Optional[Dict]:
         n = dice.roll_d6(1, f"Player {player} Business as Usual (D6)")[0]
         key, name, renown = BUSINESS[n]
         sp = {"key": key, "name": name, "renown": list(renown), "table": "business"}
-    elif any("Inquisitor Lord" in u for s in ships for u in (s.upgrades or [])):
-        n = dice.roll_d6(1, f"Player {player} Secret Ploys (Inquisitor Lord)")[0]
-        key, name, renown = TABLES["ploys"][n]
-        sp = {"key": key, "name": name, "renown": list(renown), "table": "ploys"}
     else:
         return None
     sp["slot"] = "faction"
     if key in UNBUILT:
         sp["unbuilt"] = UNBUILT[key]
     return sp
+
+
+def ploy_ordos(gs, player: int) -> List[str]:
+    """The Ordos owing a random Secret Ploys sub-plot: "a fleet that includes an
+    Inquisitor must take a random Secret Ploys sub-plot for each different Ordo
+    represented within it" (the Inquisitorial Fleet Detachment); "an Ordo
+    Malleus Banisher fleet led by an Inquisitor Lord must take a randomly rolled
+    Secret Ploys sub-plot" (04_inquisition-grey-knights.md)."""
+    from .inquisition import INQUISITORS, ordo_of
+    ordos = []
+    for s in gs.get_ships():
+        if s.player != player:
+            continue
+        for u in s.upgrades or []:
+            o = ordo_of(u) if (u in INQUISITORS
+                               or u == "Ordo Malleus Inquisitor Lord (Ld 10)") else None
+            if o and o not in ordos:
+                ordos.append(o)
+    return sorted(ordos)
+
+
+def faction_subplots(gs, player: int, dice) -> List[Dict]:
+    """Every sub-plot the fleet must take besides the rolled one: its faction's
+    (`faction_subplot`), then a Secret Ploys sub-plot for each Ordo."""
+    out = []
+    sp = faction_subplot(gs, player, dice)
+    if sp is not None:
+        out.append(sp)
+    for ordo in ploy_ordos(gs, player):
+        n = dice.roll_d6(1, f"Player {player} Secret Ploys (Ordo {ordo})")[0]
+        key, name, renown = TABLES["ploys"][n]
+        sp = {"key": key, "name": name, "renown": list(renown), "table": "ploys",
+              "slot": f"ploys_{ordo.lower()}", "ordo": ordo}
+        if key in UNBUILT:
+            sp["unbuilt"] = UNBUILT[key]
+        out.append(sp)
+    return out
 
 
 def apply_setup(gs, player: int, sp: Dict, dice,

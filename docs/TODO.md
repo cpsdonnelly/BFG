@@ -105,8 +105,7 @@ Done: To do 2, 3, 6; most of 7.
    - Orks: the AI's pass chances with Mob Rule.
    - The AI's re-roll choices weighing Abaddon's wrath on a failed re-roll.
    - Inquisition leftovers: radical Inquisitors
-     (Purgator, xenos reserves / refits, Malleus Marks and daemonhosts), the Secret Ploys per
-     Ordo, the gun-cutter swap with an Inquisitor aboard.
+     (Purgator, xenos reserves / refits, Malleus Marks and daemonhosts).
 
 5. Unplayable units. Not yet: the Planet Killer exterminating planets; the AI choosing to
    orbit a space hulk (the rules and the AI's free turns are built, docs/RULINGS.md); the

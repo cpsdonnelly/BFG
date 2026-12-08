@@ -53,3 +53,14 @@ def test_retinue_forces_a_raid_re_roll():
     dice = DiceStub([5, 1])                       # a working 5, re-rolled to a 1: no effect
     s = resolve_raids(1, gs.get_ship_by_id("t"), False, dice, gs)
     assert dice._idx == 2 and s["failures"] == 1
+
+
+def test_gun_cutter_swap_with_an_inquisitor_aboard():
+    from src.ship_catalog import find_ship_class
+    e = find_ship_class("Dictator Cruiser")
+    opt = next(u for u in e.upgrades_available if u.name == "Inquisitor: gun-cutters")
+    assert opt.points_cost == 0 and any(r.startswith("requires_any:") for r in opt.restrictions)
+    d = e.to_ship_dict(name="x", player=1,
+                       upgrades=["Inquisitor (Ordo Xenos, Ld 9)", "Inquisitor: gun-cutters"])
+    bays = [w for w in d["weapons"] if w.get("weapon_type") == "launch_bay"]
+    assert [(w["strength"], w["craft_types"]) for w in bays] == [(1, ["gun_cutter"])] * 2

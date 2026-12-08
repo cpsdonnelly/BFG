@@ -1419,6 +1419,13 @@ Not built: radical Inquisitors (Purgator, xenos reserves and refits, Malleus Mar
 daemonhosts), the Secret Ploys per Ordo, the gun-cutter swap on Navy / Mechanicus ships with an
 Inquisitor. The AI's teleport values don't count honour guard dice yet (any honour guard).
 
+Built 2026-12-08: the Secret Ploys, a random one for each Ordo whose Inquisitor (or Inquisitor
+Lord) the fleet includes, and one for a Banisher fleet led by its Inquisitor Lord, each in a
+slot of its own (`subplots.faction_subplots`); the gun-cutter swap ("Inquisitor: gun-cutters",
+free, a Navy or Mechanicus carrier with an Inquisitor aboard): every bay carries only
+gun-cutters at half strength, each bay halved rounding up (reading, as the standing ruling on
+halving a capital ship's weapons: S3 + S3 make 2 + 2).
+
 ### Mark of Chaos Undivided (07_chaos.md; built earlier, plain Leadership tests 2026-12-08, readings)
 
 Built (`src/chaos_undivided.py`): on the Warmaster's or Lord's ship; once per game, before a

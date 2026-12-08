@@ -749,9 +749,8 @@ class GameFlow(AAPanelMixin):
                 self.ctx.log(f"[Sub-plot] {line}")
             # a faction sub-plot on top (Quest for Knowledge, Business as
             # Usual, an Inquisitor Lord's Secret Ploys)
-            from .subplots import faction_subplot
-            extra = faction_subplot(gs, p, dice)
-            if extra is not None:
+            from .subplots import faction_subplots
+            for extra in faction_subplots(gs, p, dice):     # and a Secret Ploys per Ordo
                 for line in apply_setup(gs, p, extra, dice, chooser):
                     self.ctx.log(f"[Sub-plot] {line}")
         self.ctx.board.redraw()

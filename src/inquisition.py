@@ -21,8 +21,9 @@ Inquisitorial Fleet Detachment / Banisher Fleet's `list_options`):
   follows Teleport Assault.
 "Inquisition vessels" are the Inquisition catalog's ships and any capital ship
 with an Inquisitor or Elite Captain aboard ("may purchase upgrades as if it were
-an Inquisition vessel"). Not built: the radical Inquisitors, the Secret Ploys
-per Ordo. Pure data / logic."""
+an Inquisition vessel"). Navy and Mechanicus carriers with an Inquisitor
+aboard may swap their craft for gun-cutters. The Secret Ploys per Ordo:
+`subplots.faction_subplots`. Not built: the radical Inquisitors. Pure data / logic."""
 from __future__ import annotations
 
 import re
@@ -44,6 +45,7 @@ LORDS = [inquisitor_name(o, True) for o in ORDOS]
 BANISHER_INQUISITORS = ["Ordo Malleus Inquisitor Lord (Ld 10)",
                         "Elite Daemonhunter: Ordo Malleus Inquisitor (Ld 9)"]
 BANISHER_PURIFIERS = "Grey Knight Purifiers (Banisher)"
+GUN_CUTTERS = "Inquisitor: gun-cutters"
 
 
 def ordo_of(option_name: str) -> Optional[str]:
@@ -132,6 +134,17 @@ def options(row: dict) -> List[Dict]:
                     ["group:honour_guard", "requires_any:"
                      "Elite Daemonhunter: Grey Knights Brother-Captain (Ld 9)|"
                      "Ordo Malleus Inquisitor Lord (Ld 10)"]))
+    if row["faction"] in ("Imperial Navy", "Adeptus Mechanicus") and any(
+            w.get("kind") == "launch_bays" for w in row.get("weapons") or []):
+        # "Imperial Navy and Adeptus Mechanicus vessels embarking an Inquisitor
+        # may replace all their attack craft (if any) with gun-cutters for
+        # free. A ship upgraded this way reduces its launch bay strength by
+        # half (rounding up)" (the Inquisitorial Fleet Detachment)
+        out.append(_opt(GUN_CUTTERS, "Free (an Inquisitor aboard): all its attack craft "
+                        "replaced by gun-cutters (fighter + assault boat, 4+ save, 20cm); "
+                        "launch bay strength halved (rounding up).", 0,
+                        {"set_craft": {"gun_cutter": 20}, "halve_bays": True},
+                        ["requires_any:" + "|".join(INQUISITORS)]))
     if grey_knights and any(k in (row.get("name") or "") for k in ("Battle Barge",
                                                                      "Strike Cruiser")):
         out.append(_opt("Grey Knight Interceptors", "+5pts (Banisher Fleet). Honour guard: "
