@@ -259,11 +259,20 @@ def jink_start(gs, dice, shooter: int) -> None:
             jink_test(gs, dice, s.id)
 
 
+def test_ld(gs, ship) -> int:
+    """A plain Leadership test's Ld: the Mark of Slaanesh's and a spectral
+    daemonship's -1 within 15cm ("at all times")."""
+    from .movement import slaanesh_penalty
+    from .daemonships import ld_aura
+    return ship.leadership - (1 if slaanesh_penalty(ship, gs) else 0) + ld_aura(gs, ship)
+
+
 def jink_test(gs, dice, ship_id: str) -> bool:
     from .chaos_undivided import before_test
     s = before_test(gs, gs.get_ship_by_id(ship_id), "Jink Engines")
-    roll = dice.roll_2d6(f"{s.name} Jink Engines: Leadership test (Ld {s.leadership})")
-    if roll > s.leadership:
+    ld = test_ld(gs, s)
+    roll = dice.roll_2d6(f"{s.name} Jink Engines: Leadership test (Ld {ld})")
+    if roll > ld:
         gs.report(f"{s.name} fails to jink (rolled {roll})")
         return False
     fresh = gs.get_ship_by_id(ship_id)
@@ -315,8 +324,9 @@ def evasive_start(gs, dice, shooter: int) -> None:
 def evasive_turn(gs, dice, ship_id: str, degrees: float) -> bool:
     from .chaos_undivided import before_test
     s = before_test(gs, gs.get_ship_by_id(ship_id), "Evasive Jets")
-    roll = dice.roll_2d6(f"{s.name} Evasive Jets: Leadership test (Ld {s.leadership})")
-    if roll > s.leadership:
+    ld = test_ld(gs, s)
+    roll = dice.roll_2d6(f"{s.name} Evasive Jets: Leadership test (Ld {ld})")
+    if roll > ld:
         gs.report(f"{s.name}'s evasive jets fail (rolled {roll})")
         return False
     fresh = gs.get_ship_by_id(ship_id)
