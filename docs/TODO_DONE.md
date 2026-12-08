@@ -2938,4 +2938,6 @@ Done: To do 2, 3, 6; most of 7.
    veteran_bond_captain_options`).
 4 (2026-12-04). God-fleet boons: Warp Beasts, Strands of Fortune, the Berzerker Tide's
    boarding criticals (`src/chaos_boons.py`, `tests/test_chaos_boons.py`).
+4 (2026-12-08). Ork clans Bad Moons, Deathskulls, Blood Axes, Snakebites; More Dakka!; Nobz
+   per 500pts (`src/ork_clans.py`, `tests/test_ork_clans.py`).
 

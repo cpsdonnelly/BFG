@@ -1,0 +1,39 @@
+"""Ork clan bonuses and More Dakka (src/ork_clans.py)."""
+from tests.conftest import make_ship, make_gs, DiceStub
+from src import ork_clans as oc
+
+GUNZ = {"name": "Gunz", "weapon_type": "battery", "range_cm": 30, "strength": 4,
+        "strength_dice": "D6+1", "arcs": ["front"]}
+
+
+def test_bad_moons_keep_the_higher_once_a_turn_then_more_dakka():
+    s = make_ship(id="s", special_rules=["bad_moons", "more_dakka"])
+    gs = make_gs([s])
+    dice = DiceStub([2])                          # 2+1 = 3 below 4.5: Bad Moons re-roll, a 2
+    assert oc.reroll_random(gs.get_ship_by_id("s"), GUNZ, 3, dice, gs, "g") == 3
+    dice = DiceStub([1])                          # second weapon: More Dakka, second stands
+    assert oc.reroll_random(gs.get_ship_by_id("s"), GUNZ, 3, dice, gs, "g") == 2
+    dice = DiceStub([])                           # both spent this turn
+    assert oc.reroll_random(gs.get_ship_by_id("s"), GUNZ, 2, dice, gs, "g") == 2
+    assert dice._idx == 0
+
+
+def test_deathskulls_shift_a_critical_away_from_harm():
+    t = make_ship(id="t", player=2, hits_max=8, special_rules=["deathskulls"], points_value=150)
+    gs = make_gs([t])
+    r = oc.deathskulls_crit(gs.get_ship_by_id("t"), 12, gs)
+    assert r in (11, 12) and r != 13
+    assert oc.deathskulls_raid(gs.get_ship_by_id("t"), 2, gs) == 1      # a failure
+
+
+def test_snakebites_and_nobz_limit():
+    from src.planet_scenarios import assault_capacity
+    a = make_ship(special_rules=["clan:snakebites"])
+    b = make_ship()
+    assert assault_capacity(a) == assault_capacity(b) + 1
+    from src.fleet_lists import fleet_list_errors
+    from src.ship_catalog import find_ship_class
+    e = find_ship_class("Kill Kroozer")
+    rows = [{"entry": e, "upgrades": ["Ork Nob"], "list": "orks_green_tide"} for _ in range(3)]
+    assert any("Nobz" in x for x in fleet_list_errors("orks_green_tide", rows, 500, []))
+    assert not any("Nobz" in x for x in fleet_list_errors("orks_green_tide", rows, 750, []))

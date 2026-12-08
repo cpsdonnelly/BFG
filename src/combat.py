@@ -356,6 +356,9 @@ def weapon_fire_pool(attacker: Ship, weapon: Dict, w_idx: int, target_dist: floa
             return _zzapp_firepower(attacker, weapon, dice, gs), None, None
         rolled = roll_dice_value(weapon["strength_dice"], dice,
                                  f"{attacker.name} {weapon['name']}")
+        from .ork_clans import reroll_random            # Bad Moons, More Dakka!
+        rolled = reroll_random(attacker, weapon, rolled, dice, gs,
+                               f"{attacker.name} {weapon['name']}")
         return max(0, rolled - weapon.get("penalty", 0)), None, None   # space hulk crits
     if close is not None:
         if target_dist < 15:
@@ -1610,6 +1613,8 @@ def roll_critical_hit(target: Ship, dice: DiceRoller, game_state: GameState,
             summary.setdefault("crits", []).append(what)
         return False
     crit_2d6 = dice.roll_2d6(f"Critical hit on {target.name}")
+    from .ork_clans import deathskulls_crit
+    crit_2d6 = deathskulls_crit(target, crit_2d6, game_state)
     crit_data = _resolve_crit_cascade(crit_2d6, target, game_state)
     if _tzeentch_reroll(target, crit_2d6, crit_data, game_state, summary):
         crit_2d6 = dice.roll_2d6(f"Critical hit on {target.name} (Mark of Tzeentch re-roll)")

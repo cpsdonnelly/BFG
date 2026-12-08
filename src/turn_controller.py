@@ -951,8 +951,10 @@ class TurnController:
             if s["player"] != ship.player and not Ship.from_dict(s).is_destroyed
         )
 
+        # Ork Blood Axes: +2 Ld while re-rolling command checks
         check = do_command_check(ship, order, self.dice,
-                                  enemy_on_special, in_blast, gs=self.gs)
+                                  enemy_on_special, in_blast, gs=self.gs,
+                                  ld_mod=2 if "blood_axes" in ship.special_rules else 0)
         from .chaos_boons import strands_rescue
         check = strands_rescue(self.gs, ship, check)          # Strands of Fortune
         passed = check["passed"]

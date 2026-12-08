@@ -467,7 +467,7 @@ ORK_KUSTOMS = [
      "raids; enemy raids on it -1.", {"add_special_rules": ["mega_armoured_boarders"]}),
     ("Grot Riggers", 15, "+1 Ld on Reload Ordnance.", {"add_special_rules": ["grot_riggers"]}),
     ("More Dakka!", 10, "Once per turn re-roll one weapon's random firepower / strength "
-     "(not modelled yet).", {"add_special_rules": ["more_dakka"]}),
+     "(the second result stands).", {"add_special_rules": ["more_dakka"]}),
     ("Soopa Tellyporta", 10, "Teleport attack range 30cm (capital ships only).",
      {"add_special_rules": ["soopa_tellyporta"]}),
 ]
@@ -867,12 +867,26 @@ def fleet_commander_options(row: dict) -> List[Dict]:
         # his cost, its bonus on his own vessel (the ships under his further
         # authority aren't tracked yet). Built: Goffs (ram tests always pass,
         # turrets added in boarding actions they start), Evil Sunz (+2D6cm on
-        # All Ahead Full). Not yet: Bad Moons, Deathskulls, Blood Axes,
-        # Snakebites (assault points, To do 7).
+        # All Ahead Full), Bad Moons (a random firepower re-rolled a turn,
+        # the higher kept), Deathskulls (+1 / -1 on criticals and raids they
+        # suffer), Blood Axes (+2 Ld re-rolling command checks); Snakebites
+        # free on any ship without a clan (+1 assault point). src/ork_clans.py
         hulk = name == "Ork Space Hulk"
+        if not hulk:
+            opts.append({"name": "Clan: Snakebites", "description": "Free (a ship or squadron "
+                         "without a clan): +1 assault point when it scores assault points.",
+                         "points_cost": 0,
+                         "effect": {"add_special_rules": ["clan:snakebites"]},
+                         "restrictions": ["group:ork_clan"]})
         for clan, key, text in (("Goffs", "goffs", "always pass the ram Leadership test; add "
                                  "turrets to troop rating in boarding actions they start"),
-                                ("Evil Sunz", "evil_sunz", "an extra +2D6cm on All Ahead Full")):
+                                ("Evil Sunz", "evil_sunz", "an extra +2D6cm on All Ahead Full"),
+                                ("Bad Moons", "bad_moons", "once a turn re-roll one weapon's "
+                                 "random firepower / strength, keeping the higher"),
+                                ("Deathskulls", "deathskulls", "+1 or -1 to any critical hit or "
+                                 "hit-and-run raid result it suffers"),
+                                ("Blood Axes", "blood_axes", "+2 Ld when re-rolling a command "
+                                 "check")):
             for boss, bcost in ORK_BOSSES:
                 if hulk:
                     # "may take any one clan upgrade for free, but gains no clan

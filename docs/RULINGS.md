@@ -1427,3 +1427,17 @@ turn; the AI always takes them, judgement). Readings: Warp Beasts don't stop its
 Strands are spent automatically on the first failed re-roll they can save; the Tide's
 criticals follow a won action. Not built: the Tide's extra attack craft.
 
+### Ork clans and More Dakka (11_orks.md; built 2026-12-08, readings)
+
+Built (`src/ork_clans.py`): Bad Moons, Deathskulls and Blood Axes as clan options for a Boss
+(+50% of his cost, on his own ship, as Goffs and Evil Sunz); Snakebites free on any ship
+without a clan. More Dakka! (once a turn, a random firepower / strength re-rolled, the second
+result standing); Bad Moons (once a turn, one re-rolled, the higher kept; never the same
+weapon twice); Deathskulls (+1 / -1 on each critical hit and raid result they suffer);
+Blood Axes (+2 Ld when re-rolling a command check); Snakebites (+1 assault point when they
+score); up to two Nobz per 500pts or portion thereof. Readings: the choices are automatic,
+by expected value: Bad Moons re-roll a roll below the dice's average, More Dakka one below
+average once Bad Moons is spent or absent; Deathskulls take whichever of -1 / 0 / +1 the
+enemy values least (a tie goes lower). Not built: a Boss's authority over further ships
+(the bonus is on his own ship), Mob Rule (and Blood Axes' bonus to it).
+

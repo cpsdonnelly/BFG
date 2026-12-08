@@ -1004,6 +1004,8 @@ def resolve_raids(num_raids: int, target: Ship, brace_passed: bool,
             roll = dice.roll_d6(1, f"{source_name} raid {i+1} re-roll (retinue) on {target.name}")[0]
             effective = roll + mod
         summary["raid_rolls"].append(roll)
+        from .ork_clans import deathskulls_raid
+        effective = deathskulls_raid(target, effective, gs)
 
         if effective <= 1:
             summary["failures"] += 1

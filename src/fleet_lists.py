@@ -935,6 +935,13 @@ def fleet_list_errors(main_key: Optional[str], rows: List[Dict], fleet_points: i
                 errors.append(f"{r['entry'].ship_class}: only {', '.join(allowed)} vessels "
                               f"may be taken as reserves.")
 
+    # Orks (11_orks.md): "up to 2 Nobz per 500pts (or portion thereof)"
+    if main.get("faction") == "orks":
+        nobz = sum(1 for r in rows if "Ork Nob" in r.get("upgrades", []))
+        most = 2 * (-(-points_limit // 500))
+        if nobz > most:
+            errors.append(f"Ork Nobz: {nobz}, up to two per 500pts or portion thereof ({most}).")
+
     # Rogue Trader Expedition: Veteran Bond-Captains, one per two Men O' War
     if main.get("vet_bond_captains"):
         vbc = sum(1 for r in rows if "Veteran Bond-Captain (Ld 8)" in r.get("upgrades", []))

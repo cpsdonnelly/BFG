@@ -211,7 +211,8 @@ def assault_capacity(ship) -> float:
     cap = transport(ship)
     if ship.ship_type != "escort":
         cap = max(0.5, cap)
-    return 2.0 * cap
+    # Ork Snakebites: +1 assault point when scoring (11_orks.md)
+    return 2.0 * cap + (1.0 if "clan:snakebites" in (ship.special_rules or []) else 0.0)
 
 
 def can_assault(gs, ship) -> bool:

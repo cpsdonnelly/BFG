@@ -1616,6 +1616,10 @@ def torpedo_launch_strength(ship: Ship, weapon: Dict,
         from .combat import roll_dice_value
         rolled = roll_dice_value(weapon["strength_dice"], dice,
                                  f"{ship.name} {weapon['name']} strength")
+        from .ork_clans import reroll_random            # Bad Moons, More Dakka!
+        from . import recorder as _r
+        rolled = reroll_random(ship, weapon, rolled, dice, _r.current_gs(),
+                               f"{ship.name} {weapon['name']} strength")
         rolled = max(0, rolled - weapon.get("penalty", 0))     # space hulk crits
         strength = rolled
     else:
@@ -2031,6 +2035,9 @@ def bay_launch_capacity(ship: Ship, bay_weapons: List[Dict],
     for w in bay_weapons:
         if w.get("strength_dice") and dice is not None:
             n = roll_dice_value(w["strength_dice"], dice, f"{ship.name} {w['name']}")
+            from .ork_clans import reroll_random        # Bad Moons, More Dakka!
+            from . import recorder as _r
+            n = reroll_random(ship, w, n, dice, _r.current_gs(), f"{ship.name} {w['name']}")
             n = max(0, n - w.get("penalty", 0))                 # space hulk crits
             log.append(f"{ship.name} {w['name']}: rolled {w['strength_dice']} = {n}")
             total += n
