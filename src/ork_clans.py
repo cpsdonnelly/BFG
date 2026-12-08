@@ -17,9 +17,12 @@ value: Bad Moons re-roll a roll below the dice's average (keeping the higher
 roll can't hurt; the once a turn is kept for a low roll), More Dakka a roll
 below the average when Bad Moons is spent or absent; Deathskulls take
 whichever of -1 / 0 / +1 does least harm (the enemy's expected VP of the
-result). The bonuses apply to the clan boss's own ship (authority over further
-ships isn't built). Pure logic."""
+result). The bonuses apply to the ships under the clan Boss's authority (his
+own, and those given the "under a Boss's authority" clan option, within his
+title's slots: `authority_errors`). Pure logic."""
 from __future__ import annotations
+
+from typing import List, Optional
 
 USED_BM, USED_MD = "bad_moons_used:", "more_dakka_used:"
 
@@ -129,3 +132,73 @@ def mark_mob_failed(gs, ships) -> None:
             f.special_rules = [r for r in f.special_rules if not r.startswith(MOB_FAILED)] \
                 + [f"{MOB_FAILED}{gs.turn_number}"]
             gs.update_ship(f)
+
+
+# ── Clan authority (11_orks.md, Da Ork Clanz) ───────────────────────────────
+# "A commander has direct authority over his own capital ship or escort
+# squadron, plus up to one additional capital ship or escort squadron if he is
+# a Big Boss, or up to two ... if he is a Mega Boss. ... no squadron can
+# contain ships with different clan affiliations. A commander's re-rolls may
+# not be used for any ships or squadrons with a different clan affiliation
+# (commanders and ships without a clan are exempt from this restriction)."
+
+def clan_of_upgrades(upgrades) -> Optional[str]:
+    for u in upgrades or []:
+        if u.startswith("Clan: "):
+            return u[len("Clan: "):].split(" (")[0]
+    return None
+
+
+def authority_errors(rows: List[dict]) -> List[str]:
+    """Fleet-builder checks: each clan's ships under authority within its
+    Bosses' further slots; no squadron mixing clans."""
+    from .booklet_options import AUTHORITY
+    errors: List[str] = []
+
+    def unit(i, r):
+        return r.get("squadron_id") if r["entry"].ship_type == "escort" and \
+            r.get("squadron_id") else f"#{i}"
+    slots: dict = {}
+    own_units: dict = {}
+    for i, r in enumerate(rows):
+        ups = r.get("upgrades", [])
+        clan = clan_of_upgrades(ups)
+        if clan and any(u.startswith("Clan: ") and AUTHORITY not in u and "Snakebites" not in u
+                        for u in ups):
+            slots[clan] = slots.get(clan, 0) + (1 if "Boss title: Big Boss" in ups else 0) \
+                + (2 if "Boss title: Mega Boss" in ups else 0)
+            own_units.setdefault(clan, set()).add(unit(i, r))
+    under: dict = {}
+    for i, r in enumerate(rows):
+        for u in r.get("upgrades", []):
+            if u.startswith("Clan: ") and AUTHORITY in u:
+                clan = clan_of_upgrades([u])
+                if unit(i, r) not in own_units.get(clan, set()):
+                    under.setdefault(clan, set()).add(unit(i, r))
+    for clan, units in sorted(under.items()):
+        if len(units) > slots.get(clan, 0):
+            errors.append(f"{clan}: {len(units)} ship(s) or squadron(s) under a Boss's further "
+                          f"authority; its Bosses allow {slots.get(clan, 0)} (Big Boss 1, "
+                          f"Mega Boss 2).")
+    squads: dict = {}
+    for r in rows:
+        if r.get("squadron_id"):
+            squads.setdefault(r["squadron_id"], set()).add(clan_of_upgrades(r.get("upgrades")))
+    for sid, clans in sorted(squads.items()):
+        if len(clans - {None}) > 1:
+            errors.append(f"Squadron {sid} mixes clans ({', '.join(sorted(clans - {None}))}).")
+    return errors
+
+
+def clan_rule(ship) -> Optional[str]:
+    for r in getattr(ship, "special_rules", None) or []:
+        if r.startswith("clan:"):
+            return r
+    return None
+
+
+def reroll_clan_blocked(flagship, ship) -> bool:
+    """The commander's re-rolls don't reach a ship of another clan."""
+    a, b = clan_rule(flagship), clan_rule(ship)
+    return bool(a and b and a != b)
+

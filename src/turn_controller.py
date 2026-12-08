@@ -914,6 +914,10 @@ class TurnController:
         if reroll_refused(self.gs, flagship, ship):
             self.gs.add_log(f"Abaddon has left {ship.name} to its fate: no re-roll")
             return False
+        from .ork_clans import reroll_clan_blocked
+        if ship is not None and reroll_clan_blocked(flagship, ship):
+            self.gs.add_log(f"{ship.name} is of another clan: the Boss's re-rolls don't reach it")
+            return False
         # Bridge Smashed (or an alien table's result 9): the commander is dead
         if commander_dead(flagship):
             self.gs.add_log(

@@ -453,6 +453,7 @@ COMMANDERS = {
 # Kaptin adds +1) and get re-rolls only from a title (owner ruling)
 ORK_BOSSES = [("Warboss", 40), ("Big Mek", 40), ("Freebooter Kaptin", 30)]
 ORK_TITLES = [("Big Boss", 1, 20), ("Mega Boss", 2, 40)]
+AUTHORITY = "under a Boss's authority"
 
 # Ork kustom upgrades (Xenos p.56; Green Tide list costs): each once per
 # character, on the commander's vessel; a Boss or Nob gets one, a Big Boss one
@@ -877,8 +878,8 @@ def fleet_commander_options(row: dict) -> List[Dict]:
                      "restrictions": ["group:fleet_commander"]})
         opts += ork_kustom_options(row, names + ["Ork Nob"])
         # Da Ork Clanz (Green Tide list): a Boss backed by a clan for +50% of
-        # his cost, its bonus on his own vessel (the ships under his further
-        # authority aren't tracked yet). Built: Goffs (ram tests always pass,
+        # his cost, its bonus on his own vessel and the ships under his
+        # authority ("Clan: X (under a Boss's authority)", ork_clans.authority_errors). Built: Goffs (ram tests always pass,
         # turrets added in boarding actions they start), Evil Sunz (+2D6cm on
         # All Ahead Full), Bad Moons (a random firepower re-rolled a turn,
         # the higher kept), Deathskulls (+1 / -1 on criticals and raids they
@@ -915,6 +916,17 @@ def fleet_commander_options(row: dict) -> List[Dict]:
                              "points_cost": bcost // 2,
                              "effect": {"add_special_rules": [f"clan:{key}", key]},
                              "restrictions": ["group:ork_clan", f"requires:Ork {boss}"]})
+            if not hulk:
+                # a ship under a clan Boss's direct authority: his own escort
+                # squadron, or one of a Big Boss's / Mega Boss's further ships
+                # or squadrons (ork_clans.authority_errors)
+                opts.append({"name": f"Clan: {clan} ({AUTHORITY})",
+                             "description": f"Free: {text} (a {clan} Boss's escort squadron, "
+                                            "or a ship or squadron under a Big Boss's (1) or "
+                                            "Mega Boss's (2) further authority).",
+                             "points_cost": 0,
+                             "effect": {"add_special_rules": [f"clan:{key}", key]},
+                             "restrictions": ["group:ork_clan"]})
         opts += [{"name": f"Boss title: {t}",
                   "description": f"+{cost}pts: {r} fleet commander re-roll{'s' if r > 1 else ''}.",
                   "points_cost": cost, "effect": {"rerolls": r},

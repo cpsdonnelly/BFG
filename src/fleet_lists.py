@@ -941,6 +941,8 @@ def fleet_list_errors(main_key: Optional[str], rows: List[Dict], fleet_points: i
         most = 2 * (-(-points_limit // 500))
         if nobz > most:
             errors.append(f"Ork Nobz: {nobz}, up to two per 500pts or portion thereof ({most}).")
+        from .ork_clans import authority_errors
+        errors += authority_errors(rows)          # clan authority; no mixed-clan squadrons
 
     # Rogue Trader Expedition: Veteran Bond-Captains, one per two Men O' War
     if main.get("vet_bond_captains"):

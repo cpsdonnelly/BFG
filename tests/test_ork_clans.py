@@ -52,3 +52,24 @@ def test_mob_rule_size_as_ld_and_after_another_failure():
     assert res["needed"] == 6 and not res["success"]
     assert tc.checks_blocked([gs.get_ship_by_id("e0")])          # no second attempt
     assert oc.mob_ld(gs, [gs.get_ship_by_id("e0")]) is None      # one ship: no mob
+
+
+def test_clan_authority_slots_mixed_squadrons_and_re_rolls():
+    from src.ork_clans import authority_errors, reroll_clan_blocked
+    from src.ship_catalog import find_ship_class
+    kroozer, ram = find_ship_class("Kill Kroozer"), find_ship_class("Ravager Attack Ship")
+    goff = "Clan: Goffs (Warboss)"
+    under = "Clan: Goffs (under a Boss's authority)"
+    boss = {"entry": kroozer, "upgrades": ["Ork Warboss", goff, "Boss title: Big Boss"]}
+    rows = [boss, {"entry": kroozer, "upgrades": [under]}]
+    assert authority_errors(rows) == []                   # a Big Boss: one more ship
+    rows.append({"entry": kroozer, "upgrades": [under]})
+    assert any("Bosses allow 1" in e for e in authority_errors(rows))
+    sq = [{"entry": ram, "upgrades": [under], "squadron_id": "a"},
+          {"entry": ram, "upgrades": [under], "squadron_id": "a"}]
+    assert authority_errors([boss] + sq) == []           # a squadron counts once
+    sq[1]["upgrades"] = ["Clan: Snakebites"]
+    assert any("mixes clans" in e for e in authority_errors([boss] + sq))
+    b = make_ship(special_rules=["clan:goffs"])
+    assert reroll_clan_blocked(b, make_ship(special_rules=["clan:snakebites"]))
+    assert not reroll_clan_blocked(b, make_ship(special_rules=[]))
