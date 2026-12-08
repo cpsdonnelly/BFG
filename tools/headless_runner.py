@@ -106,6 +106,9 @@ def play(args) -> dict:
             gs.add_ship(sh)
     dice = DiceRoller(mode="auto")
     roll_starting_leadership(gs, dice, ai_dice=dice)   # pre-battle step 6, before deploying
+    from src.fleet_loader import pre_battle_rolls
+    for line in pre_battle_rolls(gs, dice, ai_dice=dice):   # torpedo types, Vault, Rath
+        gs.add_log(line)
     from src.dark_eldar import hidden_base_errors
     errors.extend(hidden_base_errors(gs))            # the Tormentor's Hidden Base
     from src.scenarios import is_booklet_scenario, setup_scenario, force_errors

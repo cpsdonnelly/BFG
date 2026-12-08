@@ -119,7 +119,8 @@ def get_column_shifts(ship: Ship, target_ship: Ship,
     if dist < 15 and not in_field:     # s.39: no close range shift inside an asteroid field
         shifts -= rng  # left shift (better)
     elif (dist > 30 and not (weapon and dark_age_batteries(ship, weapon))
-          and "fraal_targeting" not in ship.special_rules):     # Fra'al targeting matrix
+          and "fraal_targeting" not in ship.special_rules       # Fra'al targeting matrix
+          and "refit:turbo_weapons" not in ship.special_rules):  # Turbo Weapons refit
         shifts += rng  # right shift (worse)
 
     # Siege Cannons: macrobatteries fired on their own shift right
@@ -694,7 +695,8 @@ def ordnance_fire_dice(attacker: Ship, weapon: Dict, x: float, y: float, gs,
     from .tables import lookup_gunnery_dice, COL_ABEAM_ESCORT
     from .los import check_los
     dist = math.hypot(x - attacker.x, y - attacker.y)
-    shifts = -1 if dist < 15 else (1 if dist > 30 else 0)
+    shifts = -1 if dist < 15 else (
+        1 if dist > 30 and "refit:turbo_weapons" not in attacker.special_rules else 0)
     shifts += check_los(attacker.x, attacker.y, x, y, gs.get_phenomena(),
                         gs.get_blast_markers()).get("column_shifts", 0)
     if "targeting_matrix" in attacker.special_rules:
@@ -908,7 +910,9 @@ def lance_strength(attacker: Ship, target: Ship, weapon: Dict, strength: int,
         SpecialOrder.BURN_RETROS.value,
         SpecialOrder.COME_TO_NEW_HEADING.value,
     ) and not tenacity_full(attacker, weapon):      # Tyranid Tenacity: full strength
-        strength = (strength + 1) // 2
+        from .refits import motion_tracking
+        mt = motion_tracking(attacker, strength)    # Motion-Tracking Targeters (refit)
+        strength = mt if mt is not None else (strength + 1) // 2
     if attacker.special_order == SpecialOrder.BRACE_FOR_IMPACT.value:
         strength = (strength + 1) // 2
     if armament_halved(attacker):

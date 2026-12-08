@@ -121,9 +121,8 @@ NAVY_LISTS = [
      "list_options": ["Veteran Captain", "Refit: Fleet Defence Turrets", "Lord Admiral Rath"],
      "list_excludes": ["Strategic Commander"],
      "unenforced": list(_NAVY_UNENFORCED) + [
-         "Lord Admiral Rath (Ld10) 150 at 1500+pts (The Pride of Bakka's random refits) "
-         "isn't in the fleet builder yet. The list has no mine launcher upgrade (none "
-         "exists in the fleet builder)."]},
+         "The Dominus Astra (Rath's Emperor battleship) isn't in the fleet builder yet. "
+         "The list has no mine launcher upgrade (none exists in the fleet builder)."]},
     {"key": "navy_bastion", "faction": "imperial_navy_gothic", "nova_per_points": 500,
      "name": "Bastion Sector, Segmentum Obscurus (Imperium p.90-91)",
      "sections": [
@@ -733,6 +732,7 @@ def fleet_list_errors(main_key: Optional[str], rows: List[Dict], fleet_points: i
         errors += _list_errors(fl, mine, points_limit, rows)
 
     errors += commander_placement_errors(main_key, rows)          # To do 29
+    errors += named_commander_errors(rows, points_limit)
 
     # Mine launcher swap on a light cruiser: only where its list places it in
     # the Cruisers category (update 58, sign-off answer 49)
@@ -994,6 +994,27 @@ def _sm_barge_errors(rows: List[Dict], fleet_points: int) -> List[str]:
 # (reading). The Space Marine battle barge rule is _sm_barge_errors.
 _PLACEMENT = {"chaos": "dearest", "admech_explorator": "ark", "inq_banisher": "battleship",
               "necron_harvest": "largest", "rt_wolf_pack": "dearest_non_xenos"}
+
+
+# Named commanders' fleet sizes and ships (To do 4): Rath "of 1500+pts ...
+# assigned to a battleship if one is present" (01_imperial-navy.md); Abaddon
+# "of 1000+pts" (07_chaos.md; his Planet Killer: commander_placement_errors).
+# The fleet's size is its points limit (reading).
+NAMED_MIN_POINTS = {"Lord Admiral Rath (Ld 10)": 1500, "Warmaster Abaddon (Ld 10)": 1000}
+
+
+def named_commander_errors(rows: List[Dict], points_limit: Optional[int]) -> List[str]:
+    errors = []
+    for r in rows:
+        for u in r.get("upgrades", []):
+            need = NAMED_MIN_POINTS.get(u)
+            if need and points_limit is not None and points_limit < need:
+                errors.append(f"{u} leads only a fleet of {need}+pts ({points_limit}).")
+            if u == "Lord Admiral Rath (Ld 10)" and r["entry"].ship_type != "battleship" \
+                    and any(x["entry"].ship_type == "battleship" for x in rows):
+                errors.append(f"Lord Admiral Rath is assigned to a battleship "
+                              f"({r['entry'].ship_class} chosen).")
+    return errors
 
 
 def commander_placement_errors(main_key: Optional[str], rows: List[Dict]) -> List[str]:

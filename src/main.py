@@ -257,13 +257,11 @@ def main():
         gs.add_log(line)
     for line in roll_starting_leadership(gs, dice, ai_dice=DiceRoller(mode="auto")):
         gs.add_log(line)
-    from .ordnance import roll_torpedo_types
-    for line in roll_torpedo_types(gs, dice, ai_dice=DiceRoller(mode="auto")):
-        gs.add_log(line)                         # Anointed / Refitted / Looted torpedoes
-    from .mechanicus import roll_vault_of_technology
-    for line in roll_vault_of_technology(gs, dice, ai_dice=DiceRoller(mode="auto"),
-                                         choose_fn=lambda s: _choose_gift(root, s)):
-        gs.add_log(line)                         # Mechanicus Vault of Technology
+    from .fleet_loader import pre_battle_rolls
+    # torpedo types, the Vault of Technology, Rath's Pride of Bakka
+    for line in pre_battle_rolls(gs, dice, ai_dice=DiceRoller(mode="auto"),
+                                 choose_gift=lambda s: _choose_gift(root, s)):
+        gs.add_log(line)
     tc = TurnController(gs, dice)
 
     # Show main window

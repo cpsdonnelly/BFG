@@ -34,7 +34,8 @@ def resolve_fire_damage(ship: Ship, dice: DiceRoller, gs: GameState) -> List[str
 def _extra_dice(ship: Ship) -> int:
     """Tyranid Accelerated Healing: two more damage-control dice (Xenos p.103)."""
     from .tyranids import extra_repair_dice
-    return extra_repair_dice(ship)
+    # Superior Damage Control (Imperial Ship Refit): an additional D6
+    return extra_repair_dice(ship) + (1 if "refit:damage_control" in ship.special_rules else 0)
 
 
 def _dock_bonus(ship: Ship, gs: GameState) -> int:

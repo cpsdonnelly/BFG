@@ -1433,6 +1433,25 @@ not for tests at a fixed Ld (Heed the Machine Spirit, the Nightmare field) or on
 make automatic or forbid (Siren's Summon). AI (judgement, To do 33): used when it adds at
 least 0.25 to this test's pass chance, or any gain while the fleet averages a full point.
 
+### Lord Admiral Rath and the Imperial Ship / Weapon Refits (01_imperial-navy.md, Appendix 2; built 2026-12-08, readings)
+
+Rath (Bakka list): Ld 10, 150, two free re-rolls and more bought at the Navy's costs
+("Lord Admiral Rath: N extra re-rolls", 25 / 50 / 75), +1 defending against boarding, only
+in a fleet of 1500+pts (Abaddon: 1000+), on a battleship if the fleet has one
+(`fleet_lists.named_commander_errors`; the fleet's size read as its points limit). The Pride
+of Bakka: before the game his ship rolls a D6 on the Ship Refits and a D6 on the Weapon Refits,
+re-rolling what it can't take (`refits.pride_of_bakka`, in the pre-battle rolls with the
+torpedo types and the Vault of Technology, `fleet_loader.pre_battle_rolls`; the headless
+runner now makes these rolls too). Refit effects (`src/refits.py`): Improved Logic Engines
+(no blast-marker -1 on command checks), Improved Sensor Array, Superior Damage Control (+1
+repair die), Reinforced Hull (+25% hits rounding up, -5cm; not escorts), Additional Shield
+Generator (+1), Overloaded Shield Capacitors, Extra Turrets (+1; re-rolled at 6+),
+Auto-loaders (+1 Ld reloading; re-rolled without ordnance), Superior Fire Control (+1 Ld Lock
+On), Turbo Weapons (no right shift beyond 30cm), Targeting Matrix, Motion-Tracking Targeters
+(on All Ahead Full, Burn Retros or Come to New Heading its macrobatteries and lances lose 25%
+rounding up, read as Tactical Reserves: ceil(0.75 x FP)). Not built: the Engine Refits, the
+Dominus Astra (not in the catalog), Rath's campaign rule.
+
 ### Abaddon's "You Have Failed Me for the Last Time..." (07_chaos.md; built 2026-12-08, readings)
 
 Built (`src/abaddon.py`): when Abaddon's re-roll is spent on a command check or Leadership

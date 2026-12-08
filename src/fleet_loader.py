@@ -267,3 +267,18 @@ def roll_starting_leadership(gs, dice, ai_dice=None) -> List[str]:
             s["leadership"] = min(10, s["leadership"] + bonus)
             logs.append(f"{s['name']}: Leadership {s['leadership']} (+{bonus} at all times)")
     return logs
+
+
+def pre_battle_rolls(gs, dice, ai_dice=None, choose_gift=None):
+    """The rolls each ship makes before the battle, after its Leadership: torpedo
+    types (Anointed / Refitted / Looted), the Mechanicus Vault of Technology,
+    Lord Admiral Rath's Pride of Bakka refits. `ai_dice` rolls for AI ships;
+    `choose_gift(ship_dict)` is a human's Gift choice on a 6. Returns log lines."""
+    from .ordnance import roll_torpedo_types
+    from .mechanicus import roll_vault_of_technology
+    from .refits import pride_of_bakka
+    logs = list(roll_torpedo_types(gs, dice, ai_dice=ai_dice))
+    logs += roll_vault_of_technology(gs, dice, ai_dice=ai_dice, choose_fn=choose_gift)
+    logs += pride_of_bakka(gs, dice, ai_dice=ai_dice)
+    return logs
+

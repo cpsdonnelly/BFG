@@ -164,6 +164,10 @@ def reduce_for_movement_order(ship, fp: int, gunnery: bool) -> int:
     """Firepower on All Ahead Full / Burn Retros / Come to New Heading: halved
     (rounding up). Tactical Reserves battle barges lose only 25% (rounding up)
     of their gunnery weapons on All Ahead Full or Burn Retros."""
+    from .refits import motion_tracking
+    mt = motion_tracking(ship, fp)              # Motion-Tracking Targeters (refit)
+    if mt is not None:
+        return mt
     if (gunnery and tactical_reserves_barge(ship)
             and ship.special_order in ("all_ahead_full", "burn_retros")):
         return math.ceil(fp * 0.75)

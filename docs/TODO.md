@@ -102,9 +102,7 @@ Done: To do 2, 3, 6; most of 7.
 
 4. Named commanders, Chaos, Orks, secondary commanders, Inquisition (audited against the code
    2026-12-04; what is built: TODO_DONE.md 4). Open:
-   - Lord Admiral Rath: his random refits, bought re-rolls, battleship placement and the
-     1500 / 1000pt minimums. Kor'O'Mesme's crew skills; the
-     Dominus Astra and Se'arle O'Mesme ships.
+   - Kor'O'Mesme's crew skills; the Dominus Astra and Se'arle O'Mesme ships.
    - Orks: clan authority over further ships; the AI's pass chances with Mob Rule.
    - The AI's re-roll choices weighing Abaddon's wrath on a failed re-roll.
    - Inquisition leftovers: radical Inquisitors
@@ -122,7 +120,8 @@ Done: To do 2, 3, 6; most of 7.
    weapons: the Ramilies / Fortress-Monastery's leftovers (docs/RULINGS.md, "Ramilies Star
    Fort and Fortress-Monastery": the basilica under every quadrant's orders, docking, the
    station boarding, re-rolls and a commander aboard, a planet replacement); the Man O' War's Special Refits (Appendix 2's Imperial and Xenos
-   Refits tables: in the booklet, their effects not built yet; the Carrack, Xenos Cutters and
+   Refits tables: the Imperial Ship and Weapon Refits' effects built 2026-12-08, src/refits.py;
+   the Engine Refits and the Xenos tables not yet; the Carrack, Xenos Cutters and
    Pirate strike cruiser buy from them too) and its place in a Fleet Detachment (counted by chassis
    subtype in the joined fleet); Fortune (not tracked for any Rogue Trader option). (Built so far: TODO_DONE.md 5.)
    Daemonships: Reload Ordnance / Brace for Impact while haunting (off the table).

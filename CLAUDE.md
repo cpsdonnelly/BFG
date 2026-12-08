@@ -77,7 +77,7 @@ follow its rules (own branch, pull requests, own lines only in the shared status
 - Now: To do 4 and 5 (claimed 2026-12-03): 5 nearly done (Roks, hulks, Nicassar, the
   Activated Blackstone, Fra'al, Pthuxutl, Stryxis, Fire Ship, Terminus Est, Man O' War, the
   Ramilies / Fortress-Monastery quadrants; leftovers in docs/TODO.md 5); next To do 4. Ground facilities wait on
-  rules (docs/OPEN_QUESTIONS.md); Appendix 2's refit effects aren't built (TODO 5).
+  rules (docs/OPEN_QUESTIONS.md); Appendix 2's Engine and Xenos refit effects aren't built (TODO 5).
   To do 35 (machine-independent AI thinking, owner) is unclaimed.
 
 ## Agreed order (details in docs/TODO.md)

@@ -2948,4 +2948,7 @@ Done: To do 2, 3, 6; most of 7.
    `chaos_undivided.before_test`).
 4 (2026-12-08). Abaddon's "You Have Failed Me for the Last Time..." (`src/abaddon.py`); Strands
    of Fortune now also after re-rolled navigation and guided-torpedo tests.
+4 (2026-12-08). Lord Admiral Rath: the Pride of Bakka's random refits (the Imperial Ship and
+   Weapon Refit effects, `src/refits.py`), bought re-rolls, his battleship, the 1500pt (and
+   Abaddon's 1000pt) minimum; the pre-battle rolls shared by the window and the headless runner.
 

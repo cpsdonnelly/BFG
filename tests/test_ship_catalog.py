@@ -216,7 +216,7 @@ def test_booklet_ships_without_options_have_no_upgrades():
         "Torpedoes", "Refit", "Commander", "Strategic Commander (+1 Ld, max 9)",
         "Strategic Commander", "Veteran Captain (+1 Ld, max 10)", "Veteran Captain",
         "Space Marine Captain", "Veteran honour guard (Space Marine Captain)",
-        "Lord Admiral Rath (Ld 10)",
+        "Lord Admiral Rath (Ld 10)", "Lord Admiral Rath",
         # with an Inquisitorial Fleet Detachment (src/inquisition.py)
         *[f"Inquisitor{' Lord' if lord else ''} (Ordo {o}, Ld {10 if lord else 9})"
           for o in ("Hereticus", "Xenos", "Malleus") for lord in (False, True)],

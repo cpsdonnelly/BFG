@@ -908,7 +908,9 @@ def command_check_ld(ship: Ship, order: str, gs=None, enemy_on_special: bool = F
         # Leadership tests within 15cm of it; a forced test fails
         return {"auto": "fail", "needed": 0,
                 "mods": ["Siren's Summon: no orders or Leadership tests"]}
-    if in_blast and "necron" not in ship.special_rules:   # Necrons: no blast marker Ld penalty
+    if in_blast and "necron" not in ship.special_rules \
+            and "refit:logic_engines" not in ship.special_rules:
+        # Necrons: no blast marker Ld penalty; nor Improved Logic Engines (refit)
         ld -= 1
         mods.append("Under Fire -1")
     if slaanesh_penalty(ship, gs):
@@ -926,6 +928,11 @@ def command_check_ld(ship: Ship, order: str, gs=None, enemy_on_special: bool = F
     if order == SpecialOrder.ALL_AHEAD_FULL.value and "fire_ship" in ship.special_rules:
         ld -= 1
         mods.append("Fire Ship -1")
+    from .refits import order_ld_bonus
+    refit_mod = order_ld_bonus(ship, order)     # Auto-loaders, Superior Fire Control
+    if refit_mod:
+        ld += refit_mod
+        mods.append(f"refit +{refit_mod}")
     if order == SpecialOrder.RELOAD_ORDNANCE.value and "grot_riggers" in ship.special_rules:
         ld += 1
         mods.append("Grot Riggers +1")

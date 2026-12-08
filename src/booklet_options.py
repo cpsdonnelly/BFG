@@ -774,14 +774,16 @@ def secondary_commander_options(faction: str) -> List[Dict]:
 
 # Named commanders (To do 4). Lord Admiral Rath (Bakka, 1500+pts, list-gated):
 # Ld 10, 150, two free re-rolls (Command Genius), +1 defending in boarding
-# (Inspiring Presence); not yet: The Pride of Bakka's random refits, buying more
-# re-rolls. Abaddon (13th Black Crusade, 1000+pts): Ld 10, 195, one re-roll each
-# turn that isn't saved (`abaddon`, reset by the turn controller), a free Chaos
-# Space Marine crew and Terminators, his retinue doubling the troop rating; not
-# yet: "You Have Failed Me...". Kor'O'Mesme (any Tau list): Ld 9, 110, two free
+# (Inspiring Presence), The Pride of Bakka (`refits.pride_of_bakka`), more
+# re-rolls bought (NAMED_EXTRA_REROLLS). Abaddon (13th Black Crusade, 1000+pts):
+# Ld 10, 195, one re-roll each turn that isn't saved (`abaddon`, reset by the
+# turn controller), a free Chaos Space Marine crew and Terminators, his retinue
+# doubling the troop rating, "You Have Failed Me..." (src/abaddon.py). The
+# fleet sizes and Rath's battleship: fleet_lists.named_commander_errors. Kor'O'Mesme (any Tau list): Ld 9, 110, two free
 # re-rolls; not yet: Superior Pilots / Improved Logic Engines (crew skills).
 NAMED_COMMANDERS = {
-    "Imperial Navy": [("Lord Admiral Rath (Ld 10)", 10, 150, 2, ["inspiring_presence"])],
+    "Imperial Navy": [("Lord Admiral Rath (Ld 10)", 10, 150, 2,
+                       ["inspiring_presence", "pride_of_bakka"])],
     "Chaos": [("Warmaster Abaddon (Ld 10)", 10, 195, 1,
                ["abaddon", "csm_crew", "space_marine_crew", "teleport_assault",
                 "terminator_honour_guard", "doubles_troops"])],
@@ -789,8 +791,18 @@ NAMED_COMMANDERS = {
 }
 
 
+# Named commanders who "may buy more [re-rolls] normally" (Rath, Command
+# Genius): the faction's extra re-roll costs on top of their free ones.
+NAMED_EXTRA_REROLLS = {"Lord Admiral Rath (Ld 10)": [25, 50, 75]}
+
+
 def named_commander_options(faction: str) -> List[Dict]:
-    return [{"name": n, "description": f"Named fleet commander, {cost}pts: Ld {ld}, "
+    extra = [{"name": f"{n.split(' (')[0]}: {k} extra re-roll{'s' if k > 1 else ''}",
+              "description": f"{cost}pts.", "points_cost": cost, "effect": {"rerolls": rr + k},
+              "restrictions": ["group:commander_rerolls", f"requires:{n}"]}
+             for n, _ld, _c, rr, _r in NAMED_COMMANDERS.get(faction, [])
+             for k, cost in enumerate(NAMED_EXTRA_REROLLS.get(n, []), start=1)]
+    return extra + [{"name": n, "description": f"Named fleet commander, {cost}pts: Ld {ld}, "
              f"{rr} free re-roll{'s' if rr > 1 else ''}.", "points_cost": cost,
              "effect": {"set": {"leadership": ld, "leadership_table": ""}, "rerolls": rr,
                         "add_special_rules": ["fleet_commander"] + rules, "flagship": True},
