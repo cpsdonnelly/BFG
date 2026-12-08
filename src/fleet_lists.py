@@ -118,10 +118,10 @@ NAVY_LISTS = [
                       "delta": {"turrets": 1}},
      # Secondary commanders are 0-3 Veteran Captains; any Navy capital ship may buy
      # Fleet Defence Turrets (Mechanicus Gifts)
-     "list_options": ["Veteran Captain", "Refit: Fleet Defence Turrets", "Lord Admiral Rath"],
+     "list_options": ["Veteran Captain", "Refit: Fleet Defence Turrets", "Lord Admiral Rath",
+                      "The Dominus Astra"],
      "list_excludes": ["Strategic Commander"],
      "unenforced": list(_NAVY_UNENFORCED) + [
-         "The Dominus Astra (Rath's Emperor battleship) isn't in the fleet builder yet. "
          "The list has no mine launcher upgrade (none exists in the fleet builder)."]},
     {"key": "navy_bastion", "faction": "imperial_navy_gothic", "nova_per_points": 500,
      "name": "Bastion Sector, Segmentum Obscurus (Imperium p.90-91)",
@@ -1014,6 +1014,17 @@ def named_commander_errors(rows: List[Dict], points_limit: Optional[int]) -> Lis
                     and any(x["entry"].ship_type == "battleship" for x in rows):
                 errors.append(f"Lord Admiral Rath is assigned to a battleship "
                               f"({r['entry'].ship_class} chosen).")
+    # the named flagships: only in their commander's fleet, who must ride them
+    for ship, who in (("The Dominus Astra", "Lord Admiral Rath (Ld 10)"),
+                      ("The Se'arle O'Mesme", "Kor'O'Mesme (Ld 9)")):
+        flag = [r for r in rows if ship in r.get("upgrades", [])]
+        if not flag:
+            continue
+        led = [r for r in rows if who in r.get("upgrades", [])]
+        if not led:
+            errors.append(f"{ship} is only in a fleet led by {who.split(' (')[0]}.")
+        elif led[0] is not flag[0]:
+            errors.append(f"{who.split(' (')[0]} must be embarked on {ship}.")
     return errors
 
 

@@ -272,8 +272,6 @@ TAU_LISTS = [
      "unenforced": [
          "Fleet commander (0-1 Kor'el Ld8 50 or Kor'O Ld9 70; required for a large fleet, "
          "and a Kor'O if a Custodian is present) is not in the fleet builder yet.",
-         "Kor'O Vash'ya Y'eldi Mesme (Ld9, 110) and his flagship, the unique Custodian "
-         "The Se'arle O'Mesme (400), aren't in the fleet builder or catalog.",
          "Custodians: one per full 750pts of Tau vessels (Kor'or'vesh and Kor'vattra ships, "
          "not allies).",
          "Towed escorts need gravitic hooks for their type; every Nicassar Rig needs four "

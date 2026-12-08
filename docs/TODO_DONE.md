@@ -2952,4 +2952,6 @@ Done: To do 2, 3, 6; most of 7.
    Weapon Refit effects, `src/refits.py`), bought re-rolls, his battleship, the 1500pt (and
    Abaddon's 1000pt) minimum; the pre-battle rolls shared by the window and the headless runner.
 4 (2026-12-08). Kor'O'Mesme's Superior Pilots and Improved Logic Engines.
+4 (2026-12-08). The Dominus Astra and the Se'arle O'Mesme (named flagships as options on the
+   Emperor and the Custodian, with their commanders' fleet checks).
 

@@ -73,3 +73,23 @@ def test_kor_o_mesme_superior_pilots():
     gs = make_gs([s])
     launch_attack_craft(gs.get_ship_by_id("m"), bay, "fighter", 1, gs)
     assert gs.ordnance[0]["resilient_save"] == 4
+
+
+def test_named_flagships():
+    from src.ship_catalog import find_ship_class
+    from src.fleet_lists import named_commander_errors
+    emp, cust = find_ship_class("Emperor Battleship"), find_ship_class("Custodian Battleship")
+    names = {u.name for u in emp.upgrades_available}
+    assert "The Dominus Astra" in names
+    opt = next(u for u in cust.upgrades_available if u.name == "The Se'arle O'Mesme")
+    assert opt.points_cost == 70
+    d = cust.to_ship_dict(name="S", player=1, upgrades=["The Se'arle O'Mesme"])
+    bays = [w for w in d["weapons"] if w.get("weapon_type") == "launch_bay"]
+    assert all("tiger_shark" in w["craft_types"] and "manta" in w["craft_types"] for w in bays)
+    rows = [{"entry": emp, "upgrades": ["The Dominus Astra"]}]
+    assert any("led by Lord Admiral Rath" in e for e in named_commander_errors(rows, 2000))
+    rows = [{"entry": emp, "upgrades": ["The Dominus Astra"]},
+            {"entry": emp, "upgrades": ["Lord Admiral Rath (Ld 10)"]}]
+    assert any("embarked" in e for e in named_commander_errors(rows, 2000))
+    rows = [{"entry": emp, "upgrades": ["The Dominus Astra", "Lord Admiral Rath (Ld 10)"]}]
+    assert named_commander_errors(rows, 2000) == []

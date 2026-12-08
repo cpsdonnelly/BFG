@@ -1463,7 +1463,32 @@ def options_for(row: dict) -> List[Dict]:
     return (_options_for(row) + mine_launcher_options(row) + torpedo_bomber_options(row)
             + tau_profile_options(row) + ork_profile_options(row)
             + pirate_captain_options(row) + warsphere_options(row) + _man_o_war(row)
-            + _star_fort(row) + _inquisition(row) + veteran_bond_captain_options(row))
+            + _star_fort(row) + _inquisition(row) + veteran_bond_captain_options(row)
+            + named_flagship_options(row))
+
+
+DOMINUS_ASTRA, SEARLE = "The Dominus Astra", "The Se'arle O'Mesme"
+
+
+def named_flagship_options(row: dict) -> List[Dict]:
+    """The named commanders' own flagships, each an existing class: "(0-1) The
+    Dominus Astra 365, a standard Emperor class battleship in all respects"
+    (Rath, 01_imperial-navy.md); "(0-1) The Se'arle O'Mesme 400, a unique
+    Custodian class battleship equipped with Tiger Shark drone carriers in
+    addition to its usual attack craft" (Kor'O'Mesme, 12_tau-allies.md). Their
+    commanders must ride them (fleet_lists.named_commander_errors)."""
+    name = row.get("name") or ""
+    if name == "Emperor Battleship" and row.get("faction") == "Imperial Navy":
+        return [_opt(DOMINUS_ASTRA, "0pts (365, as an Emperor). Rath's flagship (a fleet led "
+                     "by Lord Admiral Rath).", 0, {"add_special_rules": ["dominus_astra"]},
+                     ["fleet_max:1"])]
+    if name == "Custodian Battleship":
+        return [_opt(SEARLE, "+70pts (400). Kor'O'Mesme's flagship: Tiger Shark drone "
+                     "carriers as well as its Mantas.", 70,
+                     {"add_craft": {"tiger_shark": 20},
+                      "add_special_rules": ["searle_omesme"]},
+                     ["fleet_max:1"])]
+    return []
 
 
 VET_BOND_CAPTAIN = "Veteran Bond-Captain (Ld 8)"

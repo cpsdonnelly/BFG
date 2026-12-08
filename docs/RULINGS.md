@@ -1449,12 +1449,16 @@ Generator (+1), Overloaded Shield Capacitors, Extra Turrets (+1; re-rolled at 6+
 Auto-loaders (+1 Ld reloading; re-rolled without ordnance), Superior Fire Control (+1 Ld Lock
 On), Turbo Weapons (no right shift beyond 30cm), Targeting Matrix, Motion-Tracking Targeters
 (on All Ahead Full, Burn Retros or Come to New Heading its macrobatteries and lances lose 25%
-rounding up, read as Tactical Reserves: ceil(0.75 x FP)). Not built: the Engine Refits, the
-Dominus Astra (not in the catalog), Rath's campaign rule.
+rounding up, read as Tactical Reserves: ceil(0.75 x FP)). Not built: the Engine Refits,
+Rath's campaign rule.
+The named flagships (built 2026-12-08, `booklet_options.named_flagship_options`): the Dominus
+Astra, an Emperor option at no extra cost (365) in the Bakka list, and the Se'arle O'Mesme, a
+Custodian option +70 (400) whose bays carry Tiger Sharks as well as Mantas; each 0-1, only in
+its commander's fleet, who must ride it (`fleet_lists.named_commander_errors`).
 Kor'O'Mesme (Tau): his ship has Improved Logic Engines and the Superior Pilots crew skill (its
 fighters, bombers and multi-role craft acting as either get a 4+ save, or improve theirs by 1
 to 2+ at best; set when launched, `ordnance.pilots_save`; a combined squadron launch only when
-every contributor has it). Not built: the Se'arle O'Mesme (not in the catalog).
+every contributor has it).
 
 ### Abaddon's "You Have Failed Me for the Last Time..." (07_chaos.md; built 2026-12-08, readings)
 
