@@ -409,6 +409,17 @@ Done: To do 2, 3, 6; most of 7.
    firepower units in VP (its `max(1.0, value_per_hit)` floors), a strategy carried over
    between turns (each turn re-plans from scratch). (Built so far: TODO_DONE.md 34.)
 
+37. Cowardly AI (owner, 2026-12-09): look into unwanted cowardly behaviour (ships, and whole
+   fleets, leaving the table too readily) and code it so that it happens less. Found in To do
+   13's runs: the Eldar fleet sailed off the table in turns 3-9 against Orks, IGOUGO and AA
+   alike, handing the Orks the game. Fixed so far (2026-12-09): the risk of staying is the
+   enemy's fire after the ship's best withdrawing move, not where it stands
+   (`ai_hazards.retreat_incoming_hits`). Still to look at: each ship decides alone, so a fleet
+   can leave ship by ship with nothing weighing the battle as a whole (the field, the game's
+   result); one-turn horizon (its guns over the turns left against one turn of risk); an
+   escort leaving drags its squadron into disengage tests; the off-table move's score against
+   the move candidates' (`_off_table_score`).
+
 35. Machine-independent AI thinking (owner, 2026-12-02): the AI must decide the same on any
    hardware or load, so games and replays match everywhere (and online play, To do 23,
    needs it). Today the search is cut by a deterministic node budget
