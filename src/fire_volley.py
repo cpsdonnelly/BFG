@@ -53,7 +53,8 @@ def volley_setup(gs, attacker):
          and not veil_hidden(e)           # a veiled Shroud is never the forced target
          and check_los_clear(attacker, e, phenomena, blast_markers, gs.ships)["clear"]),
         None)
-    lock_on = attacker.special_order == SpecialOrder.LOCK_ON.value
+    from .star_forts import under_order
+    lock_on = under_order(attacker, SpecialOrder.LOCK_ON.value)    # (a basilica: its quadrants')
     from .terrain_effects import check_ship_terrain_contact
     in_asteroid_field = any(c["type"] == "asteroid_field"
                             for c in check_ship_terrain_contact(attacker, phenomena))

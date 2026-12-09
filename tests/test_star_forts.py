@@ -169,3 +169,33 @@ def test_docking_halt_burn_retros_pier_dice_and_reload():
     rot = _split(make_ship(id="s", player=1, x=60.0 + d, y=60.0),
                  upgrades=[sf.ROTATE_CW])
     assert sf.dock_station(rot.get_ship_by_id("s"), rot.get_ships()) is None
+
+
+def test_basilica_under_every_quadrants_orders():
+    from src.optional_rules import set_ship_source
+    from src.combat import effective_battery_firepower
+    from src.scenarios import orders_forbidden
+    from src.turn_controller import TurnController
+    gs = _split()
+    set_ship_source(gs.get_ships)
+    quads, bas = sf.parts(gs, "F")
+    assert orders_forbidden(gs, bas)
+    w = next(w for w in bas.weapons if w.get("weapon_type") == "battery")
+    full = effective_battery_firepower(bas, w)
+    q = gs.get_ship_by_id(quads[0].id)
+    q.special_order = "brace_for_impact"
+    gs.update_ship(q)
+    bas = gs.get_ship_by_id("F")
+    assert sf.under_order(bas, "brace_for_impact")
+    assert effective_battery_firepower(bas, w) == (full + 1) // 2
+    q2 = gs.get_ship_by_id(quads[1].id)
+    q2.special_order = "lock_on"
+    gs.update_ship(q2)
+    assert sf.under_order(gs.get_ship_by_id("F"), "lock_on")       # both at once
+    b = gs.get_ship_by_id("F")
+    b.ordnance_loaded_torps = False
+    gs.update_ship(b)
+    tc = TurnController.__new__(TurnController)
+    tc.gs = gs
+    tc.apply_passed_order(gs.get_ship_by_id(quads[2].id), "reload_ordnance")
+    assert gs.get_ship_by_id("F").ordnance_loaded_torps

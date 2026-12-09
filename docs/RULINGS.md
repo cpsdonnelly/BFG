@@ -1366,7 +1366,10 @@ its source; a blast marker on the base counts against the quadrant on its side a
 neighbours, never the opposite one; damage meant for the basilica goes round the remaining
 quadrants one hit at a time, front first; a quadrant is worth a quarter of the station's
 cost for victory points; s.36's defence roll is the active player's for its own defences.
-Not built: the basilica acting under every quadrant's orders at once (it takes its own),
+The basilica acts under every quadrant's orders at once (built 2026-12-09,
+`star_forts.under_order`: Locked On, Braced (its firepower and strength halved) and reloaded
+with any quadrant; it takes no orders of its own). Docked ships already mass turrets with every
+quadrant (in base contact; +3 at most). Not built:
 the destroyed quadrant as an asteroid field, the station boarding ships in base contact,
 replacing a planet, the campaign rules, docked ships in the massed turrets. Docking (built
 2026-12-09, `star_forts.dock_station` / `at_pier` / `pier_reloads`): a friendly ship in base

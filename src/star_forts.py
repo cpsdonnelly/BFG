@@ -428,3 +428,27 @@ def pier_reloads(gs, player: int) -> None:
             for line in reload_ship_ordnance(s):
                 gs.add_log(line + f" (docked at {b.name})")
         gs.update_ship(s)
+
+
+# ── The basilica under every quadrant's orders ──────────────────────────────
+# "Basilica weapons act under every quadrant's special orders simultaneously
+# (so they can be Locked On, Reloading, and Braced all at once); Brace for
+# Impact still halves their firepower and strength as normal." It takes none
+# of its own (scenarios.orders_forbidden).
+
+def quadrant_orders(bas, ships=None) -> set:
+    if ships is None:
+        from . import optional_rules as _o
+        if _o._ships_source is None:
+            return set()
+        ships = _o._ships_source()
+    return {q.special_order for q in ships
+            if (quadrant_of(q) or (None,))[0] == bas.id and not q.is_destroyed
+            and q.special_order not in (None, "", "none")}
+
+
+def under_order(ship, order: str, ships=None) -> bool:
+    """The ship is on `order`, or is a basilica one of whose quadrants is."""
+    if getattr(ship, "special_order", None) == order:
+        return True
+    return is_basilica(ship) and order in quadrant_orders(ship, ships)

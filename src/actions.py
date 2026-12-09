@@ -708,7 +708,8 @@ def fire_combined(panel, primary_id: str, target_id: str, rows, aspects=(), log=
     log = log or ctx.log
     primary, target = gs.get_ship_by_id(primary_id), gs.get_ship_by_id(target_id)
     in_asteroid_field = "in_asteroid_field" in (primary.special_rules or [])
-    lock_on = primary.special_order == SpecialOrder.LOCK_ON.value
+    from .star_forts import under_order
+    lock_on = under_order(primary, SpecialOrder.LOCK_ON.value)
     chosen = []
     for sid, w_idx in rows:
         m = gs.get_ship_by_id(sid)
@@ -796,7 +797,8 @@ def fire_at_squadron_ships(panel, attacker_id: str, member_ids, squadron: str, o
     attacker = gs.get_ship_by_id(attacker_id)
     squad_members = [gs.get_ship_by_id(i) for i in member_ids if gs.get_ship_by_id(i)]
     blast_markers, phenomena = gs.get_blast_markers(), gs.get_phenomena()
-    lock_on = attacker.special_order == SpecialOrder.LOCK_ON.value
+    from .star_forts import under_order
+    lock_on = under_order(attacker, SpecialOrder.LOCK_ON.value)
     in_asteroid_field = any(c["type"] == "asteroid_field"
                             for c in check_ship_terrain_contact(attacker, phenomena))
     weapon = attacker.weapons[w_idx]

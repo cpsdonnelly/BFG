@@ -2979,4 +2979,5 @@ Done: To do 2, 3, 6; most of 7.
 5 (2026-12-09). The AI choosing to orbit a friendly space hulk.
 5 (2026-12-09). Star forts' re-rolls and a commander aboard.
 5 (2026-12-09). Docking at a star fort (halt, Burn Retros, the piers' repair dice and reloads).
+5 (2026-12-09). The star fort's basilica under every quadrant's orders.
 

@@ -1936,6 +1936,9 @@ def orders_forbidden(gs, ship) -> Optional[str]:
     defending flagship during the defender's first turn."""
     if "no_special_orders" in (ship.special_rules or []):
         return "it cannot use special orders"     # Activated Blackstone Fortress
+    from .star_forts import is_basilica
+    if is_basilica(ship):
+        return "a star fort's basilica acts under its quadrants' orders"
     from .daemonships import orders_blocked
     why = orders_blocked(gs, ship)
     if why:

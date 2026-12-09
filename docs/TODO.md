@@ -111,8 +111,8 @@ Done: To do 2, 3, 6; most of 7.
    doesn't contain them (docs/OPEN_QUESTIONS.md); the Tomb Complex's Doom Scythe / Night
    Scythe / Night Shroud craft (from To do 14); fortress
    weapons: the Ramilies / Fortress-Monastery's leftovers (docs/RULINGS.md, "Ramilies Star
-   Fort and Fortress-Monastery": the basilica under every quadrant's orders, the
-   station boarding, a planet replacement, docked ships in its massed turrets). (Built so far: TODO_DONE.md 5.)
+   Fort and Fortress-Monastery": the station boarding ships in base contact, a
+   planet replacement). (Built so far: TODO_DONE.md 5.)
 
 6. Smaller gaps, done. nothing listed open. (Built so far: TODO_DONE.md 6.)
 

@@ -1642,7 +1642,8 @@ def torpedo_launch_strength(ship: Ship, weapon: Dict,
         strength = weapon["strength"]
     if ship.is_crippled:
         strength = ship.crippled_value(strength)
-    if ship.special_order == SpecialOrder.BRACE_FOR_IMPACT.value:
+    from .star_forts import under_order
+    if under_order(ship, SpecialOrder.BRACE_FOR_IMPACT.value):    # (a basilica: its quadrants')
         strength = (strength + 1) // 2
     if armament_halved(ship):
         strength = (strength + 1) // 2   # Navigate the Storm (sign-off answer 14)

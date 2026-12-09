@@ -415,7 +415,8 @@ class CombatDialogMixin:
                                  self.ctx.gs.ships)["clear"]),
             None)
 
-        lock_on = attacker.special_order == SpecialOrder.LOCK_ON.value
+        from .star_forts import under_order
+        lock_on = under_order(attacker, SpecialOrder.LOCK_ON.value)
 
         from .terrain_effects import check_ship_terrain_contact
         attacker_contacts = check_ship_terrain_contact(attacker, phenomena)

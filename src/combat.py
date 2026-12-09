@@ -392,6 +392,12 @@ def gunnery_kind(weapon: Dict) -> tuple:
             bool(weapon.get("lightning_arc")), bool(weapon.get("kustom_kannon")))
 
 
+def _braced(ship) -> bool:
+    """On Brace for Impact (a star fort's basilica: when any quadrant is)."""
+    from .star_forts import under_order
+    return under_order(ship, SpecialOrder.BRACE_FOR_IMPACT.value)
+
+
 def combined_battery(attacker: Ship, shots: List[Dict], target: Ship) -> Dict:
     """Owner ruling, s.13: every macrobattery of one gunnery type a ship fires
     at one target makes ONE Gunnery table roll on their total firepower.
@@ -468,7 +474,7 @@ def effective_battery_firepower(attacker: Ship, weapon: Dict,
                 and lightning_vanguard(attacker) and attacker.turns_used_this_turn == 0) \
                 and not tenacity_full(attacker, weapon):
             fp = reduce_for_movement_order(attacker, fp, gunnery=True)
-    if attacker.special_order == SpecialOrder.BRACE_FOR_IMPACT.value:
+    if _braced(attacker):
         fp = (fp + 1) // 2
     if armament_halved(attacker):
         fp = (fp + 1) // 2         # Navigate the Storm: recovering from the warp
@@ -921,7 +927,7 @@ def lance_strength(attacker: Ship, target: Ship, weapon: Dict, strength: int,
         from .refits import motion_tracking
         mt = motion_tracking(attacker, strength)    # Motion-Tracking Targeters (refit)
         strength = mt if mt is not None else (strength + 1) // 2
-    if attacker.special_order == SpecialOrder.BRACE_FOR_IMPACT.value:
+    if _braced(attacker):
         strength = (strength + 1) // 2
     if armament_halved(attacker):
         strength = (strength + 1) // 2     # Navigate the Storm: recovering from the warp

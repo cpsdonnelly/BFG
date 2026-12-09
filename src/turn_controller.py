@@ -827,6 +827,14 @@ class TurnController:
                 ship.ordnance_loaded_craft = False
                 self.gs.add_log(f"{ship.name}: its bays can't reload this turn (the "
                                 f"Berzerker Tide's extra craft)")
+            from .star_forts import quadrant_of
+            q = quadrant_of(ship)
+            bas = self.gs.get_ship_by_id(q[0]) if q else None
+            if bas is not None and not bas.is_destroyed:
+                # a star fort's basilica reloads under any quadrant's Reload Ordnance
+                for line in reload_ship_ordnance(bas):
+                    self.gs.add_log(line + " (the basilica)")
+                self.gs.update_ship(bas)
         self.gs.update_ship(ship)
         if order == SpecialOrder.RELOAD_ORDNANCE.value:
             # Macharia's End: recharging after a missed overcharged shot
