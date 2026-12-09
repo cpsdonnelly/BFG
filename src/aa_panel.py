@@ -110,7 +110,8 @@ class AAPanelMixin:
                 else:
                     self._aa_step_done(ph, p)
             gs.active_player = gs.first_player
-            with self._auto_dice_if(self.ctx.is_ai_controlled(gs.first_player)):
+            from . import recorder
+            with self._auto_dice_if(self.ctx.is_ai_controlled(gs.first_player)), recorder.flow():
                 self.ordnance._resolve_ordnance_movement()
             for i, o in enumerate(gs.ordnance):
                 gs.ordnance[i] = {**o, "moved_this_phase": False}
@@ -148,7 +149,9 @@ class AAPanelMixin:
                         ai.aa_shoot_unit(unit.ship_ids)
                     else:
                         ai.aa_move_unit(unit.ship_ids)
-                        self.ordnance._resolve_moving_ship_contacts()
+                        from . import recorder
+                        with recorder.flow():      # the game's own step, not a decision
+                            self.ordnance._resolve_moving_ship_contacts()
                 self.aa.activated(p, unit.key)
                 self.ctx.board.redraw()
                 if self._check_game_over():
