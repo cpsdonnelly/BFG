@@ -1603,3 +1603,16 @@ Abaddon's "must ride the Planet Killer" check). It rolls no 4+: in low orbit its
 battle, Chaos loses at once (`planet_killer_out`). AI: such a shot is worth the planet (half the
 points on the table, as the Exterminators' kill bonus; judgement).
 
+### The Super Mega-Death Shot combined and in Exterminatus (06_support-assets.md; built 2026-12-09, readings)
+
+Combined (`blackstone.combine_groups` / `fire_combined`): two or three Activated Blackstones
+charged and firing in the same shooting phase may fire one shot when a single template overlaps
+all their bases without covering any of their stems: from that template's centre (the point
+nearest their middle, a 0.5cm search), 90cm and 8 lance shots per fortress; the centre hole
+still destroys outright. Readings: combining is decided when they fire (all charged that
+phase), not when they begin charging; each keeps its own charging template meanwhile. AI /
+"Auto" (`ai_combine`): combine when the best combined shot's expected VP (`shot_vp`, exact over
+the lance dice) beats their best single shots together. Exterminatus: a fortress on the low
+orbit table whose shot's template touches the planet edge destroys the planet on a 2+
+(`exterminates_reach`); the AI values that as the planet (half the points on the table x 5/6).
+

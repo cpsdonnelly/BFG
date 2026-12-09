@@ -66,6 +66,7 @@ class GameFlow(AAPanelMixin):
         tc.gs.mds_charge_hook = self._mds_charge_hook
         tc.gs.mds_disrupt_hook = self._mds_disrupt_hook
         tc.gs.mds_fire_hook = self._mds_fire_hook
+        tc.gs.mds_combine_hook = self._mds_combine_hook
         tc.gs.edge_choice_hook = self._edge_choice_hook
         tc.gs.flee_target_hook = self._flee_target_hook
         tc.gs.fire_ship_hook = self._fire_ship_hook
@@ -690,6 +691,23 @@ class GameFlow(AAPanelMixin):
             f"fires 90cm in a direction you choose then, in the third turn's shooting phase.",
             [(f"Auto ({'charge' if best else 'not yet'})", best), ("Charge", True),
              ("Not yet", False)], best)
+
+    def _mds_combine_hook(self, group, pt, best):
+        """Charged Blackstones that may combine their shot: a direction for the
+        combined shot, or None to fire separately ("Auto": `blackstone.ai_combine`)."""
+        import threading
+        from .blackstone import DIRECTIONS
+        if self.ctx.is_ai_controlled(group[0].player, group[0]) or \
+                threading.current_thread() is not threading.main_thread():
+            return best
+        names = " + ".join(f.name for f in group)
+        auto = "fire separately" if best is None else f"combined, {best:.0f} deg"
+        return self.ctx.prompt.choose(
+            "Super Mega-Death Shot",
+            f"{names} may combine their shot ({len(group) * 90}cm, {len(group) * 8} lances, "
+            f"from the template's centre). Combine, and which direction?",
+            [(f"Auto ({auto})", best), ("Fire separately", None)]
+            + [(f"Combined, {d} deg", float(d)) for d in DIRECTIONS], best)
 
     def _mds_fire_hook(self, ship) -> float:
         """The charged Blackstone fires: its direction (degrees); "Auto" is the

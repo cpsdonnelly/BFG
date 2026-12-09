@@ -117,3 +117,38 @@ def test_disengage_passes_and_engine_crit_does_not_stop_its_direction():
     dice = DiceStub([])
     res = attempt_disengage(gs.get_ship_by_id("b"), dice, gs)
     assert res["success"] and dice._idx == 0
+
+
+def test_shot_on_the_planet_from_low_orbit():
+    from src import blackstone as bs, low_orbit
+    f = make_ship(id="f", player=1, x=60.0, y=low_orbit.planet_edge_y() - 40.0,
+                  special_rules=["in_low_orbit", "exterminator"])
+    gs = make_gs([f])
+    gs.scenario_mode = "exterminatus"
+    out = bs.fire(gs, DiceStub([2]), "f", 90.0)
+    assert out.get("planet") and gs.scenario_state["planet_destroyed"]
+    gs2 = make_gs([make_ship(id="f", player=1, x=60.0, y=low_orbit.planet_edge_y() - 40.0,
+                             special_rules=["in_low_orbit"])])
+    gs2.scenario_mode = "exterminatus"
+    bs.fire(gs2, DiceStub([1]), "f", 90.0)                    # a 1: the planet survives
+    assert not (gs2.scenario_state or {}).get("planet_destroyed")
+
+
+def test_combined_shot():
+    from src import blackstone as bs
+    a = make_ship(id="a", player=1, x=50.0, y=50.0, special_rules=["mds:3"])
+    b = make_ship(id="b", player=1, x=50.0 + 2 * a.base_radius + 1.0, y=50.0,
+                  special_rules=["mds:3"])
+    gs = make_gs([a, b])
+    group = [gs.get_ship_by_id("a"), gs.get_ship_by_id("b")]
+    pt = bs.combine_point(group)
+    TR, _ = bs._radii()
+    assert pt is not None and all(TR < ((pt[0] - f.x) ** 2 + (pt[1] - f.y) ** 2) ** 0.5
+                                  <= TR + f.base_radius for f in group)
+    _TR, CR = bs._radii()
+    far = make_ship(id="e", player=2, x=pt[0] + CR + 0.5, y=pt[1] + 150.0, hits_max=20)
+    gs = make_gs([a, b, far])
+    dice = DiceStub([4] * 16 + [1] * 16)          # 16 lances 150cm out; 16 crit checks
+    out = bs.fire_combined(gs, dice, ["a", "b"], 90.0, pt)
+    assert dice._idx == 32 and out["hits"]["e"] == 16
+    assert all(bs.charge_state(gs.get_ship_by_id(i)) is None for i in "ab")

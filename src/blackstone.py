@@ -206,33 +206,116 @@ def sweep(gs, dice=None) -> None:
 def shooting_start(gs, player: int, dice) -> None:
     """A fortress at stage 3 fires at the start of `player`'s shooting phase,
     in the direction its player chooses then (`gs.mds_fire_hook`, else
-    `ai_fire_direction`)."""
+    `ai_fire_direction`). Two or three charged fortresses may combine their
+    shot first (`gs.mds_combine_hook(forts, point, best)`, else
+    `ai_combine`)."""
     with _rec.flow():
-        for s in gs.get_ships():
-            st = charge_state(s)
-            if s.player == player and st and st >= 3 and not s.is_destroyed \
-                    and not s.is_disengaged:
-                hook = getattr(gs, "mds_fire_hook", None)
-                d = hook(s) if hook is not None else ai_fire_direction(gs, s)
-                fire(gs, dice, s.id, float(d))
+        ready = [s for s in gs.get_ships() if s.player == player and (charge_state(s) or 0) >= 3
+                 and not s.is_destroyed and not s.is_disengaged]
+        for group in combine_groups(ready):
+            pt = combine_point(group)
+            best = ai_combine(gs, group, pt)
+            hook = getattr(gs, "mds_combine_hook", None)
+            d = hook(group, pt, best) if hook is not None else best
+            if d is not None:
+                fire_combined(gs, dice, [f.id for f in group], float(d), pt)
+                ready = [s for s in ready if s.id not in {f.id for f in group}]
+                break
+        for s in ready:
+            hook = getattr(gs, "mds_fire_hook", None)
+            d = hook(s) if hook is not None else ai_fire_direction(gs, s)
+            fire(gs, dice, s.id, float(d))
+
+
+# ── Combining the shot ──────────────────────────────────────────────────────
+# "Up to three Fortresses may combine the shot if one template overlaps all
+# their bases without overlapping any participating stem (fire from the
+# template centre); each extra Fortress adds +90cm range and +8 lance shots."
+# Readings: combining is decided when they fire (all charged and ready that
+# shooting phase); the template's centre is the point nearest their middle
+# that overlaps every base and no stem (a 0.5cm search).
+
+def combine_point(forts) -> Optional[Tuple[float, float]]:
+    TR, _CR = _radii()
+    cx = sum(f.x for f in forts) / len(forts)
+    cy = sum(f.y for f in forts) / len(forts)
+    reach = TR + max(f.base_radius for f in forts)
+    best, best_d = None, None
+    steps = int(reach / 0.5) + 1
+    for i in range(-steps, steps + 1):
+        for j in range(-steps, steps + 1):
+            x, y = cx + i * 0.5, cy + j * 0.5
+            if all(TR < math.hypot(x - f.x, y - f.y) <= TR + f.base_radius for f in forts):
+                d = math.hypot(x - cx, y - cy)
+                if best_d is None or d < best_d - 1e-9:
+                    best, best_d = (x, y), d
+    return best
+
+
+def combine_groups(ready) -> List[List]:
+    """The groups of 2-3 ready fortresses one template can join, largest first."""
+    from itertools import combinations
+    out = []
+    for n in (3, 2):
+        for g in combinations(sorted(ready, key=lambda s: s.id), n):
+            if combine_point(g) is not None:
+                out.append(list(g))
+    return out
+
+
+def _combined_line(pt, direction: float, n: int):
+    r = math.radians(direction)
+    L = RANGE_CM * n
+    return pt[0], pt[1], pt[0] + L * math.cos(r), pt[1] + L * math.sin(r)
+
+
+def ai_combine(gs, group, pt) -> Optional[float]:
+    """Combine when the best combined shot is worth more than the group's best
+    single shots together (`shot_vp`, exact over the lance dice); its
+    direction, else None."""
+    single = sum(best_direction(gs, f)[1] for f in group)
+    best, val = None, single
+    for d in DIRECTIONS:
+        v = shot_vp(gs, group[0], d, origin=pt, n=len(group), exclude=[f.id for f in group])
+        if v > val + 1e-9:
+            best, val = float(d), v
+    return best
+
+
+@_rec.logged("mds_combined", lambda r, A: (A["gs"], dict(ships=list(A["ship_ids"]),
+                                                         direction=A["direction"])))
+def fire_combined(gs, dice, ship_ids, direction: float, pt) -> Dict:
+    return _fire(gs, dice, list(ship_ids), direction, pt)
 
 
 def fire(gs, dice, ship_id: str, direction: float) -> Dict:
+    return _fire(gs, dice, [ship_id], direction, None)
+
+
+def _fire(gs, dice, ship_ids, direction: float, pt) -> Dict:
     """The shot along `direction`: every other ship whose stem lies within the
     swept template takes 8 lance shots (4+) past shields and every defence (an
     existing Brace saves), a stem under the centre hole is destroyed outright.
-    The shot is the turn's fire: the fortress is held until its next turn."""
+    The shot is the turn's fire: the fortress is held until its next turn.
+    Combined (`pt`, several fortresses): from the template's centre, 90cm and
+    8 lance shots a fortress."""
     from . import actions
-    fort = gs.get_ship_by_id(ship_id)
-    _set(gs, ship_id, None)
-    f2 = gs.get_ship_by_id(ship_id)
-    f2.special_rules = list(f2.special_rules) + [STUNNED]
-    gs.update_ship(f2)
-    seg = line(fort, direction)
-    gs.report(f"{fort.name} fires its SUPER MEGA-DEATH SHOT ({direction % 360:.0f} deg)")
+    fort = gs.get_ship_by_id(ship_ids[0])
+    n = len(ship_ids)
+    for sid in ship_ids:
+        _set(gs, sid, None)
+        f2 = gs.get_ship_by_id(sid)
+        f2.special_rules = list(f2.special_rules) + [STUNNED]
+        gs.update_ship(f2)
+    seg = line(fort, direction) if pt is None else _combined_line(pt, direction, n)
+    shots = SHOTS * n
+    names = " + ".join(gs.get_ship_by_id(i).name for i in ship_ids)
+    gs.report(f"{names} fire{'s' if n == 1 else ''} the SUPER MEGA-DEATH SHOT "
+              f"({direction % 360:.0f} deg" + (f", combined: {RANGE_CM * n:.0f}cm, "
+                                                f"{shots} lances" if n > 1 else "") + ")")
     out = {"destroyed": [], "hits": {}}
     for t in gs.get_ships():
-        if t.id == fort.id or t.is_destroyed or t.is_disengaged or t.status == "reserve":
+        if t.id in ship_ids or t.is_destroyed or t.is_disengaged or t.status == "reserve":
             continue
         where = in_shot(t, seg)
         if where == "centre":
@@ -242,13 +325,36 @@ def fire(gs, dice, ship_id: str, direction: float) -> Dict:
             gs.report(f"  {t.name} is DESTROYED outright (the template's centre)")
             out["destroyed"].append(t.id)
         elif where == "template":
-            rolls = dice.roll_d6(SHOTS, f"Super Mega-Death Shot vs {t.name} (8 lances, 4+)")
+            rolls = dice.roll_d6(shots, f"Super Mega-Death Shot vs {t.name} ({shots} lances, "
+                                        f"4+)")
             hits = sum(1 for r in rolls if r >= 4)
             out["hits"][t.id] = hits
             gs.report(f"  {t.name}: {hits} hit(s) (ignore shields and defences)")
             if hits:
                 actions.apply_hits(gs, dice, t.id, hits, 6, fort.id, bypass_hits=hits)
+    if exterminates_reach(gs, fort, seg):
+        # "the planet is destroyed on a roll of 2+ if the template touches the
+        # planetary table edge" (Exterminatus, from the low orbit table)
+        r = dice.roll_d6(1, f"{fort.name}: the shot on the planet (2+ destroys it)")[0]
+        if r >= 2:
+            st = dict(gs.scenario_state or {})
+            st["planet_destroyed"] = True
+            gs.scenario_state = st
+            gs.report(f"[Exterminatus] {fort.name}'s shot destroys the planet!")
+            out["planet"] = True
+        else:
+            gs.report(f"[Exterminatus] the planet survives {fort.name}'s shot (rolled 1)")
     return out
+
+
+def exterminates_reach(gs, fort, seg) -> bool:
+    """Exterminatus: a fortress on the low orbit table whose shot's template
+    touches the planet edge."""
+    from .low_orbit import in_low_orbit, planet_edge_y
+    if getattr(gs, "scenario_mode", "") != "exterminatus" or not in_low_orbit(fort):
+        return False
+    TR, _CR = _radii()
+    return max(seg[1], seg[3]) + TR >= planet_edge_y()
 
 
 @_rec.logged("mds_disrupt", lambda r, A: (A["gs"], dict(ship=A["ship_id"])))
@@ -307,22 +413,23 @@ def after_move(gs, dice, ship_id: str) -> None:
 
 # ── The AI (expected VP) ─────────────────────────────────────────────────────
 
-def _lance_pmf() -> List[float]:
+def _lance_pmf(n: int = SHOTS) -> List[float]:
     from .ai_hazards import binomial_pmf
-    return binomial_pmf(SHOTS, 0.5)
+    return binomial_pmf(n, 0.5)
 
 
-def shot_vp(gs, fort, direction: float) -> float:
+def shot_vp(gs, fort, direction: float, origin=None, n: int = 1, exclude=()) -> float:
     """Expected VP for the fortress's side of a shot fired now along
     `direction` at the ships as they stand: enemies' losses less our own
     (each ship's 8 lance shots as exact hull hits, `hits_vp`; the centre hole
     its whole loss, `lost_ship_vp`)."""
     from .ai_hazards import hits_vp, lost_ship_vp
-    seg = line(fort, direction)
-    pmf = _lance_pmf()
+    seg = line(fort, direction) if origin is None else _combined_line(origin, direction, n)
+    pmf = _lance_pmf(SHOTS * n)
     v = 0.0
+    skip = set(exclude) | {fort.id}
     for t in gs.get_ships():
-        if t.id == fort.id or t.is_destroyed or t.is_disengaged or t.status == "reserve":
+        if t.id in skip or t.is_destroyed or t.is_disengaged or t.status == "reserve":
             continue
         where = in_shot(t, seg)
         if not where:
@@ -330,6 +437,11 @@ def shot_vp(gs, fort, direction: float) -> float:
         val = lost_ship_vp(t, gs) if where == "centre" else sum(
             p * hits_vp(t, gs, k) for k, p in enumerate(pmf) if k)
         v += val if t.player != fort.player else -val
+    if exterminates_reach(gs, fort, seg):
+        # the planet (and the battle) on a 2+: worth the planet, half the points
+        # on the table as the Exterminators' kill bonus (judgement)
+        from .scenarios import table_points
+        v += 5.0 / 6.0 * 0.5 * table_points(gs)
     return v
 
 
