@@ -893,6 +893,8 @@ Done: To do 2, 3, 6; most of 7.
    Breaker's "platforms can't squadron", Cruiser Clash's 185pt cruisers); Planet Strike's
    "extra assault points" ships; Orbit Lost; off-table entry (The Raiders / Rearguard /
    Surprise Attack attackers deploy touching the edge instead).
+   2026-12-09: the Banisher fleet's exchange of a sub-plot for Vendetta or Desperate Mission
+   against Chaos (`subplots.banisher_swap_allowed`, `ai_swap`; game_flow prompt; R33).
 
 8. Matchup-aware manoeuvre (owner ideas; "do not take these as hard rules, it depends on the
    matchup": each should come out of the expected-VP move score, not a fixed doctrine).

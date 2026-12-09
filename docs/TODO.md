@@ -118,19 +118,17 @@ Done: To do 2, 3, 6; most of 7.
 
 7. Scenarios and sub-plots, engine and AI. All 31 booklet scenarios play (humans and AI,
    both turn systems). Open: the Decoy / Mimic Drive sub-plot (hidden identity) and the
-   sub-plots' AI beyond kill bonuses (surveying features, the Treasure Haul's play); the
-   Inquisition's Vendetta / Desperate Mission swap and one Secret Ploys per Ordo (Inquisitors
-   not built); Kill the Admiral in the expert search's leaf and boarding crits reaching
+   sub-plots' AI beyond kill bonuses (surveying features, the Treasure Haul's play);  Kill the Admiral in the expert search's leaf and boarding crits reaching
    Bridge Smashed; racing Domination's 10 against the turn order; reinforcements entering
    along the long edges after turn 1 and choosing them / The Bait's pursued unit / Surprise
    Attack's full-alert units in the set-up dialogs; Alien Intervention's drifting hulk;
-   alternating deployment (Cruiser Clash, Fleet Engagement); the scenarios' extra planetary
+   alternating deployment (Fleet Engagement); the scenarios' extra planetary
    defence points and forces limits in fleet building; Planet Strike's "extra assault
    points" ships; Orbit Lost; off-table entry (The Raiders / Rearguard / Surprise Attack);
    dialogs for players' set-up choices (Escalating divisions and markers, Navigate the
    Storm's rifts, Destroy the Docks' satellites and fields, the narrative Convoy's clusters
    and markers) and hiding contact markers from a human; barrage bombs' assault points, the
-   biosphere choice, high orbit's free turns, the low orbit defences, the attacker placing
+   biosphere choice, the low orbit defences, the attacker placing
    patrols; the Planet Killer's forced disengage tests and Chaos ships keeping out of its
    shot; the Imperial AI leaving once 2000 VP ahead (Macharia); the AI docking damaged
    ships / aiming the Spear (Craftworld Assault); The Gauntlet's Running Battle; the AI

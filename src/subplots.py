@@ -950,3 +950,42 @@ def deployed_wrecks(gs, dice) -> list:
         gs.add_log(f"[Meteor Storm] {s.name}, deployed as a wreck: {res}")
         out.append(res)
     return out
+
+
+# ── The Banisher fleet's exchange (04_inquisition-grey-knights.md) ──────────
+# "When playing against any Chaos fleet, you may choose to exchange any one of
+# your sub-plots for the 'Vendetta' or 'Desperate Mission' sub-plot." Reading:
+# the fleet's main list is the Ordo Malleus Banisher Fleet (its ships carry its
+# list) and the enemy's main faction is Chaos; once, before the sub-plots'
+# set-up.
+SWAPS = (("legacies", 6), ("ploys", 4))          # Vendetta, Desperate Mission
+
+
+def banisher_swap_allowed(gs, player: int) -> bool:
+    mine = [s for s in gs.get_ships() if s.player == player]
+    banisher = any("fleet_list:inq_banisher" in (s.special_rules or []) for s in mine)
+    return banisher and _main_faction(gs, 3 - player) == "chaos"
+
+
+def swap_choices():
+    """[(key, name, table, n)] the sub-plots a Banisher fleet may take instead."""
+    return [(TABLES[t][n][0], TABLES[t][n][1], t, n) for t, n in SWAPS]
+
+
+def make(table: str, n: int) -> Dict:
+    key, name, renown = TABLES[table][n]
+    sp = {"key": key, "name": name, "renown": list(renown), "table": table}
+    if key in UNBUILT:
+        sp["unbuilt"] = UNBUILT[key]
+    return sp
+
+
+def ai_swap(sps: List[Dict]):
+    """The AI's exchange: (index, (table, n)) or None. Judgement (To do 33):
+    a sub-plot whose effects aren't built goes for Vendetta (a kill target the
+    AI already values); otherwise it keeps what it rolled."""
+    for i, sp in enumerate(sps):
+        if sp.get("unbuilt") and sp.get("key") != "vendetta":
+            return i, SWAPS[0]
+    return None
+

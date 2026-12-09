@@ -302,3 +302,19 @@ def test_secret_ploys_one_per_ordo():
                       upgrades=["Elite Daemonhunter: Ordo Malleus Inquisitor (Ld 9)"])
     assert sp_mod.ploy_ordos(_gs(banisher, make_ship(id="e", player=2)), 1) == ["Malleus"]
     assert sp_mod.ploy_ordos(_gs(elite, make_ship(id="e", player=2)), 1) == []
+
+
+def test_banisher_fleet_may_swap_a_sub_plot_against_chaos():
+    gk = make_ship(id="g", player=1, special_rules=["fleet_list:inq_banisher"],
+                   faction="inquisition_grey_knights")
+    chaos = make_ship(id="c", player=2, faction="chaos")
+    gs = _gs(gk, chaos)
+    assert sp_mod.banisher_swap_allowed(gs, 1)
+    assert not sp_mod.banisher_swap_allowed(_gs(gk, make_ship(id="o", player=2,
+                                                              faction="orks")), 1)
+    decoy = sp_mod.make("ploys", 5)
+    assert decoy.get("unbuilt")
+    i, (t, n) = sp_mod.ai_swap([sp_mod.make("legacies", 1), decoy])
+    assert i == 1 and sp_mod.make(t, n)["key"] == "vendetta"
+    assert sp_mod.ai_swap([sp_mod.make("legacies", 1)]) is None
+    assert {k for k, *_ in sp_mod.swap_choices()} == {"vendetta", "desperate_mission"}

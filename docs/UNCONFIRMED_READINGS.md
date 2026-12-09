@@ -82,6 +82,10 @@ Earlier IDs (A2, B1 ...) are the 2026-12-03 review's numbering.
   halving a capital ship's weapons: S3 + S3 make 2 + 2, not 3).
 - **R20. Secret Ploys.** Built: one per Ordo among the Inquisitors and Inquisitor Lords; a
   Banisher fleet's only when led by its Inquisitor Lord (not an Elite Daemonhunter).
+- **R33. The Banisher's sub-plot exchange.** Built: allowed when the fleet's list is the Banisher
+  Fleet and the enemy's main faction is Chaos; once, before the sub-plots are set up; a human
+  picks in a prompt, the AI swaps a sub-plot whose effects aren't built for Vendetta and
+  otherwise keeps what it rolled (judgement).
 
 ## Named commanders
 

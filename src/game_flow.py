@@ -794,15 +794,51 @@ class GameFlow(AAPanelMixin):
                     best = max(cands, key=lambda s: s.points_value)
                     return self.ctx.prompt.choose("Sub-plot", prompt,
                                   [(c.name, c) for c in cands], best)
+            from .subplots import faction_subplots, banisher_swap_allowed
+            if banisher_swap_allowed(gs, p):
+                # a Banisher fleet against Chaos may exchange one sub-plot for
+                # Vendetta or Desperate Mission, before any is set up
+                sps = [sp] + faction_subplots(gs, p, dice)
+                sps = self._banisher_swap(p, sps, ai)
+                for one in sps:
+                    for line in apply_setup(gs, p, one, dice, chooser):
+                        self.ctx.log(f"[Sub-plot] {line}")
+                continue
             for line in apply_setup(gs, p, sp, dice, chooser):
                 self.ctx.log(f"[Sub-plot] {line}")
             # a faction sub-plot on top (Quest for Knowledge, Business as
             # Usual, an Inquisitor Lord's Secret Ploys)
-            from .subplots import faction_subplots
             for extra in faction_subplots(gs, p, dice):     # and a Secret Ploys per Ordo
                 for line in apply_setup(gs, p, extra, dice, chooser):
                     self.ctx.log(f"[Sub-plot] {line}")
         self.ctx.board.redraw()
+
+    def _banisher_swap(self, p: int, sps, ai: bool):
+        """The Banisher fleet's exchange of one sub-plot for Vendetta or
+        Desperate Mission ("Auto": `subplots.ai_swap`)."""
+        from .subplots import ai_swap, swap_choices, make
+        best = ai_swap(sps)
+        pick = best
+        if not ai:
+            opts = [(f"Auto ({'keep them' if best is None else 'swap'})", "auto"),
+                    ("Keep them", None)]
+            for i, one in enumerate(sps):
+                for key, name, t, n in swap_choices():
+                    if one.get("key") != key:
+                        opts.append((f"{one['name']} -> {name}", (i, (t, n))))
+            got = self.ctx.prompt.choose(
+                "Banisher Fleet", f"Player {p}: against a Chaos fleet you may exchange one "
+                f"sub-plot for Vendetta or Desperate Mission.", opts, "auto")
+            pick = best if got == "auto" else got
+        if pick is None:
+            return sps
+        i, (t, n) = pick
+        new = make(t, n)
+        for k in ("slot", "ordo"):
+            if k in sps[i]:
+                new[k] = sps[i][k]
+        self.ctx.log(f"[Sub-plot] Banisher Fleet: {sps[i]['name']} exchanged for {new['name']}")
+        return sps[:i] + [new] + sps[i + 1:]
 
     def _mimic_free_moves(self):
         """Dark Eldar Mimic Engines (Xenos p.4): after deployment, before
