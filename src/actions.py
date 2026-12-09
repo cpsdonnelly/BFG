@@ -302,6 +302,8 @@ def replay_event(gs, tc, dice, ev: dict, contacts=None, panel=None) -> None:
             raise ReplayDivergence(f"event {ev['n']}: a Fire dialog volley needs the panel")
         fire_volley(panel, ev["ship"], ev["orders"], ev.get("together", False),
                     context=ev.get("context"))
+    elif k in ("decide", "offturn", "aa_decline", "aa_activated", "aa_first", "aa_step"):
+        pass         # read back where they're asked (recorder.decide, replay.py)
     else:
         raise ReplayDivergence(f"event {ev['n']}: '{k}' can't be replayed yet")
 

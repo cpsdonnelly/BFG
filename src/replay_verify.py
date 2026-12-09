@@ -37,13 +37,22 @@ def replay(record: Dict, timeout: float = 600.0) -> Dict:
         game.ctx.prompt = ReplayPrompter(record["events"])
     rec = game_record.begin(gs)
     error, result = None, None
+    from . import replay as _replay
+    _replay.NO_AI = os.environ.get("BFG_REPLAY_NO_AI", "1") == "1"
+    recorder.replay_decisions(record["events"])
     try:
         result = game.play(timeout)
     except (ReplayDivergence, PromptDivergence) as ex:
         error = f"{type(ex).__name__}: {ex}"
     except Exception as ex:                     # a crash is a divergence too
-        error = f"{type(ex).__name__}: {ex}"
+        import traceback
+        frames = [f for f in traceback.extract_tb(ex.__traceback__) if "/src/" in f.filename]
+        where = " <- ".join(f"{os.path.basename(f.filename)}:{f.lineno} {f.name}"
+                            for f in reversed(frames[-8:]))
+        error = f"{type(ex).__name__}: {ex} (at {where})"
     finally:
+        _replay.NO_AI = False
+        recorder.replay_decisions(None)
         game_record.end()
         recorder.stop_recording()
     diff = game_record.first_difference(record["marks"], rec.marks)

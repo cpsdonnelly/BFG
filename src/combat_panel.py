@@ -163,8 +163,12 @@ class CombatPanel(CombatDialogMixin):
             return False            # e.g. Ambush: the defender is caught unawares
         if self.ctx.is_ai_controlled(target.player, target):
             from .ai_player import ai_should_brace
-            want = ai_should_brace(self.ctx.gs, target, int(round(expected)), attacker,
-                                   group=group)
+            from . import recorder
+            gs = self.ctx.gs
+            want = recorder.decide(
+                gs, target.player, "brace", lambda: ai_should_brace(
+                    gs, target, int(round(expected)), attacker, group=group),
+                ship=target.id, attacker=attacker_key)
         else:
             who = (f"{target.name}'s squadron" if group and len(group) > 1 else target.name)
             from .ai_player import ai_should_brace

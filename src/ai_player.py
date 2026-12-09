@@ -388,6 +388,10 @@ class AIPlayer:
     def __init__(self, player: int, tc: TurnController,
                  gs: GameState, dice: DiceRoller,
                  difficulty: str = "normal"):
+        from . import replay as _replay
+        if _replay.NO_AI:                # a verified replay decides nothing (To do 21)
+            raise _replay.AIInReplay(f"the AI was asked to decide for player {player} "
+                                     f"during a replay")
         self.player = player
         self.tc = tc
         self.gs = gs

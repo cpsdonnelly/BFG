@@ -47,11 +47,19 @@ class OrdnanceMovementMixin:
                         and not o.get("moved_this_phase")]
             if not torpedo_bomber_groups(gs, p) and not unmoved():
                 continue
+            from . import recorder
+            flow = getattr(self, "flow", None)
+            if flow is not None and getattr(flow, "replay_phases", ()):
+                from .replay import replay_offturn       # To do 21: from the record
+                replay_offturn(flow, p)
+                continue
             from .ai_player import AIPlayer
             ai = AIPlayer(p, self.ctx.tc, gs, self.ctx.dice, gs.difficulty_for(p))
-            ai._fire_torpedo_bombers()
-            for m in unmoved():
-                ai._steer_guided_missile(m, our_phase=False)
+            with recorder.tag(offturn=p):
+                recorder.event(gs, "offturn", _depth=0, by=p)    # the block's start
+                ai._fire_torpedo_bombers()
+                for m in unmoved():
+                    ai._steer_guided_missile(m, our_phase=False)
 
     def _get_player_bay_capacity(self, player: int) -> int:
         """Total launch bay strength across all non-destroyed, non-disengaged ships for player."""

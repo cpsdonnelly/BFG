@@ -105,7 +105,7 @@ def test_a_fire_dialog_volley_is_one_action_that_replays():
     s1, record, evs = state(gs), current_source().record, recorder.events()
     assert any(e["kind"] == "fire" for e in evs)          # it rolled
     top = [e for e in evs if e["depth"] == 0]
-    assert [e["kind"] for e in top if e["kind"] != "prompt"] == ["act_volley_fire"]
+    assert [e["kind"] for e in top if e["kind"] not in ("prompt", "decide")] == ["act_volley_fire"]
 
     set_source(DiceSource(0, replay=[list(e) for e in record]))
     recorder.start_recording()
@@ -191,7 +191,8 @@ def test_fire_at_squadron_action_replays():
         actions.replay_event(gs2, panel2.ctx.tc, panel2.ctx.dice, e, panel=panel2)
     set_source(DiceSource())
     recorder.stop_recording()
-    assert "hits" in res and [e["kind"] for e in top] == ["act_fire_squadron"]
+    assert "hits" in res and [e["kind"] for e in top if e["kind"] != "decide"] == \
+        ["act_fire_squadron"]
     assert state(gs2) == s1
 
 

@@ -10,13 +10,19 @@ replayed are played by the AI as before; with every phase replayed, a game
 with human players replays too."""
 from . import actions
 
+NO_AI = False          # set by replay_verify: the AI must not be consulted
+
+
+class AIInReplay(Exception):
+    """A decision the record doesn't hold was about to be made by the AI."""
+
 
 def seat_events(events, turn: int, phase: str, player: int):
     """The player's own recorded actions in one phase, in order."""
     return [e for e in events
             if e.get("depth") == 0 and e.get("seat") and e["turn"] == turn
             and e["phase"] == phase and e["player"] == player
-            and e["kind"] not in ("prompt", "end_choice")]
+            and e["kind"] not in ("prompt", "end_choice", "decide") and "offturn" not in e]
 
 
 class EndChoices:
@@ -89,7 +95,8 @@ class AAReplaySeat:
         if cur is None:
             # the end phase is the game flow's (its choices: EndChoices)
             evs = [e for e in flow.replay_events if e.get("depth") == 0 and e.get("seat")
-                   and e["kind"] not in ("prompt", "end_choice") and e.get("phase") != "end"]
+                   and e["kind"] not in ("prompt", "end_choice", "decide")
+                   and e.get("phase") != "end" and "offturn" not in e]
             cur = flow.__dict__["_aa_cursor"] = {"events": evs, "pos": 0}
         return cls(flow, player, cur)
 
@@ -160,3 +167,28 @@ class AAReplaySeat:
 
     def aa_shoot_unit(self, ship_ids) -> None:
         self._play_until("aa_activated")
+
+
+def replay_offturn(flow, player: int) -> None:
+    """The off-turn ordnance block (a player's torpedo bombers and missile
+    moves in the enemy's ordnance phase, ordnance_movement._ai_off_turn_
+    ordnance) read back from the record: its "offturn" marker, then its
+    actions up to the next marker."""
+    from .prompts import ReplayDivergence
+    q = flow.__dict__.get("_offturn_q")
+    if q is None:
+        q = flow.__dict__["_offturn_q"] = {
+            "events": [e for e in flow.replay_events if "offturn" in e and e.get("depth") == 0],
+            "pos": 0}
+    ev = q["events"]
+    if q["pos"] >= len(ev) or ev[q["pos"]]["kind"] != "offturn" or ev[q["pos"]].get("by") != player:
+        got = ev[q["pos"]] if q["pos"] < len(ev) else None
+        raise ReplayDivergence(f"off-turn ordnance of player {player}: the record has "
+                               f"{got and (got['kind'], got.get('by'), got.get('n'))}")
+    q["pos"] += 1
+    contacts = flow.ordnance._resolve_moving_ship_contacts
+    while q["pos"] < len(ev) and ev[q["pos"]]["kind"] != "offturn":
+        e = ev[q["pos"]]
+        q["pos"] += 1
+        actions.replay_event(flow.ctx.gs, flow.ctx.tc, flow.ctx.dice, e, contacts=contacts,
+                             panel=getattr(flow, "combat", None))

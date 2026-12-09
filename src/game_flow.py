@@ -34,6 +34,7 @@ class GameFlow(AAPanelMixin):
         self.movement = MovementPanel(self.ctx)
         self.combat = CombatPanel(self.ctx)
         self.ordnance = OrdnancePanel(self.ctx)
+        self.ordnance.flow = self             # a replay's record (To do 21)
         self.end_phase = EndPhasePanel(self.ctx)
 
         # Wire cross-panel references into context
@@ -1223,22 +1224,23 @@ class GameFlow(AAPanelMixin):
             # within one team: not yet)
             difficulty = seat_difficulty(gs, ai_player_num, ai_seats(gs, ai_player_num)[0])
         from .lookahead_ai import DEPTH_FOR
-        if DEPTH_FOR.get(difficulty, 0) > 0:                       # the lookahead search
-            from .lookahead_ai import LookaheadAI
-            ai = LookaheadAI(ai_player_num, tc, gs, dice, difficulty)
-        else:
-            ai = AIPlayer(ai_player_num, tc, gs, dice, difficulty)
-        # Targets decide on Brace for Impact before the AI's attacks are rolled
-        ai.brace_fn = (lambda att, tgt, exp, grp: self.combat._brace_before_attack(
-            att.id, att.name, tgt, exp, None, grp, att))
-        # Ordnance a ship moves into attacks it as it moves (s.15), with the
-        # window's resolver; the worker-thread search hands it to the main thread
-        ai.contacts_fn = self.ordnance._resolve_moving_ship_contacts
         # A replay (replay.py): this phase's actions come from the record
         replaying = phase in getattr(self, "replay_phases", ())
         if replaying:
             from .replay import ReplaySeat
             ai = ReplaySeat(self, ai_player_num, self.replay_events)
+        else:
+            if DEPTH_FOR.get(difficulty, 0) > 0:                   # the lookahead search
+                from .lookahead_ai import LookaheadAI
+                ai = LookaheadAI(ai_player_num, tc, gs, dice, difficulty)
+            else:
+                ai = AIPlayer(ai_player_num, tc, gs, dice, difficulty)
+            # Targets decide on Brace for Impact before the AI's attacks are rolled
+            ai.brace_fn = (lambda att, tgt, exp, grp: self.combat._brace_before_attack(
+                att.id, att.name, tgt, exp, None, grp, att))
+            # Ordnance a ship moves into attacks it as it moves (s.15), with the
+            # window's resolver; the worker-thread search hands it to the main thread
+            ai.contacts_fn = self.ordnance._resolve_moving_ship_contacts
 
         # Hard / expert movement is slow (the lookahead search); run off-thread
         # so the UI stays live. The worker never touches Tk: the main thread polls.

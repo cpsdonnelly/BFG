@@ -83,6 +83,26 @@ def _jsonable(v):
     return str(v)
 
 
+_TAGS: Dict = {}
+
+
+class tag:
+    """Context: every event recorded inside carries these extra fields (the
+    off-turn ordnance block's "offturn": its player)."""
+
+    def __init__(self, **tags):
+        self.tags = tags
+
+    def __enter__(self):
+        global _TAGS
+        self._saved, _TAGS = _TAGS, {**_TAGS, **self.tags}
+
+    def __exit__(self, *exc):
+        global _TAGS
+        _TAGS = self._saved
+        return False
+
+
 RESERVED = frozenset(("n", "kind", "depth", "seat", "turn", "phase", "player", "roll"))
 
 
@@ -107,6 +127,7 @@ def event(gs, kind: str, _depth: int = None, **data) -> None:
         "player": getattr(gs, "active_player", 0),
         "roll": len(rec) if rec is not None else None,
         **{k: _jsonable(v) for k, v in data.items()},
+        **_TAGS,
     })
 
 
@@ -173,3 +194,47 @@ def set_current_gs(gs) -> None:
 
 def current_gs():
     return _GS
+
+
+# --- decisions made inside the game flow (To do 21) ---------------------------------
+
+_DECISIONS: Optional[Dict] = None      # a replay's queue of recorded decisions
+
+
+def replay_decisions(events) -> None:
+    """A replay: decide() answers from these events' "decide" records, in
+    order, instead of computing (None: stop)."""
+    global _DECISIONS
+    _DECISIONS = None if events is None else {
+        "list": [e for e in events if e.get("kind") == "decide" and e.get("flow")], "pos": 0}
+
+
+def decide(gs, player: int, what: str, compute, **key):
+    """A player's decision taken inside the game flow (the AI's Brace against
+    ordnance, a re-roll, an off-turn missile...): `compute()` decides it and
+    the answer is recorded ("decide": what, by, the key, answer); a replay
+    reads the answers back in order, so it consults no AI. `key` (ids) names
+    what is decided and is checked against the record."""
+    # read back when a replay asks again: in the game flow, or inside a recorded
+    # action it repeats (a move running into ordnance); a decision a player made
+    # before its own recorded action (a Brace before an attack) isn't asked again
+    in_flow = _FLOW > 0 or _DEPTH > 0
+    if _DECISIONS is not None and in_flow:
+        from .dice import ReplayDivergence
+        q = _DECISIONS
+        if q["pos"] >= len(q["list"]):
+            raise ReplayDivergence(f"decision {what} {key}: past the end of the record")
+        e = q["list"][q["pos"]]
+        want = {k: _jsonable(v) for k, v in key.items()}
+        if e.get("what") != what or e.get("by") != player or \
+                any(e.get(k) != v for k, v in want.items()):
+            raise ReplayDivergence(f"decision: wanted {what} by player {player} {want}, the "
+                                   f"record has {e.get('what')} by player {e.get('by')} "
+                                   f"(event {e.get('n')})")
+        q["pos"] += 1
+        return e.get("answer")
+    ans = compute()
+    with seat():
+        event(gs, "decide", _depth=0, what=what, by=player, answer=_jsonable(ans),
+              flow=in_flow, **key)
+    return ans
