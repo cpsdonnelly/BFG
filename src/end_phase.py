@@ -45,7 +45,8 @@ def _dock_bonus(ship: Ship, gs: GameState) -> int:
     if getattr(gs, "turn_system", "igougo") != "aa" and ship.player != gs.active_player:
         return 0
     from .dark_eldar import dock_repair_dice
-    return dock_repair_dice(gs, ship)
+    from .star_forts import pier_dice
+    return dock_repair_dice(gs, ship) + pier_dice(gs, ship)   # a star fort's pier: +4
 
 
 def _forge(ship: Ship, gs: GameState) -> bool:
@@ -421,8 +422,10 @@ def resolve_end_phase(gs: GameState, dice: DiceRoller,
 
     # 1b. Ships docked with a Tormentor all turn have reloaded (Xenos p.12)
     from .dark_eldar import dock_reloads
+    from .star_forts import pier_reloads
     for p in ((1, 2) if getattr(gs, "turn_system", "igougo") == "aa" else (active_player,)):
         dock_reloads(gs, p)
+        pier_reloads(gs, p)               # docked at a star fort's pier
 
     # 2. Fires not extinguished by damage control each deal 1 damage
     for ship in gs.get_ships():

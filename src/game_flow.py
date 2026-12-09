@@ -974,9 +974,11 @@ class GameFlow(AAPanelMixin):
 
         # 1b. Ships docked with a Tormentor all turn have reloaded (Xenos p.12)
         from .dark_eldar import dock_reloads
+        from .star_forts import pier_reloads
         n_log = len(gs.log)
         for p in ((1, 2) if getattr(gs, "turn_system", "igougo") == "aa" else (active,)):
             dock_reloads(gs, p)
+            pier_reloads(gs, p)               # docked at a star fort's pier
         for line in gs.log[n_log:]:
             self.ctx.log(line)
 

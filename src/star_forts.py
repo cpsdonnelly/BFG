@@ -359,3 +359,72 @@ def neighbours(gs, quadrant) -> List:
         if oq and (oq[1] - q[1]) % 4 in (1, 3) and o.status == "active" and not o.is_crippled:
             out.append(o)
     return out
+
+
+# ── Docking (Imperium p.87 / p.147) ─────────────────────────────────────────
+# "Friendly ships in base contact may halt as if in a gravity well, and may use
+# Burn Retros to turn without a command check. A ship docked at one of the four
+# inter-quadrant piers gains +4 dice for damage control, and every two complete
+# turns fully docked without bracing may auto-reload ordnance without a command
+# check" ("Allied ships cannot dock with a rotating fort"). Readings: a pier is
+# where a boundary between two quadrants meets the base: a ship whose base the
+# boundary line crosses is at that pier; "two complete turns" are counted at
+# its player's end phases (a turn docked at a pier and not braced).
+PIER_TURNS = "sf_pier_turns:"
+PIER_DICE = 4
+
+
+def dock_station(ship, ships=None):
+    """The friendly, non-rotating station (its basilica) `ship` is in base
+    contact with, or None."""
+    if ships is None:
+        from . import optional_rules as _o
+        if _o._ships_source is None:
+            return None
+        ships = _o._ships_source()
+    if is_part(ship) or getattr(ship, "status", "active") != "active":
+        return None
+    for b in ships:
+        if not is_basilica(b) or b.player != ship.player or b.is_destroyed \
+                or ROTATE_CW in b.special_rules or ROTATE_ACW in b.special_rules:
+            continue
+        if math.hypot(ship.x - b.x, ship.y - b.y) <= b.base_radius + ship.base_radius + 0.5:
+            return b
+    return None
+
+
+def at_pier(ship, bas) -> bool:
+    for k in (45.0, 135.0, 225.0, 315.0):
+        a = math.radians((bas.heading or 0.0) + k)
+        dx, dy = ship.x - bas.x, ship.y - bas.y
+        along = dx * math.cos(a) + dy * math.sin(a)
+        if along > 0 and abs(-dx * math.sin(a) + dy * math.cos(a)) <= ship.base_radius:
+            return True
+    return False
+
+
+def pier_dice(gs, ship) -> int:
+    b = dock_station(ship, gs.get_ships())
+    return PIER_DICE if b is not None and at_pier(ship, b) else 0
+
+
+def pier_reloads(gs, player: int) -> None:
+    """The player's end phase: a turn docked at a pier, not braced, counts; every
+    second one reloads its ordnance with no command check."""
+    from .ordnance import reload_ship_ordnance
+    for s in gs.get_ships():
+        if s.player != player or s.is_destroyed or s.is_disengaged or is_part(s):
+            continue
+        b = dock_station(s, gs.get_ships())
+        n = next((int(r[len(PIER_TURNS):]) for r in s.special_rules
+                  if r.startswith(PIER_TURNS)), 0)
+        if b is not None and at_pier(s, b) and s.special_order != "brace_for_impact":
+            n += 1
+        else:
+            n = 0
+        s.special_rules = [r for r in s.special_rules if not r.startswith(PIER_TURNS)] \
+            + ([f"{PIER_TURNS}{n}"] if n else [])
+        if n and n % 2 == 0:
+            for line in reload_ship_ordnance(s):
+                gs.add_log(line + f" (docked at {b.name})")
+        gs.update_ship(s)

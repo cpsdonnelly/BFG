@@ -1367,8 +1367,13 @@ neighbours, never the opposite one; damage meant for the basilica goes round the
 quadrants one hit at a time, front first; a quadrant is worth a quarter of the station's
 cost for victory points; s.36's defence roll is the active player's for its own defences.
 Not built: the basilica acting under every quadrant's orders at once (it takes its own),
-the destroyed quadrant as an asteroid field, docking, the station boarding ships in base
-contact, replacing a planet, the campaign rules. Re-rolls (built 2026-12-09): the Ramilies'
+the destroyed quadrant as an asteroid field, the station boarding ships in base contact,
+replacing a planet, the campaign rules, docked ships in the massed turrets. Docking (built
+2026-12-09, `star_forts.dock_station` / `at_pier` / `pier_reloads`): a friendly ship in base
+contact with a station that doesn't rotate may halt (no minimum move) and passes Burn Retros
+with no check; at a pier (its base across a boundary between two quadrants: reading) it rolls
++4 damage-control dice, and every second end phase of its player docked there, not braced, it
+reloads its ordnance with no check. Re-rolls (built 2026-12-09): the Ramilies'
 free one and up to three bought (+25 each, "Station: N re-rolls"; the Fortress-Monastery bought
 only) are held by the basilica for every part of the station; with the fleet commander aboard
 they join his for the whole fleet (and the station has his Ld).

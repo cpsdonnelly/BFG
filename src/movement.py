@@ -148,6 +148,9 @@ def get_effective_speed(ship: Ship, special_order: str, aaf_bonus: int = 0,
     from .optional_rules import high_orbit_planet
     if special_order != SpecialOrder.ALL_AHEAD_FULL.value and high_orbit_planet(ship) is not None:
         min_spd = 0          # s.41 High Orbit: "ships do not need to move"
+    from .star_forts import dock_station
+    if special_order != SpecialOrder.ALL_AHEAD_FULL.value and dock_station(ship) is not None:
+        min_spd = 0          # docked at a star fort: "may halt as if in a gravity well"
 
     return (min_spd, max_spd)
 
@@ -906,6 +909,12 @@ def command_check_ld(ship: Ship, order: str, gs=None, enemy_on_special: bool = F
         from .tyranids import brace_ld
         ld = brace_ld(gs, ship)      # nearest synapse creature in range, else 7
     mods = []
+    if gs is not None and order == SpecialOrder.BURN_RETROS.value:
+        from .star_forts import dock_station
+        if dock_station(ship, gs.get_ships()) is not None:
+            # docked at a star fort: "may use Burn Retros to turn without a
+            # command check"
+            return {"auto": "pass", "needed": 0, "mods": ["docked at a star fort"]}
     if gs is not None and _sirens_summon(ship, gs):
         # Siren's Summon (Pleasure Fleet of Slaanesh): no special orders or
         # Leadership tests within 15cm of it; a forced test fails

@@ -137,3 +137,35 @@ def test_station_re_rolls_for_its_own_parts_or_the_fleet_with_the_commander():
     led = _split(upgrades=["Station: 1 re-roll"], is_flagship=True, rerolls_remaining=1)
     b = led.get_ship_by_id("F")
     assert b.own_rerolls == 0 and b.rerolls_remaining == 1 + 2    # joined the commander's
+
+
+def test_docking_halt_burn_retros_pier_dice_and_reload():
+    from tests.conftest import make_ship
+    from src.optional_rules import set_ship_source
+    from src.movement import get_effective_speed, command_check_ld
+    from src.end_phase import _dock_bonus
+    import math
+    probe = _fort()
+    r = probe.base_radius
+    sr = make_ship().base_radius
+    d = r + sr                                    # in base contact
+    a = math.radians(45.0)                        # the front / left pier
+    pier = make_ship(id="p", player=1, x=60.0 + d * math.cos(a), y=60.0 + d * math.sin(a),
+                     ordnance_loaded_torps=False,
+                     weapons=[{"name": "Torps", "weapon_type": "torpedo", "strength": 6}])
+    side = make_ship(id="s", player=1, x=60.0 + d, y=60.0)           # front, no pier
+    gs = _split(pier, side)
+    set_ship_source(gs.get_ships)
+    gs.active_player = 1
+    s = gs.get_ship_by_id("s")
+    assert sf.dock_station(s, gs.get_ships()).id == "F"
+    assert get_effective_speed(s, "")[0] == 0
+    assert command_check_ld(s, "burn_retros", gs)["auto"] == "pass"
+    assert _dock_bonus(gs.get_ship_by_id("p"), gs) == 4 and _dock_bonus(s, gs) == 0
+    sf.pier_reloads(gs, 1)
+    assert not gs.get_ship_by_id("p").ordnance_loaded_torps
+    sf.pier_reloads(gs, 1)                        # the second turn docked: reloaded
+    assert gs.get_ship_by_id("p").ordnance_loaded_torps
+    rot = _split(make_ship(id="s", player=1, x=60.0 + d, y=60.0),
+                 upgrades=[sf.ROTATE_CW])
+    assert sf.dock_station(rot.get_ship_by_id("s"), rot.get_ships()) is None
