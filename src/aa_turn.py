@@ -92,8 +92,10 @@ class AATurn:
         self.command_check_failed = {1: False, 2: False}
         from .eldar import dying_race_turn_start
         from .space_hulks import movement_start as _hulk_movement_start
+        from .disengage import refresh_must_flee
         for p in (1, 2):
             dying_race_turn_start(self.gs, p)
+            refresh_must_flee(self.gs, p)        # fleeing only while still forced
             _hulk_movement_start(self.gs, p)
             from .blackstone import turn_start as _mds_turn_start
             _mds_turn_start(self.gs, p, self.tc.dice)

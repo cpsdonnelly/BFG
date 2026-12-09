@@ -547,7 +547,11 @@ Owner rulings (fleet lists, export 15):
 - Disengaging (s.37): escort squadrons test together; Forced Disengagement (Ld 1 or less) and
   Demiurg Mercenaries test at the end of movement (`disengage.forced_disengage_tests`); a ship
   that fails gets `Ship.must_flee` (AI `_plan_flee`; voluntary AI disengaging: see "AI: how it
-  decides"). The +3 applies anywhere during a radiation burst or the turn of a solar flare.
+  decides"), but only while it is still forced (2026-12-09, `disengage.refresh_must_flee`):
+  "any ship or squadron that ... is reduced to Leadership 1 or less must attempt to disengage or
+  move off of the closest table edge", so once a radiation burst ends and its Leadership is
+  back, it fights on (Demiurg mercenaries, the Dying Race, a crippled Fra'al and an escort
+  squadron that lost a ship off the table stay forced). The +3 applies anywhere during a radiation burst or the turn of a solar flare.
 
 ### Torpedo types (s.16): owner rulings
 

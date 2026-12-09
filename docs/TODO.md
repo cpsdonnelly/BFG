@@ -418,7 +418,9 @@ Done: To do 2, 3, 6; most of 7.
    coherency held the first member to move to where its mates stood, so every long Eldar move
    paid the coherency penalty while a move off the table paid none and won; a mate still to
    move now counts as able to close up by its own reach (`AIPlayer._coherency_term`,
-   `_move_reach`). Still to look at: each ship decides alone, so a fleet
+   `_move_reach`); and a failed forced disengage test (a radiation burst taking Ld to 1 or less)
+   had sent ships fleeing for the rest of the game, though the rule lasts only while they are
+   forced (`disengage.refresh_must_flee`). Still to look at: each ship decides alone, so a fleet
    can leave ship by ship with nothing weighing the battle as a whole (the field, the game's
    result); one-turn horizon (its guns over the turns left against one turn of risk); an
    escort leaving drags its squadron into disengage tests; the off-table move's score against

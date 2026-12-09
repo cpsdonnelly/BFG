@@ -142,6 +142,32 @@ def flees_crippled(ship: Ship) -> bool:
     return "flees_crippled" in (ship.special_rules or []) and ship.is_crippled
 
 
+def still_forced(gs: GameState, ship: Ship) -> bool:
+    """Whether what forces the ship off the table still holds: Leadership 1 or
+    less, Demiurg mercenaries, Dying Race disabled, a crippled Fra'al, or an
+    escort squadron that must keep trying (s.37)."""
+    from .eldar import dying_race_disabled
+    return (ship.leadership <= 1 or mercenary_must_disengage(ship, gs)
+            or dying_race_disabled(gs, ship) or flees_crippled(ship)
+            or bool(getattr(ship, "must_disengage", False)))
+
+
+def refresh_must_flee(gs: GameState, player: int) -> None:
+    """Start of the player's turn: a ship that failed a forced disengage test
+    flees only while what forced it still holds. "Any ship or squadron that
+    ... is reduced to Leadership 1 or less must attempt to disengage or move
+    off of the closest table edge" (s.37): a radiation burst lasts a turn, so
+    once its Leadership is back the ship fights on (To do 37: a burst sent
+    whole fleets off the table for the rest of the game)."""
+    for s in gs.get_ships():
+        if s.player != player or not s.must_flee or s.is_destroyed or s.is_disengaged:
+            continue
+        if not still_forced(gs, s):
+            s.must_flee = False
+            gs.update_ship(s)
+            gs.add_log(f"{s.name} no longer has to flee (its Leadership is back)")
+
+
 def forced_disengage_tests(gs: GameState, dice: DiceRoller, player: int) -> List[Dict]:
     """End of a player's movement phase (s.8, s.37): escort squadrons that must
     disengage, ships or squadrons at Leadership 1 or less (Forced

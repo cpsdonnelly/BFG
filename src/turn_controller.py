@@ -348,6 +348,8 @@ class TurnController:
             _mds_turn_start(self.gs, self.gs.active_player, self.dice)
             from .star_forts import rotate as _star_fort_rotate
             _star_fort_rotate(self.gs, self.gs.active_player)
+            from .disengage import refresh_must_flee
+            refresh_must_flee(self.gs, self.gs.active_player)
             for s in self.gs.get_ships():
                 if (s.player == self.gs.active_player and s.must_flee
                         and not s.is_destroyed and not s.is_disengaged):

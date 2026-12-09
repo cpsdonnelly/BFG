@@ -287,3 +287,17 @@ def test_staying_means_its_best_withdrawing_move_not_standing_still():
     gs2 = make_gs([slow] + foes)
     s2 = gs2.get_ship_by_id("me")
     assert retreat_incoming_hits(s2, gs2) > 0.75 * incoming_hits(s2, gs2)   # most of it
+
+
+def test_fleeing_ends_when_what_forced_it_is_gone():
+    """A failed forced disengage test (Ld 1 or less in a radiation burst) sends
+    the ship to the table edge only while it is still forced: next turn, its
+    Leadership back, it fights on (To do 37)."""
+    from src.disengage import refresh_must_flee
+    back = make_ship(id="a", player=1, leadership=7, must_flee=True)
+    low = make_ship(id="b", player=1, leadership=1, must_flee=True)
+    squad = make_ship(id="c", player=1, leadership=8, must_flee=True, must_disengage=True)
+    gs = make_gs([back, low, squad])
+    refresh_must_flee(gs, 1)
+    assert not gs.get_ship_by_id("a").must_flee
+    assert gs.get_ship_by_id("b").must_flee and gs.get_ship_by_id("c").must_flee
