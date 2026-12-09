@@ -1233,11 +1233,16 @@ class AIPlayer:
         return max(0.0, later - now) * phase_weight(2)
 
     def _move_score(self, ship: Ship, enemy: Ship, order: str, turn_deg: float,
-                    dist: float, turn_at: Optional[float]) -> float:
+                    dist: float, turn_at: Optional[float], end=None, path=None) -> float:
         """The move score of one candidate: guns that bear on the target (0.3
         of those on the nearest enemy), minus hazards and flagship danger on
-        the way, exposure, carrier exposure, plus screening and explosions."""
-        fx, fy, fh = self._simulate_final_pos(ship, turn_deg, dist, turn_at)
+        the way, exposure, carrier exposure, plus screening and explosions.
+        `end` (x, y, heading) and `path` [(x, y), ...]: a move of another shape
+        (an Eldar ship's two legs) given whole, instead of simulated."""
+        if end is not None:
+            fx, fy, fh = end
+        else:
+            fx, fy, fh = self._simulate_final_pos(ship, turn_deg, dist, turn_at)
         r = ship.base_radius
         from .low_orbit import bounds_for, in_low_orbit
         bx0, by0, bx1, by1 = bounds_for(ship.y, self.gs.table_width, self.gs.table_height)
@@ -1245,7 +1250,8 @@ class AIPlayer:
             if in_low_orbit(ship):
                 return self._low_orbit_exit_score(ship, fx, fy, enemy)
             return self._off_table_score(ship, fx, fy, enemy)
-        path = self._simulate_path(ship, turn_deg, dist, turn_at)
+        if path is None:
+            path = self._simulate_path(ship, turn_deg, dist, turn_at)
         trap = self._edge_trap_penalty(ship, fx, fy, fh, enemy)
         score = (-trap + self._arc_score(ship, fx, fy, fh, enemy)
                  - self._position_penalty(fx, fy, ship, path, order, enemy))
@@ -2548,17 +2554,23 @@ class AIPlayer:
         thins it first."""
         if self.difficulty == "very_easy":
             return 0.0
-        from .ai_hazards import position_exposure_hits, value_per_hit
+        from .ai_hazards import position_exposure_hits, value_per_hit, damage_vp
         hits = position_exposure_hits(ship, x, y, h, self.gs)
         per_fp = FP_HITS * max(1.0, value_per_hit(target, self.gs))
         from .scenarios import admiral_bonus_vp, admiral_crit_vp
+        # The expected hits by what they cost (`damage_vp`: the thresholds they
+        # cross, never more than the ship is worth). It was hits x value a hit,
+        # uncapped: a 1-hit escort under 8 expected hits priced at 8 times its
+        # value, so every spot on the table looked worse than leaving it
+        # (To do 37: Eldar escorts sailing off)
+        loss = damage_vp(ship, self.gs, hits)
         # Kill the Admiral: every hit on our flagship brings the lost game
         # nearer (its share of the bonus), and each may crit the bridge
         admiral = admiral_bonus_vp(self.gs, ship)
-        per_hit = max(1.0, value_per_hit(ship, self.gs))
         if admiral:
-            per_hit += admiral / max(1, ship.hits_remaining) + admiral_crit_vp(self.gs, ship) / 6.0
-        return 0.5 * hits * per_hit / max(1.0, per_fp)
+            loss += hits * (admiral / max(1, ship.hits_remaining)
+                            + admiral_crit_vp(self.gs, ship) / 6.0)
+        return 0.5 * loss / max(1.0, per_fp)
 
     def _simulate_final_pos(self, ship: Ship, turn_deg: float,
                             total_dist: float, turn_at: Optional[float] = None):
@@ -3227,7 +3239,12 @@ class AIPlayer:
                             cmds.append(MoveCommand("forward", d2))
                         if not cmds or not validate_movement(ship, cmds, **kw).valid:
                             continue
-                        sc = self._move_score(leg, enemy, order, 0.0, max(d1 + d2, 0.01), None)
+                        # scored where the second leg really ends (it had been
+                        # moved on another d1 + d2 from there: To do 37, Eldar
+                        # aiming at spots they'd never reach and ending off the edge)
+                        sc = self._move_score(ship, enemy, order, 0.0, d1 + d2, None,
+                                              end=(leg.x, leg.y, leg.heading),
+                                              path=[(ship.x, ship.y), (x1, y1), (leg.x, leg.y)])
                         out.append((sc, cmds, "eldar mms"))
                         # Come to New Heading: one extra turn after the second
                         # move (MMS p.3, eldar.validate_mms_move)
@@ -3240,10 +3257,10 @@ class AIPlayer:
                                                      abs(t3))]
                             if not validate_movement(ship, c3, **kw).valid:
                                 continue
-                            turned = Ship.from_dict(leg.to_dict())
-                            turned.heading = (h2 + t3) % 360
-                            sc = self._move_score(turned, enemy, order, 0.0,
-                                                  max(d1 + d2, 0.01), None)
+                            sc = self._move_score(ship, enemy, order, 0.0, d1 + d2, None,
+                                                  end=(leg.x, leg.y, (h2 + t3) % 360),
+                                                  path=[(ship.x, ship.y), (x1, y1),
+                                                        (leg.x, leg.y)])
                             out.append((sc, c3, "eldar mms"))
         return out
 

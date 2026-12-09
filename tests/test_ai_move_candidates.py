@@ -422,3 +422,49 @@ def test_coordination_pass_plans_every_ship_and_restores_positions():
     ai.dice = ai.tc.dice = dice
     ai.run_movement_phase()
     assert all(gs.get_ship_by_id(s).x != 60.0 for s in (a.id, b.id))
+
+
+def test_exposure_never_costs_more_than_the_ship():
+    """To do 37: the exposure penalty was expected hits x value a hit,
+    uncapped, so a 1-hit escort under several expected hits cost several times
+    its value and every spot on the table looked worse than leaving it."""
+    from src.ai_hazards import position_exposure_hits, value_per_hit, ship_value
+    from tests.conftest import make_ship, make_gs
+    me = make_ship(id="me", player=1, ship_type="escort", hits_max=1, x=60.0, y=60.0,
+                   points_value=40)
+    foes = [make_ship(id=f"e{i}", player=2, x=75.0, y=45.0 + 6 * i, heading=180.0,
+                      weapons=[{"name": "Lances", "weapon_type": "lance", "strength": 6,
+                                "range_cm": 45, "arcs": ["front", "left", "right"]}])
+            for i in range(6)]
+    ai, gs = _ai([me] + foes)
+    s = gs.get_ship_by_id("me")
+    assert position_exposure_hits(s, s.x, s.y, s.heading, gs) > 2
+    from src.ai_player import FP_HITS
+    per_fp = FP_HITS * max(1.0, value_per_hit(gs.get_ship_by_id("e0"), gs))
+    pen = ai._exposure_penalty(s, s.x, s.y, s.heading, gs.get_ship_by_id("e0"))
+    assert pen * per_fp <= 0.5 * ship_value(s, gs) + 1e-6
+
+
+def test_eldar_moves_scored_where_they_really_end():
+    """To do 37: each Eldar candidate was scored a further d1 + d2 on from where
+    its second leg ends."""
+    from src import eldar
+    from tests.conftest import make_ship
+    me = make_ship(id="me", player=1, x=60.0, y=60.0, heading=0.0,
+                   special_rules=["eldar_mms", "eldar_speeds:10/20/25"])
+    foe = make_ship(id="e", player=2, x=100.0, y=60.0)
+    ai, gs = _ai([me, foe])
+    s = gs.get_ship_by_id("me")
+    seen = []
+    orig = ai._move_score
+
+    def spy(ship, enemy, order, td, dist, ta, end=None, path=None):
+        seen.append(end)
+        return orig(ship, enemy, order, td, dist, ta, end=end, path=path)
+    ai._move_score = spy
+    moves = ai._eldar_moves(s, gs.get_ship_by_id("e"), "", 0)
+    assert moves and all(e is not None for e in seen)
+    for (sc, cmds, _src), end in zip(moves, seen):
+        legs, extra = eldar.commands_to_legs(cmds)
+        fx, fy, _fh = eldar.mms_end(s.x, s.y, s.heading, legs, extra)
+        assert abs(fx - end[0]) < 1e-6 and abs(fy - end[1]) < 1e-6

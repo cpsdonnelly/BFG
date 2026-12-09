@@ -372,4 +372,8 @@ cut by `NODE_BUDGET_FOR` (deterministic).
   move this phase counts at its distance less its reach (`_move_reach`: its speed; an Eldar ship
   two legs at its best speed), since it can move to restore coherency; mates already moved
   count where they are.
+- Exposure in the move score (`_exposure_penalty`, 2026-12-09, To do 37): half the expected
+  hits the enemy could focus on the end position, valued by `damage_vp` (the thresholds they
+  cross, never more than the ship); it was hits x value a hit, uncapped. Eldar moves are scored
+  at the true end of their second leg (`_move_score(end=, path=)`).
 
