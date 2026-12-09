@@ -153,3 +153,12 @@ Earlier IDs (A2, B1 ...) are the 2026-12-03 review's numbering.
   phenomenon wholly off the end is removed; the new item (a 6) is rolled on the game's
   battlezone table (s.39), planets and effects place nothing, nothing at all when the battlezone
   isn't known; it is placed centred on the convoy's line (the AI's choice, also for a human).
+
+## Sub-plots
+
+- **R41. The Decoy / Mimic Drive.** Built: the disguise is the faction's cheapest cruiser (else
+  its cheapest capital ship), chosen automatically, also for a human; the decoy has a
+  conventional transport's profile but not its transport capacity, and is never put in an
+  escort squadron; it is revealed when it fires, is fired upon, or is attacked by ordnance;
+  only shooting by an enemy capital ship (not escorts, defences or ordnance) meets the
+  objective; while hidden, the enemy sees the disguise's full profile less any damage it took.

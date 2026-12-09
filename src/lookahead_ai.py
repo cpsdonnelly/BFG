@@ -162,7 +162,9 @@ class SimState:
     def from_gs(cls, gs: GameState, ord_player: int = 0) -> "SimState":
         """ord_player: whose ordnance in flight to simulate (the searching
         player's; 0 = none)."""
-        ships = [SimShip.from_ship(Ship.from_dict(s)) for s in gs.ships]
+        from .decoy import perceive_dicts
+        ships = [SimShip.from_ship(Ship.from_dict(s))
+                 for s in (perceive_dicts(gs.ships) or gs.ships)]   # as the searcher sees them
         ords = []
         if ord_player:
             for m in getattr(gs, "ordnance", []) or []:
@@ -978,3 +980,7 @@ def _cmds_for_move(ship: Ship, turn_deg: float, dist: float,
         if rem > 0:
             cmds.append(MoveCommand("forward", rem))
     return cmds
+
+
+from .decoy import ai_views as _ai_views  # noqa: E402
+_ai_views(LookaheadAI)

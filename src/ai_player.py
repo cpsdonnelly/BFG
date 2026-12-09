@@ -6016,3 +6016,8 @@ def synapse_control_gain(gs, unit) -> float:
         if gain > 0:
             total += gain * FP_HITS * max(1.0, value_per_hit(enemy, gs))
     return total
+
+
+# The Decoy (src/decoy.py): the AI deliberates on what its player can see
+from .decoy import ai_views as _ai_views  # noqa: E402
+_ai_views(AIPlayer, extra=("_steer_guided_missile", "_fire_torpedo_bombers"))

@@ -599,7 +599,24 @@ class BoardView:
         return None
 
     # Drawing
+    def _viewer_seat(self):
+        """The one human side in a game against the AI: the board shows the
+        game as it sees it (an AI's hidden decoy as its disguise, src/decoy.py).
+        Hot-seat human v human shows everything (its hidden mode waits for
+        online play)."""
+        try:
+            from .teams import is_ai
+            humans = [p for p in (1, 2) if not is_ai(self.gs, p)]
+        except Exception:
+            return None
+        return humans[0] if len(humans) == 1 else None
+
     def redraw(self):
+        from .decoy import view
+        with view(self._viewer_seat()):
+            self._redraw()
+
+    def _redraw(self):
         self.canvas.delete("all")
         if self.scale <= 0:
             return
@@ -1329,6 +1346,12 @@ class BoardView:
                                              fill="#888888", font=("Consolas", 7))
 
     def _show_ship_info(self, s: Ship):
+        from .decoy import view
+        with view(self._viewer_seat()):
+            s = self.gs.get_ship_by_id(s.id) or s
+            self._show_ship_info_seen(s)
+
+    def _show_ship_info_seen(self, s: Ship):
         lines = []
         lines.append(f"=== {s.name} ===")
         lines.append(f"Class: {s.ship_class}")

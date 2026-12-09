@@ -1,5 +1,6 @@
 """BFG:XR Ordnance Phase - Torpedo and attack craft resolution"""
 import math
+from .decoy import true_viewed as _true_viewed
 from typing import List, Dict, Optional, Tuple
 from .models import (Ship, OrdnanceMarker, BlastMarker, OrdnanceType,
                      SpecialOrder, signed_angle_diff, armament_halved)
@@ -641,6 +642,7 @@ def promethean_barrage(marker: OrdnanceMarker) -> bool:
             and "chapter_tactic:promethean_unguents" in (marker.special_rules or []))
 
 
+@_true_viewed
 def resolve_torpedo_attack(marker: OrdnanceMarker, target: Ship,
                            dice: DiceRoller, game_state: GameState,
                            all_ships: List[Ship] = None,
@@ -653,6 +655,7 @@ def resolve_torpedo_attack(marker: OrdnanceMarker, target: Ship,
     rolled: brace_decision_fn(target, msg, n_raids) -> (wanted, passed), as for
     assault boats; a ship already on Brace for Impact saves each raid on 4+.
     Without a callback an unbraced target does not brace."""
+    target = _decoy_real(game_state, target, marker)
     result = {"hits": 0, "turret_kills": 0, "remaining_strength": marker.strength,
               "raids": None}
 
@@ -818,6 +821,7 @@ def _boarding_torpedo_raids(marker: OrdnanceMarker, target: Ship, n_raids: int,
     return summary
 
 
+@_true_viewed
 def resolve_mine_contact(marker: OrdnanceMarker, ship: Ship,
                          dice: DiceRoller, game_state: GameState,
                          all_ships: List[Ship] = None) -> Dict:
@@ -833,6 +837,7 @@ def resolve_mine_contact(marker: OrdnanceMarker, ship: Ship,
     against attack craft this phase can't fire at a mine (Orks excepted); Ork
     turrets need 5+.
     """
+    ship = _decoy_real(game_state, ship, marker)
     result = {"hits": 0, "attack_dice": 8}
     if "daemon_mine" in (marker.special_rules or []):
         # Daemon Blockade: this one reached a ship (no VP for the attacker)
@@ -951,6 +956,7 @@ def resolve_bomber_interception(bomber_count: int,
     return {"killed": kills, "log": log}
 
 
+@_true_viewed
 def resolve_bomber_attack(marker: OrdnanceMarker, target: Ship,
                           dice: DiceRoller, game_state: GameState,
                           suppressed_by_fighter: bool = False,
@@ -969,6 +975,7 @@ def resolve_bomber_attack(marker: OrdnanceMarker, target: Ship,
       is added once, as `bonus_attacks`, on top of one bomber's normal D6 -
       turrets (minimum 0 before the bonus).
     """
+    target = _decoy_real(game_state, target, marker)
     result = {"attacks": 0, "hits": 0, "turret_reduction": 0, "suppressed": False}
 
     # Base turrets only — massed turret bonus does NOT apply to bomber attack reduction
@@ -2255,3 +2262,18 @@ def launch_in_asteroids(gs: GameState, marker_ids, dice: Optional[DiceRoller] = 
     if gone:
         gs.ordnance = [o for o in gs.ordnance if o["id"] not in set(gone)]
     return gone
+
+
+def _decoy_real(gs, ship, marker):
+    """The real ship behind a decoy's disguise, revealed by the attack
+    (src/decoy.py; reading: an ordnance attack reveals it, but only shooting
+    by a capital ship meets the decoy's objective)."""
+    from .decoy import PERCEIVED, hidden, reveal
+    if ship is None:
+        return ship
+    if PERCEIVED in (ship.special_rules or []):
+        ship = gs.get_ship_by_id(ship.id) or ship
+    if hidden(ship):
+        reveal(gs, ship.id, f"attacked by {marker.ordnance_type.replace('_', ' ')}")
+        ship = gs.get_ship_by_id(ship.id) or ship
+    return ship

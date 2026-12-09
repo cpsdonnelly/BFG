@@ -60,9 +60,7 @@ BUSINESS = {
 RT_CONVOY_CLASSES = ("Sloop", "Caravel", "Carrack")
 
 # Effects the engine doesn't play yet (the objective is still judged where it can be)
-UNBUILT = {
-    "decoy": "the hidden decoy isn't built: the objective can't be met",
-}
+UNBUILT: Dict[str, str] = {}
 COMMAND_RANGE = 30.0      # Fleet Experience / Signaling Problems: within 30cm of the commander
 
 
@@ -296,6 +294,9 @@ def apply_setup(gs, player: int, sp: Dict, dice,
             logs.append(f"  {s.name}: improvement {imp}, side effect {side}")
     elif key in BUSINESS_KEYS:
         _business_setup(gs, player, sp, dice, logs)
+    elif key == "decoy":
+        from .decoy import add_decoy
+        add_decoy(gs, player, sp, logs)
     elif key == "blood_bond":
         sp["lost_seen"] = sum(1 for s in own if _lost(s))
     if key == "secret_intelligence":
@@ -870,7 +871,10 @@ def objective_met(gs, player: int, won: bool, sp: Optional[Dict] = None) -> Opti
         game_turn = (gs.turn_number + 1) // 2 if getattr(gs, "turn_system", "igougo") != "aa" \
             else gs.turn_number
         return won and game_turn <= sp.get("turns", 0)
-    return False          # Decoy: not judged (see UNBUILT)
+    if key == "decoy":
+        # the enemy fired at the decoy with a capital ship (decoy.fired_upon)
+        return bool(sp.get("done"))
+    return False
 
 
 def _business_met(gs, player: int, sp: Dict, mine, theirs) -> bool:

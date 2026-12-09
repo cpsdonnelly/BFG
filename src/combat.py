@@ -1,5 +1,6 @@
 """BFG:XR Combat System - Shooting phase resolution"""
 import math
+from .decoy import true_viewed as _true_viewed
 import random  # noqa: F401 (tests patch it)
 import re
 from typing import List, Dict, Tuple, Optional
@@ -2476,6 +2477,7 @@ def replace_with_blast_marker(ship: Ship, game_state: GameState) -> None:
             heading=cosmetic_heading(game_state)))
 
 
+@_true_viewed
 def resolve_catastrophic(ship: Ship, dice: DiceRoller, game_state: GameState) -> str:
     """Roll on catastrophic damage table for a destroyed capital ship."""
     from .aa_turn import defer_catastrophic

@@ -389,6 +389,7 @@ def fire_weapons(gs, dice, ship_id: str, target_id: str, w_idxs, lock_on: bool,
     each weapon's firepower for this attack given (part of a weapon split
     between targets: a lightning arc's shares), instead of its whole pool.
     Returns the ShotResult."""
+    _decoy_fire(gs, ship_id, target_id)
     from .combat import (weapon_fire_pool, shot_weapon, squadron_group, fire_at_squadron,
                          resolve_battery_group, resolve_lances, spend_kustom_kannon)
     log = log or gs.report
@@ -455,6 +456,7 @@ def fire_siege_cannons(gs, dice, ship_id: str, target_id: str, macro, bc, lock_o
                        log=None, tag: str = ""):
     """Siege Cannons: macrobatteries and bombardment cannons in one lookup
     (resolve_siege_cannons), each kind's hits applied with its own crits."""
+    _decoy_fire(gs, ship_id, target_id)
     from .combat import weapon_fire_pool, shot_weapon, resolve_siege_cannons
     log = log or gs.report
     ship, target = gs.get_ship_by_id(ship_id), gs.get_ship_by_id(target_id)
@@ -483,6 +485,8 @@ def fire_squadron_volley(gs, dice, lead_id: str, firers, target_id: str, aspects
     index]) as one planned volley at the target or its squadron
     (plan_squadron_volley; aspects "best": best_aspect_choice), rolled and
     applied nearest first. Returns {ship id: hits applied}."""
+    for _sid in dict.fromkeys([lead_id] + [f[0] for f in firers]):
+        _decoy_fire(gs, _sid, target_id)
     from .combat import (plan_squadron_volley, resolve_squadron_volley, squadron_group,
                          best_aspect_choice)
     log = log or gs.report
@@ -546,6 +550,7 @@ def fire_area_weapon(gs, dice, ship_id: str, what: str):
                                                              target=A["target_id"])))
 def fire_nightmare_field(gs, dice, ship_id: str, target_id: str):
     """A Necron nightmare field at one enemy capital ship or escort squadron."""
+    _decoy_fire(gs, ship_id, target_id)
     from .combat import resolve_nightmare_field
     return resolve_nightmare_field(gs.get_ship_by_id(ship_id), gs, dice, target_id)
 
@@ -700,6 +705,8 @@ def fire_combined(panel, primary_id: str, target_id: str, rows, aspects=(), log=
     one planned volley at the target or its squadron with the aspects chosen
     per group of firers, hits applied nearest first, the weapons marked used.
     Returns {"hits"} or {"error"} when nothing could fire."""
+    for _sid in dict.fromkeys([primary_id] + [r[0] for r in rows]):
+        _decoy_fire(panel.ctx.gs, _sid, target_id)
     from .combat import (squadron_group, expected_hits, weapon_fire_pool, shot_weapon,
                          plan_squadron_volley, resolve_squadron_volley)
     from .models import SpecialOrder
@@ -1416,3 +1423,23 @@ def combined_craft_launch(gs, dice, ship_ids, heading: float, composition, at, r
             fresh.mark_launched("craft")
             gs.update_ship(fresh)
     return {"launched": launched_ids}
+
+
+def _decoy_fire(gs, attacker_id, target_id) -> None:
+    from .decoy import fired_upon
+    fired_upon(gs, attacker_id, target_id)
+
+
+# The Decoy (src/decoy.py): every recorded action runs on the real ships, even
+# when called from inside a player's view (an AI deliberating)
+def _true_view_all():
+    import types
+    from .decoy import true_viewed
+    g = globals()
+    for name, fn in list(g.items()):
+        if (isinstance(fn, types.FunctionType) and fn.__module__ == __name__
+                and not name.startswith("_")):
+            g[name] = true_viewed(fn)
+
+
+_true_view_all()

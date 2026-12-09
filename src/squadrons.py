@@ -448,7 +448,8 @@ def ai_form_squadrons(gs, player: int, log: Optional[Callable[[str], None]] = No
         from .tyranids import is_synapse_creature
         list_key = ("tyranid_hive" if any(is_synapse_creature(s) for s in ships)
                     else "tyranid_vanguard")
-    escorts = [s for s in ships if s.ship_type == "escort"]
+    from .decoy import is_decoy
+    escorts = [s for s in ships if s.ship_type == "escort" and not is_decoy(s)]   # it acts alone
     if fleet_squadron_errors(escorts, list_key):
         organize_escorts(escorts, list_key, rng, log)
     formed = form_capital_squadrons(ships, list_key, rng, log, chance, keep_existing=True)

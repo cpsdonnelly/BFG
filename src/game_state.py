@@ -11,6 +11,18 @@ from .models import Ship, OrdnanceMarker, BlastMarker, Phenomenon
 _SNAPSHOT_CHECK = os.environ.get("BFG_SNAPSHOT_CHECK") == "1"
 
 
+from . import decoy as _decoy
+
+
+def _perceived(ships):
+    """get_ships() as the current viewer sees them (src/decoy.py)."""
+    v = _decoy.viewer()
+    if not any(sh.player != v and _decoy.hidden(sh) for sh in ships):
+        return ships
+    return [Ship.from_dict(_decoy.disguised(sh.to_dict())) if sh.player != v and _decoy.hidden(sh)
+            else sh for sh in ships]
+
+
 _COLLECTIONS = ("ships", "ordnance", "blast_markers", "phenomena", "log")
 
 
@@ -175,9 +187,26 @@ class GameState:
 
     def add_ship(self, ship: Ship):
         self.__dict__.pop("_ships_snapshot", None)
+        self.__dict__.pop("_has_decoys", None)
         self.ships.append(ship.to_dict())
 
+    def _decoys(self) -> bool:
+        """Any decoy in the game (src/decoy.py; cached: decoys only join at
+        set-up, through add_ship)."""
+        f = self.__dict__.get("_has_decoys")
+        if f is None or f[0] is not self.ships:
+            f = (self.ships, any(_decoy.DECOY in (s.get("special_rules") or [])
+                                 for s in self.ships))
+            self.__dict__["_has_decoys"] = f
+        return f[1]
+
     def get_ships(self) -> List[Ship]:
+        ships = self._get_ships()
+        if _decoy.viewer() is not None and self._decoys():
+            return _perceived(ships)
+        return ships
+
+    def _get_ships(self) -> List[Ship]:
         snap = self.__dict__.get("_ships_snapshot")
         if snap is not None and snap[0] != threading.get_ident():
             snap = None                      # another thread's scope (the expert search's)
@@ -219,10 +248,16 @@ class GameState:
     def get_ship_by_id(self, ship_id: str) -> Optional[Ship]:
         for s in self.ships:
             if s["id"] == ship_id:
+                v = _decoy.viewer()
+                if v is not None and s.get("player") != v and self._decoys() and _decoy.hidden(s):
+                    return Ship.from_dict(_decoy.disguised(s))
                 return Ship.from_dict(s)
         return None
 
     def update_ship(self, ship: Ship):
+        if _decoy.PERCEIVED in (ship.special_rules or []):
+            raise RuntimeError(f"{ship.name}: a decoy's disguise written back as the ship "
+                               f"(a rules step ran inside a player's view: decoy.true_viewed)")
         self.__dict__.pop("_ships_snapshot", None)
         for i, s in enumerate(self.ships):
             if s["id"] == ship.id:
@@ -271,6 +306,10 @@ class GameState:
         return pending
 
     def player_ships(self, player: int) -> List[Ship]:
+        ships = self._player_ships(player)
+        return _perceived(ships) if _decoy.viewer() is not None and self._decoys() else ships
+
+    def _player_ships(self, player: int) -> List[Ship]:
         # inside teams.seat_scope (pre-game steps run per team member) only
         # that seat's ships
         seat = self.__dict__.get("_seat_scope")

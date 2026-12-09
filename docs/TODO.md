@@ -117,7 +117,10 @@ Done: To do 2, 3, 6; most of 7.
 6. Smaller gaps, done. nothing listed open. (Built so far: TODO_DONE.md 6.)
 
 7. Scenarios and sub-plots, engine and AI. All 31 booklet scenarios play (humans and AI,
-   both turn systems). Open: the Decoy / Mimic Drive sub-plot (hidden identity) and the
+   both turn systems). Open: the Decoy's leftovers (built 2026-12-09, src/decoy.py: a human
+   choosing the disguise; AI choices made outside AIPlayer, e.g. ai_rerolls and the
+   end-phase teleport pick, still see the truth; the Fire dialog's odds use the real
+   profile; the hot-seat hidden mode waits for online play) and the
    sub-plots' AI beyond kill bonuses (surveying features, the Treasure Haul's play);  Kill the Admiral in the expert search's leaf and boarding crits reaching
    Bridge Smashed; racing Domination's 10 against the turn order; reinforcements entering
    along the long edges after turn 1 and choosing them / The Bait's pursued unit / Surprise
