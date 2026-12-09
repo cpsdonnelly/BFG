@@ -130,6 +130,9 @@ confirmation: `docs/UNCONFIRMED_READINGS.md` (R1...). Add every new reading ther
   --games 1 --procs 1 --seed 1 --replay-check`, ~160s a game, ~320s with the replay);
   ask the owner before longer runs.
 - `tools/refactor_check.sh` (16 games, minutes) only for pure refactors.
+- Owner (2026-12-09): for any test of more than a dozen games, tell the owner how to run it on
+  their own computer (faster) and what to send back: `docs/RUNNING_LARGE_TESTS.md`
+  (`tools/aa_compare.py` writes one summary, `aa_compare_results.md`, to paste back).
 - GUI / spectator games only when a change touches the game flow or the window, at most one
   or two. The full GUI sweep only before a merge to main.
 - The ordnance coverage sweep (`BFG_SWEEP=1 pytest -q tests/test_ordnance_coverage.py`,
