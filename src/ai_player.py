@@ -563,6 +563,9 @@ class AIPlayer:
         best = 0.0
         for sid in unit.ship_ids:
             s = self.gs.get_ship_by_id(sid)
+            if s is not None and phase == "shooting":
+                from .aa_turn import pre_damage_ship
+                s = pre_damage_ship(self.gs, s)      # delayed damage: fires as it was
             if s is None or s.is_destroyed:
                 continue
             for e in self._live_enemies():

@@ -128,7 +128,12 @@ class AAPanelMixin:
                     ai.aa_pick_unit(ph, units)
                 with self._auto_dice():
                     if ph == "shooting":
-                        ai.aa_shoot_unit(unit.ship_ids)
+                        from .aa_turn import restore_pre_damage, reapply_damage
+                        saved = restore_pre_damage(gs, unit.ship_ids)
+                        try:
+                            ai.aa_shoot_unit(unit.ship_ids)
+                        finally:
+                            reapply_damage(gs, saved)
                     else:
                         ai.aa_move_unit(unit.ship_ids)
                         self.ordnance._resolve_moving_ship_contacts()
@@ -140,6 +145,10 @@ class AAPanelMixin:
             self._aa_acted_before = (set(self.ctx.tc.ships_moved), set(self.ctx.tc.ships_fired))
             self._aa_named = key
             self.ctx.tc.aa_allowed = self._aa_unit_filter(p, key, member)
+            if ph == "shooting":           # delayed damage: the side's own units as they were
+                from .aa_turn import restore_pre_damage
+                ids = {i for u in self.aa.remaining_units(p) for i in u.ship_ids}
+                self._aa_saved_damage = restore_pre_damage(gs, ids)
             return self._aa_wait((ph, p), f"activate one unit ({ph}), then End Phase")
         if ph == "end":
             ai = self._aa_ai(1 if self.ctx.is_ai_controlled(1) else 2)
@@ -246,6 +255,10 @@ class AAPanelMixin:
         ph, p = self._aa_waiting
         self._aa_waiting = None
         self.ctx.tc.aa_allowed = None
+        if self._aa_saved_damage:
+            from .aa_turn import reapply_damage
+            reapply_damage(self.ctx.gs, self._aa_saved_damage)
+            self._aa_saved_damage = {}
         if ph in ACTIVATION_PHASES:
             moved0, fired0 = self._aa_acted_before
             tc = self.ctx.tc
@@ -277,6 +290,7 @@ class AAPanelMixin:
         self._aa_after(200)
 
     _aa_done: set = set()
+    _aa_saved_damage: dict = {}
     _aa_phase_started = False
     _aa_waiting = None
     _aa_named = None

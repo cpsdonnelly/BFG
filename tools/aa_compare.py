@@ -8,6 +8,8 @@ that was stopped can be started again with the same command.
     python tools/aa_compare.py                       # the default comparison
     python tools/aa_compare.py --games 20 --seed 1 --procs 8
     python tools/aa_compare.py --summary-only        # just rebuild the summary
+    python tools/aa_compare.py --systems fixed_initiative,bag,bag_adjusted \
+        --aa delayed_damage=true --out aa_compare_delayed   # an AA setting on
 
 Matchups are "name=fleet1:fleet2" with the fleets in data/fleets/ (player 1
 first); the default is the owner's test pairs with the biggest initiative gaps.
@@ -28,7 +30,7 @@ DEFAULT = ["sm_nid=owner_space_marines_1000.json:owner_tyranid_hive_980.json",
            "sm_orks=owner_space_marines_1000.json:owner_orks_980.json"]
 
 
-def run_cell(out, name, f1, f2, system, games, seed, procs):
+def run_cell(out, name, f1, f2, system, games, seed, procs, aa=()):
     js = os.path.join(out, f"{name}_{system}.json")
     if os.path.exists(js):
         print(f"{name} {system}: done already", flush=True)
@@ -38,7 +40,7 @@ def run_cell(out, name, f1, f2, system, games, seed, procs):
            "--fleet1", os.path.join(ROOT, "data", "fleets", f1),
            "--fleet2", os.path.join(ROOT, "data", "fleets", f2), "--json", js]
     cmd += ["--system", "igougo"] if system == "igougo" else \
-        ["--system", "aa", "--order-mode", system]
+        ["--system", "aa", "--order-mode", system] + [x for kv in aa for x in ("--aa", kv)]
     env = dict(os.environ, BFG_DUMP_STATE=os.path.join(out, f"{name}_{system}"),
                PYTHONUTF8="1", PYTHONIOENCODING="utf-8")
     t0 = time.time()
@@ -59,13 +61,15 @@ def _log_tail(out, name, system, n=12) -> list:
         return ["(no log: the cell never started)"]
 
 
-def summary(out, matchups) -> str:
+def summary(out, matchups, systems=SYSTEMS, aa=()) -> str:
     lines = ["# Alternate activation comparison results", "",
              f"Machine: {os.cpu_count()} cores; Python {sys.version.split()[0]}.", ""]
     try:
         head = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT,
                               capture_output=True, text=True).stdout.strip()
         lines += [f"Code: commit {head}.", ""]
+        if aa:
+            lines += ["AA settings: " + ", ".join(aa) + ".", ""]
     except OSError:
         pass
     for name, f1, f2 in matchups:
@@ -73,7 +77,7 @@ def summary(out, matchups) -> str:
                   "| System | Games | P1 wins | P2 wins | Other | Mean VP margin (P1 - P2) | "
                   "Mean turns | Errors |", "|---|---|---|---|---|---|---|---|"]
         failed = []
-        for s in SYSTEMS:
+        for s in systems:
             js = os.path.join(out, f"{name}_{s}.json")
             if not os.path.exists(js):
                 lines.append(f"| {LABEL[s]} | not run | | | | | | |")
@@ -93,7 +97,7 @@ def summary(out, matchups) -> str:
         for s in failed:
             lines += [f"- {LABEL[s]} gave no results; the end of its log:", "", "```"]
             lines += _log_tail(out, name, s) + ["```", ""]
-        for s in SYSTEMS:
+        for s in systems:
             js = os.path.join(out, f"{name}_{s}.json")
             if os.path.exists(js):
                 with open(js, encoding="utf-8") as f:
@@ -104,7 +108,7 @@ def summary(out, matchups) -> str:
                     if r.get("errors"):
                         lines.append(f"  - seed {r['seed']} errors: {r['errors']}")
         # how the AI used System 3's choices, and ships that left the table
-        passes = choices = 0
+        passes = choices = delayed = 0
         left = {1: 0, 2: 0}
         games = 0
         for d in glob.glob(os.path.join(out, f"{name}_*_[0-9]*.json")):
@@ -118,10 +122,12 @@ def summary(out, matchups) -> str:
             if f"{name}_bag_adjusted_" in os.path.basename(d):
                 passes += sum(1 for x in log if "[AA]" in x and "passes" in x)
                 choices += sum(1 for x in log if "edge choice" in x)
+            delayed += sum(1 for x in log if "(delayed damage)" in x)
             for sh in st.get("ships", []):
                 if sh.get("status") == "disengaged":
                     left[sh["player"]] = left.get(sh["player"], 0) + 1
         lines += ["", f"- System 3: {passes} passes, {choices} edge choices in all.",
+                  f"- Delayed damage: {delayed} activations fired as at the start of the phase.",
                   f"- Ships disengaged over all {games} games: player 1 {left[1]}, "
                   f"player 2 {left[2]}.", ""]
     return "\n".join(lines)
@@ -135,18 +141,23 @@ def main():
     ap.add_argument("--procs", type=int, default=os.cpu_count() or 2)
     ap.add_argument("--out", default=os.path.join(ROOT, "aa_compare_out"))
     ap.add_argument("--summary-only", action="store_true")
+    ap.add_argument("--systems", default=",".join(SYSTEMS),
+                    help="comma-separated: igougo, fixed_initiative, bag, bag_adjusted")
+    ap.add_argument("--aa", action="append", default=[], metavar="KEY=VALUE",
+                    help="an alternate activation setting, e.g. delayed_damage=true")
     a = ap.parse_args()
     matchups = []
     for m in a.matchup or DEFAULT:
         name, _, pair = m.partition("=")
         f1, _, f2 = pair.partition(":")
         matchups.append((name, f1, f2))
+    systems = [x.strip() for x in a.systems.split(",") if x.strip() in SYSTEMS]
     os.makedirs(a.out, exist_ok=True)
     if not a.summary_only:
         for name, f1, f2 in matchups:
-            for s in SYSTEMS:
-                run_cell(a.out, name, f1, f2, s, a.games, a.seed, a.procs)
-    text = summary(a.out, matchups)
+            for s in systems:
+                run_cell(a.out, name, f1, f2, s, a.games, a.seed, a.procs, a.aa)
+    text = summary(a.out, matchups, systems, a.aa)
     path = os.path.join(ROOT, "aa_compare_results.md")
     with open(path, "w", encoding="utf-8") as f:
         f.write(text + "\n")

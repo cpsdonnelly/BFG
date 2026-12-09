@@ -133,6 +133,8 @@ class AATurn:
         self.gs.current_phase = "ordnance" if ph.startswith("ordnance") else ph
         pending = (self.gs.aa_state or {}).get("pending_rams", [])
         self.gs.aa_state = {"round": self.round, "phase": ph, "pending_rams": pending}
+        if ph == "shooting" and self.cfg.delayed_damage:
+            snapshot_damage(self.gs)
         for sd in self.gs.ships:
             sd["turrets_used_vs"] = ""            # s.28: the split lasts one phase
         from .blackstone import sweep as _mds_sweep
@@ -277,6 +279,76 @@ class AATurn:
         """New ordnance is launched in the configured ordnance phase."""
         return self.phase == self.cfg.launch_phase
 
+
+
+# --- delayed damage (owner's experiment, AARoundConfig.delayed_damage) ----
+DAMAGE_FIELDS = ("hits_remaining", "status", "critical_damage")
+
+
+def snapshot_damage(gs) -> None:
+    """At the start of the shooting phase: every ship's damage as it stands,
+    kept in gs.aa_state (saved with the game; a pure function of the state)."""
+    import copy
+    gs.aa_state["pre_damage"] = {sd["id"]: {f: copy.deepcopy(sd.get(f)) for f in DAMAGE_FIELDS}
+                                 for sd in gs.ships}
+
+
+def _snap(gs, ship_id):
+    st = getattr(gs, "aa_state", None) or {}
+    if st.get("phase") != "shooting":
+        return None
+    return (st.get("pre_damage") or {}).get(ship_id)
+
+
+def pre_damage_ship(gs, ship):
+    """`ship` as it was at the start of the shooting phase (a copy), when
+    delayed damage is on; else `ship` itself."""
+    snap = _snap(gs, ship.id)
+    if snap is None:
+        return ship
+    import copy
+    s = copy.deepcopy(ship)
+    for f, v in snap.items():
+        setattr(s, f, copy.deepcopy(v))
+    return s
+
+
+def restore_pre_damage(gs, ship_ids) -> dict:
+    """Before a unit activates in the shooting phase: give its ships their
+    damage as at the start of the phase. Returns what to put back
+    (`reapply_damage`): the damage they carry now."""
+    import copy
+    saved = {}
+    for sd in gs.ships:
+        snap = _snap(gs, sd["id"])
+        if sd["id"] not in ship_ids or snap is None:
+            continue
+        now = {f: copy.deepcopy(sd.get(f)) for f in DAMAGE_FIELDS}
+        if now == snap:
+            continue
+        saved[sd["id"]] = now
+        for f, v in snap.items():
+            sd[f] = copy.deepcopy(v)
+        gs.add_log(f"[AA] {sd.get('name', sd['id'])} fires as at the start of the phase "
+                   f"(delayed damage)")
+    return saved
+
+
+def reapply_damage(gs, saved: dict) -> None:
+    """After the activation: the damage taken earlier in the phase comes back,
+    plus anything the ship did to itself while firing."""
+    for sd in gs.ships:
+        now = saved.get(sd["id"])
+        if now is None:
+            continue
+        snap = _snap(gs, sd["id"]) or {}
+        lost = (snap.get("hits_remaining") or 0) - (sd.get("hits_remaining") or 0)
+        sd["hits_remaining"] = (now["hits_remaining"] or 0) - max(0, lost)
+        new_crits = [c for c in (sd.get("critical_damage") or [])
+                     if c not in (snap.get("critical_damage") or [])]
+        sd["critical_damage"] = list(now["critical_damage"] or []) + new_crits
+        if now["status"] != "active" or sd.get("status") == snap.get("status"):
+            sd["status"] = now["status"]
 
 
 def brace_is_reactive(gs) -> bool:

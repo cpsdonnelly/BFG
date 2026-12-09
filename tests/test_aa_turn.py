@@ -179,3 +179,43 @@ def test_impalers_get_two_moves_in_aa():
     gs.turn_number += 1
     aa._start_round()
     assert not any(o["id"] == "imp1" for o in gs.ordnance)
+
+
+def test_delayed_damage_fires_as_at_phase_start():
+    """Owner's experiment: a ship hit in the shooting phase fires with its
+    damage as at the start of the phase, and the damage is back afterwards
+    (plus anything new it took while firing)."""
+    from src.aa_turn import (restore_pre_damage, reapply_damage, pre_damage_ship)
+    gs, tc, aa = _game({"delayed_damage": True})
+    aa.start_game()
+    while aa.phase != "shooting":
+        aa.advance()
+    sid = gs.ships[0]["id"]
+    full = gs.ships[0]["hits_remaining"]
+    # destroyed by earlier fire this phase
+    gs.ships[0]["hits_remaining"] = 0
+    gs.ships[0]["status"] = "destroyed"
+    gs.ships[0]["critical_damage"] = [{"crit_type": "fire"}]
+    assert gs.get_ship_by_id(sid).is_destroyed
+    assert not pre_damage_ship(gs, gs.get_ship_by_id(sid)).is_destroyed
+    saved = restore_pre_damage(gs, {sid})
+    s = gs.get_ship_by_id(sid)
+    assert s.hits_remaining == full and s.status == "active" and not s.critical_damage
+    # while firing it takes 1 hit and a crit of its own
+    gs.ships[0]["hits_remaining"] = full - 1
+    gs.ships[0]["critical_damage"] = [{"crit_type": "port_armament"}]
+    reapply_damage(gs, saved)
+    s = gs.get_ship_by_id(sid)
+    assert s.hits_remaining == -1 and s.status == "destroyed"
+    assert [c["crit_type"] for c in s.critical_damage] == ["fire", "port_armament"]
+
+
+def test_delayed_damage_off_by_default():
+    from src.aa_turn import restore_pre_damage
+    gs, tc, aa = _game()
+    aa.start_game()
+    while aa.phase != "shooting":
+        aa.advance()
+    gs.ships[0]["hits_remaining"] = 0
+    assert restore_pre_damage(gs, {gs.ships[0]["id"]}) == {}
+    assert gs.ships[0]["hits_remaining"] == 0

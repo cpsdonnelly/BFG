@@ -34,6 +34,11 @@ class AARoundConfig:
     first_turn_moves: int = 1                 # ordnance: 1 move on its first turn...
     later_moves: int = 2                      # ...then 2 (Ciaran's rule)
     brace_in_command_phase: bool = True       # Brace is a command-phase order
+    # Owner's experiment (2026-12-09, not a booklet rule; off by default):
+    # damage taken in the shooting phase doesn't touch a unit's own guns, so
+    # a ship destroyed or crippled before it activates still fires as it was
+    # at the start of the phase (aa_turn.pre_damage_ship)
+    delayed_damage: bool = False
 
     def round_phases(self) -> Tuple[str, ...]:
         return {"move_first": ROUND_MOVE_FIRST, "shoot_first": ROUND_SHOOT_FIRST}.get(

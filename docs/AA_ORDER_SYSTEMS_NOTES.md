@@ -195,3 +195,16 @@ choices.
 - Don't put AA rules into the booklet export or `rules/*.md`; AA stays a separate draft.
 - Don't settle on a system, band table or open framework item on the owner's behalf. System 3 is only
   the default selection, reflecting a slight preference. Expose options and report results.
+
+## Delayed damage (owner's experiment, 2026-12-09)
+
+After the 20-game comparison showed every AA system tilting results towards the faster
+fleet, the owner asked to try applying damage later, so that a ship destroyed before its
+activation still fires. Built as the AA setting `delayed_damage` (off by default; the
+settings window's "AA experiment" box; `--aa delayed_damage=true` in the runners): at the
+start of the shooting phase every ship's damage (hits, status, critical hits) is recorded;
+when a unit activates in that phase its ships fire with that damage, and afterwards the
+damage taken earlier in the phase comes back (plus anything the ship did to itself while
+firing). Damage to the targets applies at once, as normal: destruction effects, blast
+markers and the AI's choice of targets are unchanged. Only the shooting phase: movement
+and the ordnance phases as before. Not a booklet rule.
