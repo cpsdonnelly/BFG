@@ -1,55 +1,58 @@
 # Alternate activation: the three ordering systems compared (To do 13, 2026-12-09)
 
-A small first comparison on the current engine (owner: "now, small"). Not a verdict: four
-games per system and matchup; per the AA notes no system or band table is settled here.
+A small first comparison on the current engine (owner: "now, small"), with IGOUGO as the
+baseline. Not a verdict: four games per system and matchup; per the AA notes no system or
+band table is settled here.
 
 ## Set-up
 
-- Matchups chosen by the biggest gap in mean initiative between the owner's 1000pt fleets
+- Matchups chosen by the biggest gaps in mean initiative between the owner's 1000pt fleets
   (`tools/fleet_initiative.py`: Ld rolled, squadrons formed, commander placed, seeds 1-4):
-  Space Marines (13.95) v Tyranid Hive (8.6), gap about 5.4; Eldar (13.4) v Orks (8.7), gap
-  about 4.7. Both put System 3 in its top band (gap 3+: the edge holder chooses the first side
-  each phase and has extra dice), the edge holder being player 1 in both.
-- `tools/headless_runner.py --system aa --order-mode {fixed_initiative,bag,bag_adjusted}
-  --games 4 --seed 1`, normal AI both sides, every advanced rule on, 12 rounds. The same seeds
-  for each system (the dice part ways after the first different activation).
+  Space Marines (13.95) v Tyranid Hive (8.6), gap about 5.4; Space Marines v Orks (8.7),
+  gap about 5.25. System 3 is in its top band in every game (gap 3+: the edge holder chooses
+  the first side each phase and has extra dice); the Space Marines (player 1) hold the edge.
+- Owner (2026-12-09): the Space Marines only, as the Eldar AI leaves the table too readily to
+  give meaningful results yet (To do 37; the first runs, Eldar v Orks, are not used).
+- `tools/headless_runner.py [--system aa --order-mode {fixed_initiative,bag,bag_adjusted}]
+  --games 4 --seed 1`, normal AI both sides, every advanced rule on, 12 turns / rounds; the
+  same seeds in each column (the dice part ways once the play differs). Code of commit
+  54c933c (the disengage fix included).
 
-## Results (player 1 holds the edge)
+## Results (player 1, the Space Marines, holds the edge)
 
-Space Marines v Tyranid Hive (gap 5.1-5.7):
+Space Marines v Tyranid Hive (gap 5.0-5.7):
 
 | System | SM wins | Mean VP margin | Margins |
 |---|---|---|---|
-| 1 fixed initiative | 4 / 4 | +280 | +244, +218, +262, +397 |
-| 2 bag | 3 / 4 | +62 | -34, +183, +85, +14 |
-| 3 adjusted bag | 2 / 4 | -11 | -222, -102, +60, +220 |
+| IGOUGO (baseline) | 2 / 4 | -40 | -55, -174, +55, +15 |
+| 1 fixed initiative | 4 / 4 | +319 | +413, +388, +230, +246 |
+| 2 bag | 2 / 4 | +69 | -75, +183, +205, -37 |
+| 3 adjusted bag | 3 / 4 | +163 | +246, -120, +220, +305 |
 
-System 3's choices: the Space Marines took the first shooting activation every phase, gave the
-first movement activation away every phase, and passed about 22 times a game in movement (to
-move after the Tyranids).
+Space Marines v Orks (gap 4.2-5.2):
 
-Eldar v Orks (gap 3.6-4.7):
-
-| System | Eldar wins | Mean VP margin | Margins |
+| System | SM wins | Mean VP margin | Margins |
 |---|---|---|---|
-| 1 fixed initiative | 0 / 4 | -222 | -284, -472, -1, -131 |
-| 2 bag | 0 / 4 | -165 | -31, -467, -92, -71 |
-| 3 adjusted bag | 2 / 4 | -92 | +20, -295, +2, -97 |
+| IGOUGO (baseline) | 2 / 4 | +22 | +155, -14, +50, -104 |
+| 1 fixed initiative | 3 / 4 | +154 | -60, +76, +391, +209 |
+| 2 bag | 3 / 4 | +198 | +198, +495, -173, +270 |
+| 3 adjusted bag | 4 / 4 | +242 | +94, +400, +324, +151 |
 
-**This matchup measures an AI problem, not the systems:** the Eldar fleet leaves the table
-early (one game ended in round 3 with almost the whole fleet disengaged). It does the same in
-IGOUGO (two seeded games: 7 and 8 of 14 ships disengaged, only one disengage test each; the
-rest moved off the table edge, and an escort off the table forces its squadron to try to
-disengage). To be fixed before Eldar results mean anything.
+System 3's choices: the Space Marines took the first shooting activation each phase, gave the
+first movement activation away, and passed about 26 times a game in movement (to move last).
 
 ## Reading
 
-- System 1 gives the faster fleet a large, steady advantage (it shoots first with every unit
-  and always moves last): 4 / 4 and +280 VP for the Space Marines.
-- Systems 2 and 3 are much closer, and four games can't tell them apart (System 3's margins
-  span -222 to +220). System 3 not beating the plain bag for the edge holder here is not
-  evidence; if larger runs show it too, the AI's System 3 choices (first-form judgement:
-  take the first shot, give the first move away, pass to move late) are the first suspect,
-  before the band table.
-- Next, with the owner's go-ahead: 16+ games per system and matchup (about 2 hours a matchup);
-  the escort-splitting question (the same lists with escorts in pairs / 3s / 6s, System 3).
+- IGOUGO is even in both matchups (2 / 4 each, small margins): the two pairings are fair
+  fights without alternate activation.
+- Every AA system moves results towards the faster fleet: by +109 to +359 VP on the mean
+  margin over IGOUGO here.
+- System 1 gives the edge holder the biggest, steadiest swing against the slow Tyranids (4 / 4,
+  +319); against the Orks it is in line with the others.
+- Systems 2 and 3: System 3 ahead of System 2 in both matchups (+163 v +69, +242 v +198), the
+  direction its design intends, but four games are too few to call; margins span about 500 VP
+  within a column.
+- The earlier System 3 result below the bag (first run, old code) is not repeated here.
+- Next, with the owner's go-ahead: 16+ games per system and matchup (about 2 hours a
+  matchup) to separate Systems 2 and 3; the escort-splitting question; Eldar once To do 37 is
+  fixed.
