@@ -563,9 +563,6 @@ class AIPlayer:
         best = 0.0
         for sid in unit.ship_ids:
             s = self.gs.get_ship_by_id(sid)
-            if s is not None and phase == "shooting":
-                from .aa_turn import pre_damage_ship
-                s = pre_damage_ship(self.gs, s)      # delayed damage: fires as it was
             if s is None or s.is_destroyed:
                 continue
             for e in self._live_enemies():
@@ -5927,9 +5924,20 @@ class AIPlayer:
     # ── Helpers ──────────────────────────────────────────────────────────────
 
     def _live_enemies(self) -> List[Ship]:
-        return [s for s in self.gs.get_ships()
-                if s.player != self.player
-                and not s.is_destroyed and not s.is_disengaged]
+        out = [s for s in self.gs.get_ships()
+               if s.player != self.player
+               and not s.is_destroyed and not s.is_disengaged]
+        led = (getattr(self.gs, "aa_state", None) or {}).get("deferred")
+        if led:
+            # AA delayed damage (owner's experiment): judge targets by the
+            # damage they will have at the end phase; one already doomed
+            # isn't worth more fire
+            from dataclasses import replace
+            out = [replace(s, hits_remaining=s.hits_remaining - led[s.id]["hits"],
+                           critical_damage=list(s.critical_damage) + list(led[s.id]["crits"]))
+                   if s.id in led else s for s in out]     # copies: get_ships may share
+            out = [s for s in out if s.hits_remaining > 0]
+        return out
 
     def _nearest_enemy(self, ship: Ship) -> Optional[Ship]:
         return self._nearest_ship(ship, self._live_enemies())

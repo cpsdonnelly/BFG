@@ -226,7 +226,11 @@ class GameState:
         self.__dict__.pop("_ships_snapshot", None)
         for i, s in enumerate(self.ships):
             if s["id"] == ship.id:
-                self.ships[i] = ship.to_dict()
+                new = ship.to_dict()
+                if (getattr(self, "aa_state", None) or {}).get("defer_damage"):
+                    from .aa_turn import defer_write      # AA experiment: delayed damage
+                    new = defer_write(self, s, new)
+                self.ships[i] = new
                 return
         raise ValueError(f"Ship {ship.id} not found")
 

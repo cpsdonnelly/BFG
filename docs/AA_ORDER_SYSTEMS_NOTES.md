@@ -199,12 +199,22 @@ choices.
 ## Delayed damage (owner's experiment, 2026-12-09)
 
 After the 20-game comparison showed every AA system tilting results towards the faster
-fleet, the owner asked to try applying damage later, so that a ship destroyed before its
-activation still fires. Built as the AA setting `delayed_damage` (off by default; the
-settings window's "AA experiment" box; `--aa delayed_damage=true` in the runners): at the
-start of the shooting phase every ship's damage (hits, status, critical hits) is recorded;
-when a unit activates in that phase its ships fire with that damage, and afterwards the
-damage taken earlier in the phase comes back (plus anything the ship did to itself while
-firing). Damage to the targets applies at once, as normal: destruction effects, blast
-markers and the AI's choice of targets are unchanged. Only the shooting phase: movement
-and the ordnance phases as before. Not a booklet rule.
+fleet, the owner asked to try applying all damage in the end phase. Built as the AA setting
+`delayed_damage` (off by default; the settings window's "AA experiment" box;
+`--aa delayed_damage=true` in the runners):
+
+- In every phase but the end phase, hits lost and critical hits are held, not applied
+  (`GameState.update_ship` passes them to `aa_turn.defer_write`; the record is
+  `gs.aa_state["deferred"]`, saved with the game). Ships move, fire, launch and are targeted
+  as they were at the start of the round.
+- A ship reduced to no hits isn't destroyed then: its catastrophic damage roll (or an escort's
+  blast marker) waits for the end phase too (`resolve_catastrophic` defers it).
+- At the start of the end phase every held hit and critical hit lands, then each ship left
+  with no hits is destroyed (`aa_turn.apply_deferred`), before the end phase's own steps
+  (rams, fires, repairs).
+- Blast markers from hits on shields are placed at once, as they aren't damage.
+- The AI judges targets by the damage they'll have at the end phase, and doesn't fire at a
+  ship already doomed (`_live_enemies`).
+
+Not a booklet rule. (The first version, the same day, held only the shooting phase's damage;
+the owner wanted all damage in the end phase, so it was rebuilt before any results.)

@@ -35,9 +35,7 @@ class AARoundConfig:
     later_moves: int = 2                      # ...then 2 (Ciaran's rule)
     brace_in_command_phase: bool = True       # Brace is a command-phase order
     # Owner's experiment (2026-12-09, not a booklet rule; off by default):
-    # damage taken in the shooting phase doesn't touch a unit's own guns, so
-    # a ship destroyed or crippled before it activates still fires as it was
-    # at the start of the phase (aa_turn.pre_damage_ship)
+    # all damage in the end phase (aa_turn.apply_deferred)
     delayed_damage: bool = False
 
     def round_phases(self) -> Tuple[str, ...]:

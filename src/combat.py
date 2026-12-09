@@ -2478,6 +2478,9 @@ def replace_with_blast_marker(ship: Ship, game_state: GameState) -> None:
 
 def resolve_catastrophic(ship: Ship, dice: DiceRoller, game_state: GameState) -> str:
     """Roll on catastrophic damage table for a destroyed capital ship."""
+    from .aa_turn import defer_catastrophic
+    if defer_catastrophic(game_state, ship):
+        return "destroyed in the end phase (delayed damage)"
     from .star_forts import quadrant_of, quadrant_lost, is_basilica
     if quadrant_of(ship) is not None:
         return quadrant_lost(game_state, dice, ship)      # a star fort quadrant

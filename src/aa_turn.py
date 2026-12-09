@@ -132,9 +132,12 @@ class AATurn:
         ph = self.phase
         self.gs.current_phase = "ordnance" if ph.startswith("ordnance") else ph
         pending = (self.gs.aa_state or {}).get("pending_rams", [])
+        deferred = (self.gs.aa_state or {}).get("deferred", {})
         self.gs.aa_state = {"round": self.round, "phase": ph, "pending_rams": pending}
-        if ph == "shooting" and self.cfg.delayed_damage:
-            snapshot_damage(self.gs)
+        if self.cfg.delayed_damage:
+            self.gs.aa_state.update({"defer_damage": ph != "end", "deferred": deferred})
+            if ph == "end":
+                apply_deferred(self.gs, self.tc.dice)
         for sd in self.gs.ships:
             sd["turrets_used_vs"] = ""            # s.28: the split lasts one phase
         from .blackstone import sweep as _mds_sweep
@@ -282,73 +285,86 @@ class AATurn:
 
 
 # --- delayed damage (owner's experiment, AARoundConfig.delayed_damage) ----
-DAMAGE_FIELDS = ("hits_remaining", "status", "critical_damage")
+# Owner (2026-12-09): all damage in the end phase. While it is on, every
+# phase but the end phase records damage instead of applying it: hits lost
+# and critical hits are held in gs.aa_state["deferred"] (GameState.update_ship
+# calls `defer_write`), and a ship reduced to 0 hits is destroyed, with its
+# catastrophic damage roll, only in the end phase (`apply_deferred`). Ships
+# keep acting, and being targeted, as they were at the start of the round.
+_KILLED = ("destroyed", "drifting_hulk", "burning_hulk")
 
 
-def snapshot_damage(gs) -> None:
-    """At the start of the shooting phase: every ship's damage as it stands,
-    kept in gs.aa_state (saved with the game; a pure function of the state)."""
-    import copy
-    gs.aa_state["pre_damage"] = {sd["id"]: {f: copy.deepcopy(sd.get(f)) for f in DAMAGE_FIELDS}
-                                 for sd in gs.ships}
-
-
-def _snap(gs, ship_id):
+def deferring(gs) -> bool:
     st = getattr(gs, "aa_state", None) or {}
-    if st.get("phase") != "shooting":
-        return None
-    return (st.get("pre_damage") or {}).get(ship_id)
+    return bool(st.get("defer_damage"))
 
 
-def pre_damage_ship(gs, ship):
-    """`ship` as it was at the start of the shooting phase (a copy), when
-    delayed damage is on; else `ship` itself."""
-    snap = _snap(gs, ship.id)
-    if snap is None:
-        return ship
-    import copy
-    s = copy.deepcopy(ship)
-    for f, v in snap.items():
-        setattr(s, f, copy.deepcopy(v))
-    return s
+def _ledger(gs, ship_id) -> dict:
+    d = gs.aa_state.setdefault("deferred", {})
+    return d.setdefault(ship_id, {"hits": 0, "crits": [], "catastrophic": False})
 
 
-def restore_pre_damage(gs, ship_ids) -> dict:
-    """Before a unit activates in the shooting phase: give its ships their
-    damage as at the start of the phase. Returns what to put back
-    (`reapply_damage`): the damage they carry now."""
-    import copy
-    saved = {}
+def defer_write(gs, old: dict, new: dict) -> dict:
+    """A ship written back while damage is deferred: hits lost, critical hits
+    added and destruction are moved to the ledger; `new` keeps the rest."""
+    lost = (old.get("hits_remaining") or 0) - (new.get("hits_remaining") or 0)
+    pool = list(old.get("critical_damage") or [])
+    added, kept = [], []
+    for c in new.get("critical_damage") or []:
+        if c in pool:
+            pool.remove(c)
+            kept.append(c)
+        else:
+            added.append(c)
+    killed = new.get("status") in _KILLED and old.get("status") != new.get("status")
+    if lost <= 0 and not added and not killed:
+        return new
+    led = _ledger(gs, new["id"])
+    if lost > 0:
+        led["hits"] += lost
+        new["hits_remaining"] = old.get("hits_remaining")
+    if added:
+        led["crits"] += added
+        new["critical_damage"] = kept
+    if killed:
+        led["catastrophic"] = True
+        new["status"] = old.get("status")
+    return new
+
+
+def defer_catastrophic(gs, ship) -> bool:
+    """resolve_catastrophic while deferring: noted for the end phase."""
+    if not deferring(gs):
+        return False
+    _ledger(gs, ship.id)["catastrophic"] = True
+    return True
+
+
+def apply_deferred(gs, dice) -> None:
+    """At the start of the end phase: every deferred hit and critical hit lands,
+    then each ship left with no hits (or owed a catastrophic roll) is
+    destroyed."""
+    st = gs.aa_state or {}
+    led = st.pop("deferred", {}) or {}
+    st["defer_damage"] = False
     for sd in gs.ships:
-        snap = _snap(gs, sd["id"])
-        if sd["id"] not in ship_ids or snap is None:
+        d = led.get(sd["id"])
+        if not d:
             continue
-        now = {f: copy.deepcopy(sd.get(f)) for f in DAMAGE_FIELDS}
-        if now == snap:
+        sd["hits_remaining"] = (sd.get("hits_remaining") or 0) - d["hits"]
+        sd["critical_damage"] = list(sd.get("critical_damage") or []) + d["crits"]
+        if d["hits"] or d["crits"]:
+            gs.add_log(f"[AA] {sd.get('name', sd['id'])}: deferred damage lands "
+                       f"({d['hits']} hits, {len(d['crits'])} critical hits)")
+    gs.__dict__.pop("_ships_snapshot", None)
+    from .combat import resolve_catastrophic
+    for sid, d in led.items():
+        s = gs.get_ship_by_id(sid)
+        if s is None:
             continue
-        saved[sd["id"]] = now
-        for f, v in snap.items():
-            sd[f] = copy.deepcopy(v)
-        gs.add_log(f"[AA] {sd.get('name', sd['id'])} fires as at the start of the phase "
-                   f"(delayed damage)")
-    return saved
-
-
-def reapply_damage(gs, saved: dict) -> None:
-    """After the activation: the damage taken earlier in the phase comes back,
-    plus anything the ship did to itself while firing."""
-    for sd in gs.ships:
-        now = saved.get(sd["id"])
-        if now is None:
-            continue
-        snap = _snap(gs, sd["id"]) or {}
-        lost = (snap.get("hits_remaining") or 0) - (sd.get("hits_remaining") or 0)
-        sd["hits_remaining"] = (now["hits_remaining"] or 0) - max(0, lost)
-        new_crits = [c for c in (sd.get("critical_damage") or [])
-                     if c not in (snap.get("critical_damage") or [])]
-        sd["critical_damage"] = list(now["critical_damage"] or []) + new_crits
-        if now["status"] != "active" or sd.get("status") == snap.get("status"):
-            sd["status"] = now["status"]
+        if (s.hits_remaining <= 0 and s.status == "active") or (
+                d["catastrophic"] and s.hits_remaining <= 0):
+            gs.add_log(f"  {s.name}: {resolve_catastrophic(s, dice, gs)}")
 
 
 def brace_is_reactive(gs) -> bool:

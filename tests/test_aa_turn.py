@@ -181,41 +181,46 @@ def test_impalers_get_two_moves_in_aa():
     assert not any(o["id"] == "imp1" for o in gs.ordnance)
 
 
-def test_delayed_damage_fires_as_at_phase_start():
-    """Owner's experiment: a ship hit in the shooting phase fires with its
-    damage as at the start of the phase, and the damage is back afterwards
-    (plus anything new it took while firing)."""
-    from src.aa_turn import (restore_pre_damage, reapply_damage, pre_damage_ship)
+
+def test_delayed_damage_lands_in_the_end_phase():
+    """Owner's experiment: all damage in the end phase. Hits and critical
+    hits taken in any other phase are held; the ship acts as it was; at the
+    end phase they land and a ship with no hits left is destroyed then."""
     gs, tc, aa = _game({"delayed_damage": True})
+    tc.dice = DiceStub([7])                    # the catastrophic roll (2D6) at the end
     aa.start_game()
+    while aa.phase != "movement":
+        aa.advance()
+    s = gs.get_ship_by_id("a0")
+    full = s.hits_remaining
+    s.hits_remaining = full - 1                 # hit in movement (a ram, ordnance)
+    gs.update_ship(s)
     while aa.phase != "shooting":
         aa.advance()
-    sid = gs.ships[0]["id"]
-    full = gs.ships[0]["hits_remaining"]
-    # destroyed by earlier fire this phase
-    gs.ships[0]["hits_remaining"] = 0
-    gs.ships[0]["status"] = "destroyed"
-    gs.ships[0]["critical_damage"] = [{"crit_type": "fire"}]
-    assert gs.get_ship_by_id(sid).is_destroyed
-    assert not pre_damage_ship(gs, gs.get_ship_by_id(sid)).is_destroyed
-    saved = restore_pre_damage(gs, {sid})
-    s = gs.get_ship_by_id(sid)
-    assert s.hits_remaining == full and s.status == "active" and not s.critical_damage
-    # while firing it takes 1 hit and a crit of its own
-    gs.ships[0]["hits_remaining"] = full - 1
-    gs.ships[0]["critical_damage"] = [{"crit_type": "port_armament"}]
-    reapply_damage(gs, saved)
-    s = gs.get_ship_by_id(sid)
-    assert s.hits_remaining == -1 and s.status == "destroyed"
-    assert [c["crit_type"] for c in s.critical_damage] == ["fire", "port_armament"]
+    s = gs.get_ship_by_id("a0")
+    assert s.hits_remaining == full
+    s.hits_remaining = 0
+    s.critical_damage = [{"crit_type": "port_armament"}]
+    gs.update_ship(s)
+    from src.combat import resolve_catastrophic
+    assert "end phase" in resolve_catastrophic(s, tc.dice, gs)
+    s = gs.get_ship_by_id("a0")
+    assert s.hits_remaining == full and not s.critical_damage and not s.is_destroyed
+    assert gs.aa_state["deferred"]["a0"]["hits"] == full + 1      # 1 in movement, the rest now
+    while aa.phase != "end":
+        aa.advance()
+    s = gs.get_ship_by_id("a0")
+    assert s.hits_remaining <= 0 and s.status != "active"
+    assert [c["crit_type"] for c in s.critical_damage] == ["port_armament"]
+    assert tc.dice._idx == 1 and not gs.aa_state.get("defer_damage")
 
 
 def test_delayed_damage_off_by_default():
-    from src.aa_turn import restore_pre_damage
     gs, tc, aa = _game()
     aa.start_game()
     while aa.phase != "shooting":
         aa.advance()
-    gs.ships[0]["hits_remaining"] = 0
-    assert restore_pre_damage(gs, {gs.ships[0]["id"]}) == {}
-    assert gs.ships[0]["hits_remaining"] == 0
+    s = gs.get_ship_by_id("a0")
+    s.hits_remaining = 0
+    gs.update_ship(s)
+    assert gs.get_ship_by_id("a0").hits_remaining == 0
