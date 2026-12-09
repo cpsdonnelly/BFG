@@ -20,6 +20,29 @@ Earlier IDs (A2, B1 ...) are the 2026-12-03 review's numbering.
 - **R3 (C29). Ambush.** Built: "no special orders / disengaging during the defender's first
   turn" also covers the attacker's turn before it (Brace included). The text says only "during
   the defender's first turn".
+- **R36. Barrage bombs striking the planet** (s.16, Planetary Assault). Built: a salvo scores
+  when it reaches the planet's marker on the table or the planet edge of the low orbit table;
+  only the attacker's salvos score; Craftworld Assault's fortresses may negate the points as
+  any others.
+- **R37. Planet Strike's extra bombardment points.** Built: only Ork Snakebites (+1) qualify;
+  a Kroot Warsphere's +3 is for landing, which isn't holding position over the planet.
+- **R38. Planetary Assault patrols placed by the attacker** (XR p.105). Built: the D6 per patrol
+  unit at set-up; the attacker's placement is the AI's (as close to the attacker's edge as a
+  patrol may be, 30cm in, as Craftworld Assault), also when the attacker is a human (no dialog
+  yet); facing as the defender's auto placement.
+- **R39. Fleet Engagement's deployment roll** (p.108). Built: a tie is rolled again (as Cruiser
+  Clash); the lowest places one ship or squadron first, then the players alternate.
+- **R40. The Gauntlet's Running Battle** (p.96, optional; mode `gauntlet_running`). Built: the
+  convoy faces the right short edge; ordnance and blast markers move back with the ships and
+  phenomena, and leave play when they drop off the end; a hulk dropping off leaves play; a
+  phenomenon wholly off the end is removed; the new item (a 6) is rolled on the game's
+  battlezone table (s.39), planets and effects place nothing, nothing at all when the battlezone
+  isn't known; it is placed centred on the convoy's line (the AI's choice, also for a human).
+- **R42. Moving onto the table** (The Raiders, Rearguard, Surprise Attack: "moves their fleet
+  onto the table"). Built: the attacker deploys within 3cm of its chosen edge, bases wholly on
+  the table, and moves normally in its first turn; its first move is then measured from about
+  a base's radius inside the edge, giving it about 2-3cm more than measuring the move from the
+  edge itself. Alternative: start off the table and measure the first move from the edge.
 
 ## Activated Blackstone Fortress
 
@@ -135,24 +158,6 @@ Earlier IDs (A2, B1 ...) are the 2026-12-03 review's numbering.
   the station's movement phase it falls D6cm straight towards the nearest planet's centre,
   facing unchanged; "hits the marker" means its base touches the planet, and it is destroyed
   (no catastrophic damage roll); with no planet on the table it doesn't fall.
-- **R36. Barrage bombs striking the planet** (s.16, Planetary Assault). Built: a salvo scores
-  when it reaches the planet's marker on the table or the planet edge of the low orbit table;
-  only the attacker's salvos score; Craftworld Assault's fortresses may negate the points as
-  any others.
-- **R37. Planet Strike's extra bombardment points.** Built: only Ork Snakebites (+1) qualify;
-  a Kroot Warsphere's +3 is for landing, which isn't holding position over the planet.
-- **R38. Planetary Assault patrols placed by the attacker** (XR p.105). Built: the D6 per patrol
-  unit at set-up; the attacker's placement is the AI's (as close to the attacker's edge as a
-  patrol may be, 30cm in, as Craftworld Assault), also when the attacker is a human (no dialog
-  yet); facing as the defender's auto placement.
-- **R39. Fleet Engagement's deployment roll** (p.108). Built: a tie is rolled again (as Cruiser
-  Clash); the lowest places one ship or squadron first, then the players alternate.
-- **R40. The Gauntlet's Running Battle** (p.96, optional; mode `gauntlet_running`). Built: the
-  convoy faces the right short edge; ordnance and blast markers move back with the ships and
-  phenomena, and leave play when they drop off the end; a hulk dropping off leaves play; a
-  phenomenon wholly off the end is removed; the new item (a 6) is rolled on the game's
-  battlezone table (s.39), planets and effects place nothing, nothing at all when the battlezone
-  isn't known; it is placed centred on the convoy's line (the AI's choice, also for a human).
 
 ## Sub-plots
 

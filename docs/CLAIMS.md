@@ -26,8 +26,8 @@ to do next, so no two sessions start the same work. Task numbers are the To do I
 
 | Task | What | Status | Branch | Since |
 | --- | --- | --- | --- | --- |
-| 7, 9 | Scenario and sub-plot gaps (the small gaps) | active | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-09 |
-| 13 | A small comparison of the AA order systems (waiting on the owner's run) | next | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-09 |
+| 21 | The replay standard: recording audit, record format and schema, verifier, golden games | active | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-09 |
+| 7, 9 | Leftovers shelved for the owner (UNCONFIRMED_READINGS, OPEN_QUESTIONS) and set-up dialogs | next | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-09 |
 | 4, 5 | Leftovers waiting on the owner (docs/OPEN_QUESTIONS.md Q2-Q5) and the radical Ordo Xenos's reserve | next | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-03 |
 | 33 | The remaining guessed AI values | next | claude/battlefleet-gothic-simulator-3sUkl | 2026-11-26 |
 

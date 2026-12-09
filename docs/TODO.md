@@ -126,7 +126,7 @@ Done: To do 2, 3, 6; most of 7.
    along the long edges after turn 1 and choosing them / The Bait's pursued unit / Surprise
    Attack's full-alert units in the set-up dialogs;
    off-table entry (The Raiders / Rearguard /
-   Surprise Attack: how the move onto the table is measured, a question for the owner);
+   Surprise Attack: shelved for the owner, UNCONFIRMED_READINGS R42);
    dialogs for players' set-up choices (Escalating divisions and markers, Navigate the
    Storm's rifts, Destroy the Docks' satellites and fields, the narrative Convoy's clusters
    and markers, a human attacker placing Planetary Assault / Craftworld patrols) and hiding
