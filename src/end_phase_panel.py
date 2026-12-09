@@ -158,8 +158,11 @@ class EndPhasePanel:
                 # The AI: a teleport attack costs nothing, so it raids the target
                 # where one raid is worth the most expected VP
                 from .waves import raid_squadron_value
+                from .aa_turn import doomed       # AA delayed damage: not a doomed ship
                 best, best_v = None, 0.0
                 for t in eligible_targets:
+                    if doomed(gs, t):
+                        continue
                     from .hit_and_run import portal_weapon
                     v = raid_squadron_value(t, gs, attacker.player, attacker.special_rules,
                                             assault_boat=False,

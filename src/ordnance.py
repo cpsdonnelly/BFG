@@ -137,6 +137,8 @@ def ai_craft_target(marker: OrdnanceMarker, game_state: GameState) -> str:
                    if s.player != marker.owner_player and not s.is_destroyed
                    and not s.is_disengaged
                    and s.status not in ("drifting_hulk", "burning_hulk")]
+    from .aa_turn import doomed           # AA delayed damage: no craft at a doomed ship
+    enemy_ships = [s for s in enemy_ships if not doomed(game_state, s)] or enemy_ships
     if "fighter" in craft_roles(marker.ordnance_type):
         enemy_ord = [o for o in game_state.ordnance
                      if o["owner_player"] != marker.owner_player

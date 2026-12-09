@@ -1010,16 +1010,23 @@ class GameFlow(AAPanelMixin):
                 elif info["num_dice"] > 0:
                     self.ctx.log(f"{ship.name}: {info['num_dice']} dice, no 6s rolled")
 
-        from .aa_turn import deferring, apply_deferred
-        if deferring(gs):
-            # AA, all damage in the end phase (owner's experiment): a first
-            # repair step for damage already on the ships, then everything held
-            # this round lands, then a second step, its one repair try
+        aa = getattr(gs, "turn_system", "igougo") == "aa"
+        if aa:
+            # Owner (2026-12-09): an AA round is both players' turns, so two
+            # repair steps, each followed by the fires still burning (IGOUGO:
+            # damage control and fires in each player's end phase). With all
+            # damage in the end phase, what was held this round lands between
+            # the steps: an old effect gets two repair tries, a new one one
+            from .aa_turn import deferring, apply_deferred
+            self.ctx.log("-- repair step 1 --")
             damage_control()
-            n_log = len(gs.log)
-            apply_deferred(gs, self.ctx.dice)
-            for line in gs.log[n_log:]:
-                self.ctx.log(line)
+            self._resolve_unextinguished_fires()
+            if deferring(gs):
+                n_log = len(gs.log)
+                apply_deferred(gs, self.ctx.dice)
+                for line in gs.log[n_log:]:
+                    self.ctx.log(line)
+            self.ctx.log("-- repair step 2 --")
         damage_control()
 
         # 1b. Ships docked with a Tormentor all turn have reloaded (Xenos p.12)
@@ -1033,7 +1040,7 @@ class GameFlow(AAPanelMixin):
             self.ctx.log(line)
 
         # 2. Fires not extinguished by damage control each deal 1 damage
-        self._resolve_unextinguished_fires()
+        self._resolve_unextinguished_fires()          # (AA: after the second step)
 
         # 3. Remove blast markers
         bm_logs = remove_blast_markers(gs, self.ctx.dice)

@@ -338,6 +338,14 @@ def defer_write(gs, old: dict, new: dict) -> dict:
     return new
 
 
+def doomed(gs, ship) -> bool:
+    """With damage held, a ship whose held hits will leave it with none: it
+    is destroyed in the end phase whatever else hits it (the AI's targets)."""
+    led = (getattr(gs, "aa_state", None) or {}).get("deferred") or {}
+    d = led.get(ship.id)
+    return bool(d) and (ship.hits_remaining - d["hits"] <= 0 or d.get("catastrophic", False))
+
+
 def defer_catastrophic(gs, ship) -> bool:
     """resolve_catastrophic while deferring: noted for the end phase."""
     if not deferring(gs):

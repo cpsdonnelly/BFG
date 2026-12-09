@@ -209,12 +209,18 @@ fleet, the owner asked to try applying all damage in the end phase. Built as the
   as they were at the start of the round.
 - A ship reduced to no hits isn't destroyed then: its catastrophic damage roll (or an escort's
   blast marker) waits for the end phase too (`resolve_catastrophic` defers it).
-- At the start of the end phase every held hit and critical hit lands, then each ship left
-  with no hits is destroyed (`aa_turn.apply_deferred`), before the end phase's own steps
-  (rams, fires, repairs).
+- Leadership lost to damage (critical hits, Eldar hits, Demiurg) is held the same way.
+- The end phase has two repair steps in every AA round (owner: an AA round is both players'
+  turns, and AA must not roll fewer repair dice than IGOUGO), each followed by the fires still
+  burning. With this setting, what was held lands between the two steps
+  (`aa_turn.apply_deferred`), and ships left with no hits are destroyed then: an effect
+  already on a ship gets two repair tries, one that has just landed gets one. Damage from
+  fires in step 1 is held too, so it lands between the steps.
+- If the game ends mid-round, what is held lands before the result.
 - Blast markers from hits on shields are placed at once, as they aren't damage.
-- The AI judges targets by the damage they'll have at the end phase, and doesn't fire at a
-  ship already doomed (`_live_enemies`).
+- The AI judges targets by the damage they'll have at the end phase, and doesn't fire,
+  launch, send attack craft or teleport at a ship already doomed (`_live_enemies`,
+  `aa_turn.doomed`).
 
 Not a booklet rule. (The first version, the same day, held only the shooting phase's damage;
 the owner wanted all damage in the end phase, so it was rebuilt before any results.)
