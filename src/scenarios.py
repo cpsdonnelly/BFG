@@ -1084,6 +1084,7 @@ def setup_scenario(gs, dice=None, layout: Optional[int] = None) -> None:
                            [("Top long edge", "top"), ("Bottom long edge", "bottom")], "top")
         gs.scenario_state = {"ally_edge": edge}
         gs.add_log("[Alien Intervention] the defender's allies wait off the table")
+        _add_neutral_hulk(gs)
     elif mode == "surprise_attack":
         # A planet at the centre sized by the battle; D3 of the defender's
         # ships / squadrons on full alert (reading: its dearest units unless
@@ -1215,7 +1216,45 @@ def fixed_placements(gs) -> Dict[str, Tuple[float, float, float]]:
     return {**base, **own}
 
 
+NEUTRAL_HULK = "neutral_hulk"
+
+
+def _hulk_spot(gs) -> Tuple[float, float, float]:
+    """Alien Intervention's drifting hulk: within 30cm of the centre (reading:
+    15cm above it, opposite the planet, drifting towards the right short edge)."""
+    return (gs.table_width / 2.0, gs.table_height / 2.0 + 15.0, 0.0)
+
+
+def _add_neutral_hulk(gs) -> None:
+    """Alien Intervention: "one drifting hulk (section 34; you may use any
+    capital ship to represent the hulk) anywhere within 30cm of the table's
+    centre". Owner (2026-12-09): a neutral hulk has no points value, so it
+    scores nothing. Reading (R34): the defender owns it, so it drifts 4D6cm in
+    the defender's movement phase; it blocks fire and can be shot as any hulk."""
+    from .convoy_narrative import _pick_capital
+    from .models import Ship
+    if any(s.id == NEUTRAL_HULK for s in gs.get_ships()):
+        return
+    player = defender(gs)
+    e = (_pick_capital(_main_faction(gs, player) or "imperial_navy_gothic", 200)
+         or _pick_capital("imperial_navy_gothic", 200))
+    if e is None:
+        return
+    d = e.to_ship_dict(e.ship_class, player, ship_id=NEUTRAL_HULK)
+    x, y, h = _hulk_spot(gs)
+    d.update(x=x, y=y, heading=h, squadron_id="", name="Drifting hulk",
+             status="drifting_hulk", hits_remaining=0, points_value=0,
+             weapons=[], upgrades=[])
+    d["special_rules"] = list(d.get("special_rules") or []) + ["neutral_hulk"]
+    gs.add_ship(Ship.from_dict(d))
+    gs.add_log(f"[Alien Intervention] a drifting hulk ({e.ship_class} model) "
+               f"lies within 30cm of the centre; it scores no victory points")
+
+
 def _scenario_fixed_placements(gs) -> Dict[str, Tuple[float, float, float]]:
+    if getattr(gs, "scenario_mode", "") == "alien_intervention":
+        if any(s.id == NEUTRAL_HULK for s in gs.get_ships()):
+            return {NEUTRAL_HULK: _hulk_spot(gs)}
     if getattr(gs, "scenario_mode", "") == "rescue":
         flag = rescue_flagship(gs)
         if flag is not None:

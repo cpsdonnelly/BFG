@@ -1645,3 +1645,10 @@ attacking one scores +3 assault points on landing and never by any other means (
 declaring an assault nor by holding the field). Reading: touching counts, as "contacts" (other
 ships must cross the edge to land).
 
+### Owner ruling: Alien Intervention's drifting hulk (2026-12-09; implemented, tested)
+
+"If a neutral hulk has no point value then the question is answered." The scenario's drifting
+hulk (s.34, "any capital ship to represent the hulk") is set up 15cm above the table centre,
+opposite the planet, and scores nothing for either side (left out of victory points and hulk
+capture). Reading R34: the defender owns it, so it drifts 4D6cm in the defender's movement
+phase; it blocks fire and may be shot like any hulk (`scenarios._add_neutral_hulk`).

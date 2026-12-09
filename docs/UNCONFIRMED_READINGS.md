@@ -14,6 +14,9 @@ Earlier IDs (A2, B1 ...) are the 2026-12-03 review's numbering.
   Macharia's End's vanguard and Destroy the Docks' two forces are picked ship by ship before the
   AI forms capital squadrons. Built: a squadron counts as on alert / in the vanguard when any of
   its ships is, and goes with its first ship's force.
+- **R34. Alien Intervention's neutral hulk.** Built: 15cm above the centre, heading for the
+  right short edge, modelled by one of the defender's capital ships; the defender owns it, so it
+  drifts in the defender's movement phase (the booklet gives the hulk no owner).
 - **R3 (C29). Ambush.** Built: "no special orders / disengaging during the defender's first
   turn" also covers the attacker's turn before it (Brace included). The text says only "during
   the defender's first turn".

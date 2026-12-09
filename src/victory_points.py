@@ -41,7 +41,8 @@ def calculate_victory_points(gs: GameState) -> Dict:
             "holding_field": 0, "total": 0, "details": []},
     }
 
-    ships = gs.get_ships()
+    # Alien Intervention's neutral hulk has no points value (owner, 2026-12-09)
+    ships = [s for s in gs.get_ships() if "neutral_hulk" not in (s.special_rules or [])]
 
     # Group ships by player and squadron for escort VP calculation
     player_ships = {1: [], 2: []}

@@ -121,7 +121,7 @@ Done: To do 2, 3, 6; most of 7.
    sub-plots' AI beyond kill bonuses (surveying features, the Treasure Haul's play);  Kill the Admiral in the expert search's leaf and boarding crits reaching
    Bridge Smashed; racing Domination's 10 against the turn order; reinforcements entering
    along the long edges after turn 1 and choosing them / The Bait's pursued unit / Surprise
-   Attack's full-alert units in the set-up dialogs; Alien Intervention's drifting hulk;
+   Attack's full-alert units in the set-up dialogs;
    alternating deployment (Fleet Engagement); the scenarios' extra planetary
    defence points and forces limits in fleet building; Planet Strike's "extra assault
    points" ships; Orbit Lost; off-table entry (The Raiders / Rearguard / Surprise Attack);

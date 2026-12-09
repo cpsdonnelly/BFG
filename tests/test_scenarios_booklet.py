@@ -1411,3 +1411,24 @@ def test_defender_chooses_its_edge_in_rescue_line_breaker_and_alien_intervention
     gs.edge_choice_hook = lambda p, t, o, b: "bottom"
     sc.setup_scenario(gs)
     assert sc.entry_edge(gs) == "bottom"
+
+
+def test_alien_intervention_neutral_hulk_scores_nothing():
+    from src.deployment import deployment_state
+    from src.victory_points import calculate_victory_points
+    nav = make_ship(id="n", player=2, faction="imperial_navy_gothic", points_value=300)
+    att = make_ship(id="a", player=1, points_value=300)
+    gs = _gs([nav, att], mode="alien_intervention")
+    sc.setup_scenario(gs)
+    sc.setup_scenario(gs)                                # idempotent
+    hulks = [s for s in gs.get_ships() if s.id == sc.NEUTRAL_HULK]
+    assert len(hulks) == 1
+    h = hulks[0]
+    assert h.status == "drifting_hulk" and h.points_value == 0 and h.player == 2
+    assert math.hypot(h.x - gs.table_width / 2, h.y - gs.table_height / 2) <= 30
+    assert sc.fixed_placements(gs)[sc.NEUTRAL_HULK] == (h.x, h.y, h.heading)
+    vp = calculate_victory_points(gs)
+    assert vp[1]["total"] == 0 and vp[2]["total"] == 0
+    assert not any("hulk" in d for p in (1, 2) for d in vp[p]["details"])
+    st = deployment_state(gs)
+    assert sc.NEUTRAL_HULK not in str(st)
