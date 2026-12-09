@@ -97,11 +97,15 @@ def test_ai_out_of_formation_ship_gets_no_squadron_order():
 def test_ai_coherency_term():
     gs = make_gs(_squadron(2))
     dice = DiceStub([])
-    ai = AIPlayer(1, TurnController(gs, dice), gs, dice)
+    tc = TurnController(gs, dice)
+    ai = AIPlayer(1, tc, gs, dice)
     e0 = gs.get_ship_by_id("e0")
+    tc.ships_moved.append("e1")                         # its mate has already moved
     near = ai._coherency_term(e0, 25.0, 30.0)          # 11cm from e1
     far = ai._coherency_term(e0, 25.0, 60.0)
     assert near == 0.0 and far < -ai.COHERENCY_WEIGHT
+    tc.ships_moved.clear()                              # still to move: it can close up
+    assert ai._coherency_term(e0, 25.0, 60.0) > far
 
 
 def test_ai_combines_squadron_craft_into_one_wave():

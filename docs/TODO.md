@@ -414,7 +414,11 @@ Done: To do 2, 3, 6; most of 7.
    13's runs: the Eldar fleet sailed off the table in turns 3-9 against Orks, IGOUGO and AA
    alike, handing the Orks the game. Fixed so far (2026-12-09): the risk of staying is the
    enemy's fire after the ship's best withdrawing move, not where it stands
-   (`ai_hazards.retreat_incoming_hits`). Still to look at: each ship decides alone, so a fleet
+   (`ai_hazards.retreat_incoming_hits`); and the main cause found (2026-12-09): squadron
+   coherency held the first member to move to where its mates stood, so every long Eldar move
+   paid the coherency penalty while a move off the table paid none and won; a mate still to
+   move now counts as able to close up by its own reach (`AIPlayer._coherency_term`,
+   `_move_reach`). Still to look at: each ship decides alone, so a fleet
    can leave ship by ship with nothing weighing the battle as a whole (the field, the game's
    result); one-turn horizon (its guns over the turns left against one turn of risk); an
    escort leaving drags its squadron into disengage tests; the off-table move's score against

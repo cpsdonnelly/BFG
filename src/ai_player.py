@@ -1920,6 +1920,15 @@ class AIPlayer:
     COVERAGE_WEIGHT = 0.5    # judgement: a mount busy on another enemy vs the target
     COHERENCY_WEIGHT = 3.0   # judgement: out of formation (s.8) loses squadron orders,
                              # combined fire and launches, and must rejoin at once
+    def _move_reach(self, ship: Ship) -> float:
+        """How far a ship can move this phase: its normal speed; an Eldar (MMS)
+        ship its two legs at their best speed."""
+        from . import eldar
+        speeds = eldar.ship_speeds(ship) if "eldar_mms" in (ship.special_rules or []) else None
+        if speeds:
+            return 2.0 * max(speeds)
+        return get_effective_speed(ship, ship.special_order or "")[1]
+
     def _coherency_term(self, ship: Ship, fx: float, fy: float,
                         enemy: Optional[Ship] = None) -> float:
         """Squadron coherency (s.8): each member within 15cm of another, and a
@@ -1941,7 +1950,15 @@ class AIPlayer:
         if not mates:
             return 0.0
         from .squadron import COHERENCY_RANGE
-        dists = [(math.hypot(m.x - fx, m.y - fy), m) for m in mates]
+        # A mate still to move this phase can close the gap with its own move
+        # (s.8: a ship out of formation moves to restore coherency), so the
+        # first member to move isn't held to where the others stand now: its
+        # distance counts less that mate's reach (To do 37: Eldar escorts, whose
+        # long moves broke coherency with mates still to move, sailed off the
+        # table instead, where no coherency is asked)
+        moved = set(getattr(getattr(self, "tc", None), "ships_moved", None) or ())
+        dists = [(max(0.0, math.hypot(m.x - fx, m.y - fy)
+                      - (0.0 if m.id in moved else self._move_reach(m))), m) for m in mates]
         d, _m = min(dists, key=lambda t: t[0])
         term = 0.0
         if d > COHERENCY_RANGE:

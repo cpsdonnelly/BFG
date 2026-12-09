@@ -368,4 +368,8 @@ cut by `NODE_BUDGET_FOR` (deterministic).
 - Space hulk orbits: in a friendly hulk's gravity well the AI's move candidates include
   staying put (a stationary orbit), scored where it stands plus `phase_weight(2)` x the gain of
   being carried by the hulk's next straight move (`_orbit_gain`; judgement: the hulk's move).
+- Squadron coherency in the move score (`_coherency_term`, 2026-12-09, To do 37): a mate still to
+  move this phase counts at its distance less its reach (`_move_reach`: its speed; an Eldar ship
+  two legs at its best speed), since it can move to restore coherency; mates already moved
+  count where they are.
 
