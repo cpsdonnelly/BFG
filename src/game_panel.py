@@ -413,8 +413,8 @@ class GamePanel(GameFlow):
                        variable=aa_force_var, font=("Consolas", 8),
                        state=tk.DISABLED if started else tk.NORMAL).pack(anchor=tk.W)
         aa_delay_var = tk.BooleanVar(value=aa_set.get("delayed_damage", False))
-        tk.Checkbutton(adv_frame, text="AA experiment: damage in the shooting phase doesn't "
-                       "stop a ship firing in its activation",
+        tk.Checkbutton(adv_frame, text="AA experiment: all damage and its effects land in the end "
+                       "phase, between the two repair steps",
                        variable=aa_delay_var, font=("Consolas", 8),
                        state=tk.DISABLED if started else tk.NORMAL).pack(anchor=tk.W)
         aa_launch_var = tk.StringVar(value=aa_set.get("launch_phase", "ordnance_b"))
