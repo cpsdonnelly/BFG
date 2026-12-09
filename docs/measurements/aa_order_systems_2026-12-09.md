@@ -18,7 +18,48 @@ band table is settled here.
   same seeds in each column (the dice part ways once the play differs). Code of commit
   54c933c (the disengage fix included).
 
-## Results (player 1, the Space Marines, holds the edge)
+## Results: 20 games per cell (commit 7035f78, run 2026-12-09)
+
+Run here with `tools/aa_compare.py --games 20` (4 cores, about 2.5 hours); seeds 1-20, the
+same in every column. "±" is one standard error of the mean margin.
+
+Space Marines v Tyranid Hive:
+
+| System | SM wins | Mean VP margin | Mean turns |
+|---|---|---|---|
+| IGOUGO (baseline) | 13 / 20 | +66 ± 38 | 13.0 |
+| 1 fixed initiative | 16 / 20 | +238 ± 52 | 11.2 |
+| 2 bag | 19 / 20 | +198 ± 31 | 11.2 |
+| 3 adjusted bag | 19 / 20 | +208 ± 25 | 11.5 |
+
+Space Marines v Orks (one IGOUGO game drawn):
+
+| System | SM wins | Mean VP margin | Mean turns |
+|---|---|---|---|
+| IGOUGO (baseline) | 8 / 20 | -12 ± 20 | 13.0 |
+| 1 fixed initiative | 16 / 20 | +159 ± 38 | 11.6 |
+| 2 bag | 15 / 20 | +81 ± 40 | 11.8 |
+| 3 adjusted bag | 18 / 20 | +103 ± 30 | 12.4 |
+
+No errors in any of the 160 games. System 3: about 27 passes and 22 edge choices a game.
+Ships disengaged (all 80 games of a matchup, SM / other side): Tyranids 49 / 269, Orks
+125 / 231.
+
+### Reading (20 games)
+
+- IGOUGO is close to even: Space Marines slightly ahead of the Tyranids (+66 ± 38), level
+  with the Orks (-12 ± 20).
+- Every AA system shifts results clearly towards the faster fleet: about +130 to +170 VP over
+  IGOUGO against the Tyranids, +95 to +170 against the Orks; win rates 75-95%.
+- System 1 gives the largest mean swing in both matchups but is the least steady against the
+  Tyranids (the widest spread, 4 losses).
+- Systems 2 and 3 cannot be told apart: +198 v +208 and +81 v +103, well within one
+  standard error of each other. System 3 has the smaller spread and the most wins (19 / 20,
+  18 / 20). Its extra dice and first-side choice add little over a plain bag at these gaps.
+- AA games are shorter (11-12 turns against 13): the faster fleet ends them sooner.
+- The four-game run below is kept for the record; the 20-game run supersedes it.
+
+## Earlier results: 4 games per cell (commit 54c933c; player 1, the Space Marines, holds the edge)
 
 Space Marines v Tyranid Hive (gap 5.0-5.7):
 
@@ -41,7 +82,7 @@ Space Marines v Orks (gap 4.2-5.2):
 System 3's choices: the Space Marines took the first shooting activation each phase, gave the
 first movement activation away, and passed about 26 times a game in movement (to move last).
 
-## Reading
+## Reading (4 games)
 
 - IGOUGO is even in both matchups (2 / 4 each, small margins): the two pairings are fair
   fights without alternate activation.

@@ -183,7 +183,9 @@ Done: To do 2, 3, 6; most of 7.
 13. Alternate activation. A small comparison of the three systems run 2026-12-09
    (docs/measurements/aa_order_systems_2026-12-09.md, Space Marines v Tyranids and v Orks, with
    IGOUGO as the baseline: IGOUGO even; every AA system favours the faster fleet; System 1 most
-   against the Tyranids; System 3 ahead of System 2 in both, 4 games too few to call). Not yet: a character's ship-only re-roll forcing only that ship;
+   against the Tyranids; System 3 ahead of System 2 in both, 4 games too few to call); re-run at 20 games a cell
+   the same day: every AA system shifts 95-170 VP to the faster fleet over IGOUGO, Systems 2
+   and 3 within one standard error of each other, System 1 the largest but least steady swing). Not yet: a character's ship-only re-roll forcing only that ship;
    locked ships enforced for humans. Not yet: a human command phase that only offers orders
    (the order button is shown; the IGOUGO checks on orders still apply). Still to do: the
    experiments (they need the PDF's Appendix B fleets: Imperial Armageddon Sector against
