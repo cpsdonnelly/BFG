@@ -1,0 +1,123 @@
+# Unconfirmed readings
+
+Readings of the booklet that are **built and in play**, waiting for the owner's confirmation.
+Each says what the text leaves open, what is built, and the alternative where there is one.
+Answer by number (R1, R2 ...); a confirmed or changed reading moves to `docs/RULINGS.md`.
+Questions that block work (nothing built until answered) are in `docs/OPEN_QUESTIONS.md`.
+Earlier IDs (A2, B1 ...) are the 2026-12-03 review's numbering.
+
+## Scenarios and deployment
+
+- **R1 (A2). Webway Portal reserve's VP.** Built: the half cost paid. Reviewer recommends half
+  (s.38 scores the points value, and the reserve was bought at 50%).
+- **R2. Squadrons and per-ship picks** (deployment fix). Planetary Assault's alert units,
+  Macharia's End's vanguard and Destroy the Docks' two forces are picked ship by ship before the
+  AI forms capital squadrons. Built: a squadron counts as on alert / in the vanguard when any of
+  its ships is, and goes with its first ship's force.
+- **R3 (C29). Ambush.** Built: "no special orders / disengaging during the defender's first
+  turn" also covers the attacker's turn before it (Brace included). The text says only "during
+  the defender's first turn".
+
+## Activated Blackstone Fortress
+
+- **R4 (B1). The charging template for a single fortress.** The text places a combined shot's
+  template over the fortresses' bases, clear of their stems; for one it doesn't say. Built:
+  centred on its base edge straight ahead (it overlaps the base, clear of the stem).
+- **R5 (B8). Crippled while charging.** Built (literal): "if not crippled" is checked only when
+  the charge begins, so it still fires. Alternative: crippling stops the charge.
+- **R6. Combining the shot** (built 2026-12-09). Built: decided when they fire (all charged in
+  that shooting phase), not when they begin charging; each keeps its own charging template
+  meanwhile; the shared template's centre is the point nearest their middle that overlaps
+  every base and no stem.
+
+## Special movement units
+
+- **R7 (B13). A Nicassar Caravan in a gravity well.** Built: it may stay put (high orbit's "ships
+  do not need to move"). Its own rule: "must move exactly 10cm ... during each of their movement
+  phases"; the reviewer leans to it always moving.
+- **R8 (B14). Can a Nicassar Caravan disengage?** Built: yes. It is "classed as defences for
+  the purposes of shooting, ramming, etc.", and defences can't disengage; open whether "etc."
+  covers disengaging.
+- **R9. The Kroot Warsphere's landing.** Built: touching the planet edge counts ("contacts the
+  planetary edge"); other ships must cross it to land.
+
+## Necrons
+
+- **R10 (C26). Tesla Pylons rounding.** Built: the lightning arc's firepower +50% rounding down,
+  then split equally between its arcs rounding down. The text gives the rounding only for the
+  split: should the +50% round down, up, or not at all before the split?
+
+## Chaos
+
+- **R11. Planet Killer recharge.** Every roll made for the Reload Ordnance check counts for the
+  double / double-6 malfunction, a re-rolled check too, passed or failed.
+- **R12. The Berzerker Tide's extra attack craft.** "May launch up to D3 extra attack-craft
+  markers (then cannot launch next turn)". Built: right after the phase's launches, by a
+  Mark-of-Khorne ship that launched attack craft in it, with an enemy ship or ordnance within
+  20cm. Confirm: (a) they don't count against the fleet's launch limit; (b) they are the type of
+  its first marker; (c) "cannot launch next turn" as its bays not reloading next turn.
+- **R13. Abaddon's "You Have Failed Me".** Built: in his next shooting phase each gunnery and
+  lance weapon that can bear on the offender fires half its firepower (rounded up) at it, chosen
+  automatically, the rest free. Confirm: (a) "at least half its gunnery and lance firepower" as
+  half of what can bear, not of the ship's total; (b) the reach judged in that phase; (c) the 1
+  damage to his own ship rolls criticals like a hit; (d) +1 Ld per surviving ship.
+- **R14. Mark of Chaos Undivided.** Built: offered only when it would raise the testing ship's
+  Ld; not for tests at a fixed Ld (Heed the Machine Spirit, the Nightmare field).
+- **R15. Daemonships reloading while haunting.** Built: the check at the end of its movement
+  phase (its only step off the table), unless a check has failed that turn.
+
+## Orks
+
+- **R16. Mob Rule.** Built: used automatically when the squadron's size beats the leader's Ld
+  or another unit has already failed a check this turn.
+- **R17. Clan authority.** Built: an unclanned ship in a clan squadron isn't flagged; Snakebites
+  count as a clan for the re-roll restriction.
+
+## Inquisition
+
+- **R18. The Purgator vessel.** Built: free (the text gives no cost); an Exterminator on top of
+  the scenario's nominations; the -2 Ld from the start of the battle; melta torpedoes' Fires not
+  doubled (only rolled criticals).
+- **R19. The gun-cutter swap.** Built: each bay halved, rounding up (as the standing ruling on
+  halving a capital ship's weapons: S3 + S3 make 2 + 2, not 3).
+- **R20. Secret Ploys.** Built: one per Ordo among the Inquisitors and Inquisitor Lords; a
+  Banisher fleet's only when led by its Inquisitor Lord (not an Elite Daemonhunter).
+
+## Named commanders
+
+- **R21. Rath and Abaddon's fleet sizes.** Built: "a fleet of 1500+pts" read as the points
+  limit, not the fleet's spent total.
+
+## Refits (Appendix 2)
+
+- **R22. Motion-Tracking Targeters.** Built: "reduced by only 25% (rounding up)" as
+  ceil(0.75 x FP), the engine's reading of the Tactical Reserves wording.
+- **R23. Jink Engines.** Built: the test at the start of each shooting phase the enemy fires in,
+  always taken; the 6+ save before shields.
+- **R24. Evasive Jets and Gravity Anchor.** Built: both a pivot where the ship stands; Evasive
+  Jets' "next turn" lasts to the end of the next game turn; Gravity Anchor's turn at the end of
+  its movement phase.
+- **R25. Silent Running.** Built: the 10cm move after a failed disengage test always taken (no
+  prompt).
+- **R26. Refraction Shield.** Built: +10cm to enemy direct-fire range, not teleports.
+- **R27. Rail-Accelerated Torpedoes / Piercing Ammunition.** Built: Rail re-rolled for a ship
+  with no torpedoes; Piercing Ammunition lifts only the blast markers' shift (a dust cloud in
+  the line of fire still shifts).
+
+## Rogue Traders
+
+- **R28. Fortune.** Built: (a) only the Rogue Trader lists' own ships count, not a Detachment's
+  host fleet; (b) "non-Rogue-Trader" means allies of convenience, not the classes that "count
+  as Rogue Trader vessels"; (c) Escort Carriers' and Convoy Monitors' transport capacity adds
+  Fortune; (d) the pirate strike cruiser's refits cost no Fortune (none is given).
+- **R29. A Detachment's men o' war in the host's limits.** Built: counted in the host section
+  naming the chassis' subtype; a host list with no such section doesn't count it.
+- **R30. Wolf-Pack pirate escorts.** Built: deployment as other escorts (the convoy rules defer
+  to each scenario's transport rules).
+
+## Star forts
+
+- **R31. Piers.** Built: a pier is where a boundary between two quadrants meets the base (a ship
+  whose base that line crosses); "two complete turns" counted at its player's end phases.
+- **R32. Station re-rolls.** Built: the Ramilies' free one plus up to three bought; the
+  Fortress-Monastery's bought only; with the fleet commander aboard they join his.

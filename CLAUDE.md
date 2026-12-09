@@ -93,7 +93,8 @@ systems (13); the small gaps incl. the Decoy (7, 9); the replay standard and gol
 
 ## Open questions for the owner
 
-All open questions and unconfirmed readings, numbered for answering: `docs/OPEN_QUESTIONS.md`.
+Questions that block work: `docs/OPEN_QUESTIONS.md` (Q1...); built readings awaiting
+confirmation: `docs/UNCONFIRMED_READINGS.md` (R1...). Add every new reading there.
 
 1. Answered and built: VP and win conditions over elimination (see docs/RULINGS.md).
 2. **Should the value horizon shrink with the difficulty?** Open; owner: "it depends",
