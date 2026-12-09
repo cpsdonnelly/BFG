@@ -69,3 +69,15 @@ def test_detachment_men_o_war_count_in_the_host_by_chassis():
     assert mow_count_errors(det)                    # two men o' war, one captain
     det[1]["upgrades"].append("Bond-Captain (+1 Ld, max 8)")
     assert mow_count_errors(det) == []
+
+
+def test_pirate_strike_cruiser_refits_in_the_wolf_pack_only():
+    from src.booklet_options import ship_option_errors
+    from src.fleet_lists import option_allowed
+    sc = find_ship_class("Strike Cruiser")
+    one_each = ["Pirate Imperial refit: Targeting Matrix", "Pirate Xenos refit: Refraction Shield"]
+    assert ship_option_errors(sc, one_each) == []
+    assert ship_option_errors(sc, ["Pirate Imperial refit: Targeting Matrix",
+                                   "Pirate Imperial refit: Extra Turrets"])
+    assert option_allowed(one_each[0], ["rt_wolf_pack"])
+    assert not option_allowed(one_each[0], ["sm_crusade"])

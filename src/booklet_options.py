@@ -1502,6 +1502,13 @@ def refit_purchases(row: dict) -> List[Dict]:
         return purchase_options(row, limit=1)
     if name == "Xenos Cutter":
         return purchase_options(row, which=("Xenos",), max_cost=10, limit=1)
+    if name == "Strike Cruiser":
+        # the Wolf-Pack's pirate strike cruiser "may instead buy one upgrade
+        # each from the Imperial and/or Xenos Refits tables" (list-gated)
+        return (purchase_options(row, which=("Imperial",), prefix="Pirate ", limit=2,
+                                 extra=["max_group:pirate_imperial:1"])
+                + purchase_options(row, which=("Xenos",), prefix="Pirate ", limit=2,
+                                   extra=["max_group:pirate_xenos:1"]))
     return []
 
 

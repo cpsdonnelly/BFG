@@ -431,7 +431,7 @@ RT_LISTS = [
      ],
      "reserves": [],
      # Pirate Captains (booklet_options.pirate_captain_options) only in this list
-     "list_options": ["Pirate Captain"],
+     "list_options": ["Pirate Captain", "Pirate Imperial refit:", "Pirate Xenos refit:"],
      "unenforced": [
          "Fleet commanders: one Pirate Captain is built (required over 750pts); 0-3 "
          "(one per 500pts) isn't checked (the placement is). "

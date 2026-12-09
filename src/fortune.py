@@ -19,9 +19,9 @@ Readings (docs/RULINGS.md): only the Rogue Trader lists' own ships count (a
 Detachment's host fleet doesn't); "non-Rogue-Trader" means allies of
 convenience (Demiurg / Kroot mercenaries, xenos), not the classes that "count
 as Rogue Trader vessels"; every Rogue Trader convoy ship's transport counts,
-Escort Carriers and Convoy Monitors included. Not built: a Wolf-Pack escort
-squadron's exemption (1 Fortune), the pirate strike cruiser's refits. Pure
-logic."""
+Escort Carriers and Convoy Monitors included; the pirate strike cruiser's
+refits cost no Fortune (none is given). Not built: a Wolf-Pack escort
+squadron's exemption (1 Fortune). Pure logic."""
 from __future__ import annotations
 
 from typing import Dict, List, Optional
@@ -138,7 +138,7 @@ def spent(rows: List[dict], main_key: Optional[str] = None) -> int:
         for u in r.get("upgrades", []):
             opt = by.get(u)
             total += getattr(opt, "fortune", 0) or 0
-            if "refit: " in u and not u.startswith("Radical"):
+            if "refit: " in u and not u.startswith(("Radical", "Pirate")):
                 cat = _refit_category(u) or "?"
                 cats[cat] = cats.get(cat, 0) + 1
                 total += cats[cat]          # the first in a category 1, the second 2 ...

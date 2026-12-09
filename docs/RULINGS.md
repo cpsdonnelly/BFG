@@ -1582,8 +1582,10 @@ Recognition of Service / Cloak and Dagger: a Man O' War's third refit of one tab
 other. Readings: only the Rogue Trader lists' own ships count (not a Detachment's host fleet);
 "non-Rogue-Trader" means allies of convenience, not the classes that "count as Rogue Trader
 vessels"; every Rogue Trader convoy ship's transport counts (Escort Carriers and Convoy
-Monitors too). Not built: a Wolf-Pack escort squadron's exemption (1 Fortune), the pirate strike
-cruiser's refits.
+Monitors too). The Wolf-Pack's pirate strike cruiser buys up to one Imperial and one Xenos refit
+("Pirate Imperial / Xenos refit: ...", list-gated; no Fortune cost given, so none charged). Not
+built: a Wolf-Pack escort squadron's exemption (1 Fortune; the pirate escorts' convoy-ship
+rules aren't modelled either).
 Rogue Trader Fleet Detachment men o' war (built 2026-12-09, `fleet_lists.mow_proxies`,
 `mow_count_errors`): each counts against the joined fleet's limits in the host section naming
 its chassis' subtype (brig a light cruiser, galleon a cruiser, grand galleon a grand cruiser or

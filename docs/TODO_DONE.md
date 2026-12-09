@@ -2969,4 +2969,5 @@ Done: To do 2, 3, 6; most of 7.
    (src/fortune.py), checked in the fleet builder.
 5 (2026-12-09). A Fleet Detachment's men o' war count in the joined fleet by chassis subtype;
    one per Rogue Trader and Bond-Captain.
+5 (2026-12-09). The Wolf-Pack's pirate strike cruiser refits.
 
