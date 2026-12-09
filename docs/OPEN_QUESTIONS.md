@@ -61,6 +61,16 @@ What is left is for Ciarán to decide; each item is built as described until the
   nor for designating a Hereticus Purgator vessel. Built: the Purgator free; daemonhosts not
   offered until a cost is given. Also confirm: the Purgator counts as an Exterminator on top
   of the scenario's nominations, and the -2 Ld applies from the start of the battle.
+- **Star forts boarding ships (new, 2026-12-09).** Ramilies / Fortress-Monastery: "In its own
+  end phase, the fort may instead board any enemy ship in base contact, choosing how many
+  quadrants take part; quadrants not participating may still fire normally." What is the
+  station's troop rating when it boards (the booklet gives one only for a space hulk boarding
+  it: all four quadrants' hits plus the boarded quadrant's turrets): the taking-part quadrants'
+  hits plus turrets? And what does "instead" replace: the taking-part quadrants' shooting that
+  turn (they must not have fired), or something else? Not built until answered.
+- **A Ramilies replacing a planet (new, 2026-12-09).** Its profile: "may replace a planet (30cm
+  range)". There is nothing else on it in the booklet: which scenarios, what "30cm range" means
+  (its gravity well?), and how it counts as the planet. Not built until answered.
 - **Planet Killer recharge (new reading).** Every roll made for the Reload Ordnance check
   counts for the double / double-6 malfunction, a re-rolled check too, passed or failed.
 
