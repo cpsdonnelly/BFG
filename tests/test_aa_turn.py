@@ -209,6 +209,9 @@ def test_delayed_damage_lands_in_the_end_phase():
     assert gs.aa_state["deferred"]["a0"]["hits"] == full + 1      # 1 in movement, the rest now
     while aa.phase != "end":
         aa.advance()
+    assert gs.get_ship_by_id("a0").hits_remaining == full      # held until the repair steps
+    from src.aa_turn import apply_deferred
+    apply_deferred(gs, tc.dice)          # game_flow: between the two repair steps
     s = gs.get_ship_by_id("a0")
     assert s.hits_remaining <= 0 and s.status != "active"
     assert [c["crit_type"] for c in s.critical_damage] == ["port_armament"]
@@ -224,3 +227,15 @@ def test_delayed_damage_off_by_default():
     s.hits_remaining = 0
     gs.update_ship(s)
     assert gs.get_ship_by_id("a0").hits_remaining == 0
+
+
+def test_delayed_damage_holds_leadership_loss():
+    from src.aa_turn import apply_deferred
+    gs, tc, aa = _game({"delayed_damage": True})
+    aa.start_game()
+    s = gs.get_ship_by_id("b0")
+    s.leadership -= 2                         # e.g. a Bridge Smashed crit
+    gs.update_ship(s)
+    assert gs.get_ship_by_id("b0").leadership == 7
+    apply_deferred(gs, tc.dice)
+    assert gs.get_ship_by_id("b0").leadership == 5

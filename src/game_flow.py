@@ -980,33 +980,47 @@ class GameFlow(AAPanelMixin):
         # ships first" (s.36)
         active = gs.active_player
         from .daemonships import end_phase_skipped
-        for ship in sorted(gs.get_ships(), key=lambda s: s.player != active):
-            if end_phase_skipped(ship):
-                continue
-            if ship.status in ("drifting_hulk", "burning_hulk"):
-                continue
 
-            info = get_repair_info(ship, self.ctx.dice, gs)
-            if info["sixes"] > 0 and info["repairable"]:
-                rep = list(info["repairable"])
-                n = min(info["sixes"], len(rep))
-                touch_msg = (f" (halved, {info['touching_blast']} blast markers)"
-                             if info.get("touching_blast", 0) > 0 else "")
-                self.ctx.log(
-                    f"{ship.name}: {info['num_dice']} dice{touch_msg}, "
-                    f"{info['sixes']} repair(s) available!")
-                choices = self._end_choice(
-                    ship.player, "repair", ship.id,
-                    lambda rep=rep, n=n: AIPlayer.auto_repair_choices(rep, n),
-                    lambda ship=ship, rep=rep, n=n: self.end_phase._repair_choice_dialog(
-                        ship, rep, n))
-                if choices:
-                    repair_logs = apply_repair_choices(ship, list(choices), gs)
-                    self.ctx.log_lines(repair_logs)
-                else:
-                    self.ctx.log(f"  {ship.name}: no repairs applied")
-            elif info["num_dice"] > 0:
-                self.ctx.log(f"{ship.name}: {info['num_dice']} dice, no 6s rolled")
+        def damage_control():
+            for ship in sorted(gs.get_ships(), key=lambda s: s.player != active):
+                if end_phase_skipped(ship):
+                    continue
+                if ship.status in ("drifting_hulk", "burning_hulk"):
+                    continue
+
+                info = get_repair_info(ship, self.ctx.dice, gs)
+                if info["sixes"] > 0 and info["repairable"]:
+                    rep = list(info["repairable"])
+                    n = min(info["sixes"], len(rep))
+                    touch_msg = (f" (halved, {info['touching_blast']} blast markers)"
+                                 if info.get("touching_blast", 0) > 0 else "")
+                    self.ctx.log(
+                        f"{ship.name}: {info['num_dice']} dice{touch_msg}, "
+                        f"{info['sixes']} repair(s) available!")
+                    choices = self._end_choice(
+                        ship.player, "repair", ship.id,
+                        lambda rep=rep, n=n: AIPlayer.auto_repair_choices(rep, n),
+                        lambda ship=ship, rep=rep, n=n: self.end_phase._repair_choice_dialog(
+                            ship, rep, n))
+                    if choices:
+                        repair_logs = apply_repair_choices(ship, list(choices), gs)
+                        self.ctx.log_lines(repair_logs)
+                    else:
+                        self.ctx.log(f"  {ship.name}: no repairs applied")
+                elif info["num_dice"] > 0:
+                    self.ctx.log(f"{ship.name}: {info['num_dice']} dice, no 6s rolled")
+
+        from .aa_turn import deferring, apply_deferred
+        if deferring(gs):
+            # AA, all damage in the end phase (owner's experiment): a first
+            # repair step for damage already on the ships, then everything held
+            # this round lands, then a second step, its one repair try
+            damage_control()
+            n_log = len(gs.log)
+            apply_deferred(gs, self.ctx.dice)
+            for line in gs.log[n_log:]:
+                self.ctx.log(line)
+        damage_control()
 
         # 1b. Ships docked with a Tormentor all turn have reloaded (Xenos p.12)
         from .dark_eldar import dock_reloads
@@ -1358,6 +1372,11 @@ class GameFlow(AAPanelMixin):
     def _declare_game_over(self, result) -> bool:
         if not result:
             return False
+        from .aa_turn import deferring, apply_deferred
+        from .scenario import check_game_over
+        if deferring(self.ctx.gs):          # AA, all damage in the end phase: held damage lands
+            apply_deferred(self.ctx.gs, self.ctx.dice)
+            result = check_game_over(self.ctx.gs) or result
         # Rolls the scenario makes when the game ends (Warp Storm's warp tests)
         from .scenarios import end_of_game, winner_at_end
         from .scenario import vp_winner

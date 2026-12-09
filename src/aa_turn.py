@@ -135,9 +135,9 @@ class AATurn:
         deferred = (self.gs.aa_state or {}).get("deferred", {})
         self.gs.aa_state = {"round": self.round, "phase": ph, "pending_rams": pending}
         if self.cfg.delayed_damage:
-            self.gs.aa_state.update({"defer_damage": ph != "end", "deferred": deferred})
-            if ph == "end":
-                apply_deferred(self.gs, self.tc.dice)
+            # held through the end phase's start too: it lands between the end
+            # phase's two repair steps (game_flow._resolve_end_phase)
+            self.gs.aa_state.update({"defer_damage": True, "deferred": deferred})
         for sd in self.gs.ships:
             sd["turrets_used_vs"] = ""            # s.28: the split lasts one phase
         from .blackstone import sweep as _mds_sweep
@@ -286,7 +286,9 @@ class AATurn:
 
 # --- delayed damage (owner's experiment, AARoundConfig.delayed_damage) ----
 # Owner (2026-12-09): all damage in the end phase. While it is on, every
-# phase but the end phase records damage instead of applying it: hits lost
+# phase records damage instead of applying it, until the end phase's first
+# repair step is over (owner: then it lands, and the second step is its one
+# repair try; game_flow._resolve_end_phase): hits lost, Leadership lost
 # and critical hits are held in gs.aa_state["deferred"] (GameState.update_ship
 # calls `defer_write`), and a ship reduced to 0 hits is destroyed, with its
 # catastrophic damage roll, only in the end phase (`apply_deferred`). Ships
@@ -317,9 +319,13 @@ def defer_write(gs, old: dict, new: dict) -> dict:
         else:
             added.append(c)
     killed = new.get("status") in _KILLED and old.get("status") != new.get("status")
-    if lost <= 0 and not added and not killed:
+    ld_lost = (old.get("leadership") or 0) - (new.get("leadership") or 0)
+    if lost <= 0 and not added and not killed and ld_lost <= 0:
         return new
     led = _ledger(gs, new["id"])
+    if ld_lost > 0:                   # Ld lost to damage (crits, Eldar hits, Demiurg)
+        led["ld"] = led.get("ld", 0) + ld_lost
+        new["leadership"] = old.get("leadership")
     if lost > 0:
         led["hits"] += lost
         new["hits_remaining"] = old.get("hits_remaining")
@@ -341,9 +347,9 @@ def defer_catastrophic(gs, ship) -> bool:
 
 
 def apply_deferred(gs, dice) -> None:
-    """At the start of the end phase: every deferred hit and critical hit lands,
-    then each ship left with no hits (or owed a catastrophic roll) is
-    destroyed."""
+    """In the end phase, between its two repair steps: every held hit,
+    critical hit and Leadership loss lands, then each ship left with no hits
+    (or owed a catastrophic roll) is destroyed."""
     st = gs.aa_state or {}
     led = st.pop("deferred", {}) or {}
     st["defer_damage"] = False
@@ -353,6 +359,8 @@ def apply_deferred(gs, dice) -> None:
             continue
         sd["hits_remaining"] = (sd.get("hits_remaining") or 0) - d["hits"]
         sd["critical_damage"] = list(sd.get("critical_damage") or []) + d["crits"]
+        if d.get("ld"):
+            sd["leadership"] = max(1, (sd.get("leadership") or 0) - d["ld"])
         if d["hits"] or d["crits"]:
             gs.add_log(f"[AA] {sd.get('name', sd['id'])}: deferred damage lands "
                        f"({d['hits']} hits, {len(d['crits'])} critical hits)")
