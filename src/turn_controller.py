@@ -995,6 +995,10 @@ class TurnController:
         Returns new check result dict.
         """
         from .movement import do_command_check
+        from .scenarios import orders_forbidden
+        why = orders_forbidden(self.gs, ship)
+        if why:
+            return {"success": False, "error": why}     # never a re-roll spent on it
 
         if not self.use_fleet_reroll(ship.player, ship):
             return {"success": False, "error": "No re-rolls available"}

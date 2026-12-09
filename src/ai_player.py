@@ -740,7 +740,9 @@ class AIPlayer:
         group = self._order_group(ship)
         if group is not None:
             return self._issue_squadron_order(ship, group)
-        if self.difficulty != "very_easy" and not tc.checks_blocked(ship):
+        from .scenarios import orders_forbidden
+        if self.difficulty != "very_easy" and not tc.checks_blocked(ship) \
+                and not orders_forbidden(gs, ship):     # e.g. a star fort's basilica
             chosen = self._choose_special_order(ship)
             if chosen:
                 res = tc.issue_special_order(ship, chosen)
