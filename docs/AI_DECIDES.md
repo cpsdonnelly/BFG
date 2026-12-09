@@ -362,4 +362,7 @@ cut by `NODE_BUDGET_FOR` (deterministic).
   more than next turn's planned order is worth; Gravity Anchor pivots when our guns' expected
   VP in the coming shooting phase less the enemy's on us rises; Jink Engines always test.
   Judgement (To do 33): the enemy's next move and the test's chance aren't weighed.
+- Space hulk orbits: in a friendly hulk's gravity well the AI's move candidates include
+  staying put (a stationary orbit), scored where it stands plus `phase_weight(2)` x the gain of
+  being carried by the hulk's next straight move (`_orbit_gain`; judgement: the hulk's move).
 

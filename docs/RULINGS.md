@@ -1219,8 +1219,11 @@ hulk_well` inside `high_orbit_planet`: no need to move, the free turn towards it
 that ends its movement phase without moving inside a hulk's well takes a stationary orbit
 round it (`space_hulks.set_orbits`); when the hulk moves, its orbiting ships move with it,
 keeping their place relative to it and turning with it (`_carry_orbiters`; reading: their
-headings turn too); a ship that moves on its own breaks orbit. Not built: the AI choosing
-to orbit (it may stay put for its own reasons), hulks of other ships drifting into a space
+headings turn too); a ship that moves on its own breaks orbit. The AI (built 2026-12-09,
+`AIPlayer._orbit_candidates` / `_orbit_gain`): in a friendly hulk's well it may stay put to
+orbit, scored as where it stands plus, discounted to next turn, what the hulk's next move
+(taken as straight ahead at its speed: judgement, To do 33) carrying it would add. Not built:
+hulks of other ships drifting into a space
 hulk's base being removed (core rules s.34).
 
 ### Owner review of the open questions (2026-12-03; docs/OPEN_QUESTIONS.md numbering)

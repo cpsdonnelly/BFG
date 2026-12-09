@@ -211,3 +211,32 @@ def test_hulk_gravity_well_and_orbits():
     gs.update_ship(n)
     after_move(gs, DiceStub([]), "n", 0.0, (70.0, 60.0 + gap))
     assert not any(r.startswith("orbiting:") for r in gs.get_ship_by_id("n").special_rules)
+
+
+def test_ai_orbits_a_friendly_hulk_heading_for_the_enemy():
+    from tests.conftest import make_ship
+    from src.optional_rules import set_ship_source
+    from src import ai_player
+    hulk = _hulk()
+    hulk.player, hulk.heading = 2, 0.0
+    gap = hulk.base_radius + 4.0
+    gun = {"name": "Prow battery", "weapon_type": "battery", "strength": 6, "range_cm": 30,
+           "arcs": ["front"]}
+    near = make_ship(id="n", player=2, x=60.0, y=60.0 + gap, heading=0.0, speed=20,
+                     weapons=[gun])
+    foe = make_ship(id="e", player=1, x=125.0, y=60.0 + gap)
+    gs = make_gs([hulk, near, foe])
+    set_ship_source(gs.get_ships)
+    ai = ai_player.order_reader(gs, 2)
+    ship = gs.get_ship_by_id("n")
+    cands = ai._orbit_candidates(ship, "", 0)
+    assert cands == [(0.0, 0.0, None, "hulk orbit")]
+    now = ai._move_score(ship, gs.get_ship_by_id("e"), "", 0.0, 0.0, None)
+    assert ai._orbit_gain(ship, gs.get_ship_by_id("e"), "", now) >= 0.0
+    foe_ship = make_ship(id="x", player=1, x=60.0, y=60.0 + gap)
+    enemy_hulk = _hulk()
+    enemy_hulk.player = 2
+    gs2 = make_gs([enemy_hulk, foe_ship])
+    set_ship_source(gs2.get_ships)
+    assert ai_player.order_reader(gs2, 1)._orbit_candidates(
+        gs2.get_ship_by_id("x"), "", 0) == []            # an enemy's hulk: no orbit

@@ -1079,9 +1079,12 @@ class AIPlayer:
         best_score = float("-inf")
         best_src = None
         scored = []
-        for cand in self._move_candidates(ship, enemy, order, aaf_bonus):
+        for cand in list(self._move_candidates(ship, enemy, order, aaf_bonus)) \
+                + self._orbit_candidates(ship, order, aaf_bonus):
             turn_deg, dist, turn_at, src = cand
             score = self._move_score(ship, enemy, order, turn_deg, dist, turn_at)
+            if src == "hulk orbit":
+                score += self._orbit_gain(ship, enemy, order, score)
             scored.append((score, cand))
             if score > best_score:
                 best_score, best_src = score, src
@@ -1195,6 +1198,37 @@ class AIPlayer:
             if best is None or sc > best + 1e-9:
                 best, best_d = sc, d
         return best_d
+
+    def _orbit_candidates(self, ship: Ship, order: str, aaf_bonus: int):
+        """Staying put inside a friendly space hulk's gravity well (no need to
+        move there) takes a stationary orbit round it (`space_hulks.set_orbits`)."""
+        from .optional_rules import hulk_well
+        from .space_hulks import is_hulk_ship
+        if is_hulk_ship(ship):
+            return []
+        h = hulk_well(ship)
+        if h is None or h.player != ship.player:
+            return []
+        min_spd, _mx = get_effective_speed(ship, order, aaf_bonus)
+        return [(0.0, 0.0, None, "hulk orbit")] if min_spd <= 1e-9 else []
+
+    def _orbit_gain(self, ship: Ship, enemy: Ship, order: str, now: float) -> float:
+        """An orbiting ship is carried by its hulk's next move and may still
+        make its own: the move score from where the hulk's straight move at
+        its speed would carry it, over the score where it stands, discounted to
+        next turn (`phase_weight(2)`). Judgement (To do 33): the hulk's next
+        move is taken as straight ahead at its speed."""
+        import dataclasses
+        from .optional_rules import hulk_well
+        from .ai_hazards import phase_weight
+        h = hulk_well(ship)
+        if h is None:
+            return 0.0
+        rad = math.radians(h.heading or 0.0)
+        moved = dataclasses.replace(ship, x=ship.x + h.speed * math.cos(rad),
+                                    y=ship.y + h.speed * math.sin(rad))
+        later = self._move_score(moved, enemy, order, 0.0, 0.0, None)
+        return max(0.0, later - now) * phase_weight(2)
 
     def _move_score(self, ship: Ship, enemy: Ship, order: str, turn_deg: float,
                     dist: float, turn_at: Optional[float]) -> float:
