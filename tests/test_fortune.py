@@ -81,3 +81,17 @@ def test_pirate_strike_cruiser_refits_in_the_wolf_pack_only():
                                    "Pirate Imperial refit: Extra Turrets"])
     assert option_allowed(one_each[0], ["rt_wolf_pack"])
     assert not option_allowed(one_each[0], ["sm_crusade"])
+
+
+def test_wolf_pack_pirate_escorts_follow_convoy_rules_unless_exempt():
+    from src.fleet_loader import fleet_to_ships
+    inf = find_ship_class("Infidel Raider")
+    a = inf.to_ship_dict(name="a", player=1)
+    b = inf.to_ship_dict(name="b", player=1, upgrades=[ft.EXEMPT])
+    ships = fleet_to_ships({"fleet_list": "rt_wolf_pack", "ships": [a, b]}, 1)
+    assert "convoy_rules" in ships[0].special_rules and ships[0].leadership == 7
+    assert "convoy_rules" not in ships[1].special_rules
+    from src.movement import aaf_bonus_dice
+    assert aaf_bonus_dice(ships[0]) == 3
+    rows = [_row(inf, [ft.EXEMPT], sq="p"), _row(inf, [ft.EXEMPT], sq="p")]
+    assert ft.spent(rows, "rt_wolf_pack") == 1                # the exemption, once a squadron

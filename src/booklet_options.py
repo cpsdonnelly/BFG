@@ -1483,8 +1483,8 @@ def options_for(row: dict) -> List[Dict]:
 
 
 def _warrants(row: dict) -> List[Dict]:
-    from .fortune import warrant_options
-    return warrant_options(row.get("faction") or "")
+    from .fortune import warrant_options, exemption_options
+    return warrant_options(row.get("faction") or "") + exemption_options(row)
 
 
 def refit_purchases(row: dict) -> List[Dict]:

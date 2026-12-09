@@ -1063,8 +1063,8 @@ def aaf_bonus_dice(ship: Ship) -> int:
     (Improved Thrusters, Sigils of Quickening): they stack (owner ruling)."""
     if "aaf_5d6" in ship.special_rules or "eldar_mms" in ship.special_rules:
         return 5        # Fast Clipper: +5D6cm instead of +3D6cm; Eldar +5D6cm (MMS p.3)
-    n = 3 if ("ere_we_go" in ship.special_rules
-              or "fleet_support" in ship.special_rules) else 4
+    n = 3 if ("ere_we_go" in ship.special_rules or "fleet_support" in ship.special_rules
+              or "convoy_rules" in ship.special_rules) else 4    # (Wolf-Pack pirate escorts)
     n += sum(1 for r in ("improved_thrusters", "sigils_of_quickening")
              if r in ship.special_rules)
     if "clan:evil_sunz" in ship.special_rules:

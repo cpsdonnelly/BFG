@@ -86,6 +86,16 @@ def fleet_to_ships(fleet_data: dict, player: int, seat: str = "",
             d["special_rules"] = list(d.get("special_rules") or []) + ["webway_reserve"]
         ships.append(Ship(**d))
 
+    if fleet_data.get("fleet_list") == "rt_wolf_pack":
+        # "Pirate escort squadrons follow the convoy-ship rules for Leadership,
+        # orders, and deployment; a squadron may be exempted for 1 Fortune"
+        # (05_rogue-traders.md): Ld 7 for every check and test, +3D6cm on All
+        # Ahead Full (src/fortune.py charges the exemption)
+        from .fortune import PIRATE_ESCORTS, EXEMPT
+        for sh in ships:
+            if sh.ship_class in PIRATE_ESCORTS and EXEMPT not in (sh.upgrades or []):
+                sh.special_rules = list(sh.special_rules) + ["convoy_rules"]
+                sh.leadership, sh.leadership_table = 7, ""
     if fleet_data.get("fleet_list") == "chaos_khorne":
         # the Berzerker Fleet's boon: every Mark-of-Khorne ship (src/chaos_boons.py)
         for sh in ships:

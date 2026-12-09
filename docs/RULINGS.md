@@ -1583,9 +1583,13 @@ other. Readings: only the Rogue Trader lists' own ships count (not a Detachment'
 "non-Rogue-Trader" means allies of convenience, not the classes that "count as Rogue Trader
 vessels"; every Rogue Trader convoy ship's transport counts (Escort Carriers and Convoy
 Monitors too). The Wolf-Pack's pirate strike cruiser buys up to one Imperial and one Xenos refit
-("Pirate Imperial / Xenos refit: ...", list-gated; no Fortune cost given, so none charged). Not
-built: a Wolf-Pack escort squadron's exemption (1 Fortune; the pirate escorts' convoy-ship
-rules aren't modelled either).
+("Pirate Imperial / Xenos refit: ...", list-gated; no Fortune cost given, so none charged). The
+Wolf-Pack's pirate escorts (Escort Carrier, Convoy Monitor, Infidel, Havoc, Iconoclast, Sloop,
+Caravel) follow the convoy-ship rules (built 2026-12-09, at fleet load: Ld 7 for every check
+and test, +3D6cm on All Ahead Full) unless their squadron takes "Pirate escort: acts as a
+normal escort" (1 Fortune a squadron). Readings: deployment as other escorts (the convoy rules
+defer to each scenario's transport rules); the Wolf-Pack's xenos escort squadrons are the xenos
+factions' and Xenos Cutters, not the Chaos pirate classes.
 Rogue Trader Fleet Detachment men o' war (built 2026-12-09, `fleet_lists.mow_proxies`,
 `mow_count_errors`): each counts against the joined fleet's limits in the host section naming
 its chassis' subtype (brig a light cruiser, galleon a cruiser, grand galleon a grand cruiser or

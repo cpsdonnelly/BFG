@@ -113,8 +113,7 @@ Done: To do 2, 3, 6; most of 7.
    Scythe / Night Shroud craft (from To do 14); fortress
    weapons: the Ramilies / Fortress-Monastery's leftovers (docs/RULINGS.md, "Ramilies Star
    Fort and Fortress-Monastery": the basilica under every quadrant's orders, docking, the
-   station boarding, re-rolls and a commander aboard, a planet replacement); the Wolf-Pack's pirate escort squadrons (convoy-ship rules, and
-   the 1-Fortune exemption). (Built so far: TODO_DONE.md 5.)
+   station boarding, re-rolls and a commander aboard, a planet replacement). (Built so far: TODO_DONE.md 5.)
 
 6. Smaller gaps, done. nothing listed open. (Built so far: TODO_DONE.md 6.)
 

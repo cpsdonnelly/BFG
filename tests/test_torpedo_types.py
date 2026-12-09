@@ -173,7 +173,8 @@ def test_navy_and_chaos_torpedo_ships_may_buy_one_type():
     # Capital ships only (export 10): escorts with torpedoes get none
     assert not [u for u in find_ship_class("Cobra Destroyer").upgrades_available
                 if u.name.startswith("Torpedoes")]
-    assert not find_ship_class("Infidel Raider").upgrades_available
+    assert not [u for u in find_ship_class("Infidel Raider").upgrades_available
+                if not u.name.startswith("Pirate escort:")]       # (Wolf-Pack only)
     assert any(u.name.startswith("Torpedoes:")
                for u in find_ship_class("Desolator Battleship").upgrades_available)
     assert not any(u.name.startswith("Torpedoes:")

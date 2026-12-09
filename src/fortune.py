@@ -21,7 +21,9 @@ convenience (Demiurg / Kroot mercenaries, xenos), not the classes that "count
 as Rogue Trader vessels"; every Rogue Trader convoy ship's transport counts,
 Escort Carriers and Convoy Monitors included; the pirate strike cruiser's
 refits cost no Fortune (none is given). Not built: a Wolf-Pack escort
-squadron's exemption (1 Fortune). Pure logic."""
+squadron's exemption is charged here (1 a squadron); the convoy-ship rules
+it lifts are applied at fleet load (`fleet_loader`: Ld 7, +3D6cm on All Ahead
+Full; deployment as other escorts, reading). Pure logic."""
 from __future__ import annotations
 
 from typing import Dict, List, Optional
@@ -45,8 +47,21 @@ CLASS_FORTUNE = {
     "Citadel Commerce Vessel": 1, "Kroot Warsphere": 1,
 }
 # classes in the Rogue Trader lists that "count as Rogue Trader vessels"
+# the Wolf-Pack's pirate escorts (convoy-ship rules unless their squadron is exempt)
+PIRATE_ESCORTS = ("Rogue Trader Escort Carrier", "Rogue Trader Convoy Monitor",
+                  "Infidel Raider", "Havoc Raider", "Iconoclast Destroyer",
+                  "Rogue Trader Sloop", "Rogue Trader Caravel")
+EXEMPT = "Pirate escort: acts as a normal escort"
 COUNT_AS_RT = {"Lunar Cruiser", "Carnage Cruiser", "Tyrant Cruiser", "Murder Cruiser",
                "Slaughter Cruiser", "Strike Cruiser"}
+
+
+def exemption_options(row: dict) -> List[Dict]:
+    if row.get("name") not in PIRATE_ESCORTS:
+        return []
+    return [{"name": EXEMPT, "description": "1 Fortune a squadron (Wolf-Pack): the squadron's "
+             "members act as normal escorts, not under the convoy-ship rules (Ld 7, +3D6cm "
+             "on All Ahead Full).", "points_cost": 0, "effect": {}, "restrictions": []}]
 
 
 def warrant_options(faction: str) -> List[Dict]:
@@ -147,10 +162,14 @@ def spent(rows: List[dict], main_key: Optional[str] = None) -> int:
     squads: Dict[str, List[dict]] = {}
     for r in rt:
         if r.get("squadron_id") and r["entry"].ship_type == "escort" \
-                and (r["entry"].faction != "rogue_traders"
-                     or r["entry"].ship_class == "Xenos Cutter"):
+                and (r["entry"].faction not in ("rogue_traders", "chaos")
+                     or r["entry"].ship_class == "Xenos Cutter"):     # xenos escorts
             squads.setdefault(r["squadron_id"], []).append(r)
     wolf = (main_key == "rt_wolf_pack")
+    if wolf:
+        # an exempted pirate escort squadron: 1 Fortune
+        total += len({r.get("squadron_id") or id(r) for r in rt
+                      if EXEMPT in r.get("upgrades", [])})
     for members in squads.values():
         cutters = all(m["entry"].ship_class == "Xenos Cutter" for m in members)
         if wolf:
