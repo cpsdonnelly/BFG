@@ -172,7 +172,7 @@ def play(args) -> dict:
     state = json.dumps({"ships": gs.ships, "ordnance": gs.ordnance,
                         "blast": gs.blast_markers, "log": gs.log}, sort_keys=True, default=str)
     if os.environ.get("BFG_DUMP_STATE"):
-        with open(f"{os.environ['BFG_DUMP_STATE']}_{seed}.json", "w") as fh:
+        with open(f"{os.environ['BFG_DUMP_STATE']}_{seed}.json", "w", encoding="utf-8") as fh:
             fh.write(state)
     from src.dice import current_source
     res = {"record": current_source().record, "events": events(), "hash": hashlib.sha256(state.encode()).hexdigest()[:16],"seed": seed, "winner": over[0] if over else None, "finished": bool(over),
@@ -295,7 +295,8 @@ def main():
     print(f"wins: player 1 {wins[1]}, player 2 {wins[2]}, other {len(results) - wins[1] - wins[2]}; "
           f"mean VP margin (1 - 2) {margin:+.0f}")
     if a.json:
-        json.dump(results, open(a.json, "w"), indent=1)   # each with its dice record
+        with open(a.json, "w", encoding="utf-8") as fh:
+            json.dump(results, fh, indent=1)          # each with its dice record
 
 
 if __name__ == "__main__":

@@ -39,12 +39,24 @@ def run_cell(out, name, f1, f2, system, games, seed, procs):
            "--fleet2", os.path.join(ROOT, "data", "fleets", f2), "--json", js]
     cmd += ["--system", "igougo"] if system == "igougo" else \
         ["--system", "aa", "--order-mode", system]
-    env = dict(os.environ, BFG_DUMP_STATE=os.path.join(out, f"{name}_{system}"))
+    env = dict(os.environ, BFG_DUMP_STATE=os.path.join(out, f"{name}_{system}"),
+               PYTHONUTF8="1", PYTHONIOENCODING="utf-8")
     t0 = time.time()
     print(f"{name} {system}: {games} games ...", flush=True)
-    with open(os.path.join(out, f"{name}_{system}.log"), "w") as log:
-        subprocess.run(cmd, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT)
-    print(f"{name} {system}: finished in {time.time() - t0:.0f}s", flush=True)
+    with open(os.path.join(out, f"{name}_{system}.log"), "w", encoding="utf-8") as log:
+        rc = subprocess.run(cmd, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT).returncode
+    print(f"{name} {system}: finished in {time.time() - t0:.0f}s"
+          + (f" (FAILED, exit code {rc}: see the summary)" if rc else ""), flush=True)
+
+
+def _log_tail(out, name, system, n=12) -> list:
+    """The last lines of a cell's log, for the summary when the cell failed."""
+    try:
+        with open(os.path.join(out, f"{name}_{system}.log"), encoding="utf-8",
+                  errors="replace") as f:
+            return [x.rstrip() for x in f.readlines()[-n:]]
+    except OSError:
+        return ["(no log: the cell never started)"]
 
 
 def summary(out, matchups) -> str:
@@ -60,12 +72,15 @@ def summary(out, matchups) -> str:
         lines += [f"## {name}: {f1} (player 1) v {f2}", "",
                   "| System | Games | P1 wins | P2 wins | Other | Mean VP margin (P1 - P2) | "
                   "Mean turns | Errors |", "|---|---|---|---|---|---|---|---|"]
+        failed = []
         for s in SYSTEMS:
             js = os.path.join(out, f"{name}_{s}.json")
             if not os.path.exists(js):
                 lines.append(f"| {LABEL[s]} | not run | | | | | | |")
+                failed.append(s)
                 continue
-            res = json.load(open(js))
+            with open(js, encoding="utf-8") as f:
+                res = json.load(f)
             n = len(res)
             w1 = sum(1 for r in res if r["winner"] == 1)
             w2 = sum(1 for r in res if r["winner"] == 2)
@@ -75,10 +90,14 @@ def summary(out, matchups) -> str:
             lines.append(f"| {LABEL[s]} | {n} | {w1} | {w2} | {n - w1 - w2} | {margin:+.0f} | "
                          f"{turns:.1f} | {errs} |")
         lines.append("")
+        for s in failed:
+            lines += [f"- {LABEL[s]} gave no results; the end of its log:", "", "```"]
+            lines += _log_tail(out, name, s) + ["```", ""]
         for s in SYSTEMS:
             js = os.path.join(out, f"{name}_{s}.json")
             if os.path.exists(js):
-                res = json.load(open(js))
+                with open(js, encoding="utf-8") as f:
+                    res = json.load(f)
                 lines.append(f"- {LABEL[s]} margins: "
                              + ", ".join(f"{r['vp1'] - r['vp2']:+d}" for r in res))
                 for r in res:
@@ -90,7 +109,8 @@ def summary(out, matchups) -> str:
         games = 0
         for d in glob.glob(os.path.join(out, f"{name}_*_[0-9]*.json")):
             try:
-                st = json.load(open(d))
+                with open(d, encoding="utf-8") as f:
+                    st = json.load(f)
             except (OSError, ValueError):
                 continue
             games += 1
@@ -128,7 +148,8 @@ def main():
                 run_cell(a.out, name, f1, f2, s, a.games, a.seed, a.procs)
     text = summary(a.out, matchups)
     path = os.path.join(ROOT, "aa_compare_results.md")
-    open(path, "w").write(text + "\n")
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text + "\n")
     print("\n" + text + f"\n\nSummary written to {path}")
 
 
