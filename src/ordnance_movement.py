@@ -971,6 +971,10 @@ class OrdnanceMovementMixin:
                 if marker_off_bounds(marker.x, marker.y, self.ctx.gs.table_width,
                                      self.ctx.gs.table_height):
                     to_remove.add(marker.id)
+                    from .low_orbit import is_low, planet_edge_y
+                    if is_low(marker.y) and marker.y >= planet_edge_y():
+                        from .planet_scenarios import barrage_strike
+                        barrage_strike(self.ctx.gs, marker, self.ctx.dice)
                     self.ctx.log(f"  {marker.ordnance_type} left the table")
                     continue
 
@@ -1002,6 +1006,9 @@ class OrdnanceMovementMixin:
                     start=self._ord_path_start.get(marker.id))
                 if destroyed:
                     to_remove.add(marker.id)
+                    if "planet" in terrain_type:
+                        from .planet_scenarios import barrage_strike
+                        barrage_strike(self.ctx.gs, marker, self.ctx.dice)
                     self.ctx.log(
                         f"  {marker.ordnance_type} destroyed by {terrain_type}")
                     continue

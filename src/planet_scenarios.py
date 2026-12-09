@@ -283,6 +283,29 @@ def declare_assault(gs, ship) -> float:
     return pts
 
 
+def barrage_strike(gs, marker, dice=None) -> float:
+    """Barrage bombs (s.16): "Each salvo of barrage bombs which strikes a planet
+    during a planetary assault scenario earns +1 assault point if it is
+    strength-6 or less, or +2 assault points if it is strength-7 or greater."
+    Called when a salvo reaches the planet (its marker on the table, or the
+    planet edge of the low orbit table). Reading: only the attacker's salvos
+    score (the defender has nothing to assault). Returns the points scored."""
+    from .models import OrdnanceType
+    if (mode(gs) != "planetary_assault"
+            or marker.ordnance_type != OrdnanceType.TORPEDO_BARRAGE.value
+            or marker.owner_player != gs.scenario_attacker):
+        return 0.0
+    pts = 2.0 if (marker.strength or 0) >= 7 else 1.0
+    from .craftworld import filter_assault_points
+    pts = filter_assault_points(gs, pts, dice)
+    st = dict(gs.scenario_state or {})
+    st["assault_points"] = st.get("assault_points", 0.0) + pts
+    gs.scenario_state = st
+    gs.add_log(f"[Planetary Assault] barrage bombs (strength {marker.strength}) strike the "
+               f"planet: +{pts:g} assault points ({st['assault_points']:g})")
+    return pts
+
+
 def assaulting(gs, ship) -> bool:
     return f"assaulting:{gs.turn_number}" in (ship.special_rules or [])
 

@@ -135,3 +135,9 @@ Earlier IDs (A2, B1 ...) are the 2026-12-03 review's numbering.
   the station's movement phase it falls D6cm straight towards the nearest planet's centre,
   facing unchanged; "hits the marker" means its base touches the planet, and it is destroyed
   (no catastrophic damage roll); with no planet on the table it doesn't fall.
+- **R36. Barrage bombs striking the planet** (s.16, Planetary Assault). Built: a salvo scores
+  when it reaches the planet's marker on the table or the planet edge of the low orbit table;
+  only the attacker's salvos score; Craftworld Assault's fortresses may negate the points as
+  any others.
+- **R37. Planet Strike's extra bombardment points.** Built: only Ork Snakebites (+1) qualify;
+  a Kroot Warsphere's +3 is for landing, which isn't holding position over the planet.

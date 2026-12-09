@@ -1354,8 +1354,11 @@ def in_planet_contact(gs, ship) -> bool:
 
 def bombardment_points(gs, ship) -> float:
     """What a ship scores for holding position over the planet: its remaining
-    hits plus its total transport capacity."""
-    return ship.hits_remaining + transport(ship)
+    hits plus its total transport capacity. "Ships which can score extra
+    assault points during a Planetary Assault may score extra bombardment
+    points in the same way": Ork Snakebites +1 (11_orks.md)."""
+    extra = 1 if "clan:snakebites" in (ship.special_rules or []) else 0
+    return ship.hits_remaining + transport(ship) + extra
 
 
 # Planet Strike's table: bombardment points -> the D6 the attacker needs

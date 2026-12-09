@@ -246,3 +246,27 @@ def test_warsphere_lands_on_contact_and_scores_three():
     assert s.is_disengaged and not s.is_destroyed and "landed" in s.special_rules
     assert gs.scenario_state["assault_points"] == 3.0
     assert not ps.can_assault(gs, s)
+
+
+def test_barrage_salvo_striking_the_planet_scores_assault_points():
+    from src.models import OrdnanceMarker, OrdnanceType
+    gs = make_gs([make_ship(id="a", player=1), make_ship(id="d", player=2)])
+    gs.scenario_mode, gs.scenario_attacker = "planetary_assault", 1
+    bar = OrdnanceType.TORPEDO_BARRAGE.value
+    m6 = OrdnanceMarker(id="m1", ordnance_type=bar, owner_player=1, launched_by="a", strength=6)
+    m8 = OrdnanceMarker(id="m2", ordnance_type=bar, owner_player=1, launched_by="a", strength=8)
+    std = OrdnanceMarker(id="m3", ordnance_type=OrdnanceType.TORPEDO_STANDARD.value,
+                         owner_player=1, launched_by="a", strength=8)
+    enemy = OrdnanceMarker(id="m4", ordnance_type=bar, owner_player=2, launched_by="d", strength=8)
+    assert ps.barrage_strike(gs, m6) == 1.0 and ps.barrage_strike(gs, m8) == 2.0
+    assert ps.barrage_strike(gs, std) == 0.0 and ps.barrage_strike(gs, enemy) == 0.0
+    assert gs.scenario_state["assault_points"] == 3.0
+    gs.scenario_mode = "exterminatus"
+    assert ps.barrage_strike(gs, m8) == 0.0
+
+
+def test_snakebites_score_an_extra_bombardment_point():
+    plain = make_ship(id="a", player=1)
+    snake = make_ship(id="b", player=1, special_rules=["clan:snakebites"])
+    gs = make_gs([plain, snake])
+    assert sc.bombardment_points(gs, snake) == sc.bombardment_points(gs, plain) + 1

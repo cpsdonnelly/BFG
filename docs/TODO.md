@@ -123,11 +123,10 @@ Done: To do 2, 3, 6; most of 7.
    along the long edges after turn 1 and choosing them / The Bait's pursued unit / Surprise
    Attack's full-alert units in the set-up dialogs;
    alternating deployment (Fleet Engagement); the scenarios' extra planetary
-   defence points and forces limits in fleet building; Planet Strike's "extra assault
-   points" ships; off-table entry (The Raiders / Rearguard / Surprise Attack);
+   defence points and forces limits in fleet building; off-table entry (The Raiders / Rearguard / Surprise Attack);
    dialogs for players' set-up choices (Escalating divisions and markers, Navigate the
    Storm's rifts, Destroy the Docks' satellites and fields, the narrative Convoy's clusters
-   and markers) and hiding contact markers from a human; barrage bombs' assault points, the
+   and markers) and hiding contact markers from a human; the
    biosphere choice, the low orbit defences, the attacker placing
    patrols; the Planet Killer's forced disengage tests and Chaos ships keeping out of its
    shot; the Imperial AI leaving once 2000 VP ahead (Macharia); the AI docking damaged
