@@ -2781,13 +2781,15 @@ def armageddon_path(ship: Ship, gs) -> Tuple[float, float, float, float, bool]:
     stem straight ahead 90cm, stopping where it first meets a phenomenon that
     blocks line of sight (planets, moons, asteroid fields)."""
     from .los import check_los
+    from .low_orbit import in_low_orbit
+    rng = 60.0 if in_low_orbit(ship) else ARMAGEDDON_RANGE   # "only 60cm" on low orbit
     h = math.radians(ship.heading)
     x0 = ship.x + ship.base_radius * math.cos(h)
     y0 = ship.y + ship.base_radius * math.sin(h)
     phen = gs.get_phenomena()
     step, d = 0.5, 0.0
-    while d < ARMAGEDDON_RANGE:
-        nd = min(ARMAGEDDON_RANGE, d + step)
+    while d < rng:
+        nd = min(rng, d + step)
         ax, ay = x0 + d * math.cos(h), y0 + d * math.sin(h)
         bx, by = x0 + nd * math.cos(h), y0 + nd * math.sin(h)
         if not check_los(ax, ay, bx, by, phen).get("clear", True):
@@ -2803,8 +2805,9 @@ def resolve_armageddon_gun(ship: Ship, gs, dice: DiceRoller) -> Dict:
     shields apply; ordnance it touches is removed; blocked, it stops and
     leaves D6 blast markers at the contact point. It then needs Reload
     Ordnance (`armageddon_spent`). Returns {"hits": {ship id: n}, "blocked",
-    "path"} or {"error"}. Not yet: the double / double-6 malfunction on the
-    reload roll, exterminating planets (To do 7)."""
+    "path"} or {"error"}. On the low orbit table its range is 60cm and in
+    Exterminatus a template reaching the planet edge destroys the planet
+    (`planet_scenarios.armageddon_exterminates`)."""
     from .geometry import (NOVA_CANNON_TEMPLATE_RADIUS_CM as TR,
                            NOVA_CANNON_CENTER_HOLE_RADIUS_CM as CR)
     from .models import BlastMarker
@@ -2859,6 +2862,13 @@ def resolve_armageddon_gun(ship: Ship, gs, dice: DiceRoller) -> Dict:
     gs.update_ship(fresh)
     gs.add_log(f"{ship.name} fires the Armageddon Gun"
                + (" (blocked)" if blocked else "") + f": {len(hits)} ship(s) hit")
+    from .planet_scenarios import armageddon_exterminates
+    if armageddon_exterminates(gs, ship, (x0, y0, x1, y1)):
+        st = dict(gs.scenario_state or {})
+        st["planet_destroyed"] = True
+        gs.scenario_state = st
+        gs.add_log(f"[Exterminatus] {ship.name}'s Armageddon Gun strikes the planet: it is "
+                   f"destroyed!")
     return {"hits": hits, "blocked": blocked, "path": (x0, y0, x1, y1)}
 
 

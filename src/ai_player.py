@@ -3827,6 +3827,12 @@ class AIPlayer:
             if h:
                 g = added_vp(s, self.gs, 0.0, h)
                 v += g if s.player != self.player else -g
+        from .planet_scenarios import armageddon_exterminates
+        if armageddon_exterminates(self.gs, ship, (x0, y0, x1, y1)):
+            # Exterminatus: the planet destroyed, the battle won; valued as the
+            # planet (half the points on the table, as `kill_bonus_vp`)
+            from .scenarios import table_points
+            v += 0.5 * table_points(self.gs)
         return v
 
     def _fire_nova_cannon(self, ship: Ship, enemies: List[Ship], weapon: Dict = None):

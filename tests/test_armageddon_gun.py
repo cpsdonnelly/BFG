@@ -82,3 +82,47 @@ def test_recharging_doubles_risk_the_gun():
     dice = DiceStub([6, 6])
     do_command_check(pk, "reload_ordnance", dice, gs=gs)
     assert "armageddon_broken" in gs.get_ship_by_id("pk").special_rules
+
+
+def test_planet_killer_exterminates_from_low_orbit():
+    from src import low_orbit, planet_scenarios as ps
+    from src.combat import resolve_armageddon_gun, armageddon_path
+    pk = make_ship(id="pk", player=1, ship_class="The Planet Killer", heading=90.0,
+                   x=60.0, y=low_orbit.planet_edge_y() - 50.0,
+                   special_rules=["in_low_orbit", "exterminator", "exterminator:4"])
+    gs = make_gs([pk])
+    gs.scenario_mode = "exterminatus"
+    x0, y0, x1, y1, _b = armageddon_path(gs.get_ship_by_id("pk"), gs)
+    assert abs((y1 - y0) - 60.0) < 0.6                     # 60cm on the low orbit table
+    resolve_armageddon_gun(gs.get_ship_by_id("pk"), gs, DiceStub([]))
+    assert gs.scenario_state.get("planet_destroyed")
+    far = make_ship(id="pk", player=1, ship_class="The Planet Killer", heading=90.0,
+                    x=60.0, y=low_orbit.planet_edge_y() - 59.0 - 60.0 - pk.base_radius,
+                    special_rules=["in_low_orbit", "exterminator"])
+    gs2 = make_gs([far])
+    gs2.scenario_mode = "exterminatus"
+    assert not ps.armageddon_exterminates(gs2, gs2.get_ship_by_id("pk"),
+                                          armageddon_path(gs2.get_ship_by_id("pk"), gs2))
+
+
+def test_planet_killer_crippled_loses_exterminatus():
+    from src import planet_scenarios as ps
+    pk = make_ship(id="pk", player=1, ship_class="The Planet Killer", hits_max=14,
+                   hits_remaining=7, special_rules=["exterminator"])
+    gs = make_gs([pk, make_ship(id="d", player=2)])
+    gs.scenario_mode = "exterminatus"
+    gs.scenario_attacker = 1
+    assert ps.planet_killer_out(gs)
+
+
+def test_planet_killer_nominated_whole():
+    from src import planet_scenarios as ps
+    from src.ship_catalog import find_ship_class
+    from src.models import Ship
+    d = find_ship_class("The Planet Killer").to_ship_dict(name="PK", player=1)
+    d.update(id="pk")
+    gs = make_gs([Ship(**{k: v for k, v in d.items() if k in Ship.__dataclass_fields__})])
+    gs.scenario_attacker = 1
+    n = len(gs.get_ship_by_id("pk").weapons)
+    assert ps.nominate_exterminators(gs) == ["pk"]
+    assert len(gs.get_ship_by_id("pk").weapons) == n       # prow weapons kept

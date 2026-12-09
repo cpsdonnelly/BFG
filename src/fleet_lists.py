@@ -1135,7 +1135,7 @@ def commander_placement_errors(main_key: Optional[str], rows: List[Dict]) -> Lis
     def cost(x):
         return x.get("base_cost", x["entry"].points_cost)
     if "Abaddon" in who:
-        pk = [x for x in caps if x["entry"].ship_class.startswith("Planet Killer")]
+        pk = [x for x in caps if "Planet Killer" in x["entry"].ship_class]
         if pk and r not in pk:
             return [f"{who} must ride the Planet Killer ({where} chosen)."]
         if pk:

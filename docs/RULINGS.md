@@ -1593,3 +1593,13 @@ battlecruiser, ship of the line a battleship; in a Space Marine fleet strike cru
 barges for the two largest); up to one per Rogue Trader and Bond-Captain. Reading: a host list
 with no section for the subtype doesn't count it.
 
+### The Planet Killer in Exterminatus (07_chaos.md; built 2026-12-09)
+
+The Planet Killer counts as the attacker's one Exterminator (no refits, its weapons kept; the
+nomination had looked for "Planet Killer" and missed "The Planet Killer", now fixed, as was
+Abaddon's "must ride the Planet Killer" check). It rolls no 4+: in low orbit its Armageddon Gun
+(60cm there) destroys the planet when the template reaches the planet edge
+(`planet_scenarios.armageddon_exterminates`). Crippled, destroyed or with the gun out of the
+battle, Chaos loses at once (`planet_killer_out`). AI: such a shot is worth the planet (half the
+points on the table, as the Exterminators' kill bonus; judgement).
+

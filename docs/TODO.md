@@ -105,7 +105,7 @@ Done: To do 2, 3, 6; most of 7.
    - Inquisition leftovers: the radical Ordo Xenos's xenos reserves and the Malleus
      daemonhosts (no cost in the booklet: docs/OPEN_QUESTIONS.md).
 
-5. Unplayable units. Not yet: the Planet Killer exterminating planets; the AI choosing to
+5. Unplayable units. Not yet: the AI choosing to
    orbit a space hulk (the rules and the AI's free turns are built, docs/RULINGS.md); the
    Activated Blackstone Fortresses combining their Super Mega-Death Shot and its Exterminatus
    use (the rest is built); the Warsphere's landing; **ground facilities** (the Necron Pylon and

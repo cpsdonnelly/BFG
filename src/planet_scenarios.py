@@ -115,7 +115,7 @@ def nominate_exterminators(gs) -> List[str]:
     att = gs.scenario_attacker
     ships = [s for s in gs.get_ships() if s.player == att and s.ship_type != "escort"
              and not s.is_destroyed]
-    special = [s for s in ships if s.ship_class in ("Planet Killer",
+    special = [s for s in ships if s.ship_class in ("The Planet Killer", "Planet Killer",
                                                     "Activated Blackstone Fortress")]
     purgators = [s for s in ships if "purgator" in s.special_rules]
     if special:
@@ -156,6 +156,31 @@ def priority_free(gs, attacker, target) -> bool:
             and is_exterminator(target))
 
 
+def is_planet_killer(ship) -> bool:
+    return "Planet Killer" in (getattr(ship, "ship_class", "") or "")
+
+
+def planet_killer_out(gs) -> bool:
+    """"If the Armageddon Gun is permanently disabled (including if the Planet
+    Killer is crippled) then it can no longer act as an exterminator and the
+    Chaos player loses the battle automatically" (07_chaos.md)."""
+    return any(is_planet_killer(s) and is_exterminator(s)
+               and ("armageddon_broken" in s.special_rules or s.damage_crippled
+                    or s.is_destroyed)
+               for s in gs.get_ships())
+
+
+def armageddon_exterminates(gs, ship, path) -> bool:
+    """The Planet Killer in low orbit "must simply hit the planetary table edge
+    with the Armageddon Gun's template"."""
+    from .low_orbit import in_low_orbit, planet_edge_y
+    from .geometry import NOVA_CANNON_TEMPLATE_RADIUS_CM as TR
+    if mode(gs) != "exterminatus" or not is_planet_killer(ship) or not in_low_orbit(ship):
+        return False
+    x0, y0, x1, y1 = path[:4]
+    return max(y0, y1) + TR >= planet_edge_y()
+
+
 def exterminators_left(gs) -> List:
     return [s for s in gs.get_ships() if is_exterminator(s) and not s.is_destroyed
             and s.status not in ("drifting_hulk", "burning_hulk")]
@@ -170,8 +195,8 @@ def exterminatus_rolls(gs, dice) -> None:
     if st.get("planet_destroyed") or dice is None:
         return
     for s in exterminators_left(gs):
-        if s.is_disengaged or not in_low_orbit(s):
-            continue
+        if s.is_disengaged or not in_low_orbit(s) or is_planet_killer(s):
+            continue                 # the Planet Killer fires its gun instead
         if distance_to_planet_edge(s) > EXTERMINATUS_RANGE:
             continue
         need = next((int(r.split(":")[1]) for r in s.special_rules
@@ -310,6 +335,9 @@ def check_end(gs) -> Optional[dict]:
         if st.get("planet_destroyed"):
             return {"winner": gs.scenario_attacker, "reason": "exterminatus",
                     "detail": "the planet is destroyed"}
+        if planet_killer_out(gs):
+            return {"winner": defender(gs), "reason": "planet_killer_disabled",
+                    "detail": "the Planet Killer's Armageddon Gun is out of the battle"}
         if st.get("exterminators") and not exterminators_left(gs):
             return {"winner": defender(gs), "reason": "exterminators_destroyed",
                     "detail": "every Exterminator is destroyed"}
@@ -327,6 +355,8 @@ def winner(gs) -> Optional[int]:
     if mode(gs) == "exterminatus":
         if st.get("planet_destroyed"):
             return gs.scenario_attacker
+        if planet_killer_out(gs):
+            return defender(gs)
         if st.get("exterminators") and not exterminators_left(gs):
             return defender(gs)
         if _holds_field(gs.scenario_attacker, gs.get_ships()):

@@ -2970,4 +2970,6 @@ Done: To do 2, 3, 6; most of 7.
 5 (2026-12-09). A Fleet Detachment's men o' war count in the joined fleet by chassis subtype;
    one per Rogue Trader and Bond-Captain.
 5 (2026-12-09). The Wolf-Pack's pirate strike cruiser refits.
+5 (2026-12-09). The Planet Killer exterminating planets (low orbit, 60cm, the planet edge; Chaos
+   loses when it is crippled or its gun is out); its Exterminator nomination fixed.
 
