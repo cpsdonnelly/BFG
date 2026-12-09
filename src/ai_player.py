@@ -1592,7 +1592,7 @@ class AIPlayer:
         if gs.scenario_mode == "navigate_storm":
             from .navigate_storm import via_exit_point
             exit_term = self._convoy_run(ship, x, y, enemy) if via_exit_point(gs, moved) else 0.0
-        elif gs.scenario_mode in ("convoy_narrative", "gauntlet"):
+        elif gs.scenario_mode in ("convoy_narrative", "gauntlet", "gauntlet_running"):
             from .convoy_narrative import exit_edge_for
             exit_term = self._convoy_run(ship, x, y, enemy) if edge == exit_edge_for(gs) else 0.0
         else:
@@ -1670,7 +1670,7 @@ class AIPlayer:
         if gs.scenario_mode == "navigate_storm":
             from .navigate_storm import exit_value
             return exit_value(gs, ship)
-        if gs.scenario_mode in ("convoy_narrative", "gauntlet"):
+        if gs.scenario_mode in ("convoy_narrative", "gauntlet", "gauntlet_running"):
             from .convoy_narrative import exit_value as _cn_exit_value
             return _cn_exit_value(gs, ship)
         return 0.0
@@ -1693,7 +1693,7 @@ class AIPlayer:
             from .navigate_storm import exit_progress
             return g * exit_progress(gs, ship, x, y) / (
                 FP_HITS * max(1.0, value_per_hit(enemy, gs)))
-        if gs.scenario_mode in ("convoy_narrative", "gauntlet"):
+        if gs.scenario_mode in ("convoy_narrative", "gauntlet", "gauntlet_running"):
             # the short edge opposite the entry point
             from .convoy_narrative import exit_edge_for
             w = gs.table_width
@@ -1796,6 +1796,12 @@ class AIPlayer:
         gs = self.gs
         if gs.scenario_mode in ("blockade_run", "daemon_blockade") and ship.player == gs.scenario_attacker:
             return max(0.0, self._exit_value(ship))  # leaving by a test gives up the bonus
+        if gs.scenario_mode == "gauntlet_running" and ship.player == defender(gs) \
+                and is_convoy(ship):
+            # Running Battle: the convoy's capacity counts only on the table
+            from .convoy_narrative import capacity_vp
+            from .scenarios import transport
+            return capacity_vp(gs) * transport(ship) + ship.points_value
         if gs.scenario_mode in ("navigate_storm", "convoy_narrative", "gauntlet"):
             return max(0.0, self._exit_value(ship))  # only the exit counts
         if gs.scenario_mode == "macharia" and ship.player != gs.scenario_attacker:

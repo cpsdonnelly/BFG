@@ -131,7 +131,7 @@ Done: To do 2, 3, 6; most of 7.
    engine doesn't roll the phenomena tables); the low orbit defences (ground facilities,
    blocked: OPEN_QUESTIONS Q2); the Planet Killer's forced disengage tests and Chaos ships keeping out of its
    shot; the Imperial AI leaving once 2000 VP ahead (Macharia); the AI docking damaged
-   ships / aiming the Spear (Craftworld Assault); The Gauntlet's Running Battle; the AI
+   ships / aiming the Spear (Craftworld Assault); the AI foreseeing the Running Battle's 20cm shift (built 2026-12-09, `convoy_narrative.running_end_of_turn`; the AI doesn't know of it yet); the AI
    weighing Parol's Bait's half value; Daemon Blockade's force limits and the AI's 10+D6cm
    mine hazard; the 13th Black Crusade variants. (Built so far: TODO_DONE.md 7.)
 8. Matchup-aware manoeuvre. Not yet: the enemy's next move changing the facing it sees (8

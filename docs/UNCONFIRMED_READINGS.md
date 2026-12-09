@@ -147,3 +147,9 @@ Earlier IDs (A2, B1 ...) are the 2026-12-03 review's numbering.
   yet); facing as the defender's auto placement.
 - **R39. Fleet Engagement's deployment roll** (p.108). Built: a tie is rolled again (as Cruiser
   Clash); the lowest places one ship or squadron first, then the players alternate.
+- **R40. The Gauntlet's Running Battle** (p.96, optional; mode `gauntlet_running`). Built: the
+  convoy faces the right short edge; ordnance and blast markers move back with the ships and
+  phenomena, and leave play when they drop off the end; a hulk dropping off leaves play; a
+  phenomenon wholly off the end is removed; the new item (a 6) is rolled on the game's
+  battlezone table (s.39), planets and effects place nothing, nothing at all when the battlezone
+  isn't known; it is placed centred on the convoy's line (the AI's choice, also for a human).

@@ -525,3 +525,41 @@ def test_docked_ships_have_the_forges_fields(monkeypatch):
     celestial._solar_flare(gs, DiceStub([]))
     assert gs.get_ship_by_id("e2").hits_remaining == hits
     assert "e2" not in flared and "hit:e2" not in flared and flared
+
+
+def test_running_battle_shifts_everything_and_drops_ships_off_the_end():
+    from src import convoy_narrative as cn
+    from src.models import Phenomenon
+    orks = [make_ship(id="o0", player=1, faction="orks", ship_type="escort", x=100, y=60)]
+    convoy = [make_ship(id=f"t{i}", player=2, ship_type="escort", points_value=0,
+                        special_rules=["transport:1"], x=90, y=50 + 10 * i) for i in range(3)]
+    back = make_ship(id="e", player=2, x=15, y=60)
+    gs = _gs(orks + convoy + [back], "gauntlet_running")
+    sc.setup_scenario(gs, DiceStub([]))
+    assert sc.game_turn_limit(gs) == 20                   # ten turns (IGOUGO counts player turns)
+    for s in orks:
+        g = gs.get_ship_by_id(s.id)
+        g.status, g.is_disengaged, g.x, g.y = "active", False, 100.0, 60.0
+        gs.update_ship(g)
+    errs = sc.placement_errors(gs, [gs.get_ship_by_id("t0")], [(170.0, 60.0)], [0.0], [])
+    assert any("30cm of the table's centre" in e for e in errs)
+    gs.add_phenomenon(Phenomenon(id="cloud", phenomenon_type="gas_dust_cloud", x=5.0, y=30.0,
+                                 width=8.0, height=8.0))
+    gs.add_phenomenon(Phenomenon(id="rock", phenomenon_type="asteroid_field", x=60.0, y=30.0,
+                                 width=10.0, height=10.0))
+    gs.battlezone = 6
+    dice = DiceStub([6, 5])                               # a 6: Deep Space 5, a warp rift
+    cn.running_end_of_turn(gs, 1, DiceStub([]))           # the Orks' turn: nothing
+    assert gs.get_ship_by_id("o0").x == 100.0
+    cn.running_end_of_turn(gs, 2, dice)
+    assert dice._idx == 2
+    assert gs.get_ship_by_id("o0").x == 80.0 and gs.get_ship_by_id("t0").x == 70.0
+    assert gs.get_ship_by_id("e").is_disengaged           # dropped off the end
+    ids = {p.id: p for p in gs.get_phenomena()}
+    assert "cloud" not in ids and ids["rock"].x == 40.0
+    assert any(p.phenomenon_type == "warp_rift" and p.x > 170 for p in ids.values())
+    assert cn.winner(gs) == 2 and "3 transport capacity on the table" in cn.result_text(gs)
+    t = gs.get_ship_by_id("t0")
+    t.status, t.is_disengaged = "disengaged", True
+    gs.update_ship(t)
+    assert cn.winner(gs) == 1

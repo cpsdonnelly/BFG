@@ -60,6 +60,8 @@ _FORCES = {
                          "limit is half its transport capacity requirement x 100 (p.94)."),
     "gauntlet": (None, lambda a: a, "The Ork attacker escorts only, up to half the "
                  "defender's transport capacity (rounding up) x 100 (p.96)."),
+    "gauntlet_running": (None, lambda a: a, "The Ork attacker escorts only, up to half the "
+                         "defender's transport capacity (rounding up) x 100 (p.96)."),
     "cruiser_clash": (None, None, "One to four cruisers a side, the same number, each up to "
                       "185pts (p.84)."),
     "exterminatus": (lambda a: a, lambda a: a, "The defender may add D6x10pts of planetary "

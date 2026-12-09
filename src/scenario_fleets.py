@@ -129,6 +129,7 @@ SCENARIO_UNITS: Dict[str, Dict[str, dict]] = {
     "navigate_storm": {"defender": {"kinds": {"transport"}}},
     "convoy_narrative": {"defender": {"kinds": {"transport"}}},
     "gauntlet": {"defender": {"kinds": {"transport"}}},
+    "gauntlet_running": {"defender": {"kinds": {"transport"}}},
     "convoy_matched": {"defender": {"kinds": {"transport"}}},
     "destroy_docks": {"defender": dict(_PLANET)},
     "exterminatus": {"defender": dict(_PLANET, extra=ROLLED),

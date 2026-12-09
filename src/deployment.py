@@ -388,8 +388,10 @@ def deployment_state(gs, mode: str = "sequential") -> "DeploymentState":
     state.placed_ships.extend(Ship.from_dict(s) for s in gs.ships if s["id"] in fixed)
     if order is not None:
         state.active_player = order[1]
-        if not state.groups_remaining(order[1]):
-            state.active_player = 3 - order[1]
+    if not state.groups_remaining(state.active_player):
+        # a fleet with nothing to deploy (The Gauntlet's Orks wait off the
+        # table): the other places
+        state.active_player = 3 - state.active_player
     return state
 
 

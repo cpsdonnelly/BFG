@@ -22,11 +22,20 @@ DEADFALL_SPEED = 30.0
 def active(gs) -> bool:
     """The narrative Convoy, or its Third Armageddon War variant The Gauntlet
     (p.96), which shares the convoy's exit, escape count and game end."""
-    return getattr(gs, "scenario_mode", "") in ("convoy_narrative", "gauntlet")
+    return getattr(gs, "scenario_mode", "") in ("convoy_narrative",) + GAUNTLETS
+
+
+# The Gauntlet and its optional Running Battle (p.96)
+GAUNTLETS = ("gauntlet", "gauntlet_running")
 
 
 def gauntlet(gs) -> bool:
-    return getattr(gs, "scenario_mode", "") == "gauntlet"
+    return getattr(gs, "scenario_mode", "") in GAUNTLETS
+
+
+def running(gs) -> bool:
+    """The Gauntlet's optional Running Battle (p.96)."""
+    return getattr(gs, "scenario_mode", "") == "gauntlet_running"
 
 
 def _key(s) -> str:
@@ -406,6 +415,10 @@ def result_text(gs) -> str:
     """The result table; The Gauntlet needs one more capacity for each
     result (reading: "at least 3 ... rather than the usual 2" shifts the
     table by one)."""
+    if running(gs):
+        n = capacity_on_table(gs)
+        return (("Convoy Win" if n >= 3 else "Attackers Win")
+                + f" ({n} transport capacity on the table)")
     n = capacity_escaped(gs)
     k = n - (needed(gs) - 2)
     return RESULTS.get(max(0, k), "Convoy Win") + f" ({n} transport capacity escaped)"
@@ -432,8 +445,20 @@ def convoy_left(gs) -> bool:
                and (not s.is_disengaged or s.status == "reserve") for s in gs.get_ships())
 
 
+def capacity_on_table(gs) -> int:
+    """Running Battle: the convoy's transport capacity still on the table."""
+    from .scenarios import transport, defender, is_convoy
+    return int(sum(transport(s) for s in gs.get_ships()
+                   if s.player == defender(gs) and is_convoy(s) and not s.is_destroyed
+                   and not s.is_disengaged))
+
+
 def winner(gs) -> int:
     from .scenarios import defender
+    if running(gs):
+        # "If the Imperial player still has at least 3 transport capacity on
+        # the table at the end of the game, they may claim victory"
+        return defender(gs) if capacity_on_table(gs) >= 3 else gs.scenario_attacker
     if attacker_spent(gs) and (capacity_escaped(gs) >= 1 or convoy_left(gs)):
         return defender(gs)
     return defender(gs) if capacity_escaped(gs) >= needed(gs) else gs.scenario_attacker
@@ -441,6 +466,12 @@ def winner(gs) -> int:
 
 def check_end(gs) -> Optional[dict]:
     if not active(gs) or gs.turn_number < 2:
+        return None
+    if running(gs):
+        # ten turns (the scenario's game length), or no convoy left
+        if not convoy_left(gs):
+            return {"winner": gs.scenario_attacker, "reason": "convoy_gone",
+                    "detail": result_text(gs)}
         return None
     if not convoy_left(gs):
         return {"winner": winner(gs), "reason": "convoy_gone", "detail": result_text(gs)}
@@ -463,8 +494,8 @@ def capacity_vp(gs) -> float:
 
 def exit_value(gs, ship) -> float:
     from .scenarios import transport, defender, is_convoy
-    if not active(gs) or ship.player != defender(gs) or not is_convoy(ship):
-        return 0.0
+    if not active(gs) or ship.player != defender(gs) or not is_convoy(ship) or running(gs):
+        return 0.0          # Running Battle: the convoy must stay on the table
     return transport(ship) * capacity_vp(gs) + ship.points_value
 
 
@@ -481,6 +512,9 @@ def gauntlet_setup(gs, dice=None) -> None:
             _to_reserve(sd)
     gs.scenario_state = {"entry_edge": "left", "markers": [], "escaped": []}
     gs.add_log("[The Gauntlet] the Orks move on from the long edges in their first turn")
+    if running(gs):
+        gs.add_log("[Running Battle] the convoy sets up within 30cm of the centre, facing the "
+                   "right short edge; everything moves back 20cm after each Imperial turn")
 
 
 def gauntlet_arrivals(gs, player: int) -> List[str]:
@@ -528,3 +562,127 @@ def gauntlet_force_errors(gs) -> List[str]:
     if pts > limit:
         errs.append(f"The Gauntlet: the Ork escorts may cost {limit} pts, have {pts}")
     return errs
+
+
+# --- Running Battle (p.96, optional) --------------------------------------------------
+
+SHIFT = 20.0
+
+
+def running_end_of_turn(gs, player: int, dice) -> None:
+    """"At the end of every Imperial turn, every ship and item of celestial
+    phenomena is moved back 20cm, away from the table edge the Imperial ships
+    were facing at the start of the game. Any ship that "drops" off the end of
+    the table during this shift is considered to have disengaged from the
+    battle. In addition, roll a die at the end of the Imperial player's turn.
+    On a 6, a randomly generated item of celestial phenomena is placed by the
+    Imperial player along the short table edge that his or her ships
+    originally faced ... Always ignore any rolls that would generate a planet."
+    Readings (docs/UNCONFIRMED_READINGS.md): the convoy faces the right edge;
+    ordnance and blast markers move with the rest, and leave play when they
+    drop off; a feature wholly off the end is removed; the new item is rolled
+    on the game's battlezone table (s.39), an effect result places nothing."""
+    from .scenarios import defender
+    if not running(gs) or player != defender(gs):
+        return
+    w = gs.table_width
+    dropped = []
+    for s in gs.get_ships():
+        if s.status in ("destroyed", "reserve") or s.is_disengaged:
+            continue
+        if s.is_destroyed and not s.is_hulk:
+            continue
+        s.x -= SHIFT
+        if s.x - s.base_radius < 0.0:
+            if s.is_hulk:
+                s.status = "destroyed"            # a hulk drops out of play
+            else:
+                s.is_disengaged = True
+                s.status = "disengaged"
+            dropped.append(s.name)
+        gs.update_ship(s)
+    keep = []
+    for o in gs.ordnance:
+        o = dict(o)
+        o["x"] = o.get("x", 0.0) - SHIFT
+        if o["x"] >= 0.0:
+            keep.append(o)
+    gs.ordnance = keep
+    bms = []
+    for b in getattr(gs, "blast_markers", []) or []:
+        b = dict(b) if isinstance(b, dict) else b
+        if isinstance(b, dict):
+            b["x"] = b.get("x", 0.0) - SHIFT
+            if b["x"] >= 0.0:
+                bms.append(b)
+        else:
+            b.x -= SHIFT
+            if b.x >= 0.0:
+                bms.append(b)
+    gs.blast_markers = bms
+    phs = []
+    for p in gs.get_phenomena():
+        p.x -= SHIFT
+        half = p.radius if p.radius > 0 else p.width / 2.0
+        if p.x + half >= 0.0:
+            phs.append(p)
+    _set_phenomena(gs, phs)
+    gs.add_log("[Running Battle] everything moves back 20cm"
+               + (f"; dropped off the end (disengaged): {', '.join(dropped)}" if dropped else ""))
+    r = dice.roll_d6(1, "Running Battle: a new celestial phenomenon on a 6")[0]
+    if r == 6:
+        _new_phenomenon(gs, dice, w)
+
+
+def _set_phenomena(gs, phs) -> None:
+    gs.phenomena = [p.to_dict() if hasattr(p, "to_dict") else p for p in phs]
+
+
+# the feature results of s.39's tables (planets ignored, as the scenario says)
+_FEATURES = {
+    1: {4: ("asteroid_field", "1"), 5: ("gas_dust_cloud", "D3")},
+    2: {3: ("asteroid_field", "1"), 4: ("gas_dust_cloud", "D3"), 5: ("gas_dust_cloud", "D3")},
+    3: {2: ("asteroid_field", "1"), 3: ("asteroid_field", "D3"), 4: ("gas_dust_cloud", "D3"),
+        5: ("gas_dust_cloud", "D3")},
+    4: {1: ("asteroid_field", "1"), 2: ("asteroid_field", "D3"), 3: ("gas_dust_cloud", "1"),
+        4: ("gas_dust_cloud", "D3")},
+    5: {1: ("asteroid_field", "D3+1"), 2: ("asteroid_field", "D3"), 3: ("gas_dust_cloud", "D3"),
+        4: ("gas_dust_cloud", "1")},
+    6: {1: ("asteroid_field", "D3"), 2: ("asteroid_field", "1"), 3: ("gas_dust_cloud", "D3"),
+        4: ("gas_dust_cloud", "1"), 5: ("warp_rift", "1")},
+}
+# sizes (judgement: the middle of the map maker's ranges)
+_SIZE = {"asteroid_field": (18.0, 15.0), "gas_dust_cloud": (15.0, 12.0), "warp_rift": (11.0, 11.0)}
+
+
+def _new_phenomenon(gs, dice, w: float) -> None:
+    from .models import Phenomenon
+    bz = int(getattr(gs, "battlezone", 0) or 0)
+    if bz not in _FEATURES:
+        gs.add_log("[Running Battle] a 6, but the battlezone isn't known: no phenomenon placed")
+        return
+    roll = dice.roll_d6(1, f"Running Battle: phenomenon (battlezone {bz} table)")[0]
+    hit = _FEATURES[bz].get(roll)
+    if hit is None:
+        gs.add_log(f"[Running Battle] phenomenon roll {roll}: a planet or an effect, ignored")
+        return
+    kind, count = hit
+    n = 1
+    if count == "D3":
+        n = dice.roll_d3("Running Battle: number of features")
+    elif count == "D3+1":
+        n = dice.roll_d3("Running Battle: number of features") + 1
+    fw, fh = _SIZE[kind]
+    # placed by the Imperial player along the edge (judgement: centred on the
+    # convoy's line, spread along the edge)
+    from .scenarios import defender, is_convoy
+    ys = [s.y for s in gs.get_ships() if s.player == defender(gs) and is_convoy(s)
+          and not s.is_destroyed and not s.is_disengaged] or [gs.table_height / 2.0]
+    cy = sum(ys) / len(ys)
+    k0 = len(gs.get_phenomena())
+    for i in range(n):
+        y = cy + ((-1) ** i) * (fh + 5.0) * ((i + 1) // 2)
+        y = max(fh / 2.0, min(gs.table_height - fh / 2.0, y))
+        gs.add_phenomenon(Phenomenon(id=f"running_{gs.turn_number}_{k0 + i}", phenomenon_type=kind,
+                                     x=w - fw / 2.0, y=y, width=fw, height=fh))
+    gs.add_log(f"[Running Battle] {n} {kind.replace('_', ' ')}(s) placed on the right edge")

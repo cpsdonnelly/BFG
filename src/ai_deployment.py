@@ -252,5 +252,5 @@ def ai_deploy_all(gs, state: DeploymentState, log=None) -> List[str]:
         if errors:
             return errors
         if sum(state.next_idx.values()) == before:
-            break
+            return [f"AI deployment stuck: player {state.active_player} placed nothing"]
     return []

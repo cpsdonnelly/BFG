@@ -421,6 +421,9 @@ class TurnController:
             # Booklet scenarios scoring at the end of a player's turn (Domination)
             from .scenarios import score_end_of_turn
             score_end_of_turn(self.gs, self.gs.active_player)
+            # The Gauntlet's Running Battle: everything moves back 20cm
+            from .convoy_narrative import running_end_of_turn
+            running_end_of_turn(self.gs, self.gs.active_player, self.dice)
             # Escalating Engagement: the player places its next contact marker
             from .scenarios import _dice_for
             from .escalating import end_of_turn as _ee_end
