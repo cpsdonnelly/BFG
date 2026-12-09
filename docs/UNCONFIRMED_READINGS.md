@@ -141,3 +141,7 @@ Earlier IDs (A2, B1 ...) are the 2026-12-03 review's numbering.
   any others.
 - **R37. Planet Strike's extra bombardment points.** Built: only Ork Snakebites (+1) qualify;
   a Kroot Warsphere's +3 is for landing, which isn't holding position over the planet.
+- **R38. Planetary Assault patrols placed by the attacker** (XR p.105). Built: the D6 per patrol
+  unit at set-up; the attacker's placement is the AI's (as close to the attacker's edge as a
+  patrol may be, 30cm in, as Craftworld Assault), also when the attacker is a human (no dialog
+  yet); facing as the defender's auto placement.

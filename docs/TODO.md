@@ -122,13 +122,14 @@ Done: To do 2, 3, 6; most of 7.
    Bridge Smashed; racing Domination's 10 against the turn order; reinforcements entering
    along the long edges after turn 1 and choosing them / The Bait's pursued unit / Surprise
    Attack's full-alert units in the set-up dialogs;
-   alternating deployment (Fleet Engagement); the scenarios' extra planetary
-   defence points and forces limits in fleet building; off-table entry (The Raiders / Rearguard / Surprise Attack);
+   alternating deployment (Fleet Engagement); off-table entry (The Raiders / Rearguard /
+   Surprise Attack: how the move onto the table is measured, a question for the owner);
    dialogs for players' set-up choices (Escalating divisions and markers, Navigate the
    Storm's rifts, Destroy the Docks' satellites and fields, the narrative Convoy's clusters
-   and markers) and hiding contact markers from a human; the
-   biosphere choice, the low orbit defences, the attacker placing
-   patrols; the Planet Killer's forced disengage tests and Chaos ships keeping out of its
+   and markers, a human attacker placing Planetary Assault / Craftworld patrols) and hiding
+   contact markers from a human; the biosphere choice (needs battlezones modelled: the
+   engine doesn't roll the phenomena tables); the low orbit defences (ground facilities,
+   blocked: OPEN_QUESTIONS Q2); the Planet Killer's forced disengage tests and Chaos ships keeping out of its
    shot; the Imperial AI leaving once 2000 VP ahead (Macharia); the AI docking damaged
    ships / aiming the Spear (Craftworld Assault); The Gauntlet's Running Battle; the AI
    weighing Parol's Bait's half value; Daemon Blockade's force limits and the AI's 10+D6cm

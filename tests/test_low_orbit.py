@@ -270,3 +270,17 @@ def test_snakebites_score_an_extra_bombardment_point():
     snake = make_ship(id="b", player=1, special_rules=["clan:snakebites"])
     gs = make_gs([plain, snake])
     assert sc.bombardment_points(gs, snake) == sc.bombardment_points(gs, plain) + 1
+
+
+def test_planetary_assault_patrols_on_1_to_3_are_placed_by_the_attacker():
+    gs = _gs([make_ship(id="a", player=1, points_value=300),
+              make_ship(id="d1", player=2, points_value=300),
+              make_ship(id="d2", player=2, points_value=100),
+              make_ship(id="d3", player=2, points_value=90)], mode="planetary_assault")
+    _setup(gs, [2, 3, 4])                     # planet size; d2 on 3, d3 on 4
+    st = gs.scenario_state
+    assert st["alert"] == ["d1"] and st["patrol_by_attacker"] == ["d2"]
+    s2, s3 = gs.get_ship_by_id("d2"), gs.get_ship_by_id("d3")
+    p2 = ps.auto_positions(gs, [s2], [])
+    p3 = ps.auto_positions(gs, [s3], [])
+    assert p2[0][0] == gs.table_width - 31.0 and p3[0][0] < p2[0][0]

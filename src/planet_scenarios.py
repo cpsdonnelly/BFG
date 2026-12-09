@@ -85,9 +85,15 @@ def setup(gs, dice) -> None:
             alert.append(k)
             got += v
         st["alert"] = alert
+        # "For each ship or squadron on patrol, roll a D6. On a result of 1-3,
+        # that ship or squadron is placed by the attacker" (XR p.105)
+        st["patrol_by_attacker"] = [
+            k for k in sorted(units) if k not in alert
+            and dice.roll_d6(1, f"Planetary Assault: patrol {k} (1-3 placed by the attacker)")[0] <= 3]
         st["assault_points"] = 0.0
         st["assaulted"] = {}
-        gs.add_log(f"[Planetary Assault] on alert in the gravity well: {alert}")
+        gs.add_log(f"[Planetary Assault] on alert in the gravity well: {alert}; patrols placed "
+                   f"by the attacker: {st['patrol_by_attacker']}")
     gs.scenario_state = st
 
 
@@ -483,6 +489,14 @@ def auto_positions(gs, group, placed):
             rr = min(pl.radius + 10.0, pl.gravity_well_radius - 0.5)   # inside the well
             return [(pl.x + rr * math.cos(math.radians(40.0 * (k + i) - 60)),
                      pl.y + rr * math.sin(math.radians(40.0 * (k + i) - 60)))
+                    for i in range(len(group))]
+        by_att = set((gs.scenario_state or {}).get("patrol_by_attacker", []))
+        if mode(gs) == "planetary_assault" and _key_ship(group[0]) in by_att:
+            # placed by the attacker (judgement: as close to the attacker's edge
+            # as a patrol may be, 30cm in, as Craftworld Assault)
+            k = sum(1 for p in placed if p.player == group[0].player and _key_ship(p) in by_att)
+            x = gs.table_width - 31.0
+            return [(x, gs.table_height / 2.0 + (-1) ** (k + i) * 12.0 * ((k + i + 1) // 2))
                     for i in range(len(group))]
         # between the planet and the attacker's edge
         x = min(gs.table_width - 31.0, pl.x + pl.gravity_well_radius + 10.0 + 6.0 * (k // 4))
