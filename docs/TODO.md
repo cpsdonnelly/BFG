@@ -429,6 +429,7 @@ Done: To do 2, 3, 6; most of 7.
    result); one-turn horizon (its guns over the turns left against one turn of risk); an
    escort leaving drags its squadron into disengage tests; the off-table move's score against
    the move candidates' (`_off_table_score`).
+   Also (owner, 2026-12-09, with this item): the Space Marines' AA tilt against the Orks (16-18 wins of 20 under every system, 8 under IGOUGO; delayed damage doesn't change it, docs/measurements/aa_order_systems_2026-12-09.md). First suspect: the faster side passing about 25 times a game to move after the Orks have committed.
 
 35. Machine-independent AI thinking (owner, 2026-12-02): the AI must decide the same on any
    hardware or load, so games and replays match everywhere (and online play, To do 23,
