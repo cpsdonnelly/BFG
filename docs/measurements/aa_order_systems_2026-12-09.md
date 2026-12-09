@@ -18,6 +18,43 @@ band table is settled here.
   same seeds in each column (the dice part ways once the play differs). Code of commit
   54c933c (the disengage fix included).
 
+## Results with delayed damage: 20 games per cell (commit f4debca, run 2026-12-09)
+
+The owner's experiment (docs/AA_ORDER_SYSTEMS_NOTES.md, "Delayed damage"): in AA, all damage
+and its effects are held until the end phase and land between its two repair steps; every AA
+round has two repair steps, fires burning after each. Same seeds as the run below. IGOUGO
+is unchanged by the setting, and its 40 games came out identical to the run below.
+
+Space Marines v Tyranid Hive (± one standard error of the mean):
+
+| System | SM wins | Mean VP margin | Mean turns |
+|---|---|---|---|
+| IGOUGO (baseline) | 13 / 20 | +66 ± 38 | 13.0 |
+| System 1, fixed initiative | 11 / 20 | +88 ± 52 | 11.9 |
+| System 2, bag | 10 / 20 | +80 ± 64 | 11.7 |
+| System 3, adjusted bag | 15 / 20 | +203 ± 78 | 11.4 |
+
+Space Marines v Orks (one IGOUGO game drawn):
+
+| System | SM wins | Mean VP margin | Mean turns |
+|---|---|---|---|
+| IGOUGO (baseline) | 8 / 20 | −12 ± 20 | 13.0 |
+| System 1, fixed initiative | 16 / 20 | +141 ± 44 | 12.3 |
+| System 2, bag | 16 / 20 | +160 ± 41 | 12.2 |
+| System 3, adjusted bag | 18 / 20 | +152 ± 41 | 11.8 |
+
+Held damage landed 1,258 times (v Tyranids) and 557 times (v Orks).
+
+### Reading (delayed damage)
+
+- v Tyranids: delayed damage removes most of the tilt for Systems 1 and 2 (+238 → +88, +198 → +80;
+  both now within a standard error of IGOUGO's +66). System 3 keeps it (+208 → +203): its extra
+  dice and first-side choice still pay off when nothing dies before the end phase.
+- v Orks: no change worth the name (+159 / +81 / +103 before; +141 / +160 / +152 now). The faster
+  fleet still wins 16–18 of 20 against IGOUGO's 8.
+- So delayed damage helps against a fleet that loses ships to being shot before it acts (the
+  Tyranids), but the tilt against the Orks has another cause, not explained yet.
+
 ## Results: 20 games per cell (commit 7035f78, run 2026-12-09)
 
 Run here with `tools/aa_compare.py --games 20` (4 cores, about 2.5 hours); seeds 1-20, the

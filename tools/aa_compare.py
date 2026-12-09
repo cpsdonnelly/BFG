@@ -122,12 +122,12 @@ def summary(out, matchups, systems=SYSTEMS, aa=()) -> str:
             if f"{name}_bag_adjusted_" in os.path.basename(d):
                 passes += sum(1 for x in log if "[AA]" in x and "passes" in x)
                 choices += sum(1 for x in log if "edge choice" in x)
-            delayed += sum(1 for x in log if "(delayed damage)" in x)
+            delayed += sum(1 for x in log if "deferred damage lands" in x)
             for sh in st.get("ships", []):
                 if sh.get("status") == "disengaged":
                     left[sh["player"]] = left.get(sh["player"], 0) + 1
         lines += ["", f"- System 3: {passes} passes, {choices} edge choices in all.",
-                  f"- Delayed damage: {delayed} activations fired as at the start of the phase.",
+                  f"- Delayed damage: held damage landed on a ship {delayed} times.",
                   f"- Ships disengaged over all {games} games: player 1 {left[1]}, "
                   f"player 2 {left[2]}.", ""]
     return "\n".join(lines)
