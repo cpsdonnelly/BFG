@@ -64,3 +64,99 @@ class ReplaySeat:
 
     def run_ordnance_phase(self):
         self._replay("ordnance")
+
+
+AA_MARKS = ("aa_decline", "aa_activated", "aa_first", "aa_step")
+
+
+class AAReplaySeat:
+    """Alternate activation from the record (To do 21): a player's command
+    and ordnance steps, each activation, every pass and the choice of who goes
+    first, read back in the order they were made. One cursor over the record's
+    depth-0 seat events is shared by both players' seats, so the order itself
+    is checked: an event of another player or kind than the replay asks for
+    is a divergence."""
+
+    def __init__(self, flow, player: int, cursor: dict):
+        self.flow, self.player, self.cur = flow, player, cursor
+        self.gs, self.tc, self.dice = flow.ctx.gs, flow.ctx.tc, flow.ctx.dice
+        self.brace_fn = self.contacts_fn = None
+        self.aa_no_launch = False
+
+    @classmethod
+    def for_player(cls, flow, player: int) -> "AAReplaySeat":
+        cur = flow.__dict__.get("_aa_cursor")
+        if cur is None:
+            # the end phase is the game flow's (its choices: EndChoices)
+            evs = [e for e in flow.replay_events if e.get("depth") == 0 and e.get("seat")
+                   and e["kind"] not in ("prompt", "end_choice") and e.get("phase") != "end"]
+            cur = flow.__dict__["_aa_cursor"] = {"events": evs, "pos": 0}
+        return cls(flow, player, cur)
+
+    def _peek(self):
+        ev = self.cur["events"]
+        return ev[self.cur["pos"]] if self.cur["pos"] < len(ev) else None
+
+    def _diverge(self, wanted: str):
+        from .prompts import ReplayDivergence
+        e = self._peek()
+        got = "the end of the record" if e is None else \
+            f"{e['kind']} by player {e['player']} (event {e.get('n')})"
+        raise ReplayDivergence(f"AA: wanted {wanted} by player {self.player}, the record has {got}")
+
+    def _take(self, kind: str):
+        e = self._peek()
+        if e is None or e["kind"] != kind or e["player"] != self.player:
+            self._diverge(kind)
+        self.cur["pos"] += 1
+        return e
+
+    def _play_until(self, mark: str):
+        """Replay this player's actions up to its next `mark` (consumed)."""
+        contacts = self.flow.ordnance._resolve_moving_ship_contacts
+        while True:
+            e = self._peek()
+            if e is None:
+                self._diverge(mark)
+            if e["kind"] in AA_MARKS:
+                return self._take(mark)
+            if e["player"] != self.player:
+                self._diverge("an action")
+            self.cur["pos"] += 1
+            actions.replay_event(self.gs, self.tc, self.dice, e, contacts=contacts,
+                                 panel=self.flow.combat)
+
+    # what the AA driver asks of a seat
+    def aa_choose_first(self, phase: str) -> bool:
+        return bool(self._take("aa_first").get("first"))
+
+    def aa_phase_start(self, phase: str) -> None:
+        pass
+
+    def aa_command_phase(self) -> None:
+        self._play_until("aa_step")
+
+    def run_ordnance_phase(self) -> None:
+        self._play_until("aa_step")
+
+    def aa_decline(self, phase: str, enemy_left: int) -> bool:
+        e = self._peek()
+        if e is not None and e["kind"] == "aa_decline" and e["player"] == self.player:
+            self.cur["pos"] += 1
+            return True
+        return False
+
+    def aa_pick_unit(self, phase: str, units):
+        ev, pos = self.cur["events"], self.cur["pos"]
+        key = next((e.get("unit") for e in ev[pos:]
+                    if e["kind"] == "aa_activated" and e["player"] == self.player), None)
+        unit = next((u for u in units if u.key == key), None)
+        if unit is None:
+            self._diverge(f"the activation of {key}")
+        return unit
+
+    def aa_move_unit(self, ship_ids) -> None:
+        self._play_until("aa_activated")
+
+    def aa_shoot_unit(self, ship_ids) -> None:
+        self._play_until("aa_activated")

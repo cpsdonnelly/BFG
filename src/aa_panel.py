@@ -21,6 +21,9 @@ class AAPanelMixin:
         """The AI for `player` this round (kept for the round: command-phase
         orders and their All Ahead Full bonuses carry into movement)."""
         ais = self.__dict__.setdefault("_aa_ais", {})
+        if player not in ais and self._aa_replaying():
+            from .replay import AAReplaySeat           # To do 21: the record's choices
+            ais[player] = AAReplaySeat.for_player(self, player)
         if player not in ais:
             from .ai_player import AIPlayer
             gs = self.ctx.gs
@@ -34,12 +37,24 @@ class AAPanelMixin:
         return ais[player]
 
     def _aa_choose_first(self, holder: int, phase: str) -> int:
-        if self.ctx.is_ai_controlled(holder):
-            return holder if self._aa_ai(holder).aa_choose_first(phase) else 3 - holder
-        first = self.ctx.prompt.yes_no(
-            "Initiative", f"You hold the initiative edge. Take the first activation of the "
-                          f"{phase} phase? (No: the enemy goes first)")
+        from .aa_turn import _aa_event
+        if self._aa_replaying() or self.ctx.is_ai_controlled(holder):
+            first = self._aa_ai(holder).aa_choose_first(phase)
+        else:
+            first = self.ctx.prompt.yes_no(
+                "Initiative", f"You hold the initiative edge. Take the first activation of the "
+                              f"{phase} phase? (No: the enemy goes first)")
+        _aa_event(self.ctx.gs, holder, "aa_first", first=bool(first))
         return holder if first else 3 - holder
+
+    def _aa_replaying(self) -> bool:
+        return bool(getattr(self, "replay_phases", ()))
+
+    def _aa_step_done(self, ph: str, p: int) -> None:
+        """A player's command or ordnance step is over (recorded, To do 21)."""
+        from .aa_turn import _aa_event
+        self._aa_done.add((ph, p))
+        _aa_event(self.ctx.gs, p, "aa_step", step=ph)
 
     def _aa_begin(self) -> None:
         """After deployment and the first-turn roll-off: start the AA game."""
@@ -69,10 +84,11 @@ class AAPanelMixin:
                 if self._aa_waiting == ("command", p) or ("command", p) in self._aa_done:
                     continue
                 gs.active_player = p
-                if self.ctx.is_ai_controlled(p):
+                self.ctx.tc.command_check_failed = False   # each player's own checks (s.2)
+                if self.ctx.is_ai_controlled(p) or self._aa_replaying():
                     with self._auto_dice():
                         self._aa_ai(p).aa_command_phase()
-                    self._aa_done.add(("command", p))
+                    self._aa_step_done("command", p)
                 else:
                     return self._aa_wait(("command", p), "declare special orders, then End Phase")
             return self._aa_next_phase()
@@ -82,17 +98,17 @@ class AAPanelMixin:
                 if (ph, p) in self._aa_done:
                     continue
                 gs.active_player = p
-                if self.ctx.is_ai_controlled(p):
+                if self.ctx.is_ai_controlled(p) or self._aa_replaying():
                     ai = self._aa_ai(p)
                     ai.aa_no_launch = not launch
                     with self._auto_dice():
                         ai.run_ordnance_phase()
                     ai.aa_no_launch = False
-                    self._aa_done.add((ph, p))
+                    self._aa_step_done(ph, p)
                 elif launch:
                     return self._aa_wait((ph, p), "launch ordnance, then End Phase")
                 else:
-                    self._aa_done.add((ph, p))
+                    self._aa_step_done(ph, p)
             gs.active_player = gs.first_player
             with self._auto_dice_if(self.ctx.is_ai_controlled(gs.first_player)):
                 self.ordnance._resolve_ordnance_movement()
@@ -103,7 +119,8 @@ class AAPanelMixin:
             if self._aa_waiting is None and not self._aa_phase_started:
                 from .teams import ai_seats
                 for p in (1, 2):
-                    if self.ctx.is_ai_controlled(p) or ai_seats(self.ctx.gs, p):
+                    if self.ctx.is_ai_controlled(p) or ai_seats(self.ctx.gs, p) \
+                            or self._aa_replaying():
                         self._aa_ai(p).aa_phase_start(ph)
                 self._aa_phase_started = True
                 self._aa_offer_forcing(ph)
@@ -116,7 +133,7 @@ class AAPanelMixin:
                 ai_turn = self.ctx.is_ai_controlled(p, units[0][1]) if units else False
             else:
                 ai_turn = self.ctx.is_ai_controlled(p)
-            if ai_turn:
+            if ai_turn or self._aa_replaying():
                 ai = self._aa_ai(p)
                 if (key is None and member is None and self.aa.can_decline(p)
                         and ai.aa_decline(ph, len(self.aa.remaining_units(3 - p)))):
@@ -261,7 +278,7 @@ class AAPanelMixin:
                 unit = units[0]
             self.aa.activated(p, unit.key)
         else:
-            self._aa_done.add((ph, p))
+            self._aa_step_done(ph, p)
         self._aa_after(100)
 
     def _aa_next_phase(self) -> None:

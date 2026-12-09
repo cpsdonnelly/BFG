@@ -227,9 +227,11 @@ class AATurn:
     def decline(self, player: int) -> None:
         self.scheduler.decline(player)
         self.gs.add_log(f"[AA] player {player} passes")
+        _aa_event(self.gs, player, "aa_decline")
 
     def activated(self, player: int, unit_key: str) -> None:
         self.scheduler.activated(player, unit_key)
+        _aa_event(self.gs, player, "aa_activated", unit=unit_key)
         for s in self.gs.get_ships():
             if s.is_destroyed:
                 self.tracker.unit_destroyed(self.gs)
@@ -454,3 +456,15 @@ def resolve_pending_rams(gs, dice, on_hit=None) -> list:
     st["pending_rams"] = []
     gs.aa_state = st
     return out
+
+
+def _aa_event(gs, player: int, kind: str, **data) -> None:
+    """A player's own AA choice (To do 21: the game record): passing, the unit
+    activated, who takes a phase's first activation, the end of a command or
+    ordnance step. A replay (replay.AAReplaySeat) reads them back in order."""
+    from . import recorder
+    keep = gs.active_player
+    gs.active_player = player
+    with recorder.seat():
+        recorder.event(gs, kind, _depth=0, **data)
+    gs.active_player = keep
