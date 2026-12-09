@@ -72,6 +72,9 @@ def play(args) -> dict:
         setattr(gs, f"rule_{r.strip()}", True)
     gs.turn_limit = turns
     gs.turn_system = system
+    if system == "aa" and os.environ.get("BFG_AA"):     # --order-mode / --aa key=value
+        import json as _json
+        gs.aa_settings = _json.loads(os.environ["BFG_AA"])
     if os.environ.get("BFG_SCENARIO"):                 # --scenario (the generic modes)
         gs.scenario_mode = os.environ["BFG_SCENARIO"]
     unplaced = False
@@ -225,6 +228,11 @@ def main():
                          "hit_and_run,boarding")
     ap.add_argument("--turns", type=int, default=12, help="turn limit (player turns, AA rounds)")
     ap.add_argument("--system", default="igougo", choices=("igougo", "aa"))
+    ap.add_argument("--order-mode", default="",
+                    choices=("", "fixed_initiative", "bag", "bag_adjusted"),
+                    help="alternate activation's ordering system (System 1 / 2 / 3)")
+    ap.add_argument("--aa", action="append", default=[], metavar="KEY=VALUE",
+                    help="an alternate activation setting (aa_settings), e.g. allow_pass=false")
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--scenario", default="",
                     help="GameState.scenario_mode, e.g. kill_admiral (generic modes)")
@@ -247,6 +255,17 @@ def main():
     os.environ["BFG_ATTACKER"] = str(a.attacker)
     rules = {"all": ",".join(ADVANCED_RULES), "none": ""}.get(a.rules, a.rules)
     os.environ["BFG_RULES"] = rules
+    aa = {}
+    if a.order_mode:
+        aa["order_mode"] = a.order_mode
+    for kv in a.aa:
+        k, _, v = kv.partition("=")
+        aa[k.strip()] = {"true": True, "false": False}.get(v.strip().lower(), v.strip())
+        try:
+            aa[k.strip()] = float(v) if "." in v else int(v)
+        except ValueError:
+            pass
+    os.environ["BFG_AA"] = json.dumps(aa) if aa else ""
     print(f"optional rules on: {rules or 'none'}", flush=True)
     jobs = [(a.fleet1, a.fleet2, a.difficulty, a.turns, a.system, a.seed + i, a.timeout,
              None, not a.no_display) for i in range(a.games)]
