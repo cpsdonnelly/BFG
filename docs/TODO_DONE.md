@@ -2977,4 +2977,5 @@ Done: To do 2, 3, 6; most of 7.
 5 (2026-12-09). The Kroot Warsphere's landing (+3 assault points).
 5 (2026-12-09). The Wolf-Pack's pirate escorts under the convoy-ship rules, and the exemption.
 5 (2026-12-09). The AI choosing to orbit a friendly space hulk.
+5 (2026-12-09). Star forts' re-rolls and a commander aboard.
 

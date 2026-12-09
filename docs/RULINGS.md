@@ -1368,8 +1368,10 @@ quadrants one hit at a time, front first; a quadrant is worth a quarter of the s
 cost for victory points; s.36's defence roll is the active player's for its own defences.
 Not built: the basilica acting under every quadrant's orders at once (it takes its own),
 the destroyed quadrant as an asteroid field, docking, the station boarding ships in base
-contact, replacing a planet, the free / bought re-rolls and a commander aboard, the campaign
-rules.
+contact, replacing a planet, the campaign rules. Re-rolls (built 2026-12-09): the Ramilies'
+free one and up to three bought (+25 each, "Station: N re-rolls"; the Fortress-Monastery bought
+only) are held by the basilica for every part of the station; with the fleet commander aboard
+they join his for the whole fleet (and the station has his Ld).
 
 ### Chaos daemonships (07_chaos.md, Imperium pp.21-22; built 2026-12-04, readings)
 

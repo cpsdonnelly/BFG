@@ -120,3 +120,20 @@ def test_area_damage_falls_only_on_the_quadrant_facing_it():
         apply_damage(q, 1, DiceStub([]), gs, ignores_shields=True, rolled_to_hit=False,
                      origin=(80.0, 60.0), no_crits=True)
     assert [12 - gs.get_ship_by_id(f"F~{s}").hits_remaining for s in sf.SIDES] == [1, 0, 0, 0]
+
+
+def test_station_re_rolls_for_its_own_parts_or_the_fleet_with_the_commander():
+    from src.turn_controller import TurnController
+    gs = _split()                                     # Ramilies: one free re-roll
+    assert gs.get_ship_by_id("F").own_rerolls == 1
+    quads, _b = sf.parts(gs, "F")
+    assert len(quads) == 4 and all(q.own_rerolls == 0 for q in quads)
+    tc = TurnController.__new__(TurnController)
+    tc.gs = gs
+    assert tc._own_reroll_holder(quads[0]).id == "F"
+    assert _split(upgrades=["Station: 2 re-rolls"]).get_ship_by_id("F").own_rerolls == 3
+    fm = _split(name="Fortress-Monastery", upgrades=["Station: 1 re-roll"])
+    assert fm.get_ship_by_id("F").own_rerolls == 1
+    led = _split(upgrades=["Station: 1 re-roll"], is_flagship=True, rerolls_remaining=1)
+    b = led.get_ship_by_id("F")
+    assert b.own_rerolls == 0 and b.rerolls_remaining == 1 + 2    # joined the commander's

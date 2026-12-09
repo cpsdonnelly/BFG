@@ -124,10 +124,21 @@ def expand(gs) -> None:
                      special_rules=[r for r in rules if r not in (ROTATE_CW, ROTATE_ACW)]
                      + [f"{QUAD}{sd['id']}:{i}", "station_quadrant_crits"],
                      critical_damage=[], is_flagship=False, squadron_id="",
-                     rerolls_remaining=0)
+                     rerolls_remaining=0, own_rerolls=0)
             new.append(q)
         sd["weapons"] = bas_w
         sd["turrets"] = 0               # its turrets are the quadrants'
+        # Re-rolls (Ramilies: "one free command re-roll"; both may buy three more,
+        # "usable only by the fort itself unless a fleet commander is aboard"):
+        # the basilica holds them for every part of the station; with the fleet
+        # commander aboard they join his, for the whole fleet
+        own = int(sd.get("own_rerolls") or 0)
+        if "Ramilies" in (sd.get("ship_class") or "") and own == 0:
+            own = 1
+        if "fleet_commander" in rules or sd.get("is_flagship"):
+            sd["rerolls_remaining"] = int(sd.get("rerolls_remaining") or 0) + own
+            own = 0
+        sd["own_rerolls"] = own
         sd["special_rules"] = list(rules) + [BASILICA]
         sd["points_value"] = 0
         sd["name"] = f"{sd['name']} (basilica)"

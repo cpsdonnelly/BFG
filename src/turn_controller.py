@@ -846,6 +846,9 @@ class TurnController:
                 continue            # Bridge Smashed or an alien table's result 9
             if s.id == ship.id or (ship.squadron_id and s.squadron_id == ship.squadron_id):
                 return s
+            from .star_forts import station_id, is_basilica
+            if is_basilica(s) and station_id(ship) == s.id:
+                return s                    # a star fort's own re-rolls, for its quadrants
         return None
 
     def get_fleet_rerolls(self, player: int, ship: Optional[Ship] = None) -> int:
