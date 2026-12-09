@@ -231,3 +231,18 @@ def test_the_owning_player_chooses_the_facing():
     gs2.active_player = 1
     sc.turn_start(gs2, DiceStub([]))
     assert asked == ["c"] and gs2.get_ship_by_id("c").heading == 270.0
+
+
+def test_warsphere_lands_on_contact_and_scores_three():
+    from tests.conftest import make_ship, make_gs
+    from src import low_orbit as lo, planet_scenarios as ps
+    w = make_ship(id="w", player=1, ship_class="Kroot Warsphere", ship_type="defense",
+                  x=50.0, special_rules=[lo.FLAG])
+    w.y = lo.planet_edge_y() - w.base_radius          # touching the planet edge
+    gs = make_gs([w, make_ship(id="d", player=2)])
+    gs.scenario_mode, gs.scenario_attacker = "planetary_assault", 1
+    assert lo.handle_move_end(gs, gs.get_ship_by_id("w"))
+    s = gs.get_ship_by_id("w")
+    assert s.is_disengaged and not s.is_destroyed and "landed" in s.special_rules
+    assert gs.scenario_state["assault_points"] == 3.0
+    assert not ps.can_assault(gs, s)

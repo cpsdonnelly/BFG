@@ -106,7 +106,7 @@ Done: To do 2, 3, 6; most of 7.
      daemonhosts (no cost in the booklet: docs/OPEN_QUESTIONS.md).
 
 5. Unplayable units. Not yet: the AI choosing to
-   orbit a space hulk (the rules and the AI's free turns are built, docs/RULINGS.md); the Warsphere's landing; **ground facilities** (the Necron Pylon and
+   orbit a space hulk (the rules and the AI's free turns are built, docs/RULINGS.md); **ground facilities** (the Necron Pylon and
    Tomb Complex, the support assets' Air Base, Defence Laser Silo and Missile Silo): blocked,
    the booklet points to "the rules for ground facilities found in the main rulebook" and
    doesn't contain them (docs/OPEN_QUESTIONS.md); the Tomb Complex's Doom Scythe / Night

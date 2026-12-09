@@ -178,6 +178,20 @@ def return_to_high_orbit(gs, ship) -> None:
     gs.add_log(f"{ship.name} returns to high orbit")
 
 
+def is_warsphere(ship) -> bool:
+    return getattr(ship, "ship_class", "") == "Kroot Warsphere"
+
+
+def land(gs, ship, how: str = "lands on the planet") -> None:
+    ship.status = "disengaged"
+    ship.is_disengaged = True
+    ship.special_rules = [x for x in ship.special_rules if x != FLAG] + ["landed"]
+    gs.update_ship(ship)
+    gs.add_log(f"{ship.name} {how} (counts as disengaging)")
+    from .scenarios import record_landing
+    record_landing(gs, ship)
+
+
 def lands(ship) -> bool:
     """Escorts and transports may land (off the planet edge, voluntarily)."""
     return ship.ship_type == "escort" or any(r.startswith("transport:")
@@ -190,17 +204,17 @@ def handle_move_end(gs, ship, dice=None) -> bool:
     if not in_low_orbit(ship):
         return False
     r = ship.base_radius
+    if is_warsphere(ship) and ship.y + r >= planet_edge_y() - 1e-6:
+        # "a Warsphere in low orbit that contacts the planetary edge counts as
+        # landed (disengaged, not destroyed)" (Xenos p.98)
+        ship.y = min(ship.y, planet_edge_y() - r)
+        land(gs, ship, "lands on the planet")
+        return True
     if not off_bounds(ship, gs.table_width, gs.table_height):
         return False
     if ship.y + r > planet_edge_y():
         if lands(ship):
-            ship.status = "disengaged"
-            ship.is_disengaged = True
-            ship.special_rules = [x for x in ship.special_rules if x != FLAG] + ["landed"]
-            gs.update_ship(ship)
-            gs.add_log(f"{ship.name} lands on the planet (counts as disengaging)")
-            from .scenarios import record_landing
-            record_landing(gs, ship)
+            land(gs, ship)
         else:
             from .craftworld import can_dock, dock
             if can_dock(gs, ship):
@@ -238,6 +252,10 @@ def falling(gs) -> None:
         if edge - s.y > GRIP:
             continue
         s.y += d
+        if is_warsphere(s) and s.y + s.base_radius >= edge:
+            s.y = edge - s.base_radius
+            land(gs, s, "falls onto the planet and lands")
+            continue
         if s.y + s.base_radius > edge:
             s.status = "destroyed"
             s.hits_remaining = 0

@@ -1616,3 +1616,11 @@ the lance dice) beats their best single shots together. Exterminatus: a fortress
 orbit table whose shot's template touches the planet edge destroys the planet on a 2+
 (`exterminates_reach`); the AI values that as the planet (half the points on the table x 5/6).
 
+### The Kroot Warsphere's landing (12_tau-allies.md; built 2026-12-09, readings)
+
+A Warsphere in low orbit whose base touches the planet edge has landed (disengaged, not
+destroyed), after its move or when it falls there (`low_orbit.land`); in Planetary Assault an
+attacking one scores +3 assault points on landing and never by any other means (not by
+declaring an assault nor by holding the field). Reading: touching counts, as "contacts" (other
+ships must cross the edge to land).
+

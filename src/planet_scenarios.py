@@ -253,6 +253,9 @@ def can_assault(gs, ship) -> bool:
         return False
     if ship.is_destroyed or ship.is_disengaged or not in_low_orbit(ship):
         return False
+    from .low_orbit import is_warsphere
+    if is_warsphere(ship):
+        return False          # "Warspheres may never score assault points by any other means"
     if ship.ship_type == "escort" and transport(ship) <= 0:
         return False
     if getattr(ship, "aa_locked", False) or "boarding" in (ship.special_order or ""):
@@ -290,6 +293,15 @@ def record_landing(gs, ship) -> None:
     from .scenarios import transport
     if mode(gs) != "planetary_assault" or ship.player != gs.scenario_attacker:
         return
+    from .low_orbit import is_warsphere
+    if is_warsphere(ship):
+        # "each attacking Warsphere that successfully lands on the planet
+        # automatically scores +3 assault points" (Xenos p.98)
+        st = dict(gs.scenario_state or {})
+        st["assault_points"] = st.get("assault_points", 0.0) + 3.0
+        gs.scenario_state = st
+        gs.add_log(f"[Planetary Assault] {ship.name} lands: +3 assault points")
+        return
     if ship.ship_type == "escort" and transport(ship) > 0:
         declare_assault(gs, ship)
 
@@ -310,7 +322,7 @@ def assault_total(gs) -> float:
         from .scenarios import transport
         for s in gs.get_ships():
             if (s.player == att and not s.is_destroyed and not s.is_disengaged
-                    and not s.damage_crippled
+                    and not s.damage_crippled and s.ship_class != "Kroot Warsphere"
                     and (s.ship_type != "escort" or transport(s) > 0)):
                 total += assault_capacity(s)
     return total
