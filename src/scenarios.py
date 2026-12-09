@@ -720,9 +720,19 @@ def resolve_formations(gs, f1: str, f2: str, dice, choose=None) -> Dict:
         attacker = chooser                       # set-up B: the chooser's fleet below
     gs.scenario_attacker = attacker
     st = {"formations": {"1": f1, "2": f2}, "setup": setup, "chooser": chooser}
+    # "both players roll a further D6. Starting with whoever rolled the lowest,
+    # players alternate placing one ship or squadron" (p.108; reading: a tie
+    # is rolled again, as Cruiser Clash)
+    while True:
+        a = dice.roll_d6(1, "Fleet Engagement: player 1's deployment roll (lowest first)")[0]
+        b = dice.roll_d6(1, "Fleet Engagement: player 2's deployment roll (lowest first)")[0]
+        if a != b:
+            break
+    st["first_deployer"] = 1 if a < b else 2
     gs.scenario_state = st
     gs.add_log(f"[Fleet Engagement] formations {f1} v {f2}: set-up {setup}, "
-               f"player {attacker} {'attacks' if setup != 'B' else 'deploys below'}")
+               f"player {attacker} {'attacks' if setup != 'B' else 'deploys below'}; "
+               f"player {st['first_deployer']} places first ({a} v {b}), then alternately")
     return st
 
 
@@ -912,10 +922,11 @@ DEFAULT_EDGES = {"rescue": "left", "line_breaker": "bottom"}
 
 def deployment_order(gs) -> Optional[Tuple[str, int]]:
     """A scenario's own deployment order: ("alternating", first player) for
-    Cruiser Clash (one ship each in turn, the set-up roll's lowest first),
-    else None (the usual order)."""
+    Cruiser Clash and Fleet Engagement (one ship or squadron each in turn, the
+    set-up roll's lowest first), else None (the usual order)."""
     st = gs.scenario_state or {}
-    if getattr(gs, "scenario_mode", "") == "cruiser_clash" and st.get("first_deployer"):
+    if getattr(gs, "scenario_mode", "") in ("cruiser_clash", "fleet_engagement") \
+            and st.get("first_deployer"):
         return "alternating", int(st["first_deployer"])
     return None
 

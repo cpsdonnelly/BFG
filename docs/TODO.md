@@ -122,7 +122,7 @@ Done: To do 2, 3, 6; most of 7.
    Bridge Smashed; racing Domination's 10 against the turn order; reinforcements entering
    along the long edges after turn 1 and choosing them / The Bait's pursued unit / Surprise
    Attack's full-alert units in the set-up dialogs;
-   alternating deployment (Fleet Engagement); off-table entry (The Raiders / Rearguard /
+   off-table entry (The Raiders / Rearguard /
    Surprise Attack: how the move onto the table is measured, a question for the owner);
    dialogs for players' set-up choices (Escalating divisions and markers, Navigate the
    Storm's rifts, Destroy the Docks' satellites and fields, the narrative Convoy's clusters

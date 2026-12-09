@@ -145,3 +145,5 @@ Earlier IDs (A2, B1 ...) are the 2026-12-03 review's numbering.
   unit at set-up; the attacker's placement is the AI's (as close to the attacker's edge as a
   patrol may be, 30cm in, as Craftworld Assault), also when the attacker is a human (no dialog
   yet); facing as the defender's auto placement.
+- **R39. Fleet Engagement's deployment roll** (p.108). Built: a tie is rolled again (as Cruiser
+  Clash); the lowest places one ship or squadron first, then the players alternate.
