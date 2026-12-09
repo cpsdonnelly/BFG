@@ -1584,4 +1584,10 @@ other. Readings: only the Rogue Trader lists' own ships count (not a Detachment'
 vessels"; every Rogue Trader convoy ship's transport counts (Escort Carriers and Convoy
 Monitors too). Not built: a Wolf-Pack escort squadron's exemption (1 Fortune), the pirate strike
 cruiser's refits.
+Rogue Trader Fleet Detachment men o' war (built 2026-12-09, `fleet_lists.mow_proxies`,
+`mow_count_errors`): each counts against the joined fleet's limits in the host section naming
+its chassis' subtype (brig a light cruiser, galleon a cruiser, grand galleon a grand cruiser or
+battlecruiser, ship of the line a battleship; in a Space Marine fleet strike cruisers, or battle
+barges for the two largest); up to one per Rogue Trader and Bond-Captain. Reading: a host list
+with no section for the subtype doesn't count it.
 

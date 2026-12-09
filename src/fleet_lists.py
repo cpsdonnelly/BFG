@@ -729,11 +729,15 @@ def fleet_list_errors(main_key: Optional[str], rows: List[Dict], fleet_points: i
         mine = by_list.get(fl["key"], [])
         if fl is main:
             mine = mine + webway       # reserves count towards the list's limits (s.4)
+            # a Rogue Trader Detachment's men o' war count against the joined
+            # fleet's limits by chassis subtype
+            mine = mine + mow_proxies(main, by_list.get("rt_detachment", []))
         errors += _list_errors(fl, mine, points_limit, rows)
 
     errors += commander_placement_errors(main_key, rows)          # To do 29
     errors += named_commander_errors(rows, points_limit)
     errors += cutter_refit_errors(rows)
+    errors += mow_count_errors(rows)
     from .fortune import fortune_errors
     errors += fortune_errors(rows, main_key)          # Rogue Trader Fortune
 
@@ -1031,6 +1035,66 @@ def named_commander_errors(rows: List[Dict], points_limit: Optional[int]) -> Lis
         elif led[0] is not flag[0]:
             errors.append(f"{who.split(' (')[0]} must be embarked on {ship}.")
     return errors
+
+
+# "A man o' war counts against the joined fleet's limits based on the subtype
+# matching its chassis (light cruiser for brigs, cruiser for galleons, grand
+# cruiser or battlecruiser for grand galleons, and battleship for ships of the
+# line). In a Space Marine fleet, all men o' war count as strike cruisers
+# except grand galleons and ships of the line, which count as battle barges"
+# (05_rogue-traders.md, the Fleet Detachment). Reading: the host section whose
+# name names that subtype; none, nothing counted.
+_MOW_SUBTYPE = {"brig": ("light cruiser",), "galleon": ("cruiser",),
+                "grand": ("grand cruiser", "battlecruiser"), "line": ("battleship",)}
+_MOW_SUBTYPE_SM = {"brig": ("strike cruiser",), "galleon": ("strike cruiser",),
+                   "grand": ("battle barge",), "line": ("battle barge",)}
+
+
+def _subtype_section(fl: Dict, words) -> Optional[Dict]:
+    for w in words:
+        for sec in fl.get("sections", []):
+            n = sec["name"].lower()
+            if w == "cruiser":
+                if "cruiser" in n and not any(k in n for k in ("light", "grand", "battle",
+                                                               "strike")):
+                    return sec
+            elif w in n:
+                return sec
+    return None
+
+
+def mow_proxies(host: Dict, det_rows: List[Dict]) -> List[Dict]:
+    """Stand-in rows, one per Detachment man o' war, in the host list's section
+    for its chassis (a class of that section, the man o' war's points)."""
+    from types import SimpleNamespace
+    from .man_o_war import CLASS, chassis_of
+    out = []
+    table = _MOW_SUBTYPE_SM if host.get("faction") == "space_marines" else _MOW_SUBTYPE
+    for r in det_rows:
+        if r["entry"].ship_class != CLASS:
+            continue
+        sec = _subtype_section(host, table[chassis_of(r.get("upgrades"))])
+        if sec is None or not sec.get("ships"):
+            continue
+        cls = next(iter(sec["ships"]))
+        out.append({"entry": SimpleNamespace(ship_class=cls, ship_type=r["entry"].ship_type,
+                                             faction=r["entry"].faction),
+                    "upgrades": [], "points": r.get("points", 0), "list": host["key"],
+                    "mow_proxy": True})
+    return out
+
+
+def mow_count_errors(rows: List[Dict]) -> List[str]:
+    """Detachment: "Men O' War. Up to one per Rogue Trader and/or Bond-Captain"."""
+    from .man_o_war import CLASS
+    det = [r for r in rows if r.get("list") == "rt_detachment"]
+    mows = sum(1 for r in det if r["entry"].ship_class == CLASS)
+    captains = sum(1 for r in det for u in r.get("upgrades", [])
+                   if u.startswith(("Lord Captain", "Venerable Lord Captain", "Bond-Captain ("))
+                   and "re-roll" not in u)
+    if mows > captains:
+        return [f"Men O' War: {mows}, up to one per Rogue Trader and Bond-Captain ({captains})."]
+    return []
 
 
 def cutter_refit_errors(rows: List[Dict]) -> List[str]:

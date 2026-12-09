@@ -2967,4 +2967,6 @@ Done: To do 2, 3, 6; most of 7.
 5 (2026-12-08). Evasive Jets and Gravity Anchor: every Appendix 2 refit is built.
 5 (2026-12-08). Rogue Trader Fortune: the Warrant of Trade, the rating and every cost
    (src/fortune.py), checked in the fleet builder.
+5 (2026-12-09). A Fleet Detachment's men o' war count in the joined fleet by chassis subtype;
+   one per Rogue Trader and Bond-Captain.
 

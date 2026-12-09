@@ -49,3 +49,23 @@ def test_non_rt_capitals_cutters_and_missing_warrant():
     rows = [_row(MOW, ["Lord Captain (Ld 8)"])] + [_row(CUTTER, sq="c")] * 4
     assert ft.spent(rows, "rt_detachment") == 2
     assert any("Warrant" in e for e in ft.fortune_errors(rows, "rt_detachment"))
+
+
+def test_detachment_men_o_war_count_in_the_host_by_chassis():
+    from src.fleet_lists import mow_proxies, mow_count_errors, LISTS
+    host = LISTS["navy_gothic"]
+    det = [_row(MOW, ["Lord Captain (Ld 8)", "Rogue Trader Man O' War: Galleon"]),
+           _row(MOW, ["Rogue Trader Man O' War: Grand Galleon"])]
+    for r in det:
+        r["list"] = "rt_detachment"
+    galleon = next(u.name for u in MOW.upgrades_available
+                   if "Galleon" in u.name and "Grand" not in u.name)
+    grand = next(u.name for u in MOW.upgrades_available if "Grand Galleon" in u.name)
+    det[0]["upgrades"][1], det[1]["upgrades"][0] = galleon, grand
+    secs = {p["entry"].ship_class for p in mow_proxies(host, det)}
+    from src.fleet_lists import section_of
+    names = {section_of(host, c)["name"] for c in secs}
+    assert any("Cruiser" in n for n in names) and len(names) == 2
+    assert mow_count_errors(det)                    # two men o' war, one captain
+    det[1]["upgrades"].append("Bond-Captain (+1 Ld, max 8)")
+    assert mow_count_errors(det) == []
