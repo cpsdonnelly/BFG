@@ -128,3 +128,10 @@ Earlier IDs (A2, B1 ...) are the 2026-12-03 review's numbering.
   whose base that line crosses); "two complete turns" counted at its player's end phases.
 - **R32. Station re-rolls.** Built: the Ramilies' free one plus up to three bought; the
   Fortress-Monastery's bought only; with the fleet commander aboard they join his.
+
+## Space stations
+
+- **R35. Orbit Lost** (Space Station Critical Hits 8-9, Rulebook p.62). Built: at the start of
+  the station's movement phase it falls D6cm straight towards the nearest planet's centre,
+  facing unchanged; "hits the marker" means its base touches the planet, and it is destroyed
+  (no catastrophic damage roll); with no planet on the table it doesn't fall.

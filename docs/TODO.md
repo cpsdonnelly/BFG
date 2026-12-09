@@ -124,7 +124,7 @@ Done: To do 2, 3, 6; most of 7.
    Attack's full-alert units in the set-up dialogs;
    alternating deployment (Fleet Engagement); the scenarios' extra planetary
    defence points and forces limits in fleet building; Planet Strike's "extra assault
-   points" ships; Orbit Lost; off-table entry (The Raiders / Rearguard / Surprise Attack);
+   points" ships; off-table entry (The Raiders / Rearguard / Surprise Attack);
    dialogs for players' set-up choices (Escalating divisions and markers, Navigate the
    Storm's rifts, Destroy the Docks' satellites and fields, the narrative Convoy's clusters
    and markers) and hiding contact markers from a human; barrage bombs' assault points, the

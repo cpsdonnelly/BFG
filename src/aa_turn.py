@@ -101,6 +101,8 @@ class AATurn:
             _mds_turn_start(self.gs, p, self.tc.dice)
             from .star_forts import rotate as _star_fort_rotate
             _star_fort_rotate(self.gs, p)
+            from .star_forts import orbit_lost as _orbit_lost
+            _orbit_lost(self.gs, p, self.tc.dice)
         from .orks import roll_force_fields
         roll_force_fields(self.gs, self.tc.dice)      # kustom force fields, each round
         keep = self.gs.active_player

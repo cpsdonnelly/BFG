@@ -452,3 +452,40 @@ def under_order(ship, order: str, ships=None) -> bool:
     if getattr(ship, "special_order", None) == order:
         return True
     return is_basilica(ship) and order in quadrant_orders(ship, ships)
+
+
+PLANETS = ("planet_small", "planet_medium", "planet_large")
+
+
+def orbit_lost(gs, player: int, dice) -> None:
+    """Space Station Critical Hits, 8-9 Orbit Lost (Appendix 3, Rulebook p.62):
+    "The station falls D6cm towards the planet's marker in each of its movement
+    phases until either the damage is repaired or it hits the marker and is
+    destroyed." Run at the start of `player`'s movement phase. Reading: it falls
+    towards the nearest planet's centre, facing unchanged, and "hits the marker"
+    when its base touches the planet; with no planet on the table it doesn't
+    fall (docs/UNCONFIRMED_READINGS.md)."""
+    planets = [p for p in gs.get_phenomena() if p.phenomenon_type in PLANETS]
+    if not planets:
+        return
+    for s in gs.get_ships():
+        if (s.player != player or s.is_destroyed or s.is_disengaged
+                or not any(c.get("crit_type") == "orbit_lost" for c in s.critical_damage)):
+            continue
+        pl = min(planets, key=lambda p: (math.hypot(p.x - s.x, p.y - s.y), p.id))
+        d = dice.roll_d6(1, f"{s.name}: Orbit Lost fall (D6cm)")[0]
+        dist = math.hypot(pl.x - s.x, pl.y - s.y)
+        gap = dist - pl.radius - s.base_radius
+        if d >= gap:
+            if dist > 0:
+                k = max(0.0, dist - pl.radius - s.base_radius) / dist
+                s.x += (pl.x - s.x) * k
+                s.y += (pl.y - s.y) * k
+            s.status = "destroyed"
+            s.hits_remaining = 0
+            gs.add_log(f"{s.name}: Orbit Lost, falls {d}cm onto the planet and is destroyed")
+        else:
+            s.x += (pl.x - s.x) * d / dist
+            s.y += (pl.y - s.y) * d / dist
+            gs.add_log(f"{s.name}: Orbit Lost, falls {d}cm towards the planet")
+        gs.update_ship(s)
