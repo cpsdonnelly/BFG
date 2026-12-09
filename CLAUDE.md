@@ -9,7 +9,7 @@ and is read only when the work needs it:
   ship options and commanders, blast markers, squadron fire, waves, fleet lists, torpedo
   types, engine gaps, booklet update 62, answered questions). Read the section for the area
   you change before changing it.
-- `docs/TODO.md`: the open To do items only (1-34; numbers are IDs cited in code);
+- `docs/TODO.md`: the open To do items only (numbers are IDs cited in code);
   `docs/TODO_DONE.md` every item in full, built work included, for revisions. When an
   item is finished, move its lines from TODO.md to TODO_DONE.md.
 - `docs/STATUS.md`: session status and history, latest first.
@@ -68,48 +68,36 @@ follow its rules (own branch, pull requests, own lines only in the shared status
 - Ten factions playable plus Dark Eldar and Tyranids; 31 booklet scenarios; both turn
   systems (IGOUGO and alternate activation); the expected-VP AI at six difficulties
   (search depth 0 / 0 / 2 / 3 / 5 / 10 turns); every phase recorded and replayable.
-- Latest (2026-12-03): To do 14, 19 and 36 done; Roks, Warspheres and Space Hulks playable;
-  high orbit free turns; the owner's shadowfield, fighter, Foresight and own-hulk rulings.
-  Handoff: the top of docs/STATUS.md.
+- Done so far includes To do 14, 19, 22 and 36; the latest handoff is the top of
+  docs/STATUS.md.
 - Team play (To do 22) built: several players a side, each their own fleet, commander and
   re-rolls; mixed human / AI teams; the leader's choices; "Team Game..." in set-up; both
   turn systems; replays checked. Small leftovers in docs/TODO.md 22.
-- Now: To do 4 and 5 (claimed 2026-12-03). To do 4 nearly done (2026-12-08: Mob Rule, clan
-  authority, Abaddon, Rath and the Imperial Ship / Weapon refits, Kor'O'Mesme, Inquisition
-  ploys / gun-cutters / radicals; left: the radical Ordo Xenos's reserves, daemonhosts). To do 5's
-  leftovers in docs/TODO.md 5. Ground facilities wait on rules (docs/OPEN_QUESTIONS.md);
-  every Appendix 2 refit is built (src/refits.py).
-  To do 35 (machine-independent AI thinking, owner) is unclaimed.
+- Who is working on what: docs/CLAIMS.md (the active claim, and what is next). To do 4 and
+  5's leftovers wait on the owner (docs/OPEN_QUESTIONS.md) or are small (the radical Ordo
+  Xenos's reserve); every Appendix 2 refit is built (src/refits.py).
 
 ## Agreed order (details in docs/TODO.md)
 
-Done: To do 15-18 (mostly), 24-29, 31, and most of 2, 3, 6, 7. Remaining, in order:
-team play (22); Dark Eldar / Tyranid gaps (19); Eldar / Necron gaps (14), all done; daemonships,
-Ordos, Inquisitors, special movement units (4, 5); a small comparison of the AA order
-systems (13); the small gaps incl. the Decoy (7, 9); the replay standard and golden games
-(21); then, fixed by the owner: third last the Rust port (20), second last online play
-(23), last the ML-trained AI (12, then 1). Alongside: the remaining guessed AI values
-(33), the strategy planner's follow-ups (34), To do 18's leftovers.
+Done: To do 14-19 (18 mostly), 22, 24-29, 31, and most of 2-7. Remaining, in order: a
+small comparison of the AA order systems (13); the small gaps incl. the Decoy (7, 9); the
+replay standard and golden games (21); then, fixed by the owner: third last the Rust port
+(20), second last online play (23), last the ML-trained AI (12, then 1). Alongside: the remaining guessed AI values
+(33), the strategy planner's follow-ups (34), the cowardly AI (37), To do 18's leftovers.
 
 ## Open questions for the owner
 
 Questions that block work: `docs/OPEN_QUESTIONS.md` (Q1...); built readings awaiting
 confirmation: `docs/UNCONFIRMED_READINGS.md` (R1...). Add every new reading there.
 
-1. Answered and built: VP and win conditions over elimination (see docs/RULINGS.md).
-2. **Should the value horizon shrink with the difficulty?** Open; owner: "it depends",
+1. **Should the value horizon shrink with the difficulty?** Open; owner: "it depends",
    circle back later and don't spend test games on it now. Today every level values a hit
    over the turns left or 6, while the search depth is 0 / 0 / 2 / 3 / 5 / 10 turns. A
    shorter value horizon at low levels would weaken them (damage short of a cripple or kill
    undervalued: spread fire, fewer braces, later disengaging); a longer one changes nothing
    at master (the turn limit caps it). Claude's recommendation: keep it the same.
-
-3. Answered and built: with teams, only the team leader's flagship counts as the admiral
-   (Kill the Admiral, Chance Encounter, Rescue; see docs/RULINGS.md).
-4. **Pinned: a Dark Eldar Webway Portal reserve's VP** (bought at 50%, options included).
+2. **Pinned: a Dark Eldar Webway Portal reserve's VP** (bought at 50%, options included).
    For now it scores the half cost paid (owner, 2026-12-02); needs confirmation.
-5. Answered and built (2026-12-03): Dark Eldar bombers re-roll their attacks; the
-   shadowfield save replaces XR's +2D6 ram dice and nova cannon scatter (docs/RULINGS.md).
 
 ## Running and testing
 
