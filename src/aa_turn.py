@@ -193,6 +193,8 @@ class AATurn:
             for p in (1, 2):
                 webway_arrivals(self.gs, self.tc.dice, p, getattr(self.gs, "webway_hook", None))
         if self.phase_index < len(self.phases) - 1:
+            from .game_record import mark as _record_mark    # To do 21: a check point
+            _record_mark(self.gs, f"aa_{self.phase}")
             self.phase_index += 1
             self._begin_phase()
             return

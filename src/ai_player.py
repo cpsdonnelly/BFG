@@ -4359,13 +4359,12 @@ class AIPlayer:
         gs = self.gs
         from .ai_hazards import salvo_approach
         max_t = getattr(marker, "turn_angle", 45) or 45
+        aim = None
         plan = salvo_approach(marker, gs, our_phase=our_phase)
         if plan is not None:
             # Owner: come in on the weakest facing it can reach
             desired, length = plan["heading"] % 360, plan.get("length") or marker.speed
-            for o in gs.ordnance:
-                if o["id"] == marker.id:
-                    o["torp_target_id"] = plan["target"]
+            aim = plan["target"]
         else:
             target = self._nearest_enemy_to(marker.x, marker.y)
             if target is None:
@@ -4385,7 +4384,7 @@ class AIPlayer:
                 length = marker.speed
         turn = max(-max_t, min(max_t, signed_angle_diff(desired, marker.heading)))
         length = max(20.0, min(40.0, float(length or 40.0)))
-        actions.move_tau_missile(gs, marker.id, turn, length)
+        actions.move_tau_missile(gs, marker.id, turn, length, aim)
 
     def _torpedo_kind_by_value(self, ship: Ship, weapon: dict, target: Ship) -> str:
         """The torpedo load worth most expected VP against `target` among the

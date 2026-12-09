@@ -83,12 +83,20 @@ def _jsonable(v):
     return str(v)
 
 
+RESERVED = frozenset(("n", "kind", "depth", "seat", "turn", "phase", "player", "roll"))
+
+
 def event(gs, kind: str, _depth: int = None, **data) -> None:
     """Record one decision (no-op unless recording). `depth`: 0 for a call
     made directly by a player (the window, the AI, a replay), more when made
     inside another recorded call (a replay repeats only depth 0)."""
     if _EVENTS is None:
         return
+    clash = RESERVED.intersection(data)
+    if clash:                    # To do 21: an event's data never overwrites its own fields
+        if STRICT:
+            raise ValueError(f"event {kind}: data keys {sorted(clash)} are the event's own")
+        data = {(f"data_{k}" if k in clash else k): v for k, v in data.items()}
     from .dice import current_source
     rec = current_source().record
     _EVENTS.append({

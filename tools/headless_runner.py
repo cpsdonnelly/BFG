@@ -164,7 +164,20 @@ def play(args) -> dict:
         game = HeadlessGame(tc)
         game.ctx.prompt = _Errors()
         game._roll_subplots()                # with sub-plots on, as the window does
+        record_dir = os.environ.get("BFG_RECORD") if replay is None else None
+        if record_dir:                       # --record: the game record (To do 21)
+            from src import game_record
+            rec = game_record.begin(gs, {"fleet1": fleet1, "fleet2": fleet2,
+                                         "difficulty": difficulty, "system": system,
+                                         "turns": turns, "scenario": gs.scenario_mode,
+                                         "rules": os.environ.get("BFG_RULES", "")})
         res = game.play(timeout)
+        if record_dir:
+            os.makedirs(record_dir, exist_ok=True)
+            name = os.path.join(record_dir, f"game_{seed}.json")
+            with open(name, "w", encoding="utf-8") as fh:
+                json.dump(rec.finish(gs, res), fh)
+            game_record.end()
         if res is not None:
             over.append(res["winner"])
     vp = calculate_victory_points(gs)
@@ -244,6 +257,8 @@ def main():
                     help="the agreed points limit (booklet scenarios: each side's limit "
                          "follows from it, src/scenario_forces.py)")
     ap.add_argument("--attacker", type=int, default=1, help="the scenario's attacker (1 or 2)")
+    ap.add_argument("--record", help="write each game's record (src/game_record.py, To do 21) "
+                                     "to this folder; check one with tools/replay_verify.py")
     ap.add_argument("--replay-check", action="store_true",
                     help="replay each game from its recorded dice and check the final state matches")
     a = ap.parse_args()
@@ -252,6 +267,8 @@ def main():
     if a.scenario:
         os.environ["BFG_SCENARIO"] = a.scenario
     os.environ["BFG_POINTS"] = str(a.points)
+    if a.record:
+        os.environ["BFG_RECORD"] = os.path.abspath(a.record)
     os.environ["BFG_ATTACKER"] = str(a.attacker)
     rules = {"all": ",".join(ADVANCED_RULES), "none": ""}.get(a.rules, a.rules)
     os.environ["BFG_RULES"] = rules

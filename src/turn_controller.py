@@ -390,6 +390,8 @@ class TurnController:
 
     def end_phase(self):
         """End current phase and advance to next."""
+        from .game_record import mark as _record_mark      # To do 21: a check point
+        _record_mark(self.gs, "end_phase")
         current = self.gs.current_phase
         if current == "movement":
             # Remember how far each of the moving player's ships went: a ship
@@ -909,7 +911,7 @@ class TurnController:
         return not (flag.squadron_id and ship.squadron_id == flag.squadron_id)
 
     @_rec.logged("reroll", lambda r, A: (A["self"].gs, dict(
-        player=A["player"], ship=_rec._id(A["ship"]))) if r else None)
+        by=A["player"], ship=_rec._id(A["ship"]))) if r else None)
     def use_fleet_reroll(self, player: int, ship: Optional[Ship] = None) -> bool:
         """
         Use one re-roll: a secondary commander's own first (when `ship` is his

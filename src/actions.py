@@ -216,7 +216,7 @@ def replay_event(gs, tc, dice, ev: dict, contacts=None, panel=None) -> None:
         from .disengage import attempt_disengage
         _same(ev, "passed", attempt_disengage(ship, dice, gs, ev.get("forced", False)).get("success"))
     elif k == "reroll":
-        tc.use_fleet_reroll(ev["player"], ship)
+        tc.use_fleet_reroll(ev.get("by", ev["player"]), ship)
     elif k == "act_fire":
         fire_weapons(gs, dice, ev["ship"], ev["target"], ev["weapons"], ev["lock_on"],
                      marker_ids=ev.get("markers"), tag=ev.get("tag", ""), pools=ev.get("pools"))
@@ -282,7 +282,7 @@ def replay_event(gs, tc, dice, ev: dict, contacts=None, panel=None) -> None:
     elif k == "act_split_wave":
         split_craft(gs, ev["markers"])
     elif k == "act_move_missile":
-        move_tau_missile(gs, ev["marker"], ev["turn"], ev["speed"])
+        move_tau_missile(gs, ev["marker"], ev["turn_by"], ev["speed"], ev.get("aim"))
     elif k == "act_launch_volley":
         launch_torpedo_volley(gs, dice, ev["ship"], ev["weapon"], ev["heading"],
                               ev.get("strength"), ev.get("heading2"), ev.get("torp", ""),
@@ -1090,9 +1090,10 @@ def split_craft(gs, marker_ids) -> str:
 
 
 @recorder.logged("act_move_missile", lambda r, A: (A["gs"], dict(
-    marker=A["marker_id"], turn=A["turn"], speed=A["speed"])))
-def move_tau_missile(gs, marker_id: str, turn: float, speed: float):
-    """A Tau missile salvo's move (Tau Missiles): a turn, then 20-40cm."""
+    marker=A["marker_id"], turn_by=A["turn"], speed=A["speed"], aim=A["aim"])))
+def move_tau_missile(gs, marker_id: str, turn: float, speed: float, aim: str = None):
+    """A Tau missile salvo's move (Tau Missiles): a turn, then 20-40cm.
+    `aim`: the ship it is steered at (its torp_target_id), when chosen."""
     import math
     from .models import OrdnanceMarker
     for i, o in enumerate(gs.ordnance):
@@ -1105,6 +1106,8 @@ def move_tau_missile(gs, marker_id: str, turn: float, speed: float):
         m.y += speed * math.sin(rad)
         updated = m.to_dict()
         updated["moved_this_phase"] = True
+        if aim:
+            updated["torp_target_id"] = aim
         gs.ordnance[i] = updated
         return m
     return None
