@@ -777,3 +777,9 @@ that is worth more than keeping them, counting the fires they would start on the
 Abaddon's re-rolls: before spending one, the AI counts what his wrath would cost if the re-roll
 failed too (a hit on his own ship, or half his guns turned on the offender), so it spends them
 a little more sparingly. Ork escort squadrons count on Mob Rule when they plan their orders.
+
+Disengaging (2026-12-09): a ship weighing whether to leave the table now compares leaving with
+staying and making its best move away, not with sitting still under every enemy gun. Fast,
+fragile ships (the Eldar) had been leaving almost at once because the AI priced staying as
+standing in the open.
+

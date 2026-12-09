@@ -1642,7 +1642,7 @@ def hull_save_factor(t: Ship) -> float:
     return 1.0
 
 
-def enemy_fire_plan(gs, player: int, exclude: str = "") -> dict:
+def enemy_fire_plan(gs, player: int, exclude: str = "", moved: Optional[Ship] = None) -> dict:
     """Where the enemy's guns are expected to go in its next turn, assuming it
     focuses fire (owner: optimal play concentrates, it doesn't split): each
     enemy battery / lance mount goes wholly to the ship of `player` it adds the
@@ -1653,11 +1653,13 @@ def enemy_fire_plan(gs, player: int, exclude: str = "") -> dict:
     hits it has left, plus half its value times P(those hits finish it).
     Biggest mounts are placed first. Returns {ship id: expected hits}.
     `exclude`: a ship of ours taken off the table (it disengages), so the
-    guns that would have gone to it pick other targets."""
+    guns that would have gone to it pick other targets. `moved`: a copy of one
+    of our ships somewhere else, in its place (where it could be after its move)."""
     from .geometry import current_shields
     bms = gs.get_blast_markers()
-    ours = [s for s in gs.get_ships() if s.player == player
-            and not s.is_destroyed and not s.is_disengaged and s.id != exclude]
+    ours = [(moved if moved is not None and s.id == moved.id else s) for s in gs.get_ships()
+            if s.player == player and not s.is_destroyed and not s.is_disengaged
+            and s.id != exclude]
     planned = {t.id: 0.0 for t in ours}
     shields = {t.id: current_shields(t, bms) for t in ours}
     firing = set()                     # (enemy id, target id) pairs already shooting
@@ -1815,6 +1817,62 @@ def certainty_equivalent(gs, player: int, outcomes) -> float:
     return sigma * nd.inv_cdf(win) - margin
 
 
+def retreat_incoming_hits(ship: Ship, gs) -> float:
+    """`incoming_hits` after the ship's best withdrawing move this turn: a full
+    move (its normal speed) straight ahead, or turning its full turn angle
+    left or right after its minimum distance before turning (s.10); Eldar
+    (MMS) their two turn-and-move legs at their facing's speed; kept on its
+    table; the least of those and where it stands. A pure function of the
+    state (the moved copies are never written back: `enemy_fire_plan(moved=)`)."""
+    from .movement import get_effective_speed, turn_distance
+    from .low_orbit import bounds_for
+    now = incoming_hits(ship, gs)
+    foes = [e for e in gs.get_ships() if e.player != ship.player and not e.is_destroyed
+            and not e.is_disengaged and e.status == "active"]
+    if not foes or "immobile" in (ship.special_rules or []):
+        return now
+    reach = get_effective_speed(ship, "")[1]
+    if reach <= 0:
+        return now
+    td = min(reach, turn_distance(ship, ""))
+    ta = ship.turn_angle or 0
+    r = ship.base_radius
+    x0, y0, x1, y1 = bounds_for(ship.y, gs.table_width, gs.table_height)
+    from . import eldar
+    speeds = eldar.ship_speeds(ship) if "eldar_mms" in (ship.special_rules or []) else None
+    ends = []
+    turns = (0.0, ta, -ta) if ta else (0.0,)
+    if speeds:
+        # Eldar (MMS): two moves, each a turn on the spot then a move at the
+        # speed its new facing to the sunward edge gives (the second move
+        # comes before the enemy's turn)
+        edge = eldar.sunward_edge()
+        for t1 in turns:
+            for t2 in turns:
+                h, x, y = (ship.heading or 0.0), ship.x, ship.y
+                for t in (t1, t2):
+                    h = (h + t) % 360.0
+                    d = eldar.speed_for(speeds, h, edge)
+                    x += d * math.cos(math.radians(h))
+                    y += d * math.sin(math.radians(h))
+                ends.append((x, y, h))
+    else:
+        for turn in turns:
+            h0 = math.radians(ship.heading or 0.0)
+            x = ship.x + td * math.cos(h0)
+            y = ship.y + td * math.sin(h0)
+            h1 = h0 + math.radians(turn)
+            ends.append((x + (reach - td) * math.cos(h1), y + (reach - td) * math.sin(h1),
+                         math.degrees(h1) % 360.0))
+    best = now
+    for x, y, h in ends:
+        x = min(x1 - r, max(x0 + r, x))
+        y = min(y1 - r, max(y0 + r, y))
+        moved = _dc_replace(ship, x=x, y=y, heading=h)
+        best = min(best, enemy_fire_plan(gs, ship.player, moved=moved).get(ship.id, 0.0))
+    return best
+
+
 def disengage_gain(ship: Ship, gs, ld: int, contribution: float,
                    fire_outcomes=None) -> float:
     """Expected VP gained by trying to disengage now (s.37, VP s.38) instead of
@@ -1832,7 +1890,12 @@ def disengage_gain(ship: Ship, gs, ld: int, contribution: float,
     # VP terms by damage only: a Necron capital ship conserving power counts as
     # crippled for everything but scoring (`Ship.damage_crippled`, update 59)
     crippled = ship.damage_crippled
-    lam = incoming_hits(ship, gs)
+    # Staying isn't standing still: a ship that doesn't leave still makes its
+    # move, so the risk of staying is the enemy's fire after its best
+    # withdrawing move (or where it stands, if less): the Eldar leaving bug,
+    # fast, fragile ships priced at the enemy's whole fleet where they stood
+    # fled the table in turns 3-5
+    lam = retreat_incoming_hits(ship, gs)
     left = max(1, ship.hits_remaining)
     p_kill = _poisson_at_least(lam, left)
     from .scenarios import kill_bonus_vp, warp_loss_chance

@@ -147,7 +147,10 @@ Movement:
   assault boats or mines can reach it (owner: never against fighters alone).
 - Voluntary disengaging (s.37, `_consider_disengage`, `ai_hazards.disengage_gain`): P(pass) x
   (risk avoided over the enemy's next turn - extra VP conceded) - its guns' value. Risk from
-  `incoming_hits`: per enemy mount (a port broadside bears on ships on its left, starboard on its
+  the enemy's fire after the ship's best withdrawing move (`retreat_incoming_hits`, 2026-12-09:
+  staying isn't standing still; a full move straight on, or its full turn left or right after
+  its minimum distance; Eldar their two turn-and-move legs at their facing's speed; the least
+  of those and where it stands), each from `incoming_hits`: per enemy mount (a port broadside bears on ships on its left, starboard on its
   right, other mounts within their arc after one turn of the ship's own turn angle), the enemy
   focusing fire (`enemy_fire_plan`, owner), a Poisson count; destroyed = full value (75% more if
   already crippled), newly crippled 25%; leaving concedes 10%. With a turn limit staying is

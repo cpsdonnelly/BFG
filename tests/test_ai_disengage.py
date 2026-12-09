@@ -265,3 +265,25 @@ def test_teleporter_values_ending_in_reach_of_an_unshielded_target():
     gs.rule_teleport = gs.rule_hit_and_run = True
     assert ai._teleport_reach(s, 22.0, 0.0, f) > 0 == ai._teleport_reach(s, 0.0, 0.0, f)
     assert ai._teleport_reach(s, 22.0, 0.0, f, "burn_retros") == 0.0
+
+
+def test_staying_means_its_best_withdrawing_move_not_standing_still():
+    """The Eldar leaving bug: a ship that doesn't leave still makes its move,
+    so the risk of staying is the enemy's fire after its best withdrawing move
+    (`retreat_incoming_hits`); a ship that can't get clear still risks it all."""
+    from src.ai_hazards import retreat_incoming_hits
+    from src.models import Ship
+    fast = make_ship(id="me", player=1, x=60.0, y=60.0, heading=180.0, speed=30,
+                     hits_max=6, points_value=180, weapons=[dict(GUNS[0])])
+    foes = [make_ship(id=f"e{i}", player=2, x=95.0, y=50.0 + 10.0 * i, heading=180.0,
+                      speed=10, points_value=180, weapons=[dict(w) for w in GUNS])
+            for i in range(3)]
+    gs = make_gs([fast] + foes)
+    me = gs.get_ship_by_id("me")
+    assert incoming_hits(me, gs) > 4 and retreat_incoming_hits(me, gs) == 0.0
+    assert disengage_gain(me, gs, ld=8, contribution=5.0) < 0       # pull back, don't leave
+    # facing the enemy, slow and turning little, it can't get clear
+    slow = Ship.from_dict(dict(me.to_dict(), heading=0.0, speed=10, turn_angle=45))
+    gs2 = make_gs([slow] + foes)
+    s2 = gs2.get_ship_by_id("me")
+    assert retreat_incoming_hits(s2, gs2) > 0.75 * incoming_hits(s2, gs2)   # most of it
