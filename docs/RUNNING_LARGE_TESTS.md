@@ -28,6 +28,11 @@ install, no window (it plays without Tk).
    2-6 minutes on one core, so 160 games on 8 cores take about 1.5-2 hours. Progress lines
    show each cell starting and finishing. Stopped part-way? Run the same command again:
    finished cells are skipped.
+
+   **Re-running after a `git pull` (new code):** finished cells are reused, so start a fresh
+   output folder, e.g. `python tools/aa_compare.py --games 20 --out aa_compare_out_2` (or delete
+   the `aa_compare_out` folder first). Paste the old `aa_compare_results.md` before re-running:
+   the new run writes over it.
 3. Leave the computer awake (no sleep) until it says `Summary written to ...`.
 
 ## What to send back
