@@ -78,9 +78,12 @@ def deathskulls_crit(target, roll: int, gs) -> int:
     if "deathskulls" not in (target.special_rules or []) or gs is None:
         return roll
     from .hit_and_run import crit_roll_value
+    from . import recorder
     owner = 3 - target.player
-    best = min((r for r in (roll - 1, roll, roll + 1) if 2 <= r <= 12),
-               key=lambda r: (crit_roll_value(r, target, gs, owner), abs(r - roll)))
+    best = recorder.decide(gs, target.player, "deathskulls_crit", lambda: min(
+        (r for r in (roll - 1, roll, roll + 1) if 2 <= r <= 12),
+        key=lambda r: (crit_roll_value(r, target, gs, owner), abs(r - roll))),
+        _always=True, ship=target.id)
     if best != roll:
         gs.add_log(f"  {target.name} (Deathskulls): critical result {roll} -> {best}")
     return best
@@ -95,8 +98,10 @@ def deathskulls_raid(target, effective: int, gs) -> int:
 
     def harm(e):
         return 0.0 if e <= 1 else raid_result_value(e, target, gs, owner)
-    best = min((effective - 1, effective, effective + 1),
-               key=lambda e: (harm(e), e))         # a tie: the lower (a 1 fails)
+    from . import recorder
+    best = recorder.decide(gs, target.player, "deathskulls_raid", lambda: min(
+        (effective - 1, effective, effective + 1),
+        key=lambda e: (harm(e), e)), _always=True, ship=target.id)   # a tie: the lower
     if best != effective:
         gs.add_log(f"  {target.name} (Deathskulls): raid result {effective} -> {best}")
     return best

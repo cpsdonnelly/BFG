@@ -178,7 +178,8 @@ class ReplayPrompter(Prompter):
     """The answers recorded in a game's events, in order."""
 
     def __init__(self, events: List[dict]):
-        self.answers = [e for e in events if e.get("kind") == "prompt"]
+        # a prompt asked inside a recorded hook is answered by its decision
+        self.answers = [e for e in events if e.get("kind") == "prompt" and "in_hook" not in e]
         self.pos = 0
 
     def _next(self, kind: str, title: str) -> Any:

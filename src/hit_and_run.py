@@ -1090,11 +1090,17 @@ def resolve_hit_and_run(marker: OrdnanceMarker, target: Ship,
              and "chapter_tactic:wings_of_fury" in (marker.special_rules or []))
     hook = getattr(gs, "raid_reroll_hook", None)
 
-    def wings_reroll(roll, effective, tgt, _owner=marker.owner_player):
+    def _wings_reroll(roll, effective, tgt, _owner):
         answer = hook(_owner, roll, effective, tgt) if hook else None
         if answer is None:              # no player to ask (AI, tests): expected-value choice
             return best_raid_reroll(roll, effective, tgt, gs, _owner)
         return answer
+
+    def wings_reroll(roll, effective, tgt, _owner=marker.owner_player):
+        from . import recorder               # recorded (To do 21)
+        return recorder.decide(gs, _owner, "raid_reroll",
+                               lambda: bool(_wings_reroll(roll, effective, tgt, _owner)),
+                               _always=True, ship=tgt.id)
     # Dark Eldar shadowfields (Xenos p.5): a save against raids by ordnance
     from .dark_eldar import shadowfield_saves, resolve_impaler
     if "impaler" in (marker.special_rules or []):

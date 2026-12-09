@@ -209,7 +209,7 @@ def replay_decisions(events) -> None:
         "list": [e for e in events if e.get("kind") == "decide" and e.get("flow")], "pos": 0}
 
 
-def decide(gs, player: int, what: str, compute, **key):
+def decide(gs, player: int, what: str, compute, _always: bool = False, **key):
     """A player's decision taken inside the game flow (the AI's Brace against
     ordnance, a re-roll, an off-turn missile...): `compute()` decides it and
     the answer is recorded ("decide": what, by, the key, answer); a replay
@@ -218,7 +218,9 @@ def decide(gs, player: int, what: str, compute, **key):
     # read back when a replay asks again: in the game flow, or inside a recorded
     # action it repeats (a move running into ordnance); a decision a player made
     # before its own recorded action (a Brace before an attack) isn't asked again
-    in_flow = _FLOW > 0 or _DEPTH > 0
+    if _TAGS.get("in_hook") is not None:
+        return compute()           # inside a recorded hook: its answer covers this one
+    in_flow = _always or _FLOW > 0 or _DEPTH > 0
     if _DECISIONS is not None and in_flow:
         from .dice import ReplayDivergence
         q = _DECISIONS
@@ -233,8 +235,66 @@ def decide(gs, player: int, what: str, compute, **key):
                                    f"(event {e.get('n')})")
         q["pos"] += 1
         return e.get("answer")
-    ans = compute()
+    with tag(in_hook=what):        # decisions and prompts inside are covered by this one
+        ans = compute()
     with seat():
         event(gs, "decide", _depth=0, what=what, by=player, answer=_jsonable(ans),
               flow=in_flow, **key)
     return ans
+
+
+def _answer_out(gs, ans):
+    """A hook's answer as JSON: a ship (or ship-like with an id) by its id."""
+    from .models import Ship
+    if isinstance(ans, Ship):
+        return {"ship": ans.id}
+    if isinstance(ans, (list, tuple)) and ans and all(isinstance(a, Ship) for a in ans):
+        return {"ships": [a.id for a in ans]}
+    return _jsonable(ans)
+
+
+def _answer_in(gs, ans, args):
+    """Back from JSON: a ship id becomes the ship (one of the arguments' ships
+    if it is there, as the hook would have returned), tuples stay lists."""
+    from .models import Ship
+
+    def ship(i):
+        for a in args:
+            if isinstance(a, Ship) and a.id == i:
+                return a
+            if isinstance(a, (list, tuple)):
+                for b in a:
+                    if isinstance(b, Ship) and b.id == i:
+                        return b
+        return gs.get_ship_by_id(i)
+    if isinstance(ans, dict) and set(ans) == {"ship"}:
+        return ship(ans["ship"])
+    if isinstance(ans, dict) and set(ans) == {"ships"}:
+        return [ship(i) for i in ans["ships"]]
+    return ans
+
+
+def recorded_hook(gs, name: str, fn):
+    """A GameState hook whose every answer is a recorded decision (To do 21).
+    Prompts asked inside it are tagged, so a replay's prompt queue skips them
+    (the decision carries the answer)."""
+    import functools
+    from .models import Ship
+
+    @functools.wraps(fn)
+    def hook(*args, **kw):
+        ids = []
+        for a in args:
+            if isinstance(a, Ship):
+                ids.append(a.id)
+        if _EVENTS is None and _DECISIONS is None:
+            return fn(*args, **kw)
+        player = getattr(gs, "active_player", 0)
+
+        def compute():
+            with tag(in_hook=name):
+                return _answer_out(gs, fn(*args, **kw))
+        ans = decide(gs, player, "hook:" + name, compute, _always=True, ships=ids)
+        return _answer_in(gs, ans, args)
+    hook.recorded = True
+    return hook

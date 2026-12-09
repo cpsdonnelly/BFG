@@ -261,11 +261,16 @@ def take_slaves(gs, attacker_rules, target, braced: bool, dice, vp: int) -> bool
         return False
     player = 3 - target.player
     from .waves import raid_squadron_value
-    try:
-        value = raid_squadron_value(target, gs, player, list(attacker_rules))
-    except Exception:                     # a value we can't price: roll the raid
-        value = vp + 1
-    if not wants_slaves(gs, player, target, "raid", value, vp):
+    from . import recorder
+
+    def choose():
+        try:
+            value = raid_squadron_value(target, gs, player, list(attacker_rules))
+        except Exception:                 # a value we can't price: roll the raid
+            value = vp + 1
+        return bool(wants_slaves(gs, player, target, "raid", value, vp))
+    # one recorded decision (To do 21): a replay doesn't price the raid again
+    if not recorder.decide(gs, player, "slaves", choose, _always=True, ship=target.id):
         return False
     if braced and dice.roll_d6(1, f"{target.name} Brace vs slave-taking (4+)")[0] >= 4:
         gs.add_log(f"  {target.name} braces: the slave-takers come away empty-handed")
@@ -332,6 +337,14 @@ def impaler_effect_values(rules, target, gs, owner: int, end_phases: int = None)
 
 
 def choose_impaler_effect(gs, marker, target) -> str:
+    """The Impaler's choice, recorded (To do 21: a replay reads it back)."""
+    from . import recorder
+    return recorder.decide(gs, marker.owner_player, "impaler_effect",
+                           lambda: _choose_impaler_effect(gs, marker, target),
+                           _always=True, ship=target.id)
+
+
+def _choose_impaler_effect(gs, marker, target) -> str:
     """"raids" or "crit", the attacker's choice: a human owner is asked
     (`GameState.impaler_hook`, with "Auto"); the AI and "Auto" take the one
     worth more expected VP (impaler_effect_values)."""
@@ -350,9 +363,13 @@ def impaler_slaves(gs, marker, target, braced: bool, dice) -> bool:
     """An Impaler may score D6 x 5 VP instead of its raids / crit (a single
     attack for a braced target's save). True if taken."""
     player = marker.owner_player
-    vals = impaler_effect_values(marker.special_rules, target, gs, player)
-    value = max(vals["raids"], vals["crit"])      # what the slaves replace
-    if not wants_slaves(gs, player, target, "Impaler", value, 17.5):
+    from . import recorder
+
+    def choose():
+        vals = impaler_effect_values(marker.special_rules, target, gs, player)
+        value = max(vals["raids"], vals["crit"])      # what the slaves replace
+        return bool(wants_slaves(gs, player, target, "Impaler", value, 17.5))
+    if not recorder.decide(gs, player, "impaler_slaves", choose, _always=True, ship=target.id):
         return False
     if braced and dice.roll_d6(1, f"{target.name} Brace vs slave-taking (4+)")[0] >= 4:
         gs.add_log(f"  {target.name} braces: the Impaler's slavers come away empty-handed")
@@ -413,12 +430,16 @@ def frenzy_raid_reroll(gs, owner: int, roll: int, effective: int, target) -> boo
     """Re-roll this raid (or boarding crit, rolled the same way on the D6
     table)? A human owner is asked (`GameState.raid_reroll_hook`, the Wings of
     Fury prompt); otherwise by expected value (`hit_and_run.best_raid_reroll`)."""
-    hook = getattr(gs, "raid_reroll_hook", None)
-    answer = hook(owner, roll, effective, target) if hook else None
-    if answer is None:
-        from .hit_and_run import best_raid_reroll
-        return best_raid_reroll(roll, effective, target, gs, owner)
-    return bool(answer)
+    from . import recorder
+
+    def choose():
+        hook = getattr(gs, "raid_reroll_hook", None)
+        answer = hook(owner, roll, effective, target) if hook else None
+        if answer is None:
+            from .hit_and_run import best_raid_reroll
+            return bool(best_raid_reroll(roll, effective, target, gs, owner))
+        return bool(answer)
+    return recorder.decide(gs, owner, "raid_reroll", choose, _always=True, ship=target.id)
 
 
 def frenzy_crit_reroll(target, crit_2d6: int, crit_data) -> bool:

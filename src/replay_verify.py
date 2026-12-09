@@ -44,11 +44,13 @@ def replay(record: Dict, timeout: float = 600.0) -> Dict:
         result = game.play(timeout)
     except (ReplayDivergence, PromptDivergence) as ex:
         error = f"{type(ex).__name__}: {ex}"
-    except Exception as ex:                     # a crash is a divergence too
+    except BaseException as ex:                 # a crash is a divergence too
+        if isinstance(ex, KeyboardInterrupt):
+            raise
         import traceback
         frames = [f for f in traceback.extract_tb(ex.__traceback__) if "/src/" in f.filename]
         where = " <- ".join(f"{os.path.basename(f.filename)}:{f.lineno} {f.name}"
-                            for f in reversed(frames[-8:]))
+                            for f in reversed(frames[-22:]))
         error = f"{type(ex).__name__}: {ex} (at {where})"
     finally:
         _replay.NO_AI = False

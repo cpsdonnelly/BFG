@@ -925,10 +925,10 @@ class OrdnanceMovementMixin:
                     f"  Tau missiles Str {marker.strength} auto-moved 20cm (minimum)")
 
         # AI attack craft pick their targets for this move (s.18)
-        from .ordnance import assign_ai_craft_targets
+        from .ordnance import recorded_craft_targets
         for player in (1, 2):
             if self.ctx.is_ai_controlled(player):
-                assign_ai_craft_targets(self.ctx.gs, player)
+                recorded_craft_targets(self.ctx.gs, player)
 
         # Both players move and attack with all their ordnance; the player whose
         # turn it is moves all of theirs first (s.15)

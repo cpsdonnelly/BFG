@@ -2277,3 +2277,22 @@ def _decoy_real(gs, ship, marker):
         reveal(gs, ship.id, f"attacked by {marker.ordnance_type.replace('_', ' ')}")
         ship = gs.get_ship_by_id(ship.id) or ship
     return ship
+
+
+def recorded_craft_targets(gs, player: int) -> None:
+    """The AI's attack craft targets for this move (assign_ai_craft_targets) as
+    one recorded decision (To do 21): {marker id: target id}; a replay sets
+    them from the record."""
+    from . import recorder
+
+    def compute():
+        assign_ai_craft_targets(gs, player)
+        return {o["id"]: o.get("craft_target_id") or "" for o in gs.ordnance
+                if o["owner_player"] == player and o["ordnance_type"] in ATTACK_CRAFT_TYPES
+                and not o.get("cap_ship_id")}
+    targets = recorder.decide(gs, player, "craft_targets", compute, _always=True) or {}
+    for i, o in enumerate(gs.ordnance):
+        if o["id"] in targets:
+            m = OrdnanceMarker.from_dict(o)          # as assign_ai_craft_targets writes it
+            m.craft_target_id = targets[o["id"]]
+            gs.ordnance[i] = m.to_dict()

@@ -13,8 +13,9 @@ from . import actions
 NO_AI = False          # set by replay_verify: the AI must not be consulted
 
 
-class AIInReplay(Exception):
-    """A decision the record doesn't hold was about to be made by the AI."""
+class AIInReplay(BaseException):
+    """A decision the record doesn't hold was about to be made by the AI (a
+    BaseException: code that keeps play going past an AI error mustn't hide it)."""
 
 
 def seat_events(events, turn: int, phase: str, player: int):

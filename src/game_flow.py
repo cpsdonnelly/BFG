@@ -79,6 +79,12 @@ class GameFlow(AAPanelMixin):
         tc.gs.tide_launch_hook = self._tide_launch_hook
         tc.gs.evasive_hook = self._evasive_hook
         tc.gs.anchor_hook = self._anchor_hook
+        # To do 21: every hook's answer is a recorded decision (a replay reads
+        # it back instead of asking the AI or a player again)
+        from .recorder import recorded_hook
+        for k in [k for k in vars(tc.gs) if k.endswith("_hook") and callable(getattr(tc.gs, k))
+                  and not getattr(getattr(tc.gs, k), "recorded", False)]:
+            setattr(tc.gs, k, recorded_hook(tc.gs, k[:-5], getattr(tc.gs, k)))
 
         self._game_over = False
         self._ai_thinking = False   # expert AI search running on a worker thread
@@ -851,10 +857,18 @@ class GameFlow(AAPanelMixin):
         gs, tc = self.ctx.gs, self.ctx.tc
 
         def choose(player, ids, options):
-            ai = AIPlayer(player, tc, gs, self.ctx.dice, gs.difficulty_for(player))
-            best = ai.mimic_free_move_pick(ids, options)
+            from . import recorder
             if self.ctx.is_ai_controlled(player):
-                return best
+                # recorded (To do 21): a replay reads the pick back
+                pick = recorder.decide(
+                    gs, player, "mimic_move", lambda: recorder._jsonable(
+                        AIPlayer(player, tc, gs, self.ctx.dice, gs.difficulty_for(player))
+                        .mimic_free_move_pick(ids, options)),
+                    _always=True, ships=list(ids))
+                return next((v for _l, v in options if recorder._jsonable(v) == pick), pick)
+            best = None if recorder._DECISIONS is not None else \
+                AIPlayer(player, tc, gs, self.ctx.dice,
+                         gs.difficulty_for(player)).mimic_free_move_pick(ids, options)
             names = ", ".join(gs.get_ship_by_id(i).name for i in ids)
             return self.ctx.prompt.choose(
                 "Mimic Engine", f"Player {player}: {names} may make a free move of up to "
