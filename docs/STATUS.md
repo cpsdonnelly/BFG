@@ -11,8 +11,13 @@
   had looked for "Planet Killer", not "The Planet Killer"; Abaddon's must-ride check too); the
   Blackstones' combined Super Mega-Death Shot and the shot in Exterminatus; the Kroot
   Warsphere's landing. 2210 tests.
-- Left in To do 5: the AI choosing to orbit a space hulk; the Ramilies / Fortress-Monastery's
-  leftovers; ground facilities and the Tomb Complex's craft (blocked on rules).
+- Later the same day: the AI orbiting a friendly space hulk; star forts' re-rolls (and the
+  commander aboard), docking (halt, Burn Retros, the piers' repairs and reloads) and the
+  basilica under every quadrant's orders. 2214 tests.
+- Left in To do 5, all waiting on the owner (docs/OPEN_QUESTIONS.md): ground facilities and the
+  Tomb Complex's craft, a star fort boarding ships, a Ramilies replacing a planet. To do 4: the
+  radical Ordo Xenos's xenos reserve (fleet-builder reserve lists), daemonhosts (no cost).
+  Next in the agreed order: To do 13 (a small comparison of the AA order systems).
 
 ## 2026-12-08: To do 4 nearly done
 
