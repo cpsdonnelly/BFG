@@ -1,7 +1,20 @@
 # Session status and history
 
 
-## 2026-12-08 (latest): To do 4 nearly done
+## 2026-12-09 (latest): To do 5 nearly done
+
+- Built (tests; seeded check games replay exactly): every Appendix 2 refit (Jink Engines,
+  Evasive Jets, Gravity Anchor included); Reload Ordnance while haunting; Rogue Trader Fortune
+  (Warrant of Trade, rating, every cost), a Detachment's men o' war counted in the joined fleet
+  by chassis, the pirate strike cruiser's refits, Wolf-Pack pirate escorts under the convoy-ship
+  rules; the Planet Killer exterminating planets (and its Exterminator nomination fixed: it
+  had looked for "Planet Killer", not "The Planet Killer"; Abaddon's must-ride check too); the
+  Blackstones' combined Super Mega-Death Shot and the shot in Exterminatus; the Kroot
+  Warsphere's landing. 2210 tests.
+- Left in To do 5: the AI choosing to orbit a space hulk; the Ramilies / Fortress-Monastery's
+  leftovers; ground facilities and the Tomb Complex's craft (blocked on rules).
+
+## 2026-12-08: To do 4 nearly done
 
 - Built (each with tests; seeded check games replay exactly): Ork Mob Rule and clan
   authority over further ships (Big / Mega Boss slots, no mixed-clan squadrons, re-rolls only
