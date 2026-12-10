@@ -33,3 +33,37 @@ def test_grabbin_klaws_hold_on_two_fours():
     gs2 = make_gs([crippled, foe])
     d = DiceStub([])
     assert not grabbin_klaws_hold(gs2, d, [crippled], foe) and d._idx == 0
+
+
+def test_magno_tracktor_beam_stops_the_move_on_contact_and_boards():
+    from src.orks import magno_stop
+    from src.movement import MovementResult
+    from tests.conftest import make_gs, make_ship
+    ork = make_ship(id="o", player=1, x=100, y=100, heading=0, special_rules=["magno_tracktor"])
+    foe = make_ship(id="f", player=2, x=140, y=100, heading=0)
+    gs = make_gs([ork, foe])
+    gs.rule_boarding = True
+
+    def move():
+        r = MovementResult()
+        r.path = [(100, 100), (160, 100)]
+        r.final_x, r.final_y, r.final_heading, r.total_distance = 160, 100, 0, 60
+        return r
+    r = move()
+    t = magno_stop(gs, gs.get_ship_by_id("o"), r, choose=lambda s, t: True)
+    from src.geometry import BASE_CONTACT_MARGIN_CM
+    reach = ork.base_radius + foe.base_radius + BASE_CONTACT_MARGIN_CM
+    assert t.id == "f" and abs(r.final_x - (140 - reach)) < 1e-6 and r.final_y == 100
+    assert abs(r.total_distance - (r.final_x - 100)) < 1e-6 and len(r.path) == 2
+    r = move()                                    # declined: the move stands
+    assert magno_stop(gs, gs.get_ship_by_id("o"), r, choose=lambda s, t: False) is None
+    assert r.final_x == 160
+    plain = make_ship(id="p", player=1, x=100, y=100, heading=0)
+    gs2 = make_gs([plain, foe]); gs2.rule_boarding = True
+    assert magno_stop(gs2, gs2.get_ship_by_id("p"), move(), choose=lambda s, t: True) is None
+
+
+def test_magno_tracktor_beam_is_a_fleet_option():
+    from src.ship_catalog import find_ship_class
+    d = find_ship_class("Kill Kroozer").to_ship_dict("k", 1, upgrades=["Magno-tracktor beam"])
+    assert "magno_tracktor" in d["special_rules"]
