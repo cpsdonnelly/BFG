@@ -22,8 +22,10 @@ Bakka) is detected and another chosen.
      the number of problems) or started again.
 
 Every random decision goes into the log (`choices`), with what it chose from,
-so a learned AI (To do 12, kept separate) can study them later. Reserves and
-detachments aren't used yet; deployment (squadron formations) is To do 28."""
+so a learned AI (To do 12, kept separate) can study them later. Reserves
+(s.4: one ship of the matching type per three of the list's battleships, cruisers
+or escorts, from the list's allowed reserve lists, half the builds) are taken after
+the escorts and again after the fill; detachments aren't used yet; deployment (squadron formations) is To do 28."""
 import random
 from typing import Callable, Dict, List, Optional, Tuple
 
@@ -36,6 +38,8 @@ SECOND_SAME = 0.4
 PERSONALITY_WEIGHT = 4.0
 HEAVY_WEIGHT = 8.0
 ATTEMPTS = 6
+# The chance a build takes reserves at all (judgement; the rest build from the list alone)
+RESERVE_CHANCE = 0.5
 REPAIR_STEPS = 40
 
 
@@ -113,8 +117,13 @@ class ListBuilder:
                         and not key.startswith("webway:")      # needs a Tormentor
                         and e.playable and e.ship_type != "defense"
                         and "immobile" not in e.special_rules]
+        self.reserve_catalog = [(e, key, cost) for e, key, cost, _sec in list_catalog(list_key)
+                                if e is not None and key.startswith("reserve:")
+                                and e.playable and e.ship_type != "defense"
+                                and "immobile" not in e.special_rules]
         self.personality = ""
         self.second = ""
+        self.use_reserves = False
 
     # ── the log (To do 31) ──────────────────────────────────────────────
     def _choose(self, what: str, options: list, weights: Optional[list] = None,
@@ -316,6 +325,40 @@ class ListBuilder:
             rows.append(row)
             added += 1
 
+    def _reserve_slots(self, rows) -> Dict[str, int]:
+        """The reserves still allowed per hull type (s.4): one per `reserve_ratio`
+        (3, or the list's) ships of the type from the list itself. Not for the
+        Dominion's own ratios (`reserve_rule`), which the fleet checks catch."""
+        from .fleet_lists import _hull
+        if not self.use_reserves or self.fl.get("reserve_rule") or not self.reserve_catalog:
+            return {}
+        ratio = self.fl.get("reserve_ratio", 3)
+        slots = {}
+        for hull in ("battleship", "cruiser", "escort"):
+            own = sum(1 for r in rows if not r["list"].startswith("reserve:")
+                      and _hull(r["entry"]) == hull)
+            taken = sum(1 for r in rows if r["list"].startswith("reserve:")
+                        and _hull(r["entry"]) == hull)
+            if own // ratio > taken:
+                slots[hull] = own // ratio - taken
+        return slots
+
+    def _add_reserves(self, rows):
+        """Reserve ships (s.4) while a slot of their type is open and one fits,
+        weighted to the personality like the fill; escorts only as the
+        escort-heavy build or a slot of their own allows (squadroned after)."""
+        from .fleet_lists import _hull
+        while True:
+            slots = self._reserve_slots(rows)
+            fits = [t for t in self.reserve_catalog if _hull(t[0]) in slots
+                    and self._fits(rows, self._row_quiet(*t))]
+            if not fits:
+                return
+            weights = [self._weight(t[0]) for t in fits]
+            t = self._choose("reserve ship", fits, weights,
+                             label=lambda t: f"{t[0].ship_class} ({t[1].split(':', 1)[1]})")
+            rows.append(self._row(*t))
+
     def _weight(self, e) -> float:
         w = 1.0
         for p, mult in ((self.personality, PERSONALITY_WEIGHT), (self.second, PERSONALITY_WEIGHT)):
@@ -505,7 +548,11 @@ class ListBuilder:
             self._add_standout(rows)
             self._satisfy(rows)
             self._add_escorts(rows)
+            self.use_reserves = self.rng.random() < RESERVE_CHANCE
+            self.choices.append({"what": "reserves", "taken": self.use_reserves})
+            self._add_reserves(rows)
             self._fill(rows)
+            self._add_reserves(rows)
             self._add_commander(rows)
             self._squadrons(rows)
             errs = self._repair(rows)
