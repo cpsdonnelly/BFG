@@ -1085,8 +1085,17 @@ class AIPlayer:
         best_score = float("-inf")
         best_src = None
         scored = []
-        for cand in list(self._move_candidates(ship, enemy, order, aaf_bonus)) \
-                + self._orbit_candidates(ship, order, aaf_bonus):
+        candidates = list(self._move_candidates(ship, enemy, order, aaf_bonus)) \
+            + self._orbit_candidates(ship, order, aaf_bonus)
+        if self.difficulty == "easy":
+            # Easy has no minimax, but it still tries each strategy's first
+            # move and lets the existing move score compare it with the normal
+            # candidates (To do 34).
+            for cand, strategy in self._strategy_moves(ship, enemy, order, aaf_bonus):
+                turn_deg, dist, turn_at, src = cand
+                candidates.append((turn_deg, dist, turn_at,
+                                   src if src else "strategy:" + strategy.name))
+        for cand in candidates:
             turn_deg, dist, turn_at, src = cand
             score = self._move_score(ship, enemy, order, turn_deg, dist, turn_at)
             if src == "hulk orbit":
@@ -2036,7 +2045,8 @@ class AIPlayer:
         vp = min(3, sum(1 for f in touch if not f.is_crippled)) * turret_value(ship, fx, fy, self.gs)
         if not ship.is_crippled:
             vp += sum(turret_value(f, f.x, f.y, self.gs) for f in touch if not f.is_flagship)
-        return vp / (FP_HITS * max(1.0, value_per_hit(enemy, self.gs)))
+        per_fp = FP_HITS * max(1.0, value_per_hit(enemy, self.gs))
+        return vp / per_fp
 
     EASY_TEMPERATURE = 2.0   # judgement: Very easy's softmax temperature (move-score units)
     KITE_WEIGHT = 0.5        # judgement: the band bonus, a share of the guns that bear

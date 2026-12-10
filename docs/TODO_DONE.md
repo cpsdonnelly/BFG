@@ -2924,8 +2924,9 @@ Done: To do 2, 3, 6; most of 7.
    `NODE_BUDGET_FOR` sim turns a decision (normal 450, hard 550, expert 1100, master
    2800; about 330 a second, so each falls inside its time budget, which stays as a guard
    only), so seeded games replay; expert used to be cut by time. `BFG_SEARCH_STATS=1`
-   shows the strategy chosen. Not yet: the easy AI (no search: it never tries them),
-   squadrons planning one heading, strategies longer than 2 turns, the move score's
+   shows the strategy chosen. Built 2026-12-10: the easy AI now adds every strategy's
+   first move to its greedy candidate set and scores it normally; very easy remains
+   deliberately simpler. Not yet: squadrons planning one heading, strategies longer than 2 turns, the move score's
    firepower units in VP (its `max(1.0, value_per_hit)` floors), a strategy carried over
    between turns (each turn re-plans from scratch). First games: see the session status.
 

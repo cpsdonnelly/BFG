@@ -417,7 +417,7 @@ Done: To do 2, 3, 6; most of 7.
    TODO_DONE.md 33.)
 
 34. Strategy candidates for every ship. Not yet: the easy AI (no search: it never tries
-   them), squadrons planning one heading, strategies longer than 2 turns, the move score's
+   them). Follow-ups still: squadrons planning one heading, strategies longer than 2 turns, the move score's
    firepower units in VP (its `max(1.0, value_per_hit)` floors), a strategy carried over
    between turns (each turn re-plans from scratch). (Built so far: TODO_DONE.md 34.)
 

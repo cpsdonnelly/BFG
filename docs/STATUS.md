@@ -1,5 +1,12 @@
 # Session status and history
 
+## 2026-12-10: strategy planner easy-AI follow-up
+
+- Claimed To do 34 and added strategy first moves to the easy AI's greedy candidate set.
+  Very easy remains unchanged. Added a focused strategy test.
+- Validation: 2244 tests passed; `git diff --check` passed.
+
+
 ## 2026-12-10: independent code audit and To do 35
 
 - Read all repository Markdown before reviewing the implementation. The independent audit

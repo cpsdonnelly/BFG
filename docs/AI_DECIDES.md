@@ -99,8 +99,9 @@ Movement:
   torpedoes (they launch from the end position: full within one torpedo move, half within two).
 - Candidates (To do 11 a): the even grid plus turn points, goals (guns to bear, range band,
   prow-on, rear arc, second target, escort support, Lock On next, boarding reach), a denser grid
-  when crowded, hill-climbing of the best three, ships moving in support order; Easy picks by
-  softmax (`_move_candidates`, `_refine_move`, `_coordinated_order`). The move score also has
+  when crowded, hill-climbing of the best three, ships moving in support order. Easy adds every
+  strategy's first move to these candidates and scores them normally (To do 34); Very easy
+  picks by softmax. The move score also has
   both broadsides busy (8 b), kiting (8 c), teleport reach / exposure (8 j) and boarding (8 h).
 - Explosions (`explosion_position_vp`): keep out of the 3D6cm radius of ships likely to die; a
   ship of ours likely to die ends next to enemies.

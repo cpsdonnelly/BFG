@@ -89,3 +89,28 @@ def test_the_search_tries_every_strategy_and_judges_them_over_the_same_horizon()
     ai._plan_move_toward(gs.get_ship_by_id("m"), gs.get_ship_by_id("f"), "", 0)
     assert ai.DEPTH >= PLAN_TURNS and ai._base_depth == 1
     assert ai.beam(0) == 4 and ai.beam(1) == 1        # the strategy's extra turn: one line
+
+
+def test_easy_ai_tries_strategy_first_moves():
+    from src.ai_player import AIPlayer
+    from src.turn_controller import TurnController
+    me = make_ship(id="m", player=1, x=0.0, y=40.0, heading=0.0, speed=25,
+                   weapons=[dict(GUN)], points_value=150)
+    foe = make_ship(id="f", player=2, x=50.0, y=40.0, heading=180.0,
+                    weapons=[dict(GUN)], points_value=150)
+    gs = make_gs([me, foe])
+    dice = DiceStub([])
+    ai = AIPlayer(1, TurnController(gs, dice), gs, dice)
+    ai.difficulty = "easy"
+    ai._move_candidates = lambda ship, enemy, order, bonus: []
+    ai._orbit_candidates = lambda ship, order, bonus: []
+    plan = Strategy("flank_left", "rel_heading", "f", 225.0, 20.0)
+    ai._strategy_moves = lambda ship, enemy, order, bonus: [
+        ((45.0, 20.0, 10.0, "strategy:flank_left"), plan)
+    ]
+    ai._move_score = lambda ship, enemy, order, turn, dist, at: 7.0
+    ai._candidate_validator = lambda ship, order, bonus: lambda td, dist, at: True
+    ai._refine_move = lambda ship, enemy, order, bonus, cand, score, valid: (cand, score)
+    cmds = ai._plan_move_toward(gs.get_ship_by_id("m"), gs.get_ship_by_id("f"), "", 0)
+    assert cmds
+    assert ai._last_move_source == "strategy:flank_left"

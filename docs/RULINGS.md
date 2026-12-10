@@ -214,7 +214,8 @@ Moved out of CLAUDE.md (owner: keep CLAUDE.md small, it is read every session). 
 - **AI difficulty (owner):** very easy and easy look 0 turns ahead (no search), normal 1
   (now 2 along one line: every root line is judged over the strategies' `PLAN_TURNS` 2, To
   do 34), hard 3, expert 5, master 10 or to the end of the game, whichever is shorter. Easy plays for
-  the most expected VP like normal (every value and planner), only without the lookahead;
+  the most expected VP like normal (every value and planner), adds every strategy's first move
+  to the greedy candidates (To do 34), and only without the lookahead;
   very easy makes the simplifications (the closest valid target, owner, Lock On whenever an enemy is in
   arc now, moves scored on guns and hazards only and picked by softmax, simple ordnance, no
   squadron volleys / hulk or ordnance shots / disengaging / boarding / ramming / teleports;
