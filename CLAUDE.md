@@ -125,6 +125,9 @@ confirmation: `docs/UNCONFIRMED_READINGS.md` (R1...). Add every new reading ther
   or two. The full GUI sweep only before a merge to main.
 - The ordnance coverage sweep (`BFG_SWEEP=1 pytest -q tests/test_ordnance_coverage.py`,
   ~70s) after any change to ordnance and before a merge.
+- The golden games (To do 21, `tools/golden.py verify`, about 15 minutes on 3 cores) after a
+  rules change and before a merge: every one must replay exactly. A change meant to alter
+  games: `tools/golden.py generate` (records again, then verifies). Format: docs/RECORD_FORMAT.md.
 
 ## Code layout
 
