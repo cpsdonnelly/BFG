@@ -364,7 +364,7 @@ Done: To do 2, 3, 6; most of 7.
    secrets handed over in advance let a player read its own turn's rolls. Owner decision: cheat-proof is the online default; shared seed is an
    option the players can choose instead. Team play (To do 22) adds one peer
    per seat. Retire `WebGameContext` and the LAN `network.py` rather than extend them.
-24. AI list builder. Not yet: reserves and detachments, the builder in the window (a minimal
+24. AI list builder. Reserves built 2026-12-10 (`ListBuilder._add_reserves`: half the builds, one per `reserve_ratio` ships of the type, after the escorts and after the fill; the Dominion's own ratios are left to the fleet checks; sweep of every list at 1500pts: 19 of 87 builds took reserves, the same 6 builds invalid as without). Not yet: detachments, reserve ships' own options, the builder in the window (a minimal
    Tk button, To do 26's demo), squadron formations and capital squadrons (To do 28),
    commander placement after the Ld roll (To do 29), upgrades bought by role rather than at
    random. (Built so far: TODO_DONE.md 24.)
