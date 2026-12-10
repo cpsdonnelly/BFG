@@ -11,7 +11,9 @@ DIFFICULTIES = ("very_easy", "easy", "normal", "hard", "expert", "master")
 MAX_MEMBERS = 3
 
 
-def ask_teams(parent, fleets: List[str]) -> Optional[dict]:
+def ask_teams(parent, fleets: List[str], choices=None) -> Optional[dict]:
+    """choices(side) -> the fleet files offered to that side's members (the
+    set-up's fleet selector filters, To do 36); default: every fleet."""
     from .teams import make_teams
     import os
     dlg = tk.Toplevel(parent)
@@ -21,6 +23,11 @@ def ask_teams(parent, fleets: List[str]) -> Optional[dict]:
     rows = {1: [], 2: []}
     names = [os.path.basename(f) for f in fleets]
     by_name = dict(zip(names, fleets))
+    side_names = {}
+    for side in (1, 2):
+        offered = [os.path.basename(f) for f in (choices(side) if choices else fleets)
+                   if f in fleets]
+        side_names[side] = offered or names
 
     def add_row(side, frame, default_fleet, ai):
         if len(rows[side]) >= MAX_MEMBERS:
@@ -30,7 +37,7 @@ def ask_teams(parent, fleets: List[str]) -> Optional[dict]:
         tag = f"{side}{chr(ord('a') + len(rows[side]))}"
         tk.Label(r, text=f"Member {tag}", width=10, anchor=tk.W).pack(side=tk.LEFT)
         fv = tk.StringVar(value=default_fleet)
-        tk.OptionMenu(r, fv, *names).pack(side=tk.LEFT)
+        tk.OptionMenu(r, fv, *side_names[side]).pack(side=tk.LEFT)
         av = tk.BooleanVar(value=ai)
         tk.Checkbutton(r, text="AI", variable=av).pack(side=tk.LEFT)
         dv = tk.StringVar(value="normal")
@@ -42,11 +49,12 @@ def ask_teams(parent, fleets: List[str]) -> Optional[dict]:
         box.pack(fill=tk.X, padx=8, pady=4)
         inner = tk.Frame(box)
         inner.pack(fill=tk.X)
-        default = names[0] if side == 1 else names[-1]
+        default = side_names[side][0] if side == 1 else side_names[side][-1]
         add_row(side, inner, default, side == 2)
         add_row(side, inner, default, side == 2)
         tk.Button(box, text="Add member",
-                  command=lambda s=side, f=inner: add_row(s, f, names[0], s == 2)).pack(anchor=tk.W)
+                  command=lambda s=side, f=inner: add_row(s, f, side_names[s][0], s == 2)
+                  ).pack(anchor=tk.W)
     lead = {1: tk.StringVar(value="auto"), 2: tk.StringVar(value="auto")}
     lf = tk.Frame(dlg)
     lf.pack(fill=tk.X, padx=8)

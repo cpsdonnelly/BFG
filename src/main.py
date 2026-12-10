@@ -922,7 +922,7 @@ def _show_setup_dialog(root) -> Optional[dict]:
         fleet, AI or human (src/team_setup_ui.py); the board, dice and rules
         come from the set-up above."""
         from .team_setup_ui import ask_teams
-        teams = ask_teams(dialog, saved_fleets)
+        teams = ask_teams(dialog, saved_fleets, choices=_fleet_choices)   # the filters
         if not teams:
             return
         result[0] = {
