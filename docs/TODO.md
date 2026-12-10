@@ -367,7 +367,10 @@ Done: To do 2, 3, 6; most of 7.
 24. AI list builder. Reserves built 2026-12-10 (`ListBuilder._add_reserves`: half the builds, one per `reserve_ratio` ships of the type, after the escorts and after the fill; the Dominion's own ratios are left to the fleet checks; sweep of every list at 1500pts: 19 of 87 builds took reserves, the same 6 builds invalid as without). Not yet: detachments, reserve ships' own options, the builder in the window (a minimal
    Tk button, To do 26's demo), squadron formations and capital squadrons (To do 28),
    commander placement after the Ld roll (To do 29), upgrades bought by role rather than at
-   random. (Built so far: TODO_DONE.md 24.)
+   random. Open 2026-12-10: a Wolf-Pack commander on a Space Marine Strike Cruiser entry never
+   gets the Warrant of Trade (the catalog attaches it by the entry's faction; a design call,
+   STATUS 2026-12-10); a kept move trial's commander picks are unlogged. (Built so far:
+   TODO_DONE.md 24.)
 
 25. Fleet building completeness: done (TODO_DONE.md 25).
 

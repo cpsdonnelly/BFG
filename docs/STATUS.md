@@ -1,5 +1,22 @@
 # Session status and history
 
+## 2026-12-10 (claude/battlefleet-gothic-simulator-3sUkl, later): To do 24, Rogue Trader lists build
+
+- Fixed: the AI list builder never took the Warrant of Trade origin, so every Rogue Trader
+  force it built broke `fortune.fortune_errors` (rt_expedition and most of rt_wolf_pack).
+  `ListBuilder._add_warrant` now picks one (free, random among the options the ship's checks
+  accept) on the commander's ship, right after the commander option. Test added in
+  tests/test_list_builder.py. 1000pts: both lists build clean for seeds 1-4.
+- Still open (To do 24): Wolf-Pack at 1500pts, seed 2, still misses the Warrant. The pirate
+  Captain there sits on a Space Marine Strike Cruiser entry; `fortune.warrant_options` offers the
+  Warrant only to ships whose own entry is Rogue Traders, and the catalog attaches options per
+  entry, not per fleet list. Fix needs a decision (offer the Warrant on any commander ship of an
+  RT list, which touches the catalog, the window and the fleet builder). The same gap blocks a
+  human player from taking it there.
+- Also open: `ListBuilder._moves` builds trial fleets with `_add_commander(log=False)`; a kept
+  trial's commander and Warrant picks are never logged (To do 31). Pre-existing for the commander.
+- Tests: pytest 2245 passed; flake8 E9,F clean. No golden run (no rules change to games).
+
 ## 2026-12-10 (latest) handoff for the next session: magno-tracktor beam and list-builder reserves
 
 **Start here.** Read CLAUDE.md, docs/CLAIMS.md, then this entry. Built this session (all pushed, merged to `main`):

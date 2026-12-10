@@ -1,0 +1,1650 @@
+{
+  "fleet_name": "Random cruiser 1000",
+  "faction": "rogue_traders",
+  "description": "Built by the AI list builder: cruiser heavy (then cruiser), seed 4.",
+  "points_limit": 1000,
+  "total_points": 1000,
+  "fleet_list": "rt_wolf_pack",
+  "detachments": [],
+  "ships": [
+    {
+      "name": "Iconoclast Destroyer",
+      "ship_class": "Iconoclast Destroyer",
+      "faction": "chaos",
+      "ship_type": "escort",
+      "base_size": "small",
+      "speed": 30,
+      "turn_angle": 90,
+      "shields_max": 1,
+      "armor_prow": "4+",
+      "armor_side": "4+",
+      "armor_rear": "",
+      "turrets": 1,
+      "hits_max": 1,
+      "leadership": 0,
+      "leadership_table": "Default",
+      "weapons": [
+        {
+          "name": "Macrobatteries",
+          "weapon_type": "battery",
+          "range_cm": 30,
+          "strength": 3,
+          "arcs": [
+            "left",
+            "front",
+            "right"
+          ]
+        }
+      ],
+      "special_rules": [
+        "chaos_crew"
+      ],
+      "upgrades": [],
+      "points_value": 25,
+      "is_flagship": false,
+      "admiral_type": "",
+      "rerolls_remaining": 0,
+      "squadron_id": "esq1",
+      "fleet_list": "rt_wolf_pack"
+    },
+    {
+      "name": "Infidel Raider",
+      "ship_class": "Infidel Raider",
+      "faction": "chaos",
+      "ship_type": "escort",
+      "base_size": "small",
+      "speed": 30,
+      "turn_angle": 90,
+      "shields_max": 1,
+      "armor_prow": "5+",
+      "armor_side": "5+",
+      "armor_rear": "",
+      "turrets": 2,
+      "hits_max": 1,
+      "leadership": 0,
+      "leadership_table": "Default",
+      "weapons": [
+        {
+          "name": "Macrobatteries",
+          "weapon_type": "battery",
+          "range_cm": 30,
+          "strength": 2,
+          "arcs": [
+            "left",
+            "front",
+            "right"
+          ]
+        },
+        {
+          "name": "Torps",
+          "weapon_type": "torpedo",
+          "range_cm": 30,
+          "strength": 2,
+          "arcs": [
+            "front"
+          ],
+          "torpedo_type": "standard",
+          "torpedo_speed": 30,
+          "boarding_torpedoes": true
+        }
+      ],
+      "special_rules": [
+        "chaos_crew"
+      ],
+      "upgrades": [],
+      "points_value": 40,
+      "is_flagship": false,
+      "admiral_type": "",
+      "rerolls_remaining": 0,
+      "squadron_id": "esq3",
+      "fleet_list": "rt_wolf_pack"
+    },
+    {
+      "name": "Iconoclast Destroyer",
+      "ship_class": "Iconoclast Destroyer",
+      "faction": "chaos",
+      "ship_type": "escort",
+      "base_size": "small",
+      "speed": 30,
+      "turn_angle": 90,
+      "shields_max": 1,
+      "armor_prow": "4+",
+      "armor_side": "4+",
+      "armor_rear": "",
+      "turrets": 1,
+      "hits_max": 1,
+      "leadership": 0,
+      "leadership_table": "Default",
+      "weapons": [
+        {
+          "name": "Macrobatteries",
+          "weapon_type": "battery",
+          "range_cm": 30,
+          "strength": 3,
+          "arcs": [
+            "left",
+            "front",
+            "right"
+          ]
+        }
+      ],
+      "special_rules": [
+        "chaos_crew"
+      ],
+      "upgrades": [],
+      "points_value": 25,
+      "is_flagship": false,
+      "admiral_type": "",
+      "rerolls_remaining": 0,
+      "squadron_id": "esq1",
+      "fleet_list": "rt_wolf_pack"
+    },
+    {
+      "name": "Rogue Trader Man O' War (base Brig)",
+      "ship_class": "Rogue Trader Man O' War (base Brig)",
+      "faction": "rogue_traders",
+      "ship_type": "cruiser",
+      "base_size": "small",
+      "speed": 25,
+      "turn_angle": 45,
+      "shields_max": 1,
+      "armor_prow": "5+",
+      "armor_side": "5+",
+      "armor_rear": "",
+      "turrets": 2,
+      "hits_max": 6,
+      "leadership": 8,
+      "leadership_table": "",
+      "weapons": [
+        {
+          "name": "Port Macrobatteries",
+          "weapon_type": "battery",
+          "range_cm": 30,
+          "strength": 4,
+          "arcs": [
+            "left"
+          ]
+        },
+        {
+          "name": "Starboard Macrobatteries",
+          "weapon_type": "battery",
+          "range_cm": 30,
+          "strength": 4,
+          "arcs": [
+            "right"
+          ]
+        }
+      ],
+      "special_rules": [
+        "transport:2",
+        "fleet_commander"
+      ],
+      "upgrades": [
+        "MoW P/S set: Cargo Module + Macrobatteries 30cm FP4",
+        "Pirate Captain (Ld 8)",
+        "Warrant of Trade: Exiled from Power"
+      ],
+      "points_value": 130,
+      "is_flagship": true,
+      "admiral_type": "",
+      "rerolls_remaining": 1,
+      "squadron_id": "",
+      "fleet_list": "rt_wolf_pack"
+    },
+    {
+      "name": "Rogue Trader Man O' War (base Brig)",
+      "ship_class": "Rogue Trader Man O' War (base Brig)",
+      "faction": "rogue_traders",
+      "ship_type": "cruiser",
+      "base_size": "small",
+      "speed": 25,
+      "turn_angle": 45,
+      "shields_max": 1,
+      "armor_prow": "5+",
+      "armor_side": "5+",
+      "armor_rear": "",
+      "turrets": 2,
+      "hits_max": 6,
+      "leadership": 0,
+      "leadership_table": "Default",
+      "weapons": [
+        {
+          "name": "Port Macrobatteries",
+          "weapon_type": "battery",
+          "range_cm": 45,
+          "strength": 4,
+          "arcs": [
+            "left"
+          ]
+        },
+        {
+          "name": "Starboard Macrobatteries",
+          "weapon_type": "battery",
+          "range_cm": 45,
+          "strength": 4,
+          "arcs": [
+            "right"
+          ]
+        }
+      ],
+      "special_rules": [],
+      "upgrades": [
+        "MoW P/S set: Small Macrobatteries 45cm FP4"
+      ],
+      "points_value": 75,
+      "is_flagship": false,
+      "admiral_type": "",
+      "rerolls_remaining": 0,
+      "squadron_id": "",
+      "fleet_list": "rt_wolf_pack"
+    },
+    {
+      "name": "Rogue Trader Caravel",
+      "ship_class": "Rogue Trader Caravel",
+      "faction": "rogue_traders",
+      "ship_type": "escort",
+      "base_size": "small",
+      "speed": 15,
+      "turn_angle": 45,
+      "shields_max": 1,
+      "armor_prow": "5+",
+      "armor_side": "5+",
+      "armor_rear": "",
+      "turrets": 1,
+      "hits_max": 1,
+      "leadership": 0,
+      "leadership_table": "Default",
+      "weapons": [
+        {
+          "name": "Macrobatteries",
+          "weapon_type": "battery",
+          "range_cm": 15,
+          "strength": 2,
+          "arcs": [
+            "left",
+            "front",
+            "right"
+          ]
+        }
+      ],
+      "special_rules": [
+        "transport:1"
+      ],
+      "upgrades": [],
+      "points_value": 10,
+      "is_flagship": false,
+      "admiral_type": "",
+      "rerolls_remaining": 0,
+      "squadron_id": "esq4",
+      "fleet_list": "rt_wolf_pack"
+    },
+    {
+      "name": "Rogue Trader Caravel",
+      "ship_class": "Rogue Trader Caravel",
+      "faction": "rogue_traders",
+      "ship_type": "escort",
+      "base_size": "small",
+      "speed": 15,
+      "turn_angle": 45,
+      "shields_max": 1,
+      "armor_prow": "5+",
+      "armor_side": "5+",
+      "armor_rear": "",
+      "turrets": 1,
+      "hits_max": 1,
+      "leadership": 0,
+      "leadership_table": "Default",
+      "weapons": [
+        {
+          "name": "Macrobatteries",
+          "weapon_type": "battery",
+          "range_cm": 15,
+          "strength": 2,
+          "arcs": [
+            "left",
+            "front",
+            "right"
+          ]
+        }
+      ],
+      "special_rules": [
+        "transport:1"
+      ],
+      "upgrades": [],
+      "points_value": 10,
+      "is_flagship": false,
+      "admiral_type": "",
+      "rerolls_remaining": 0,
+      "squadron_id": "esq4",
+      "fleet_list": "rt_wolf_pack"
+    },
+    {
+      "name": "Rogue Trader Caravel",
+      "ship_class": "Rogue Trader Caravel",
+      "faction": "rogue_traders",
+      "ship_type": "escort",
+      "base_size": "small",
+      "speed": 15,
+      "turn_angle": 45,
+      "shields_max": 1,
+      "armor_prow": "5+",
+      "armor_side": "5+",
+      "armor_rear": "",
+      "turrets": 1,
+      "hits_max": 1,
+      "leadership": 0,
+      "leadership_table": "Default",
+      "weapons": [
+        {
+          "name": "Macrobatteries",
+          "weapon_type": "battery",
+          "range_cm": 15,
+          "strength": 2,
+          "arcs": [
+            "left",
+            "front",
+            "right"
+          ]
+        }
+      ],
+      "special_rules": [
+        "transport:1"
+      ],
+      "upgrades": [],
+      "points_value": 10,
+      "is_flagship": false,
+      "admiral_type": "",
+      "rerolls_remaining": 0,
+      "squadron_id": "esq4",
+      "fleet_list": "rt_wolf_pack"
+    },
+    {
+      "name": "Rogue Trader Caravel",
+      "ship_class": "Rogue Trader Caravel",
+      "faction": "rogue_traders",
+      "ship_type": "escort",
+      "base_size": "small",
+      "speed": 15,
+      "turn_angle": 45,
+      "shields_max": 1,
+      "armor_prow": "5+",
+      "armor_side": "5+",
+      "armor_rear": "",
+      "turrets": 1,
+      "hits_max": 1,
+      "leadership": 0,
+      "leadership_table": "Default",
+      "weapons": [
+        {
+          "name": "Macrobatteries",
+          "weapon_type": "battery",
+          "range_cm": 15,
+          "strength": 2,
+          "arcs": [
+            "left",
+            "front",
+            "right"
+          ]
+        }
+      ],
+      "special_rules": [
+        "transport:1"
+      ],
+      "upgrades": [],
+      "points_value": 10,
+      "is_flagship": false,
+      "admiral_type": "",
+      "rerolls_remaining": 0,
+      "squadron_id": "esq4",
+      "fleet_list": "rt_wolf_pack"
+    },
+    {
+      "name": "Rogue Trader Caravel",
+      "ship_class": "Rogue Trader Caravel",
+      "faction": "rogue_traders",
+      "ship_type": "escort",
+      "base_size": "small",
+      "speed": 15,
+      "turn_angle": 45,
+      "shields_max": 1,
+      "armor_prow": "5+",
+      "armor_side": "5+",
+      "armor_rear": "",
+      "turrets": 1,
+      "hits_max": 1,
+      "leadership": 0,
+      "leadership_table": "Default",
+      "weapons": [
+        {
+          "name": "Macrobatteries",
+          "weapon_type": "battery",
+          "range_cm": 15,
+          "strength": 2,
+          "arcs": [
+            "left",
+            "front",
+            "right"
+          ]
+        }
+      ],
+      "special_rules": [
+        "transport:1"
+      ],
+      "upgrades": [],
+      "points_value": 10,
+      "is_flagship": false,
+      "admiral_type": "",
+      "rerolls_remaining": 0,
+      "squadron_id": "esq5",
+      "fleet_list": "rt_wolf_pack"
+    },
+    {
+      "name": "Rogue Trader Caravel",
+      "ship_class": "Rogue Trader Caravel",
+      "faction": "rogue_traders",
+      "ship_type": "escort",
+      "base_size": "small",
+      "speed": 15,
+      "turn_angle": 45,
+      "shields_max": 1,
+      "armor_prow": "5+",
+      "armor_side": "5+",
+      "armor_rear": "",
+      "turrets": 1,
+      "hits_max": 1,
+      "leadership": 0,
+      "leadership_table": "Default",
+      "weapons": [
+        {
+          "name": "Macrobatteries",
+          "weapon_type": "battery",
+          "range_cm": 15,
+          "strength": 2,
+          "arcs": [
+            "left",
+            "front",
+            "right"
+          ]
+        }
+      ],
+      "special_rules": [
+        "transport:1"
+      ],
+      "upgrades": [],
+      "points_value": 10,
+      "is_flagship": false,
+      "admiral_type": "",
+      "rerolls_remaining": 0,
+      "squadron_id": "esq5",
+      "fleet_list": "rt_wolf_pack"
+    },
+    {
+      "name": "Rogue Trader Escort Carrier",
+      "ship_class": "Rogue Trader Escort Carrier",
+      "faction": "rogue_traders",
+      "ship_type": "escort",
+      "base_size": "small",
+      "speed": 15,
+      "turn_angle": 45,
+      "shields_max": 1,
+      "armor_prow": "5+",
+      "armor_side": "5+",
+      "armor_rear": "",
+      "turrets": 2,
+      "hits_max": 2,
+      "leadership": 0,
+      "leadership_table": "Default",
+      "weapons": [
+        {
+          "name": "Port Launch Bays",
+          "weapon_type": "launch_bay",
+          "range_cm": 30,
+          "strength": 1,
+          "arcs": [],
+          "craft_types": [
+            "fighter",
+            "bomber"
+          ],
+          "craft_speeds": {
+            "fighter": 30,
+            "bomber": 20
+          },
+          "craft_speed": 30
+        },
+        {
+          "name": "Starboard Launch Bays",
+          "weapon_type": "launch_bay",
+          "range_cm": 30,
+          "strength": 1,
+          "arcs": [],
+          "craft_types": [
+            "fighter",
+            "bomber"
+          ],
+          "craft_speeds": {
+            "fighter": 30,
+            "bomber": 20
+          },
+          "craft_speed": 30
+        },
+        {
+          "name": "Dorsal Macrobatteries",
+          "weapon_type": "battery",
+          "range_cm": 15,
+          "strength": 2,
+          "arcs": [
+            "left",
+            "front",
+            "right"
+          ]
+        }
+      ],
+      "special_rules": [
+        "transport:1",
+        "transport_build_only"
+      ],
+      "upgrades": [],
+      "points_value": 60,
+      "is_flagship": false,
+      "admiral_type": "",
+      "rerolls_remaining": 0,
+      "squadron_id": "esq6",
+      "fleet_list": "rt_wolf_pack"
+    },
+    {
+      "name": "Rogue Trader Escort Carrier",
+      "ship_class": "Rogue Trader Escort Carrier",
+      "faction": "rogue_traders",
+      "ship_type": "escort",
+      "base_size": "small",
+      "speed": 15,
+      "turn_angle": 45,
+      "shields_max": 1,
+      "armor_prow": "5+",
+      "armor_side": "5+",
+      "armor_rear": "",
+      "turrets": 2,
+      "hits_max": 2,
+      "leadership": 0,
+      "leadership_table": "Default",
+      "weapons": [
+        {
+          "name": "Port Launch Bays",
+          "weapon_type": "launch_bay",
+          "range_cm": 30,
+          "strength": 1,
+          "arcs": [],
+          "craft_types": [
+            "fighter",
+            "bomber"
+          ],
+          "craft_speeds": {
+            "fighter": 30,
+            "bomber": 20
+          },
+          "craft_speed": 30
+        },
+        {
+          "name": "Starboard Launch Bays",
+          "weapon_type": "launch_bay",
+          "range_cm": 30,
+          "strength": 1,
+          "arcs": [],
+          "craft_types": [
+            "fighter",
+            "bomber"
+          ],
+          "craft_speeds": {
+            "fighter": 30,
+            "bomber": 20
+          },
+          "craft_speed": 30
+        },
+        {
+          "name": "Dorsal Macrobatteries",
+          "weapon_type": "battery",
+          "range_cm": 15,
+          "strength": 2,
+          "arcs": [
+            "left",
+            "front",
+            "right"
+          ]
+        }
+      ],
+      "special_rules": [
+        "transport:1",
+        "transport_build_only"
+      ],
+      "upgrades": [],
+      "points_value": 60,
+      "is_flagship": false,
+      "admiral_type": "",
+      "rerolls_remaining": 0,
+      "squadron_id": "esq6",
+      "fleet_list": "rt_wolf_pack"
+    },
+    {
+      "name": "Rogue Trader Escort Carrier",
+      "ship_class": "Rogue Trader Escort Carrier",
+      "faction": "rogue_traders",
+      "ship_type": "escort",
+      "base_size": "small",
+      "speed": 15,
+      "turn_angle": 45,
+      "shields_max": 1,
+      "armor_prow": "5+",
+      "armor_side": "5+",
+      "armor_rear": "",
+      "turrets": 2,
+      "hits_max": 2,
+      "leadership": 0,
+      "leadership_table": "Default",
+      "weapons": [
+        {
+          "name": "Port Launch Bays",
+          "weapon_type": "launch_bay",
+          "range_cm": 30,
+          "strength": 1,
+          "arcs": [],
+          "craft_types": [
+            "fighter",
+            "bomber"
+          ],
+          "craft_speeds": {
+            "fighter": 30,
+            "bomber": 20
+          },
+          "craft_speed": 30
+        },
+        {
+          "name": "Starboard Launch Bays",
+          "weapon_type": "launch_bay",
+          "range_cm": 30,
+          "strength": 1,
+          "arcs": [],
+          "craft_types": [
+            "fighter",
+            "bomber"
+          ],
+          "craft_speeds": {
+            "fighter": 30,
+            "bomber": 20
+          },
+          "craft_speed": 30
+        },
+        {
+          "name": "Dorsal Macrobatteries",
+          "weapon_type": "battery",
+          "range_cm": 15,
+          "strength": 2,
+          "arcs": [
+            "left",
+            "front",
+            "right"
+          ]
+        }
+      ],
+      "special_rules": [
+        "transport:1",
+        "transport_build_only"
+      ],
+      "upgrades": [],
+      "points_value": 60,
+      "is_flagship": false,
+      "admiral_type": "",
+      "rerolls_remaining": 0,
+      "squadron_id": "esq6",
+      "fleet_list": "rt_wolf_pack"
+    },
+    {
+      "name": "Rogue Trader Escort Carrier",
+      "ship_class": "Rogue Trader Escort Carrier",
+      "faction": "rogue_traders",
+      "ship_type": "escort",
+      "base_size": "small",
+      "speed": 15,
+      "turn_angle": 45,
+      "shields_max": 1,
+      "armor_prow": "5+",
+      "armor_side": "5+",
+      "armor_rear": "",
+      "turrets": 2,
+      "hits_max": 2,
+      "leadership": 0,
+      "leadership_table": "Default",
+      "weapons": [
+        {
+          "name": "Port Launch Bays",
+          "weapon_type": "launch_bay",
+          "range_cm": 30,
+          "strength": 1,
+          "arcs": [],
+          "craft_types": [
+            "fighter",
+            "bomber"
+          ],
+          "craft_speeds": {
+            "fighter": 30,
+            "bomber": 20
+          },
+          "craft_speed": 30
+        },
+        {
+          "name": "Starboard Launch Bays",
+          "weapon_type": "launch_bay",
+          "range_cm": 30,
+          "strength": 1,
+          "arcs": [],
+          "craft_types": [
+            "fighter",
+            "bomber"
+          ],
+          "craft_speeds": {
+            "fighter": 30,
+            "bomber": 20
+          },
+          "craft_speed": 30
+        },
+        {
+          "name": "Dorsal Macrobatteries",
+          "weapon_type": "battery",
+          "range_cm": 15,
+          "strength": 2,
+          "arcs": [
+            "left",
+            "front",
+            "right"
+          ]
+        }
+      ],
+      "special_rules": [
+        "transport:1",
+        "transport_build_only"
+      ],
+      "upgrades": [],
+      "points_value": 60,
+      "is_flagship": false,
+      "admiral_type": "",
+      "rerolls_remaining": 0,
+      "squadron_id": "esq6",
+      "fleet_list": "rt_wolf_pack"
+    },
+    {
+      "name": "Havoc Raider",
+      "ship_class": "Havoc Raider",
+      "faction": "chaos",
+      "ship_type": "escort",
+      "base_size": "small",
+      "speed": 25,
+      "turn_angle": 90,
+      "shields_max": 1,
+      "armor_prow": "5+",
+      "armor_side": "5+",
+      "armor_rear": "",
+      "turrets": 2,
+      "hits_max": 1,
+      "leadership": 0,
+      "leadership_table": "Default",
+      "weapons": [
+        {
+          "name": "Macrobatteries",
+          "weapon_type": "battery",
+          "range_cm": 30,
+          "strength": 3,
+          "arcs": [
+            "left",
+            "front",
+            "right"
+          ]
+        },
+        {
+          "name": "Macrobatteries",
+          "weapon_type": "battery",
+          "range_cm": 30,
+          "strength": 2,
+          "arcs": [
+            "front"
+          ]
+        }
+      ],
+      "special_rules": [
+        "chaos_crew"
+      ],
+      "upgrades": [],
+      "points_value": 35,
+      "is_flagship": false,
+      "admiral_type": "",
+      "rerolls_remaining": 0,
+      "squadron_id": "esq7",
+      "fleet_list": "rt_wolf_pack"
+    },
+    {
+      "name": "Havoc Raider",
+      "ship_class": "Havoc Raider",
+      "faction": "chaos",
+      "ship_type": "escort",
+      "base_size": "small",
+      "speed": 25,
+      "turn_angle": 90,
+      "shields_max": 1,
+      "armor_prow": "5+",
+      "armor_side": "5+",
+      "armor_rear": "",
+      "turrets": 2,
+      "hits_max": 1,
+      "leadership": 0,
+      "leadership_table": "Default",
+      "weapons": [
+        {
+          "name": "Macrobatteries",
+          "weapon_type": "battery",
+          "range_cm": 30,
+          "strength": 3,
+          "arcs": [
+            "left",
+            "front",
+            "right"
+          ]
+        },
+        {
+          "name": "Macrobatteries",
+          "weapon_type": "battery",
+          "range_cm": 30,
+          "strength": 2,
+          "arcs": [
+            "front"
+          ]
+        }
+      ],
+      "special_rules": [
+        "chaos_crew"
+      ],
+      "upgrades": [],
+      "points_value": 35,
+      "is_flagship": false,
+      "admiral_type": "",
+      "rerolls_remaining": 0,
+      "squadron_id": "esq7",
+      "fleet_list": "rt_wolf_pack"
+    },
+    {
+      "name": "Havoc Raider",
+      "ship_class": "Havoc Raider",
+      "faction": "chaos",
+      "ship_type": "escort",
+      "base_size": "small",
+      "speed": 25,
+      "turn_angle": 90,
+      "shields_max": 1,
+      "armor_prow": "5+",
+      "armor_side": "5+",
+      "armor_rear": "",
+      "turrets": 2,
+      "hits_max": 1,
+      "leadership": 0,
+      "leadership_table": "Default",
+      "weapons": [
+        {
+          "name": "Macrobatteries",
+          "weapon_type": "battery",
+          "range_cm": 30,
+          "strength": 3,
+          "arcs": [
+            "left",
+            "front",
+            "right"
+          ]
+        },
+        {
+          "name": "Macrobatteries",
+          "weapon_type": "battery",
+          "range_cm": 30,
+          "strength": 2,
+          "arcs": [
+            "front"
+          ]
+        }
+      ],
+      "special_rules": [
+        "chaos_crew"
+      ],
+      "upgrades": [],
+      "points_value": 35,
+      "is_flagship": false,
+      "admiral_type": "",
+      "rerolls_remaining": 0,
+      "squadron_id": "esq7",
+      "fleet_list": "rt_wolf_pack"
+    },
+    {
+      "name": "Havoc Raider",
+      "ship_class": "Havoc Raider",
+      "faction": "chaos",
+      "ship_type": "escort",
+      "base_size": "small",
+      "speed": 25,
+      "turn_angle": 90,
+      "shields_max": 1,
+      "armor_prow": "5+",
+      "armor_side": "5+",
+      "armor_rear": "",
+      "turrets": 2,
+      "hits_max": 1,
+      "leadership": 0,
+      "leadership_table": "Default",
+      "weapons": [
+        {
+          "name": "Macrobatteries",
+          "weapon_type": "battery",
+          "range_cm": 30,
+          "strength": 3,
+          "arcs": [
+            "left",
+            "front",
+            "right"
+          ]
+        },
+        {
+          "name": "Macrobatteries",
+          "weapon_type": "battery",
+          "range_cm": 30,
+          "strength": 2,
+          "arcs": [
+            "front"
+          ]
+        }
+      ],
+      "special_rules": [
+        "chaos_crew"
+      ],
+      "upgrades": [],
+      "points_value": 35,
+      "is_flagship": false,
+      "admiral_type": "",
+      "rerolls_remaining": 0,
+      "squadron_id": "esq7",
+      "fleet_list": "rt_wolf_pack"
+    },
+    {
+      "name": "Havoc Raider",
+      "ship_class": "Havoc Raider",
+      "faction": "chaos",
+      "ship_type": "escort",
+      "base_size": "small",
+      "speed": 25,
+      "turn_angle": 90,
+      "shields_max": 1,
+      "armor_prow": "5+",
+      "armor_side": "5+",
+      "armor_rear": "",
+      "turrets": 2,
+      "hits_max": 1,
+      "leadership": 0,
+      "leadership_table": "Default",
+      "weapons": [
+        {
+          "name": "Macrobatteries",
+          "weapon_type": "battery",
+          "range_cm": 30,
+          "strength": 3,
+          "arcs": [
+            "left",
+            "front",
+            "right"
+          ]
+        },
+        {
+          "name": "Macrobatteries",
+          "weapon_type": "battery",
+          "range_cm": 30,
+          "strength": 2,
+          "arcs": [
+            "front"
+          ]
+        }
+      ],
+      "special_rules": [
+        "chaos_crew"
+      ],
+      "upgrades": [],
+      "points_value": 35,
+      "is_flagship": false,
+      "admiral_type": "",
+      "rerolls_remaining": 0,
+      "squadron_id": "esq7",
+      "fleet_list": "rt_wolf_pack"
+    },
+    {
+      "name": "Iconoclast Destroyer",
+      "ship_class": "Iconoclast Destroyer",
+      "faction": "chaos",
+      "ship_type": "escort",
+      "base_size": "small",
+      "speed": 30,
+      "turn_angle": 90,
+      "shields_max": 1,
+      "armor_prow": "4+",
+      "armor_side": "4+",
+      "armor_rear": "",
+      "turrets": 1,
+      "hits_max": 1,
+      "leadership": 0,
+      "leadership_table": "Default",
+      "weapons": [
+        {
+          "name": "Macrobatteries",
+          "weapon_type": "battery",
+          "range_cm": 30,
+          "strength": 3,
+          "arcs": [
+            "left",
+            "front",
+            "right"
+          ]
+        }
+      ],
+      "special_rules": [
+        "chaos_crew"
+      ],
+      "upgrades": [],
+      "points_value": 25,
+      "is_flagship": false,
+      "admiral_type": "",
+      "rerolls_remaining": 0,
+      "squadron_id": "esq1",
+      "fleet_list": "rt_wolf_pack"
+    },
+    {
+      "name": "Iconoclast Destroyer",
+      "ship_class": "Iconoclast Destroyer",
+      "faction": "chaos",
+      "ship_type": "escort",
+      "base_size": "small",
+      "speed": 30,
+      "turn_angle": 90,
+      "shields_max": 1,
+      "armor_prow": "4+",
+      "armor_side": "4+",
+      "armor_rear": "",
+      "turrets": 1,
+      "hits_max": 1,
+      "leadership": 0,
+      "leadership_table": "Default",
+      "weapons": [
+        {
+          "name": "Macrobatteries",
+          "weapon_type": "battery",
+          "range_cm": 30,
+          "strength": 3,
+          "arcs": [
+            "left",
+            "front",
+            "right"
+          ]
+        }
+      ],
+      "special_rules": [
+        "chaos_crew"
+      ],
+      "upgrades": [],
+      "points_value": 25,
+      "is_flagship": false,
+      "admiral_type": "",
+      "rerolls_remaining": 0,
+      "squadron_id": "esq1",
+      "fleet_list": "rt_wolf_pack"
+    },
+    {
+      "name": "Iconoclast Destroyer",
+      "ship_class": "Iconoclast Destroyer",
+      "faction": "chaos",
+      "ship_type": "escort",
+      "base_size": "small",
+      "speed": 30,
+      "turn_angle": 90,
+      "shields_max": 1,
+      "armor_prow": "4+",
+      "armor_side": "4+",
+      "armor_rear": "",
+      "turrets": 1,
+      "hits_max": 1,
+      "leadership": 0,
+      "leadership_table": "Default",
+      "weapons": [
+        {
+          "name": "Macrobatteries",
+          "weapon_type": "battery",
+          "range_cm": 30,
+          "strength": 3,
+          "arcs": [
+            "left",
+            "front",
+            "right"
+          ]
+        }
+      ],
+      "special_rules": [
+        "chaos_crew"
+      ],
+      "upgrades": [],
+      "points_value": 25,
+      "is_flagship": false,
+      "admiral_type": "",
+      "rerolls_remaining": 0,
+      "squadron_id": "esq1",
+      "fleet_list": "rt_wolf_pack"
+    },
+    {
+      "name": "Iconoclast Destroyer",
+      "ship_class": "Iconoclast Destroyer",
+      "faction": "chaos",
+      "ship_type": "escort",
+      "base_size": "small",
+      "speed": 30,
+      "turn_angle": 90,
+      "shields_max": 1,
+      "armor_prow": "4+",
+      "armor_side": "4+",
+      "armor_rear": "",
+      "turrets": 1,
+      "hits_max": 1,
+      "leadership": 0,
+      "leadership_table": "Default",
+      "weapons": [
+        {
+          "name": "Macrobatteries",
+          "weapon_type": "battery",
+          "range_cm": 30,
+          "strength": 3,
+          "arcs": [
+            "left",
+            "front",
+            "right"
+          ]
+        }
+      ],
+      "special_rules": [
+        "chaos_crew"
+      ],
+      "upgrades": [],
+      "points_value": 25,
+      "is_flagship": false,
+      "admiral_type": "",
+      "rerolls_remaining": 0,
+      "squadron_id": "esq2",
+      "fleet_list": "rt_wolf_pack"
+    },
+    {
+      "name": "Iconoclast Destroyer",
+      "ship_class": "Iconoclast Destroyer",
+      "faction": "chaos",
+      "ship_type": "escort",
+      "base_size": "small",
+      "speed": 30,
+      "turn_angle": 90,
+      "shields_max": 1,
+      "armor_prow": "4+",
+      "armor_side": "4+",
+      "armor_rear": "",
+      "turrets": 1,
+      "hits_max": 1,
+      "leadership": 0,
+      "leadership_table": "Default",
+      "weapons": [
+        {
+          "name": "Macrobatteries",
+          "weapon_type": "battery",
+          "range_cm": 30,
+          "strength": 3,
+          "arcs": [
+            "left",
+            "front",
+            "right"
+          ]
+        }
+      ],
+      "special_rules": [
+        "chaos_crew"
+      ],
+      "upgrades": [],
+      "points_value": 25,
+      "is_flagship": false,
+      "admiral_type": "",
+      "rerolls_remaining": 0,
+      "squadron_id": "esq2",
+      "fleet_list": "rt_wolf_pack"
+    },
+    {
+      "name": "Iconoclast Destroyer",
+      "ship_class": "Iconoclast Destroyer",
+      "faction": "chaos",
+      "ship_type": "escort",
+      "base_size": "small",
+      "speed": 30,
+      "turn_angle": 90,
+      "shields_max": 1,
+      "armor_prow": "4+",
+      "armor_side": "4+",
+      "armor_rear": "",
+      "turrets": 1,
+      "hits_max": 1,
+      "leadership": 0,
+      "leadership_table": "Default",
+      "weapons": [
+        {
+          "name": "Macrobatteries",
+          "weapon_type": "battery",
+          "range_cm": 30,
+          "strength": 3,
+          "arcs": [
+            "left",
+            "front",
+            "right"
+          ]
+        }
+      ],
+      "special_rules": [
+        "chaos_crew"
+      ],
+      "upgrades": [],
+      "points_value": 25,
+      "is_flagship": false,
+      "admiral_type": "",
+      "rerolls_remaining": 0,
+      "squadron_id": "esq2",
+      "fleet_list": "rt_wolf_pack"
+    },
+    {
+      "name": "Infidel Raider",
+      "ship_class": "Infidel Raider",
+      "faction": "chaos",
+      "ship_type": "escort",
+      "base_size": "small",
+      "speed": 30,
+      "turn_angle": 90,
+      "shields_max": 1,
+      "armor_prow": "5+",
+      "armor_side": "5+",
+      "armor_rear": "",
+      "turrets": 2,
+      "hits_max": 1,
+      "leadership": 0,
+      "leadership_table": "Default",
+      "weapons": [
+        {
+          "name": "Macrobatteries",
+          "weapon_type": "battery",
+          "range_cm": 30,
+          "strength": 2,
+          "arcs": [
+            "left",
+            "front",
+            "right"
+          ]
+        },
+        {
+          "name": "Torps",
+          "weapon_type": "torpedo",
+          "range_cm": 30,
+          "strength": 2,
+          "arcs": [
+            "front"
+          ],
+          "torpedo_type": "standard",
+          "torpedo_speed": 30,
+          "boarding_torpedoes": true
+        }
+      ],
+      "special_rules": [
+        "chaos_crew"
+      ],
+      "upgrades": [],
+      "points_value": 40,
+      "is_flagship": false,
+      "admiral_type": "",
+      "rerolls_remaining": 0,
+      "squadron_id": "esq3",
+      "fleet_list": "rt_wolf_pack"
+    },
+    {
+      "name": "Infidel Raider",
+      "ship_class": "Infidel Raider",
+      "faction": "chaos",
+      "ship_type": "escort",
+      "base_size": "small",
+      "speed": 30,
+      "turn_angle": 90,
+      "shields_max": 1,
+      "armor_prow": "5+",
+      "armor_side": "5+",
+      "armor_rear": "",
+      "turrets": 2,
+      "hits_max": 1,
+      "leadership": 0,
+      "leadership_table": "Default",
+      "weapons": [
+        {
+          "name": "Macrobatteries",
+          "weapon_type": "battery",
+          "range_cm": 30,
+          "strength": 2,
+          "arcs": [
+            "left",
+            "front",
+            "right"
+          ]
+        },
+        {
+          "name": "Torps",
+          "weapon_type": "torpedo",
+          "range_cm": 30,
+          "strength": 2,
+          "arcs": [
+            "front"
+          ],
+          "torpedo_type": "standard",
+          "torpedo_speed": 30,
+          "boarding_torpedoes": true
+        }
+      ],
+      "special_rules": [
+        "chaos_crew"
+      ],
+      "upgrades": [],
+      "points_value": 40,
+      "is_flagship": false,
+      "admiral_type": "",
+      "rerolls_remaining": 0,
+      "squadron_id": "esq3",
+      "fleet_list": "rt_wolf_pack"
+    }
+  ],
+  "personality": "cruiser",
+  "problems": [],
+  "random_choices": [
+    {
+      "what": "attempt",
+      "n": 1
+    },
+    {
+      "what": "personality",
+      "options": [
+        "carrier",
+        "cruiser",
+        "light_cruiser",
+        "escort",
+        "heavy_cruiser"
+      ],
+      "chose": "cruiser"
+    },
+    {
+      "what": "second personality",
+      "same_roll": true,
+      "chose": "cruiser"
+    },
+    {
+      "what": "escort classes (count)",
+      "options": [
+        1,
+        2
+      ],
+      "chose": 2
+    },
+    {
+      "what": "escort class",
+      "options": [
+        "Rogue Trader Escort Carrier",
+        "Rogue Trader Convoy Monitor",
+        "Infidel Raider",
+        "Havoc Raider",
+        "Iconoclast Destroyer",
+        "Rogue Trader Sloop",
+        "Rogue Trader Caravel",
+        "Xenos Cutter",
+        "Pthuxutl War Cruiser (Notable Xenos)",
+        "Fra'al Raider (Notable Xenos)",
+        "Nekulli Whip (Notable Xenos)"
+      ],
+      "chose": "Iconoclast Destroyer"
+    },
+    {
+      "what": "escort class",
+      "options": [
+        "Rogue Trader Escort Carrier",
+        "Rogue Trader Convoy Monitor",
+        "Infidel Raider",
+        "Havoc Raider",
+        "Rogue Trader Sloop",
+        "Rogue Trader Caravel",
+        "Xenos Cutter",
+        "Pthuxutl War Cruiser (Notable Xenos)",
+        "Fra'al Raider (Notable Xenos)",
+        "Nekulli Whip (Notable Xenos)"
+      ],
+      "chose": "Infidel Raider"
+    },
+    {
+      "what": "escorts",
+      "roll": "2D3",
+      "result": 3
+    },
+    {
+      "what": "reserves",
+      "taken": true
+    },
+    {
+      "what": "ship",
+      "options": [
+        "Rogue Trader Man O' War (base Brig)",
+        "Fra'al Battlecruiser",
+        "Rogue Trader Man O' War (base Brig)",
+        "Murder Cruiser",
+        "Slaughter Cruiser",
+        "Strike Cruiser",
+        "Fanatic Light Cruiser",
+        "Schismatic Light Cruiser",
+        "Heretic Light Cruiser"
+      ],
+      "weights": [
+        64.0,
+        1.0,
+        64.0,
+        64.0,
+        64.0,
+        64.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "chose": "Strike Cruiser"
+    },
+    {
+      "what": "ship",
+      "options": [
+        "Rogue Trader Man O' War (base Brig)",
+        "Fra'al Battlecruiser",
+        "Rogue Trader Man O' War (base Brig)",
+        "Murder Cruiser",
+        "Slaughter Cruiser",
+        "Strike Cruiser",
+        "Fanatic Light Cruiser",
+        "Schismatic Light Cruiser",
+        "Heretic Light Cruiser"
+      ],
+      "weights": [
+        64.0,
+        1.0,
+        64.0,
+        64.0,
+        64.0,
+        64.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "chose": "Strike Cruiser"
+    },
+    {
+      "what": "ship",
+      "options": [
+        "Rogue Trader Man O' War (base Brig)",
+        "Fra'al Battlecruiser",
+        "Rogue Trader Man O' War (base Brig)",
+        "Murder Cruiser",
+        "Slaughter Cruiser",
+        "Strike Cruiser",
+        "Fanatic Light Cruiser",
+        "Schismatic Light Cruiser",
+        "Heretic Light Cruiser"
+      ],
+      "weights": [
+        64.0,
+        1.0,
+        64.0,
+        64.0,
+        64.0,
+        64.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "chose": "Strike Cruiser"
+    },
+    {
+      "what": "ship",
+      "options": [
+        "Rogue Trader Man O' War (base Brig)",
+        "Fra'al Battlecruiser",
+        "Rogue Trader Man O' War (base Brig)",
+        "Murder Cruiser",
+        "Slaughter Cruiser",
+        "Strike Cruiser",
+        "Fanatic Light Cruiser",
+        "Schismatic Light Cruiser",
+        "Heretic Light Cruiser"
+      ],
+      "weights": [
+        64.0,
+        1.0,
+        64.0,
+        64.0,
+        64.0,
+        64.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "chose": "Strike Cruiser"
+    },
+    {
+      "what": "ship",
+      "options": [
+        "Rogue Trader Man O' War (base Brig)",
+        "Fra'al Battlecruiser",
+        "Rogue Trader Man O' War (base Brig)",
+        "Murder Cruiser",
+        "Slaughter Cruiser",
+        "Strike Cruiser",
+        "Fanatic Light Cruiser",
+        "Schismatic Light Cruiser",
+        "Heretic Light Cruiser"
+      ],
+      "weights": [
+        64.0,
+        1.0,
+        64.0,
+        64.0,
+        64.0,
+        64.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "chose": "Rogue Trader Man O' War (base Brig)"
+    },
+    {
+      "what": "ship",
+      "options": [
+        "Rogue Trader Man O' War (base Brig)",
+        "Rogue Trader Man O' War (base Brig)",
+        "Murder Cruiser",
+        "Slaughter Cruiser",
+        "Strike Cruiser",
+        "Fanatic Light Cruiser",
+        "Schismatic Light Cruiser",
+        "Heretic Light Cruiser"
+      ],
+      "weights": [
+        64.0,
+        64.0,
+        64.0,
+        64.0,
+        64.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "chose": "Rogue Trader Man O' War (base Brig)"
+    },
+    {
+      "what": "ship",
+      "options": [
+        "Rogue Trader Man O' War (base Brig)",
+        "Rogue Trader Man O' War (base Brig)",
+        "Fanatic Light Cruiser",
+        "Schismatic Light Cruiser",
+        "Heretic Light Cruiser"
+      ],
+      "weights": [
+        64.0,
+        64.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "chose": "Rogue Trader Man O' War (base Brig)"
+    },
+    {
+      "what": "fleet commander",
+      "options": [
+        "Pirate Captain (Ld 8)"
+      ],
+      "chose": "Pirate Captain (Ld 8)"
+    },
+    {
+      "what": "commander's ship",
+      "chose": "Strike Cruiser",
+      "rule": "dearest capital ship"
+    },
+    {
+      "what": "escort squadron sizes (2D3, seed)",
+      "result": 724566290
+    },
+    {
+      "what": "repair",
+      "move": "trade Strike Cruiser for 6 Rogue Trader Caravel",
+      "problems_left": 3
+    },
+    {
+      "what": "repair",
+      "move": "trade Strike Cruiser for 4 Rogue Trader Escort Carrier",
+      "problems_left": 3
+    },
+    {
+      "what": "repair",
+      "move": "trade Strike Cruiser for 5 Havoc Raider",
+      "problems_left": 2
+    },
+    {
+      "what": "repair",
+      "move": "trade Strike Cruiser for 6 Iconoclast Destroyer",
+      "problems_left": 1
+    },
+    {
+      "what": "repair",
+      "move": "trade Rogue Trader Man O' War (base Brig) for 2 Infidel Raider",
+      "problems_left": 0
+    }
+  ]
+}

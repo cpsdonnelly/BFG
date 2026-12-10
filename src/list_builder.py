@@ -411,9 +411,26 @@ class ListBuilder:
                 else:
                     u = self.rng.choice(opts)
                 r["upgrades"].append(u.name)
+                self._add_warrant(r, log)
                 r["is_flagship"] = True
                 reprice_row(r)
                 return
+
+    def _add_warrant(self, r, log: bool):
+        """A Rogue Trader force's Warrant of Trade origin (free) goes on the
+        commander's own ship: it sets the Fortune rating. One is picked at
+        random among the ones the ship's option checks accept."""
+        from .booklet_options import ship_option_errors
+        from .fortune import WARRANT
+        opts = [u for u in self._options(r["entry"]) if u.name.startswith(WARRANT)
+                and not ship_option_errors(r["entry"], list(r["upgrades"]) + [u.name])]
+        if not opts:
+            return
+        if log:
+            u = self._choose("warrant of trade", opts, label=lambda u: u.name)
+        else:
+            u = self.rng.choice(opts)
+        r["upgrades"].append(u.name)
 
     def _spend_spare(self, rows):
         """Random options with the points left, kept only if the fleet is no

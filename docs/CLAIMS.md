@@ -26,7 +26,7 @@ to do next, so no two sessions start the same work. Task numbers are the To do I
 
 | Task | What | Status | Branch | Since |
 | --- | --- | --- | --- | --- |
-| 24 | List builder: the Rogue Trader lists build a valid fleet (the Warrant of Trade on the commander's ship; rt_expedition, rt_wolf_pack) | active | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-10 |
+| 24 | List builder: Rogue Trader lists take the Warrant (done for 1000pts; Wolf-Pack 1500 seed 2 open, see docs/STATUS.md) | active | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-10 |
 | 7, 9, 24 | Set-up dialogs (minimal Tk), list builder detachments (reserves built 2026-12-10) | next | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-09 |
 | 7, 9 | Leftovers shelved for the owner (UNCONFIRMED_READINGS, OPEN_QUESTIONS) and set-up dialogs | next | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-09 |
 | 4, 5 | Leftovers waiting on the owner (docs/OPEN_QUESTIONS.md Q2-Q5) and the radical Ordo Xenos's reserve | next | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-03 |
@@ -56,6 +56,9 @@ Fixed by the owner, not to be claimed early: 20 (Rust port), 23 (online play), 1
 (ML-trained AI; on hold).
 
 ## Done
+
+- 2026-12-10, claude/battlefleet-gothic-simulator-3sUkl: To do 24's Warrant of Trade on
+  the Rogue Trader lists' commander (the Wolf-Pack gap above is open).
 
 - 2026-12-10, claude/battlefleet-gothic-simulator-3sUkl: To do 32's Ork magno-tracktor beam
   and To do 24's reserves (leftovers in docs/TODO.md 24 and 32, unclaimed).

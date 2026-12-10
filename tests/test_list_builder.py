@@ -82,3 +82,16 @@ def test_commander_placement_follows_the_list():
     assert commander_placement_errors("chaos_incursion", [styx, murder]) == []
     d = build_random_fleet("admech_explorator", 1500, "battleship", seed=2)
     assert d["problems"] == []
+
+
+@pytest.mark.parametrize("key", ["rt_expedition", "rt_wolf_pack"])
+def test_rogue_trader_lists_take_a_warrant_on_the_commander(key):
+    """A Rogue Trader force needs a Warrant of Trade on its commander's ship (it sets
+    the Fortune rating); the builder used to leave it off (To do 24)."""
+    from src.fortune import _warrant, WARRANT
+    for seed in (1, 2, 3):
+        d = build_random_fleet(key, 1000, seed=seed)
+        assert d["problems"] == [], (seed, d["problems"])
+        warrants = [u for s in d["ships"] for u in s.get("upgrades", [])
+                    if u.startswith(WARRANT)]
+        assert len(warrants) == 1, (seed, warrants)
