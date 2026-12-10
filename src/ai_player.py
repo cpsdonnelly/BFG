@@ -401,7 +401,9 @@ class AIPlayer:
         # game flow (the window's own resolver, as for a human's moves); None:
         # left for the flow to resolve after the phase
         self.contacts_fn = None
-        self._strategy_plans = {}
+        # Carried across AI instances (the game flow can replace its player AI
+        # each movement phase).
+        self._strategy_plans = gs.__dict__.setdefault("_strategy_plans", {})
 
     # ── Movement phase ───────────────────────────────────────────────────────
 
@@ -1138,8 +1140,9 @@ class AIPlayer:
         if self.difficulty != "very_easy":
             best_cmds = self._with_orbit_turns(ship, enemy, order, aaf_bonus, best_cmds,
                                                best_score)
-        if best_src and str(best_src).startswith("strategy:"):
-            name = str(best_src).split("strategy:", 1)[1].split(" (", 1)[0]
+        if best_src and "strategy:" in str(best_src):
+            name = str(best_src).split("strategy:", 1)[1].strip()
+            name = name.split(")", 1)[0].strip()
             for candidate, strategy in (self._strategy_moves(ship, enemy, order, aaf_bonus)
                                         + self._carried_strategy_move(
                                             ship, enemy, order, aaf_bonus)):
@@ -2169,16 +2172,16 @@ class AIPlayer:
         if strategy is None:
             return
         turns = max(1, getattr(strategy, "turns", 1))
-        self._strategy_plans[self._strategy_key(ship)] = (
+        self.gs.__dict__.setdefault("_strategy_plans", {})[self._strategy_key(ship)] = (
             strategy, self.gs.turn_number + turns - 1)
 
     def _carried_strategy(self, ship: Ship):
-        entry = self._strategy_plans.get(self._strategy_key(ship))
+        entry = self.gs.__dict__.setdefault("_strategy_plans", {}).get(self._strategy_key(ship))
         if not entry:
             return None
         strategy, expires = entry
         if self.gs.turn_number > expires:
-            self._strategy_plans.pop(self._strategy_key(ship), None)
+            self.gs.__dict__.setdefault("_strategy_plans", {}).pop(self._strategy_key(ship), None)
             return None
         return strategy
 

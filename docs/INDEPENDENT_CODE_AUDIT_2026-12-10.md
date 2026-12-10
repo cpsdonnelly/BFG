@@ -2,10 +2,11 @@
 
 ## Scope
 
-Reviewed the current project guidance and code-review plan, then traced the phase
-snapshot/undo path against the seeded non-dice RNG implementation and its tests. The
-finding below is limited to a concrete state-restoration defect; this is not a
-line-by-line certification of every UI and rules path.
+Reviewed the project guidance and code-review plan, then traced the phase snapshot/undo
+path, replay RNG behavior, the strategy-plan implementation, and simulated ship state.
+The findings below are concrete defects or unimplemented replay/state invariants found
+by trace and branch review; this is not a line-by-line certification of every UI or
+rules path.
 
 ## Finding
 
@@ -45,12 +46,44 @@ headings.
 to make recorded player decisions. Before changing this behavior, check compatibility
 with existing golden records; this audit did not regenerate them.
 
+### Medium: a two-turn simulated strategy was removed after the root turn
+
+`LookaheadAI._plan_move_toward` initialized a selected two-turn strategy with
+`strat.turns - 1` in `SimState.plans`. `_simulate_turn` immediately decrements every
+plan count, so a plan that should remain for the second simulated turn disappeared
+after the root move.
+
+**Fix and regression:** initialize the plan with `strat.turns`, not `strat.turns - 1`,
+and verify the plan remains for the first follow-up turn. This preserves the root move
+as the first turn and the minimax follow-up as the remaining turn.
+
+### Medium: carried strategies were lost when the game flow created a new AI instance
+
+`AIPlayer._strategy_plans` was instance-local, while movement phases can construct a
+fresh `AIPlayer` or `LookaheadAI`. A strategy remembered in one movement phase could
+not be recovered in the next turn.
+
+**Fix and regression:** store strategy plans in `GameState` (`gs._strategy_plans`), and
+expire them from the stored turn number. The focused test creates a second AI instance
+for the same `GameState` and verifies that the carried plan remains available.
+
+### Medium: refinement could hide a strategy's originating source
+
+Coarse-to-fine refinement changed a source such as `strategy:flank_left` into
+`refined (strategy:flank_left)`. The base movement chooser only recognized sources
+beginning with `strategy:`, so it could choose a refined strategy move without carrying
+or remembering that strategy.
+
+**Fix and regression:** recognize `strategy:` anywhere in the source label and retain
+the originating strategy name. The focused test verifies a refined candidate remains
+associated with its strategy.
+
 ## Independent review and disposition
 
-A separate read-only review confirmed both findings. It confirmed the phase-undo
-recommendation, with the caveat above that dice are not rewound, and independently
-traced the replay draw-shift through `NO_AI` and the state hash. The phase-undo fix is
-implemented in this branch and covered by a focused test; the full test suite passes.
-Cosmetic-stream isolation is reported separately because it changes seeded marker
-headings and needs golden-record compatibility work. No rules or balance changes are
-proposed.
+A separate read-only review confirmed the phase-undo and replay draw-shift findings,
+traced the replay draw-shift through `NO_AI` and the state hash, and found the strategy
+state defects above. The phase-undo fix is implemented and covered by a focused test.
+The strategy follow-ups, persistence, refinement source handling, and simulated-plan
+turn count are implemented with focused tests. Cosmetic-stream isolation is still
+deferred because it changes seeded marker headings and needs golden-record compatibility
+work. No rules or balance changes are proposed.

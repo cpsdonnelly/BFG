@@ -69,12 +69,15 @@ def test_the_sim_follows_a_plan_for_its_turns():
     ai, gs = _ai([me, foe])
     st = SimState.from_gs(gs)
     plan = Strategy("flank_left", "rel_heading", "f", 180.0 + 45.0, 20.0)
-    st.plans["m"] = [plan, PLAN_TURNS - 1]
+    st.plans["m"] = [plan, plan.turns]
     moves = _generate_best_moves(st, 1, ai)
     sm = next(s for s in st.ships if s.id == "m")
     wx, wy = plan_waypoint(plan, sm, st.ships)
     assert moves["m"] == head_for_move(sm, wx, wy, sm.speed, sm.turn_angle, 10.0)
     nxt = _simulate_turn(st, 1, moves, {})
+    assert "m" in nxt.plans and nxt.plans["m"][1] == plan.turns - 1
+    nxt_moves = _generate_best_moves(nxt, 1, ai)
+    nxt = _simulate_turn(nxt, 1, nxt_moves, {})
     assert "m" not in nxt.plans                       # followed for its turns, then dropped
 
 
@@ -123,7 +126,7 @@ def test_strategy_plan_is_carried_to_the_next_turn():
                     weapons=[dict(GUN)], points_value=150)
     ai, gs = _ai([me, foe], difficulty="normal")
     plan = Strategy("flank_left", "rel_heading", "f", 225.0, 20.0)
-    ai._strategy_plans = {"ship:m": (plan, gs.turn_number + 1)}
+    gs.__dict__["_strategy_plans"] = {"ship:m": (plan, gs.turn_number + 1)}
     ship = gs.get_ship_by_id("m")
     enemy = gs.get_ship_by_id("f")
     carried = ai._carried_strategy_move(ship, enemy, "", 0)
@@ -145,3 +148,48 @@ def test_squadron_generates_one_heading_and_shares_it():
     enemy = gs.get_ship_by_id("f")
     assert ai._strategy_moves(lead, enemy, "", 0)
     assert ai._strategy_moves(mate, enemy, "", 0) == []
+
+
+def test_carried_strategy_persists_on_game_state_across_ai_instances():
+    me = make_ship(id="m", player=1, x=0.0, y=40.0, heading=0.0,
+                   weapons=[dict(GUN)], points_value=150)
+    foe = make_ship(id="f", player=2, x=50.0, y=40.0, heading=180.0,
+                    weapons=[dict(GUN)], points_value=150)
+    ai, gs = _ai([me, foe], difficulty="normal")
+    plan = Strategy("flank_left", "rel_heading", "f", 225.0, 20.0)
+    ai._remember_strategy(gs.get_ship_by_id("m"), plan)
+    from src.ai_player import AIPlayer
+    from src.turn_controller import TurnController
+    new_ai = AIPlayer(1, TurnController(gs, DiceStub([])), gs, DiceStub([]))
+    assert new_ai._carried_strategy(gs.get_ship_by_id("m")) is plan
+
+
+def test_refined_strategy_source_still_remembers_the_strategy():
+    from src.ai_player import AIPlayer
+    from src.turn_controller import TurnController
+    me = make_ship(id="m", player=1, x=0.0, y=40.0, heading=0.0, speed=25,
+                   weapons=[dict(GUN)], points_value=150)
+    foe = make_ship(id="f", player=2, x=50.0, y=40.0, heading=180.0,
+                    weapons=[dict(GUN)], points_value=150)
+    gs = make_gs([me, foe])
+    dice = DiceStub([])
+    ai = AIPlayer(1, TurnController(gs, dice), gs, dice)
+    ai.difficulty = "normal"
+    ship = gs.get_ship_by_id("m")
+    enemy = gs.get_ship_by_id("f")
+    plan = Strategy("flank_left", "rel_heading", "f", 225.0, 20.0)
+    ai._move_candidates = lambda ship, enemy, order, bonus: [
+        (45.0, 20.0, 10.0, "strategy:flank_left")
+    ]
+    ai._orbit_candidates = lambda ship, order, bonus: []
+    ai._strategy_moves = lambda ship, enemy, order, bonus: [
+        ((45.0, 20.0, 10.0, "strategy:flank_left"), plan)
+    ]
+    ai._carried_strategy_move = lambda ship, enemy, order, bonus: []
+    ai._move_score = lambda ship, enemy, order, turn, dist, at: 7.0
+    ai._refine_move = lambda ship, enemy, order, bonus, cand, score, valid: (
+        (45.0, 22.0, 10.0, "refined"), 8.0)
+    ai._candidate_validator = lambda ship, order, bonus: lambda td, dist, at: True
+    ai._with_orbit_turns = lambda ship, enemy, order, bonus, cmds, score: cmds
+    ai._plan_move_toward(ship, enemy, "", 0)
+    assert ai._strategy_key(ship) in gs.__dict__["_strategy_plans"]

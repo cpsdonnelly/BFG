@@ -909,9 +909,9 @@ class LookaheadAI(AIPlayer):
                              if m.squadron_id == ship.squadron_id]
                     for mate in mates:
                         mate_plan = mate.id
-                        candidate.plans[mate_plan] = [strat, strat.turns - 1]
+                        candidate.plans[mate_plan] = [strat, strat.turns]
                 else:
-                    candidate.plans[ship.id] = [strat, strat.turns - 1]
+                    candidate.plans[ship.id] = [strat, strat.turns]
 
             enemy_moves = _generate_best_moves(candidate, 3 - self.player, self)
             next_s = _simulate_turn(candidate, self.player, {}, enemy_moves)
