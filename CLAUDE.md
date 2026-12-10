@@ -68,8 +68,9 @@ follow its rules (own branch, pull requests, own lines only in the shared status
 - Ten factions playable plus Dark Eldar and Tyranids; 31 booklet scenarios; both turn
   systems (IGOUGO and alternate activation); the expected-VP AI at six difficulties
   (search depth 0 / 0 / 2 / 3 / 5 / 10 turns); every phase recorded and replayable.
-- Done so far includes To do 14, 19, 22 and 36; the latest handoff is the top of
-  docs/STATUS.md.
+- Done so far includes To do 13-19, 21, 22 and 36; the latest handoff is the top of
+  docs/STATUS.md (read it first). Every game is recorded (docs/RECORD_FORMAT.md) and the
+  52 golden games replay exactly (`tools/golden.py verify`).
 - Team play (To do 22) built: several players a side, each their own fleet, commander and
   re-rolls; mixed human / AI teams; the leader's choices; "Team Game..." in set-up; both
   turn systems; replays checked. Small leftovers in docs/TODO.md 22.
@@ -79,9 +80,9 @@ follow its rules (own branch, pull requests, own lines only in the shared status
 
 ## Agreed order (details in docs/TODO.md)
 
-Done: To do 14-19 (18 mostly), 22, 24-29, 31, and most of 2-7. Remaining, in order: a
-small comparison of the AA order systems (13); the small gaps incl. the Decoy (7, 9); the
-replay standard and golden games (21); then, fixed by the owner: third last the Rust port
+Done: To do 13-19, 21, 22, 24-29, 31, 36, and most of 2-7. Remaining, in order (owner:
+non-AI work before AI tweaking): To do 7's set-up dialogs and small gaps (7, 9, 32, 24); then,
+fixed by the owner: third last the Rust port
 (20), second last online play (23), last the ML-trained AI (12, then 1). Alongside: the remaining guessed AI values
 (33), the strategy planner's follow-ups (34), the cowardly AI (37), To do 18's leftovers.
 

@@ -1,7 +1,43 @@
 # Session status and history
 
 
-## 2026-12-09 (latest): To do 5 nearly done
+## 2026-12-10 (latest): handoff - To do 21 done, small non-AI gaps, window panels
+
+**Start here (next session).** Read CLAUDE.md, then this entry, docs/CLAIMS.md, docs/TODO.md.
+Owner wants non-AI tasks before AI tweaking. Shelve anything needing the owner's input into
+docs/UNCONFIRMED_READINGS.md (built readings, R1-R46 now) or docs/OPEN_QUESTIONS.md (Q1-Q6).
+
+Done since 2026-12-09:
+- **To do 13 (AA order systems):** comparisons in docs/measurements/aa_order_systems_2026-12-09.md
+  (Space Marines v Tyranids / Orks, 20 games a cell; AA tilts to the faster fleet; the owner's
+  "delayed damage" experiment, an AA setting, all damage in the end phase between two repair
+  steps; AA now always has two repair steps). The Ork tilt and cowardly Eldar: To do 37 (AI).
+- **To do 7:** Orbit Lost, barrage bombs' assault points, Snakebites' bombardment point,
+  Planetary Assault patrols placed by the attacker, Fleet Engagement's alternating
+  deployment, The Gauntlet's Running Battle (mode `gauntlet_running`), the Decoy / Mimic Drive
+  (src/decoy.py: per-thread viewer; the AI sees the disguise, rules use the real ship). Fixed:
+  The Gauntlet's convoy never deployed (a fleet with nothing to deploy stalled the AI
+  deployment).
+- **To do 21 (replay standard) done:** docs/RECORD_FORMAT.md; src/game_record.py
+  (`headless_runner --record`), src/replay_verify.py + tools/replay_verify.py (no AI consulted,
+  `replay.NO_AI`), AA replays (`replay.AAReplaySeat`), flow decisions and every GameState hook
+  recorded (`recorder.decide`, `recorded_hook`), tests/test_game_record.py, the 52 golden games
+  (tools/golden.py, golden/; all replay exactly). Many recording gaps fixed (see commits).
+  Behaviour change: AI ships Brace vs rams / use Ld re-rolls on the expert's worker thread too.
+- **To do 17 done:** the window saves a game record at game over (saves/records/);
+  tools/replay_viewer.py (minimal Tk); random maps use the recorded dice.
+- **Others:** To do 15 and 36 done; Ork soopa boostas, zzapp gunz swaps, grabbin' klaws; the
+  Rogue Trader on the dearest man o' war; Q6 (secondary commanders at deployment) asked.
+- **Window (owner):** side panel hides (F9), every pop-up has a "Hide" button to a tab
+  (src/tk_peek.py), the viewer's controls are a slim bar. Rule in docs/RULINGS.md.
+
+Next (owner's order, non-AI first): To do 7's set-up dialogs (minimal Tk, with the hide
+button), the Ork magno-tracktor beam, To do 24's reserves / detachments; then the Rust port
+(To do 20: replay reader first, then the engine to golden parity). AI work after: To do 37,
+33, 34. Testing: one pytest run per slice; `tools/golden.py verify` (~15 min) after a rules
+change; ordnance sweep after ordnance changes; GUI checks with /usr/bin/python3.12 under xvfb.
+
+## 2026-12-09: To do 5 nearly done
 
 - Built (tests; seeded check games replay exactly): every Appendix 2 refit (Jink Engines,
   Evasive Jets, Gravity Anchor included); Reload Ordnance while haunting; Rogue Trader Fortune
