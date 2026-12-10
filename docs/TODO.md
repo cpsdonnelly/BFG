@@ -443,22 +443,4 @@ Done: To do 2, 3, 6; most of 7.
    the move candidates' (`_off_table_score`).
    Also (owner, 2026-12-09, with this item): the Space Marines' AA tilt against the Orks (16-18 wins of 20 under every system, 8 under IGOUGO; delayed damage doesn't change it, docs/measurements/aa_order_systems_2026-12-09.md). First suspect: the faster side passing about 25 times a game to move after the Orks have committed.
 
-35. Machine-independent AI thinking (owner, 2026-12-02): the AI must decide the same on any
-   hardware or load, so games and replays match everywhere (and online play, To do 23,
-   needs it). Today the search is cut by a deterministic node budget
-   (`lookahead_ai.NODE_BUDGET_FOR`: sim turns a decision, i.e. a count of calculations, not
-   time); a wall-clock time guard (`TIME_BUDGET_FOR`) remains as a last resort, raised on
-   2026-12-02 to 30 / 30 / 60 / 150s after it caused a replay divergence on a slow machine
-   (decisions took 2.0-2.2s against its old 2s; stats kept in
-   `docs/measurements/search_stats_2026-12-02.txt`: depth, deepest line, lines, cuts,
-   nodes, strategy and time per decision). Owner (2026-12-02): do (a), (b) and (c); not (d);
-   keep a time limit, but only to detect a search that is stuck, never to change a
-   decision. (a) Decisions never depend on the clock: the time limit only reports a stuck
-   search (log / error), or is replaced by a second count-based cap. (b) Whether the node
-   count is a fair measure of work at every difficulty (one node = one sim turn of both
-   sides; positions with more ships cost more per node), or a finer count (move
-   evaluations) is better. (c) Audit the AI and engine for any other time- or
-   call-order-dependent choice (only save-file timestamps use the clock today).
-
-
 36. Scenario fleets: done 2026-12-10 (TODO_DONE.md 36).

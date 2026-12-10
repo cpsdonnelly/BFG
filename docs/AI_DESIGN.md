@@ -242,8 +242,8 @@ Each strategy's first move is searched alongside the usual candidates, and the s
 ship keeps following the plan the next turn while the enemy replies. So a move that looks
 poor on its own, such as swinging wide now to be behind the enemy next turn, is valued by
 what it leads to. Every line is judged over the same two turns (normal now looks two turns
-ahead along one line). The search stops after a fixed number of simulated turns rather
-than a time limit, so seeded games replay exactly.
+ahead along one line). The search stops at a deterministic work budget rather than a
+wall-clock deadline, so hardware speed cannot change a choice.
 
 ### Matchup-aware manoeuvre (To do 8; owner ideas, not hard rules; a and f built, the rest planned)
 
@@ -509,8 +509,9 @@ Each ordnance phase the AI plans fighters across all its carriers:
   candidates at the root (best first) plus every strategy's first move (section 3,
   Strategies), each followed by a minimax search (normal 2 turns, hard 3, expert 5, master
   10) that tries a few variations of each side's moves per step and keeps the best few lines
-  (alpha-beta pruning), cut by a fixed number of simulated turns per decision (normal 450 up
-  to master 2800), so the same seed always gives the same game.
+  (alpha-beta pruning). A deterministic work budget counts scored candidate ship moves and
+  ships advanced in simulated turns, scaling the cap with fleet size rather than relying on
+  wall-clock time or counting every full turn as equal work.
 
 ---
 

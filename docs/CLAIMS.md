@@ -27,7 +27,6 @@ to do next, so no two sessions start the same work. Task numbers are the To do I
 | Task | What | Status | Branch | Since |
 | --- | --- | --- | --- | --- |
 | Audit | Independent general code audit and findings report | done | copilot/independent-project-audit | 2026-12-10 |
-| 35 | Machine-independent AI thinking (owner-approved parts a-c) | active | copilot/independent-project-audit | 2026-12-10 |
 | 7, 9, 32, 24 | Set-up dialogs (minimal Tk), magno-tracktor beam, list builder reserves | next | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-09 |
 | 7, 9 | Leftovers shelved for the owner (UNCONFIRMED_READINGS, OPEN_QUESTIONS) and set-up dialogs | next | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-09 |
 | 4, 5 | Leftovers waiting on the owner (docs/OPEN_QUESTIONS.md Q2-Q5) and the radical Ordo Xenos's reserve | next | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-03 |
@@ -52,7 +51,7 @@ conflicts) before building it.
 | Bundle | Source | Scenarios | Stage | Status | Branch | Since |
 | --- | --- | --- | --- | --- | --- | --- |
 
-Unclaimed, in the agreed order: 35 (machine-independent AI thinking, owner 2026-12-02: parts a-c, see docs/TODO.md), 34 (strategy planner follow-ups), 18's leftovers, 21 (the replay standard).
+Unclaimed, in the agreed order: 34 (strategy planner follow-ups), 18's leftovers, 21 (the replay standard).
 Fixed by the owner, not to be claimed early: 20 (Rust port), 23 (online play), 12 and 1
 (ML-trained AI; on hold).
 
@@ -61,6 +60,10 @@ Fixed by the owner, not to be claimed early: 20 (Rust port), 23 (online play), 1
 - 2026-12-10, copilot/independent-project-audit: Independent code audit and report
   (`docs/INDEPENDENT_CODE_AUDIT_2026-12-10.md`); phase undo now restores the seeded
   non-dice RNG cursor.
+
+- 2026-12-10, copilot/independent-project-audit: To do 35 parts a-c; search budgets count
+  deterministic work units, clock cutoffs and AI set-order ties removed. Shared AI/cosmetic
+  RNG stream replay coupling documented and deferred per owner choice.
 
 - 2026-12-03, claude/battlefleet-gothic-simulator-3sUkl: To do 14 Eldar and Necron gaps
   (small leftovers in docs/TODO.md 14, unclaimed).

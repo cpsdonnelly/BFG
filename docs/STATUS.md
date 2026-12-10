@@ -1,5 +1,18 @@
 # Session status and history
 
+## 2026-12-10: independent code audit and To do 35
+
+- Read all repository Markdown before reviewing the implementation. The independent audit
+  report is `docs/INDEPENDENT_CODE_AUDIT_2026-12-10.md`; phase undo now restores the
+  game-scoped non-dice RNG cursor.
+- To do 35 (owner-approved parts a-c): removed wall-clock minimax cutoffs, replaced turn
+  nodes with deterministic work units, and fixed AI tie/iteration choices that depended on
+  hash-set order. Updated `docs/AI_DESIGN.md` and `docs/AI_DECIDES.md`.
+- Validation: 2243 tests passed; the seeded AI game and replay check matched exactly (310
+  rolls); `flake8 --select=E9,F src/` passed.
+- Per owner choice, the shared AI/cosmetic RNG stream replay compatibility issue is documented
+  but deferred. Current next work remains Claude's claimed To do 7/9/32/24 items.
+
 
 ## 2026-12-10 (latest): handoff - To do 21 done, small non-AI gaps, window panels
 

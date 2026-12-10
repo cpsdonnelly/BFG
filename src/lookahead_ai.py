@@ -530,6 +530,7 @@ def _generate_best_moves(state: SimState, player: int,
             min_td = _sim_turn_dist(ship)
             if abs(turn_deg) > 0.5 and min_td > 0 and dist <= min_td:
                 continue
+            _WORK.count += 1
             # Simulate position
             fx, fy, fh = _sim_pos(ship, turn_deg, dist)
             score = _arc_score_sim(ship, fx, fy, fh, nearest)
@@ -702,6 +703,7 @@ def _simulate_turn(state: SimState,
                    enemy_moves: Dict[str, Tuple[float, float]]) -> SimState:
     """Apply one full game turn deterministically and return the new state."""
     s = state.clone()
+    ships_advanced = sum(1 for ship in s.ships if ship.is_alive)
     # Shields come back up each turn (blast markers are not tracked here)
     for ship in s.ships:
         if ship.is_alive:
@@ -726,15 +728,15 @@ def _simulate_turn(state: SimState,
         s.plans[sid][1] -= 1
         if s.plans[sid][1] <= 0:
             del s.plans[sid]
-    _NODES.count += 1
+    _WORK.count += ships_advanced
     return s
 
 
-class _NodeCount:
+class _SearchWork:
     count = 0
 
 
-_NODES = _NodeCount()
+_WORK = _SearchWork()
 
 
 # ── Alpha-beta minimax ────────────────────────────────────────────────────────
@@ -744,17 +746,16 @@ _INF = math.inf
 
 def _minimax(state: SimState, depth: int,
              alpha: float, beta: float, maximising: bool,
-             ai_player: int, deadline: float,
-             ai_ref: "LookaheadAI") -> float:
-    over_budget = _NODES.count > getattr(ai_ref, "_node_budget", math.inf)
-    if over_budget or time.monotonic() > deadline or depth == 0 or state.is_terminal():
+             ai_player: int, ai_ref: "LookaheadAI") -> float:
+    over_budget = _WORK.count > getattr(ai_ref, "_work_budget", math.inf)
+    if over_budget or depth == 0 or state.is_terminal():
         st = getattr(ai_ref, "search_stats", None)
         if st is not None:                   # how deep the search really got
             reached = ai_ref.DEPTH - depth
             st["leaves"] += 1
             st["deepest"] = max(st["deepest"], reached)
             if depth and not state.is_terminal():
-                st["cut"] += 1               # stopped by the time budget
+                st["cut"] += 1               # stopped by the deterministic work budget
         return _evaluate(state, ai_player)
 
     active = ai_player if maximising else 3 - ai_player
@@ -789,7 +790,7 @@ def _minimax(state: SimState, depth: int,
         value = -_INF
         for _, child in candidates[:B]:
             value = max(value, _minimax(child, depth - 1, alpha, beta,
-                                        False, ai_player, deadline, ai_ref))
+                                        False, ai_player, ai_ref))
             alpha = max(alpha, value)
             if alpha >= beta:
                 break
@@ -798,7 +799,7 @@ def _minimax(state: SimState, depth: int,
         value = _INF
         for _, child in candidates[:B]:
             value = min(value, _minimax(child, depth - 1, alpha, beta,
-                                        True, ai_player, deadline, ai_ref))
+                                        True, ai_player, ai_ref))
             beta = min(beta, value)
             if beta <= alpha:
                 break
@@ -809,27 +810,16 @@ def _minimax(state: SimState, depth: int,
 
 # Turns looked ahead by difficulty (owner): very easy and easy none (they never
 # use this search: easy plays the full expected-VP AI, very easy its simpler
-# choices), normal one (our move, the enemy's
-# best reply, both sides' fire, then the leaf), hard three, expert five, master
-# ten or to the end of the game, whichever is shorter. Each turn of search
-# keeps the best few lines (BEAM_FOR, by turns below the root; judgement) and
-# each ship's decision has a time budget (TIME_BUDGET_FOR, seconds; judgement):
-# a search that runs out of time scores the lines it has (search_stats shows
-# how deep it really got).
+# choices), normal one (our move, the enemy's best reply, both sides' fire, then
+# the leaf), hard three, expert five, master ten or to the end of the game,
+# whichever is shorter. Each turn keeps the best few lines (BEAM_FOR, by turns
+# below the root; judgement); a deterministic work budget caps search effort.
 DEPTH_FOR = {"very_easy": 0, "easy": 0, "normal": 1, "hard": 3, "expert": 5, "master": 10}
-# Sim turns a ship's decision may play out before the search stops (a
-# deterministic cut, so seeded games replay; judgement, set so each difficulty
-# reaches its depth on the usual fleets): the time budget below is only a guard
-# (measured: about 330 sim turns a second, so each is under its time budget;
-# normal and hard reach their depth within it on the owners' fleets, expert
-# its 5 turns with some lines cut, as before)
-NODE_BUDGET_FOR = {"normal": 450, "hard": 550, "expert": 1100, "master": 2800}
+# Deterministic work units: candidate ship moves scored by the search plus ships
+# advanced in simulated turns. Unlike whole-turn nodes, this scales with fleet
+# size and bounds a more comparable amount of work across positions.
+WORK_BUDGET_FOR = {"normal": 54000, "hard": 66000, "expert": 132000, "master": 336000}
 BEAM_FOR = {"normal": (4,), "hard": (4, 3), "expert": (4, 3, 2), "master": (4, 3, 2, 1)}
-# Only a last-resort guard against a runaway search: a cut by time depends on
-# the machine's speed, so a game and its replay could differ (found by a check
-# game on a slow machine, 2026-12-02); set far above where the node budget stops
-# (normal ~1.4s a decision) so the node budget always decides
-TIME_BUDGET_FOR = {"normal": 30.0, "hard": 30.0, "expert": 60.0, "master": 150.0}
 
 
 class LookaheadAI(AIPlayer):
@@ -841,7 +831,6 @@ class LookaheadAI(AIPlayer):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.DEPTH = DEPTH_FOR.get(self.difficulty, DEPTH_FOR["expert"])
-        self.TIME_BUDGET = TIME_BUDGET_FOR.get(self.difficulty, self.TIME_BUDGET)
         self.search_stats = {"leaves": 0, "deepest": 0, "cut": 0}
 
     def beam(self, level: int) -> int:
@@ -865,7 +854,6 @@ class LookaheadAI(AIPlayer):
         if limit:
             d = max(1, min(d, limit - self.gs.turn_number + 1))
         return d
-    TIME_BUDGET = 2.0  # seconds per ship decision
     ROOT_MOVES = 12    # root candidates searched, best first by the move score
 
     @_scored_on_snapshot
@@ -879,11 +867,11 @@ class LookaheadAI(AIPlayer):
         # every root line is judged over the same horizon, at least a
         # strategy's turns (To do 34), the extra turns one line each
         self.DEPTH = max(base, min(PLAN_TURNS, self._turns_left()))
-        deadline = time.monotonic() + self.TIME_BUDGET
-        # a deterministic cut (nodes, not seconds) so seeded games replay;
-        # the time budget stays as a guard
-        _NODES.count = 0
-        self._node_budget = NODE_BUDGET_FOR.get(self.difficulty, 4000)
+        import os
+        stats_enabled = bool(os.environ.get("BFG_SEARCH_STATS"))
+        started = time.monotonic() if stats_enabled else None
+        _WORK.count = 0
+        self._work_budget = WORK_BUDGET_FOR.get(self.difficulty, 336000)
 
         state = SimState.from_gs(self.gs, ord_player=self.player)
         best_cmds = None
@@ -892,10 +880,11 @@ class LookaheadAI(AIPlayer):
         vp_scale = self._vp_to_score(state)
 
         # Root moves: the normal AI's candidates (To do 11 a: grid, turn points,
-        # goals), best first by its move score so alpha-beta and the time
-        # budget spend their effort on the likeliest moves; at most ROOT_MOVES
+        # goals), best first by its move score so alpha-beta spends its effort on
+        # the likeliest moves; at most ROOT_MOVES
         cands = []
         for c in self._move_candidates(ship, enemy, order, aaf_bonus):
+            _WORK.count += 1
             cands.append((self._move_score(ship, enemy, order, *c[:3]), c))
         cands.sort(key=lambda x: -x[0])
         roots = [(c, None) for _n, c in cands[:self.ROOT_MOVES]]
@@ -916,7 +905,7 @@ class LookaheadAI(AIPlayer):
             enemy_moves = _generate_best_moves(candidate, 3 - self.player, self)
             next_s = _simulate_turn(candidate, self.player, {}, enemy_moves)
             score = _minimax(next_s, self.DEPTH - 1, -_INF, _INF,
-                             False, self.player, deadline, self)
+                             False, self.player, self)
             # Hazards on the way (To do 11 b): the search's sim has no terrain
             # and only our own ordnance, so the root move pays the normal AI's
             # path-hazard cost (mines, torpedoes, attack craft in flight,
@@ -930,16 +919,13 @@ class LookaheadAI(AIPlayer):
                 best_cmds = self._move_cmds(ship, turn_deg, dist, turn_at)
                 self._last_strategy = strat.name if strat is not None else None
 
-            if time.monotonic() > deadline:
-                break  # time's up; use best found so far
-
-        import os
-        if os.environ.get("BFG_SEARCH_STATS"):
+        if stats_enabled:
             st = self.search_stats
             print(f"[search] {self.difficulty} {ship.name}: depth {self.DEPTH}, deepest "
-                  f"{st['deepest']}, {st['leaves']} lines, {st['cut']} cut, {_NODES.count} nodes, "
+                  f"{st['deepest']}, {st['leaves']} lines, {st['cut']} cut, "
+                  f"{_WORK.count} work units, "
                   f"strategy {getattr(self, '_last_strategy', None)}, "
-                  f"{time.monotonic() - deadline + self.TIME_BUDGET:.1f}s")
+                  f"{time.monotonic() - started:.1f}s")
         self.search_stats = {"leaves": 0, "deepest": 0, "cut": 0}
         return best_cmds or super()._plan_move_toward(ship, enemy, order, aaf_bonus)
 

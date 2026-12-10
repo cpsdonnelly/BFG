@@ -3019,3 +3019,22 @@ Done: To do 2, 3, 6; most of 7.
    Finished 2026-12-10: the team set-up dialog offers each side the fleets the selector's filters allow
    (`team_setup_ui.ask_teams(choices=)`, each member's fleet checked as the side's whole fleet);
    the Support Assets' unit limits were already checked on bought defences (`defence_purchase.choices`).
+
+35. Machine-independent AI thinking (owner, 2026-12-02): the AI must decide the same on any
+   hardware or load, so games and replays match everywhere (and online play, To do 23,
+   needs it). Owner-approved parts a-c, built 2026-12-10:
+   (a) minimax decisions no longer depend on `time.monotonic`; the wall-clock cutoff was
+   removed. A deterministic work budget caps search instead, with elapsed time available
+   only in optional `BFG_SEARCH_STATS` diagnostics.
+   (b) Replaced whole-turn node counting with work units for candidate ship-move evaluations
+   and ships advanced in simulated turns (`lookahead_ai.WORK_BUDGET_FOR`), so positions with
+   more ships consume more of the budget. The budgets (normal 54,000; hard 66,000; expert
+   132,000; master 336,000) retain approximately the prior scale on typical fleets.
+   (c) Audited clock and call-order sources. AI craft-type maps now preserve catalog order,
+   and squadron wave target ties choose the first target in launch order, not hash-set order.
+   Added tests for wall-clock independence, fleet-scaled work accounting and deterministic
+   target ties. Full suite: 2243 passed; a seeded game and replay check matched (310 rolls).
+   Not changed by owner choice: `rng.game_random` shares a counter across AI decisions and
+   cosmetic values; replay skips recorded AI draws, which can shift later cosmetic values.
+   This compatibility issue is documented in `docs/INDEPENDENT_CODE_AUDIT_2026-12-10.md`
+   and deferred.

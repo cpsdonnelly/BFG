@@ -4296,7 +4296,7 @@ class AIPlayer:
                     if len({o["launched_by"] for o in group}) < 2:
                         continue
                     targets = [o.get("craft_target_id") for o in group if o.get("craft_target_id")]
-                    target = max(set(targets), key=targets.count) if targets else None
+                    target = max(targets, key=targets.count) if targets else None
                     ids_m = [o["id"] for o in group]
                     actions.form_craft_wave(gs, ids_m, "close")
                     if target:
@@ -4797,7 +4797,7 @@ class AIPlayer:
         from .ordnance import craft_roles, craft_stats
         if count < 1 or not enemies:
             return None
-        cts = set(craft_types)
+        cts = tuple(dict.fromkeys(craft_types))
         bays = [w for w in ship.weapons if w.get("weapon_type") == "launch_bay"]
         stats = {ct: craft_stats(ct, bays) for ct in cts}
         if any(len(craft_roles(st[0])) > 1 for st in stats.values()):
@@ -5031,7 +5031,7 @@ class AIPlayer:
         when the bays have no plain fighter type (multi-role craft)."""
         from .ordnance import craft_roles, craft_stats
         bays = [w for w in ship.weapons if w.get("weapon_type") == "launch_bay"]
-        stats = {ct: craft_stats(ct, bays) for ct in set(craft_types)}
+        stats = {ct: craft_stats(ct, bays) for ct in dict.fromkeys(craft_types)}
         if any(len(craft_roles(st[0])) > 1 for st in stats.values()):
             return None
         fighter = next((ct for ct, st in stats.items()
@@ -5392,7 +5392,7 @@ class AIPlayer:
             cts = [ct for w in bays for ct in w.get("craft_types", [])]
             if not cts:
                 continue
-            stats = {ct: craft_stats(ct, bays) for ct in set(cts)}
+            stats = {ct: craft_stats(ct, bays) for ct in dict.fromkeys(cts)}
             if any(len(craft_roles(st[0])) > 1 for st in stats.values()):
                 continue
             fighter = next((ct for ct, st in stats.items()

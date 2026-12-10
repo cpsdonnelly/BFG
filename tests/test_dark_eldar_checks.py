@@ -128,6 +128,28 @@ def test_ai_combines_squadron_craft_into_one_wave():
     assert all((o["x"], o["y"]) == (far.x, far.y) for o in gs.ordnance)
 
 
+def test_ai_combined_wave_target_tie_uses_first_target():
+    ships = [make_ship(id=f"c{i}", player=1, ship_type="escort", squadron_id="sq",
+                       x=20.0 + i * 2.0, y=20.0, weapons=[dict(IMPALER_BAY)])
+             for i in range(3)] + [
+                 make_ship(id="first", player=2, x=60.0, y=80.0),
+                 make_ship(id="second", player=2, x=70.0, y=80.0),
+             ]
+    gs = make_gs(ships)
+    gs.turn_number = 3
+    for i, target in enumerate(("first", "second", "first")):
+        gs.add_ordnance(OrdnanceMarker(
+            id=f"m{i}", ordnance_type=OrdnanceType.ASSAULT_BOAT.value, owner_player=1,
+            launched_by=f"c{i}", launched_turn=3, x=20.0 + i * 2.0, y=20.0,
+            craft_target_id=target, special_rules=["dark_eldar", "impaler"]))
+    dice = DiceStub([])
+    ai = AIPlayer(1, TurnController(gs, dice), gs, dice)
+
+    ai._combine_squadron_waves()
+
+    assert {o["craft_target_id"] for o in gs.ordnance} == {"first"}
+
+
 def test_impaler_value_beats_a_plain_raid_against_a_capital_ship():
     from src.waves import raid_squadron_value
     t = make_ship(id="t", player=2, hits_max=8, armor_prow="5+", armor_side="5+",
