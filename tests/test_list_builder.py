@@ -23,7 +23,10 @@ def test_the_same_seed_builds_the_same_fleet_and_logs_its_choices():
     assert {"personality", "escorts", "ship"} & whats and "attempt" in whats
 
 
-def test_carrier_heavy_takes_the_biggest_carrier_and_its_requirements():
+def test_carrier_heavy_takes_the_biggest_carrier_and_its_requirements(monkeypatch):
+    # no detachment here: a detachment build is a valid fleet of another mix (its own
+    # test below), and this one checks the carrier-heavy choices alone (To do 24)
+    monkeypatch.setattr(ListBuilder, "_pick_detachment", lambda self: "")
     d = build_random_fleet("navy_gothic", 1000, "carrier", seed=3)
     names = collections.Counter(s["name"] for s in d["ships"])
     assert names["Emperor Battleship"] == 1 and d["problems"] == []
@@ -95,3 +98,28 @@ def test_rogue_trader_lists_take_a_warrant_on_the_commander(key):
         warrants = [u for s in d["ships"] for u in s.get("upgrades", [])
                     if u.startswith(WARRANT)]
         assert len(warrants) == 1, (seed, warrants)
+
+
+def test_builds_take_detachments_and_keep_the_rules():
+    """Some builds take a joining fleet detachment (To do 24); each stays valid, and
+    the saved fleet names the detachment it took."""
+    taken = []
+    for seed in range(1, 7):
+        d = build_random_fleet("navy_gothic", 1000, seed=seed)
+        assert d["problems"] == [], (seed, d["problems"])
+        taken += d["detachments"]
+    assert taken, "no build took a detachment in six seeds"
+    assert all(k in ("inq_detachment", "rt_detachment") for k in taken)
+
+
+@pytest.mark.parametrize("det", ["rt_detachment", "inq_detachment"])
+def test_a_forced_detachment_builds_a_valid_fleet(det):
+    """Each detachment's own requirements are met by the builder: the Rogue Trader's
+    commander (who also serves as the joined fleet's commander) and Warrant, the
+    Inquisitor (To do 24)."""
+    for seed in (1, 2, 3):
+        b = ListBuilder("navy_gothic", 1000, None, seed)
+        b._pick_detachment = lambda det=det: det
+        rows, errs = b.build()
+        assert errs == [], (seed, errs)
+        assert b.detachment == det, (seed, b.detachment)

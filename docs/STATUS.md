@@ -1,5 +1,28 @@
 # Session status and history
 
+## 2026-12-10 (claude/battlefleet-gothic-simulator-3sUkl, later still): To do 24, detachments
+
+- The AI list builder now takes a joining fleet detachment (`ListBuilder._pick_detachment`,
+  half the builds, logged; `DETACHMENT_CHANCE`). The Inquisitorial Fleet Detachment gets its
+  1-3 Inquisitors (one, a non-Lord, placed before the fill: `_add_inquisitors`, the points
+  kept back by `_reserve`); the Rogue Trader Fleet Detachment gets its Rogue Trader as the
+  fleet commander, who also counts as the joined fleet's required commander (booklet, 05
+  Fleet Detachment; the validator now counts him in `fleet_lists.fleet_list_errors`).
+- Repair can drop ships, so a valid fleet is refilled once after repair (kept only if still
+  valid). Attempts prefer the valid fleet with the fewest points unspent (a valid build within
+  50 points of full stops the attempts). A build that stays invalid with a detachment is retried
+  without one (`build` / `_attempts`).
+- The commander step no longer shares a ship with an option it conflicts with (`ship_option_errors`).
+- Sweep, every fleet list at 1000pts, seeds 1-2: 0 invalid builds (baseline also 0); 17 of 56
+  take a detachment; mean 995 pts (baseline 966); 0 under 900 (baseline 5). Dominion, 30 seeds:
+  0 invalid (baseline 0).
+- Tests: pytest 2248 passed. The carrier-heavy test now pins "no detachment": its seed's fleet
+  changed with the detachment branch, and the Emperor build is unchanged without one.
+- Not done: detachments in the window (the demo's builder button, To do 26); the Wolf-Pack
+  Warrant gap for a Space Marine pirate captain (entry below; still a design call).
+- No golden run: builder and validator only (the validator change only affects fleets with an
+  RT detachment and no own commander).
+
 ## 2026-12-10 (claude/battlefleet-gothic-simulator-3sUkl, later): To do 24, Rogue Trader lists build
 
 - Fixed: the AI list builder never took the Warrant of Trade origin, so every Rogue Trader

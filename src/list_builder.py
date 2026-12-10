@@ -25,7 +25,9 @@ Every random decision goes into the log (`choices`), with what it chose from,
 so a learned AI (To do 12, kept separate) can study them later. Reserves
 (s.4: one ship of the matching type per three of the list's battleships, cruisers
 or escorts, from the list's allowed reserve lists, half the builds) are taken after
-the escorts and again after the fill; detachments aren't used yet; deployment (squadron formations) is To do 28."""
+the escorts and again after the fill. Half the builds take a joining fleet detachment (To do 24;
+its Inquisitor or Rogue Trader commander and Warrant are added); deployment (squadron formations)
+is To do 28."""
 import random
 from typing import Callable, Dict, List, Optional, Tuple
 
@@ -40,6 +42,12 @@ HEAVY_WEIGHT = 8.0
 ATTEMPTS = 6
 # The chance a build takes reserves at all (judgement; the rest build from the list alone)
 RESERVE_CHANCE = 0.5
+# The chance a build takes a fleet detachment (To do 24): the rules give no chance,
+# so this is the builder's own choice, like RESERVE_CHANCE. Only one is taken.
+DETACHMENT_CHANCE = 0.5
+# A valid build with this many points unspent stops the attempts; otherwise the
+# attempts go on and the valid one with the fewest points unspent is kept (To do 24).
+NEARLY_FULL = 50
 REPAIR_STEPS = 40
 
 
@@ -104,26 +112,50 @@ HEAVY = ("cruiser", "light_cruiser", "escort", "heavy_cruiser")
 class ListBuilder:
     def __init__(self, list_key: str, points: int, personality: Optional[str] = None,
                  seed: Optional[int] = None, rng: Optional[random.Random] = None):
-        from .fleet_lists import LISTS, option_allowed
+        from .fleet_lists import LISTS
         self.fl = LISTS[list_key]
         self.list_key = list_key
         self.points = points
         self.wanted = personality
         self.rng = rng or random.Random(seed)
         self.choices: List[dict] = []
-        self._allowed = lambda name: option_allowed(name, [list_key])
-        self.catalog = [(e, key, cost) for e, key, cost, _sec in list_catalog(list_key)
-                        if e is not None and not key.startswith("reserve:")
-                        and not key.startswith("webway:")      # needs a Tormentor
-                        and e.playable and e.ship_type != "defense"
-                        and "immobile" not in e.special_rules]
-        self.reserve_catalog = [(e, key, cost) for e, key, cost, _sec in list_catalog(list_key)
-                                if e is not None and key.startswith("reserve:")
-                                and e.playable and e.ship_type != "defense"
-                                and "immobile" not in e.special_rules]
+        self.detachment = ""
+        self._no_detachment = False
+        self._set_detachment("")
         self.personality = ""
         self.second = ""
         self.use_reserves = False
+
+    def _set_detachment(self, key: str) -> None:
+        """The ships on offer for this list and a detachment (or none): the
+        detachment's options are allowed too (To do 24)."""
+        from .fleet_lists import option_allowed
+        self.detachment = key
+        keys = [k for k in (self.list_key, key) if k]
+        self._allowed = lambda name: option_allowed(name, keys)
+        cat = list_catalog(self.list_key, key)
+        self.catalog = [(e, k, cost) for e, k, cost, _sec in cat
+                        if e is not None and not k.startswith("reserve:")
+                        and not k.startswith("webway:")      # needs a Tormentor
+                        and e.playable and e.ship_type != "defense"
+                        and "immobile" not in e.special_rules]
+        self.reserve_catalog = [(e, k, cost) for e, k, cost, _sec in cat
+                                if e is not None and k.startswith("reserve:")
+                                and e.playable and e.ship_type != "defense"
+                                and "immobile" not in e.special_rules]
+
+    def _pick_detachment(self) -> str:
+        """Half the builds take one of the detachments that join this list (logged),
+        none when the list has none."""
+        from .fleet_lists import LISTS, detachments_for
+        cands = [d["key"] for d in detachments_for(self.list_key)]
+        if not cands or self._no_detachment:
+            return ""
+        if self.rng.random() >= DETACHMENT_CHANCE:
+            self.choices.append({"what": "detachment", "taken": False})
+            return ""
+        return self._choose("detachment", cands,
+                            label=lambda k: LISTS[k]["name"].split(" (")[0]) or ""
 
     # ── the log (To do 31) ──────────────────────────────────────────────
     def _choose(self, what: str, options: list, weights: Optional[list] = None,
@@ -211,24 +243,42 @@ class ListBuilder:
         return fleet_total(rows)
 
     def _errors(self, rows) -> List[str]:
-        return validate_fleet(rows, self.list_key, "", self.points)
+        return validate_fleet(rows, self.list_key, self.detachment, self.points)
 
     def _fits(self, rows, row) -> bool:
         return self._total(rows + [row]) <= self.points - self._reserve(rows + [row])
 
     def _reserve(self, rows) -> int:
-        """Points kept for the fleet commander the list will require."""
+        """Points kept for the fleet commander the list will require, and for the
+        Inquisitor an Inquisitorial Fleet Detachment still needs (To do 24)."""
+        from .inquisition import INQUISITORS
+        extra = 0
+        if self.detachment == "inq_detachment" and not any(
+                u in INQUISITORS for r in rows for u in r["upgrades"]):
+            costs = [u.points_cost for e, _k, _c in self.catalog for u in self._options(e)
+                     if u.name in INQUISITORS]
+            extra = min(costs) if costs else 0
         cmd = self.fl.get("commander") or {}
-        if not cmd or self._has_commander(rows):
-            return 0
+        names = self._commander_names()
+        if not names or self._has_commander(rows):
+            return extra
         if (cmd.get("required_at") or 0) > self.points:
-            return 0
+            return extra
         costs = [u.points_cost for e, _k, _c in self.catalog for u in self._options(e)
-                 if u.name in cmd.get("options", [])]
-        return min(costs) if costs else 0
+                 if u.name in names]
+        return extra + (min(costs) if costs else 0)
+
+    def _commander_names(self) -> set:
+        """The fleet commander options that serve as the required commander. A
+        Rogue Trader detachment's Rogue Trader may serve as the joined fleet's
+        commander (05_rogue-traders.md), so with that detachment only they count."""
+        from .fleet_lists import RT_COMMANDERS
+        if self.detachment == "rt_detachment":
+            return set(RT_COMMANDERS)
+        return set((self.fl.get("commander") or {}).get("options", []))
 
     def _has_commander(self, rows) -> bool:
-        names = set((self.fl.get("commander") or {}).get("options", []))
+        names = self._commander_names()
         return any(names & set(r["upgrades"]) for r in rows)
 
     # ── personality ─────────────────────────────────────────────────────
@@ -385,8 +435,34 @@ class ListBuilder:
                 t = self._choose("ship", fits, weights, label=lambda t: t[0].ship_class)
             rows.append(self._row(*t, log=not quiet))
 
+    def _add_inquisitors(self, rows):
+        """An Inquisitorial Fleet Detachment needs 1-3 Inquisitors (inquisition.py):
+        one, a non-Lord, on the dearest capital ship that has the points for it
+        (each Inquisitor "may be assigned to any capital ship", the detachment's
+        rules, 04_inquisition-grey-knights.md)."""
+        from .inquisition import INQUISITORS
+        if self.detachment != "inq_detachment":
+            return
+        if any(u in INQUISITORS for r in rows for u in r["upgrades"]):
+            return
+        spare = self.points - self._total(rows)
+        caps = sorted([r for r in rows if r["entry"].ship_type != "escort"],
+                      key=lambda r: -r["points"])
+        from .booklet_options import ship_option_errors
+        for r in caps:
+            opts = [u for u in self._options(r["entry"]) if u.name in INQUISITORS
+                    and u.points_cost <= spare
+                    and not ship_option_errors(r["entry"], list(r["upgrades"]) + [u.name])]
+            if opts:
+                u = self._choose("inquisitor", opts, label=lambda u: u.name)
+                r["upgrades"].append(u.name)
+                reprice_row(r)
+                return
+
     def _add_commander(self, rows, log: bool = True):
         cmd = self.fl.get("commander") or {}
+        if self.detachment == "rt_detachment":
+            cmd = {"options": sorted(self._commander_names())}
         if not cmd or self._has_commander(rows) or (cmd.get("required_at") or 0) > self.points:
             return
         names = set(cmd.get("options", []))
@@ -399,9 +475,11 @@ class ListBuilder:
             trial = [dict(x, upgrades=list(x["upgrades"]) + ([name] if x is r else []))
                      for x in rows]
             return not commander_placement_errors(self.list_key, trial)
+        from .booklet_options import ship_option_errors
         for r in caps:               # the dearest capital ship the list allows (To do 29)
             opts = [u for u in self._options(r["entry"]) if u.name in names
-                    and u.points_cost <= spare and placed_ok(r, u.name)]
+                    and u.points_cost <= spare and placed_ok(r, u.name)
+                    and not ship_option_errors(r["entry"], list(r["upgrades"]) + [u.name])]
             if opts:
                 if log:
                     u = self._choose("fleet commander", opts, label=lambda u: u.name)
@@ -549,11 +627,27 @@ class ListBuilder:
 
     def build(self) -> Tuple[List[dict], List[str]]:
         """(rows, problems): the best fleet over ATTEMPTS tries ([] problems
-        when it keeps every rule)."""
+        when it keeps every rule). A build that stays invalid with a detachment
+        is tried again without one (To do 24)."""
+        best, best_det = self._attempts()
+        if best[1] and best_det:
+            self._no_detachment = True
+            alt, alt_det = self._attempts()
+            self._no_detachment = False
+            if len(alt[1]) < len(best[1]):
+                best, best_det = alt, alt_det
+        self._set_detachment(best_det)     # the returned fleet's own detachment
+        return best
+
+    def _attempts(self) -> Tuple[Tuple[List[dict], List[str]], str]:
+        """((rows, problems), its detachment): the best of ATTEMPTS tries."""
         best = None
+        best_detachment = ""
+        best_unspent = 0
         for attempt in range(ATTEMPTS):
             self.mix_escorts = False
             self.choices.append({"what": "attempt", "n": attempt + 1})
+            self._set_detachment(self._pick_detachment())
             rows: List[dict] = []
             self.personality = self._pick_personality()
             same = self.rng.random() < SECOND_SAME
@@ -564,24 +658,36 @@ class ListBuilder:
                                  "chose": self.second})
             self._add_standout(rows)
             self._satisfy(rows)
+            self._add_inquisitors(rows)      # before the fill spends the points
             self._add_escorts(rows)
             self.use_reserves = self.rng.random() < RESERVE_CHANCE
             self.choices.append({"what": "reserves", "taken": self.use_reserves})
             self._add_reserves(rows)
             self._fill(rows)
             self._add_reserves(rows)
+            self._add_inquisitors(rows)
             self._add_commander(rows)
             self._squadrons(rows)
             errs = self._repair(rows)
             if not errs:
+                # repair may have dropped ships to meet a rule: refill the points
+                # it freed, kept only if the fleet is still valid
+                trial = [dict(r, upgrades=list(r["upgrades"])) for r in rows]
+                self._fill(trial)
+                self._squadrons(trial)
+                if not self._errors(trial):
+                    rows[:] = trial
                 self._spend_spare(rows)
                 self._squadrons(rows)
                 errs = self._errors(rows)
-            if best is None or len(errs) < len(best[1]):
+            unspent = self.points - self._total(rows)
+            if best is None or (len(errs), unspent) < (len(best[1]), best_unspent):
                 best = (rows, errs)
-            if not errs:
-                break
-        return best
+                best_detachment = self.detachment
+                best_unspent = unspent
+            if not errs and unspent <= NEARLY_FULL:
+                break           # valid and (nearly) full: no need to try again
+        return best, best_detachment
 
 
 def _shortfall(err: str) -> int:
@@ -615,7 +721,7 @@ def build_random_fleet(list_key: str, points: int, personality: Optional[str] = 
     b = ListBuilder(list_key, points, personality, seed)
     rows, problems = b.build()
     fl = LISTS[list_key]
-    data = fleet_data(rows, fl["faction"], list_key, "",
+    data = fleet_data(rows, fl["faction"], list_key, b.detachment,
                       name or f"Random {b.personality.replace('_', ' ')} {points}", points,
                       f"Built by the AI list builder: {b.personality} heavy "
                       f"(then {b.second}), seed {seed}.")
