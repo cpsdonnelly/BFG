@@ -4,6 +4,14 @@ Moved out of CLAUDE.md (owner: keep CLAUDE.md small, it is read every session). 
 
 ### Owner rulings
 
+- **Working method: report, don't ask for approval (owner, 2026-12-10).** Instead of asking
+  for approval, do the work, then tell the owner what was done so they can review it. When
+  something is unclear, say what is unclear, shelve it (docs/OPEN_QUESTIONS.md for a
+  blocking question, docs/UNCONFIRMED_READINGS.md for a reading built meanwhile) and go back
+  to it later; don't stop the task for it. Other bots work on the repository at the same
+  time: follow the claim system (docs/CLAIMS.md: fetch every working branch, claim before
+  starting, one active and up to three next, own branch, own lines in shared status files).
+  The owner's explicit "merge" is the go-ahead to merge to `main` (2026-12-10: fast-forwarded).
 - **Learned evaluation and weight tuning (To do 12 and 1), owner:** don't start either until
   the owner says so. When they start, the experimental ML-driven AI stays separate: it never
   replaces the current AI (its own AI class / difficulty option, the existing normal and

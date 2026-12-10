@@ -42,6 +42,9 @@ follow its rules (own branch, pull requests, own lines only in the shared status
 
 ## Standing owner instructions (short form; details in docs/RULINGS.md)
 
+- Report, don't ask for approval (2026-12-10): do the work, tell the owner what was done
+  for review; if something is unclear, say what, shelve it (OPEN_QUESTIONS / UNCONFIRMED_
+  READINGS) and return later. Other bots work at once: follow docs/CLAIMS.md.
 - Learned evaluation and weight tuning (To do 12 and 1): on hold until the owner says so;
   when built, a separate AI that never replaces the current one.
 - A disabled optional rule is off for players and the AI alike (never valued or attempted).
