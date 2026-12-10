@@ -219,14 +219,29 @@ def _ork_torps(dice: str) -> Dict:
 def ork_launcha_options(row: dict) -> List[Dict]:
     """Ork kroozers: "Replace prow heavy gunz with a prow torpedo launcha (30cm
     D6+N F) +Xpts" (Kill Kroozer: with the launcha, may drop both side heavy gunz
-    to add +D6, 2D6+N, free). The zzapp gunz alternatives aren't playable yet."""
+    to add +D6, 2D6+N, free), or prow zzapp gunz (30cm D3+1 F); the Kill
+    Kroozer's launcha with both side heavy gunz replaced by zzapp gunz."""
     import re
     notes = row.get("notes") or ""
+    zz = (re.search(r"prow zzapp gunz \(30cm (D3\+\d+) F\) (free|\+(\d+)pts)", notes)
+          or re.search(r"prow zzapp gunz \(Range 30cm, Firepower (D3\+\d+), Front\) "
+                       r"(free|for \+(\d+) points)", notes))
+    zopts = []
+    if zz:
+        zd, zc = zz.group(1), int(zz.group(3) or 0)
+        zopts.append({"name": f"Prow zzapp gunz ({zd})",
+                      "description": f"Replace the prow heavy gunz with prow zzapp gunz (30cm "
+                                     f"FP {zd}, F; hit on 5+), "
+                                     f"{'free' if not zc else f'+{zc}pts'}.",
+                      "points_cost": zc,
+                      "effect": {"remove_weapons": ["Prow Heavy Gunz"],
+                                 "add_weapon": _ork_zzapp("Prow Zzapp Gunz", zd, ["front"])},
+                      "restrictions": ["group:ork_prow"]})
     m = (re.search(r"prow torpedo launcha \(30cm (D6\+\d+) F\) (free|\+(\d+)pts)", notes)
          or re.search(r"prow torpedo launcha \(Speed 30cm, Strength (D6\+\d+), Front\) "
                       r"(free|for \+(\d+) points)", notes))
     if not m:
-        return []
+        return zopts
     dice, cost = m.group(1), int(m.group(3) or 0)
     opts = [{"name": f"Prow torpedo launcha ({dice})",
              "description": f"Replace the prow heavy gunz with a prow torpedo launcha "
@@ -244,7 +259,31 @@ def ork_launcha_options(row: dict) -> List[Dict]:
                                                    "Starboard Heavy Gunz"],
                                 "add_weapon": _ork_torps(big)},
                      "restrictions": ["group:ork_prow"]})
-    return opts
+    side = re.search(r"replace both side heavy gunz with zzapp gunz \(30cm (D3\+\d+), L/R\) "
+                     r"\+(\d+)pts", notes)
+    if side:
+        sd, sc = side.group(1), int(side.group(2))
+        # reading: the two side mounts stay, each a zzapp gun (docs/UNCONFIRMED_READINGS)
+        opts.append({"name": f"Prow torpedo launcha ({dice}), side zzapp gunz ({sd})",
+                     "description": f"The torpedo launcha (+{cost}pts) with both side heavy "
+                                    f"gunz replaced by zzapp gunz (30cm FP {sd}, L / R; hit "
+                                    f"on 5+), +{sc}pts more.",
+                     "points_cost": cost + sc,
+                     "effect": {"remove_weapons": ["Prow Heavy Gunz", "Port Heavy Gunz",
+                                                   "Starboard Heavy Gunz"],
+                                "add_weapons": [_ork_torps(dice),
+                                                _ork_zzapp("Port Zzapp Gunz", sd, ["left"]),
+                                                _ork_zzapp("Starboard Zzapp Gunz", sd,
+                                                           ["right"])]},
+                     "restrictions": ["group:ork_prow"]})
+    return opts + zopts
+
+
+def _ork_zzapp(name: str, dice: str, arcs) -> Dict:
+    from .combat import dice_value_average
+    return {"name": name, "weapon_type": "lance", "range_cm": 30,
+            "strength": int(dice_value_average(dice)), "arcs": list(arcs), "hits_on": 5,
+            "zzapp": True, "strength_dice": dice}
 
 
 INQ_LORD = "Ordo Malleus Inquisitor Lord (Ld 10)"
@@ -1392,10 +1431,16 @@ def ork_profile_options(row: dict) -> List[Dict]:
     """Ork profile options built so far: the Kustom force field ("+Npts":
     one shield replaced by +D3 shields rolled each game turn, src/orks.py) and
     the Onslaught's free swap ("reduce gunz to FP2 to add a zzapp gun (30cm FP1
-    F)"). Not yet: soopa boostas, grabbin' klaws, magno-tracktor beams, the
-    other ships' zzapp gunz swaps."""
+    F)"), soopa boostas (+5cm, +1D6cm on All Ahead Full). Not yet: grabbin'
+    klaws, magno-tracktor beams. The kroozers' zzapp gunz swaps: ork_launcha_options."""
     notes = row.get("notes") or ""
     opts = []
+    m = re.search(r"[Ss]oopa boostas \+(\d+)pts", notes)
+    if m:
+        cost = int(m.group(1))
+        opts.append(_opt("Soopa boostas", f"+{cost}pts: +5cm speed, and an extra +1D6cm on "
+                         "All Ahead Full.", cost,
+                         {"stat_delta": {"speed": 5}, "add_special_rules": ["soopa_boostas"]}))
     m = re.search(r"Kustom force field \+(\d+)pts", notes)
     if m:
         cost = int(m.group(1))

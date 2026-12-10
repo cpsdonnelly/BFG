@@ -167,3 +167,13 @@ Earlier IDs (A2, B1 ...) are the 2026-12-03 review's numbering.
   escort squadron; it is revealed when it fires, is fired upon, or is attacked by ordnance;
   only shooting by an enemy capital ship (not escorts, defences or ordnance) meets the
   objective; while hidden, the enemy sees the disguise's full profile less any damage it took.
+
+## Orks
+
+- **R43. The Kill Kroozer's side zzapp gunz** ("replace both side heavy gunz with zzapp gunz
+  (30cm D3+1, L/R) +20pts", only with the torpedo launcha). Built: the two side mounts stay
+  separate, a port and a starboard zzapp gun, each FP D3+1; the option costs the launcha's
+  +10pts plus +20pts. Alternative: one zzapp mount firing left or right.
+- **R44. Soopa boostas fitted as standard** (Dethdeala, Kroolboy, Savage Gunship: "Free soopa
+  boostas"). Built: their +5cm is the profile's speed ("Ships always equipped with them have
+  this extra speed in their profile"); they also get the extra +1D6cm on All Ahead Full.

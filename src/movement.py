@@ -1084,6 +1084,8 @@ def aaf_bonus_dice(ship: Ship) -> int:
         n = 2                          # Proteus: only +2D6cm on All Ahead Full
     if "adrenaline_sacs" in ship.special_rules:
         n += 2                         # Tyranid Adrenaline Sacs: an extra +2D6cm
+    if "soopa_boostas" in ship.special_rules:
+        n += 1                         # Ork soopa boostas: an extra +1D6cm (11_orks.md)
     return n
 
 

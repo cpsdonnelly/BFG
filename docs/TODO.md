@@ -398,9 +398,9 @@ Done: To do 2, 3, 6; most of 7.
 
 31. Log of random decisions: done (TODO_DONE.md 31).
 
-32. Playability. Still to do: the other seven fleets (catalog gaps: Tau Protector's Emissary
-   options, Ork kustom force field / zzapp gun swap / looted vessels, Necron Dynasty
-   upgrades, Eldar commanders, Dark Eldar and Tyranids, To do 19 / 25); the AI doesn't
+32. Playability. Still to do: catalog gaps: the Ork grabbin' klaws and magno-tracktor beam
+   options (rules not built; the Emissary, kustom force fields, zzapp gunz swaps, soopa
+   boostas, looted torpedoes, Dynasty upgrades and Eldar commanders are built); the AI doesn't
    deploy its own ships (the human places them or presses Auto-Place; To do 28); with "No
    fleet list" the Edit dialog still offers every list's options (s.4: no restrictions,
    kept).  (Built so far: TODO_DONE.md 32.)

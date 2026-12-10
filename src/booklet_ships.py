@@ -716,6 +716,10 @@ def convert_row(row: dict) -> dict:
             special_rules += ["space_station_crits", "genestealers"]
     if re.search(r"\+5D6cm on All Ahead Full instead of \+3D6cm", notes):
         special_rules.append("aaf_5d6")      # Fast Clipper
+    if re.search(r"[Ff]ree (?:hull krusha and )?soopa boostas", notes):
+        # Ork soopa boostas fitted as standard: the +5cm is in the profile's
+        # speed; the extra +1D6cm on All Ahead Full is a rule (11_orks.md)
+        special_rules.append("soopa_boostas")
     from .space_hulks import HULKS
     if row["name"] in HULKS:
         # Space Hulks (src/space_hulks.py): never crippled; Chaos -1 Ld after
