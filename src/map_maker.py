@@ -2,7 +2,6 @@
 import math
 import json
 import os
-import random
 from typing import List, Dict
 from .dice import DiceRoller
 
@@ -74,6 +73,13 @@ PHENOMENA_TABLES = {
 }
 
 
+def _uniform(a: float, b: float) -> float:
+    """A uniform draw from the game's dice (dice.RecordedRandom: seeded and
+    recorded, so a random map repeats from the game's seed; To do 17)."""
+    from .dice import RecordedRandom
+    return a + (b - a) * RecordedRandom("map").random()
+
+
 def generate_random_map(table_width: float, table_height: float,
                         battlezone: int, dice: DiceRoller) -> List[Dict]:
     """
@@ -104,8 +110,8 @@ def generate_random_map(table_width: float, table_height: float,
             cx = (col + 0.5) * 60
             cy = (row + 0.5) * 60
             # Add some randomness within the grid square
-            cx += random.uniform(-20, 20)
-            cy += random.uniform(-20, 20)
+            cx += _uniform(-20, 20)
+            cy += _uniform(-20, 20)
             cx = max(10, min(table_width - 10, cx))
             cy = max(10, min(table_height - 10, cy))
 
@@ -128,8 +134,8 @@ def generate_random_map(table_width: float, table_height: float,
 
             for i in range(count):
                 # Offset multiple features within the grid
-                fx = cx + random.uniform(-15, 15) * (i > 0)
-                fy = cy + random.uniform(-15, 15) * (i > 0)
+                fx = cx + _uniform(-15, 15) * (i > 0)
+                fy = cy + _uniform(-15, 15) * (i > 0)
                 fx = max(5, min(table_width - 5, fx))
                 fy = max(5, min(table_height - 5, fy))
 
@@ -202,8 +208,8 @@ def _create_planet(ptype: str, x: float, y: float, fid: int,
 
     for m in range(num_moons):
         # Place moon at random distance and angle from planet
-        moon_dist = radius + 5 + random.uniform(3, 12)
-        moon_angle = random.uniform(0, 360)
+        moon_dist = radius + 5 + _uniform(3, 12)
+        moon_angle = _uniform(0, 360)
         moon_x = x + moon_dist * math.cos(math.radians(moon_angle))
         moon_y = y + moon_dist * math.sin(math.radians(moon_angle))
         results.append({
@@ -253,8 +259,8 @@ def _create_planet(ptype: str, x: float, y: float, fid: int,
 def _create_asteroid(x: float, y: float, fid: int,
                      dice: DiceRoller) -> Dict:
     """Create an asteroid field."""
-    width = random.uniform(12, 25)
-    height = random.uniform(10, 20)
+    width = _uniform(12, 25)
+    height = _uniform(10, 20)
     return {
         "id": f"asteroid_{fid}",
         "phenomenon_type": "asteroid_field",
@@ -268,8 +274,8 @@ def _create_asteroid(x: float, y: float, fid: int,
 def _create_dust_cloud(x: float, y: float, fid: int,
                        dice: DiceRoller) -> Dict:
     """Create a gas/dust cloud."""
-    width = random.uniform(10, 20)
-    height = random.uniform(8, 16)
+    width = _uniform(10, 20)
+    height = _uniform(8, 16)
     return {
         "id": f"dust_{fid}",
         "phenomenon_type": "gas_dust_cloud",
@@ -282,8 +288,8 @@ def _create_dust_cloud(x: float, y: float, fid: int,
 
 def _create_warp_rift(x: float, y: float, fid: int) -> Dict:
     """Create a warp rift."""
-    width = random.uniform(8, 15)
-    height = random.uniform(8, 15)
+    width = _uniform(8, 15)
+    height = _uniform(8, 15)
     return {
         "id": f"warp_rift_{fid}",
         "phenomenon_type": "warp_rift",

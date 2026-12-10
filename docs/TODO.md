@@ -217,7 +217,7 @@ Done: To do 2, 3, 6; most of 7.
 17. Recording and replay. Still to do: replaying games with human players (the recorded
    human decisions fed back in place of the dialogs: needs To do 18's game flow out of the
    Tk panels, so it waits for it), the viewer stepping through a game (snapshots + events +
-   the text log), `map_maker`'s terrain randomness (part of the start state for now). (Built
+   the text log). (`map_maker`'s terrain now draws from the game's recorded dice.) (Built
    so far: TODO_DONE.md 17.)
 
 18. Code structure. nothing listed open. (Built so far: TODO_DONE.md 18.)
