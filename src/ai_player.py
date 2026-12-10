@@ -975,12 +975,8 @@ class AIPlayer:
         """A boarding action's expected VP (ai_hazards.boarding_vp) less what the
         ship gives up: it may not fire or launch ordnance this turn (s.32),
         worth its guns' value (`ai_rerolls.firepower_swing`)."""
-        from .ai_hazards import boarding_vp
-        from .ai_rerolls import firepower_swing
-        if "nicassar" in " ".join(ship.special_rules) or "frail_crew" in ship.special_rules \
-                or "ghostship" in ship.special_rules:
-            return 0.0                    # Nicassar and Eldar Ghostships never initiate boarding
-        return boarding_vp(ship, enemy, self.gs) - firepower_swing(ship, self.gs)
+        from .ai_hazards import boarding_gain
+        return boarding_gain(ship, enemy, self.gs)
 
     def _consider_boarding(self, ship: Optional[Ship]) -> None:
         """To do 8 h: after moving, declare a boarding action against the enemy

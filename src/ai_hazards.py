@@ -3612,6 +3612,18 @@ def repair_value(ship: Ship, crit: dict, gs) -> float:
     return crit_effect_value(fixed, ct, gs, 3 - ship.player)
 
 
+def boarding_gain(ship: Ship, enemy: Ship, gs) -> float:
+    """A boarding action's expected VP (`boarding_vp`) less what the ship gives up:
+    it may not fire or launch ordnance this turn (s.32), worth its guns' value
+    (`ai_rerolls.firepower_swing`). Nicassar and Eldar Ghostships never initiate
+    boarding (0). One for the AI's declaration and for a magno-tracktor beam's stop."""
+    from .ai_rerolls import firepower_swing
+    if "nicassar" in " ".join(ship.special_rules) or "frail_crew" in ship.special_rules \
+            or "ghostship" in ship.special_rules:
+        return 0.0
+    return boarding_vp(ship, enemy, gs) - firepower_swing(ship, gs)
+
+
 BOARD_CRITS = {1: (5, 5), 2: (5, 4), 3: (6, 3), 4: (6, 2)}   # s.32 (winner, loser)
 
 

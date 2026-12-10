@@ -395,7 +395,7 @@ Done: To do 2, 3, 6; most of 7.
 
 31. Log of random decisions: done (TODO_DONE.md 31).
 
-32. Playability. Still to do: catalog gaps: the Ork magno-tracktor beam (built 2026-12-10: option, `orks.magno_stop` cuts the move at the first enemy base and declares the boarding; the AI and the window use one rule, boarders' troop rating at least the defender's; a human is asked whether to stop, `GameContext.magno_choice`, the decision kept in the move's record; the Emissary, kustom force fields, zzapp gunz swaps, soopa
+32. Playability. Still to do: catalog gaps: the Ork magno-tracktor beam (built 2026-12-10: option, `orks.magno_stop` cuts the move at the first enemy base and declares the boarding; the AI and the window use one rule, the boarding's expected VP less the fire given up above 0 (`ai_hazards.boarding_gain`, also the AI's boarding declaration); a human is asked whether to stop, `GameContext.magno_choice`, the decision kept in the move's record; the Emissary, kustom force fields, zzapp gunz swaps, soopa
    boostas, looted torpedoes, Dynasty upgrades and Eldar commanders are built); the AI doesn't
    deploy its own ships (the human places them or presses Auto-Place; To do 28); with "No
    fleet list" the Edit dialog still offers every list's options (s.4: no restrictions,

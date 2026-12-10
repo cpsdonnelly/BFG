@@ -2,7 +2,7 @@
 
 ## 2026-12-10 (claude/battlefleet-gothic-simulator-3sUkl): Ork magno-tracktor beam
 
-Option in `booklet_options.ork_profile_options`; `orks.magno_stop` (called from `actions.apply_move`) cuts a validated move at the first enemy base the path touches and `declare_boarding` follows. Default choice: boarders' troop rating >= the defender's (no dice, so replays stay exact). Not built: a human prompt to decline. Full pytest passes (2241); golden games not rerun (no fleet uses the option yet).
+Option in `booklet_options.ork_profile_options`; `orks.magno_stop` (called from `actions.apply_move`) cuts a validated move at the first enemy base the path touches and `declare_boarding` follows. Default choice: expected VP of the boarding less the fire given up, above 0 (`ai_hazards.boarding_gain`; no dice, so replays stay exact). A human is asked whether to stop (`GameContext.magno_choice`); the decision is kept in the move's record. Full pytest passes (2242); golden games not rerun (no fleet uses the option yet).
 
 
 

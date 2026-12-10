@@ -50,9 +50,9 @@ class GameContext:
 
     def magno_choice(self, ship, target) -> bool:
         """A magno-tracktor beam locking on: the human is asked whether to stop and
-        board ("Auto" is the AI's reading, troop rating); the AI just answers."""
-        from .boarding import troop_rating
-        best = troop_rating(ship) >= troop_rating(target, defending=True)
+        board ("Auto" is the AI's reading, the expected VP above 0); the AI just answers."""
+        from .ai_hazards import boarding_gain
+        best = boarding_gain(ship, target, self.gs) > 0
         if self.is_ai_controlled(ship.player, ship):
             return best
         return self.prompt.yes_no(

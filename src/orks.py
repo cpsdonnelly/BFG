@@ -135,11 +135,10 @@ def magno_stop(gs, ship, result, choose=None):
     minimum speed); if it does it must declare a boarding action against that
     ship. Crippled vessels can't use them. Cuts the validated move `result`
     (path, final position and heading, distance) at the first enemy base the
-    path touches, when `choose(ship, target)` agrees (default: the boarders'
-    troop rating at least the defender's, the AI's reading), and returns the
+    path touches, when `choose(ship, target)` agrees (default: the boarding's expected VP,
+    less the fire given up, above 0: `ai_hazards.boarding_gain`), and returns the
     target, else None. The caller declares the boarding after the move."""
     import math
-    from .boarding import troop_rating
     from .geometry import BASE_CONTACT_MARGIN_CM
     if hasattr(result, "magno_target"):          # a recorded move: the decision stands
         return gs.get_ship_by_id(result.magno_target) if result.magno_target else None
@@ -178,7 +177,8 @@ def magno_stop(gs, ship, result, choose=None):
         return None
     dist, target, point, heading, _seg = best
     if choose is None:
-        choose = lambda s, t: (troop_rating(s) >= troop_rating(t, defending=True))
+        from .ai_hazards import boarding_gain
+        choose = lambda s, t: boarding_gain(s, t, gs) > 0
     if not choose(ship, target):
         result.magno_target = None               # kept in the record (replays)
         return None

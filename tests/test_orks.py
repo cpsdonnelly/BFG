@@ -83,3 +83,21 @@ def test_magno_tracktor_decision_is_kept_for_replays():
     assert r.magno_target is None
     assert magno_stop(gs, ork, r, choose=lambda s, t: True) is None   # declined stays declined
     assert r.final_x == 160
+
+
+def test_magno_tracktor_default_stops_only_when_the_boarding_pays():
+    from src.orks import magno_stop
+    from src.movement import MovementResult
+    from tests.conftest import make_gs, make_ship
+
+    def run(ork_hits, foe_hits):
+        ork = make_ship(id="o", player=1, x=100, y=100, heading=0, hits_max=ork_hits, hits_remaining=ork_hits, points_value=200,
+                        special_rules=["magno_tracktor"])
+        foe = make_ship(id="f", player=2, x=140, y=100, heading=0, hits_max=foe_hits, hits_remaining=foe_hits, points_value=200)
+        gs = make_gs([ork, foe]); gs.rule_boarding = True
+        r = MovementResult()
+        r.path = [(100, 100), (160, 100)]
+        r.final_x, r.final_y, r.total_distance = 160, 100, 60
+        return magno_stop(gs, gs.get_ship_by_id("o"), r)
+    assert run(20, 2) is not None        # a big ship against a weak one
+    assert run(2, 20) is None            # the weak one doesn't go in
