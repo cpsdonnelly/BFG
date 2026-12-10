@@ -127,3 +127,76 @@ def grabbin_klaws_hold(gs, dice, attackers, target) -> bool:
     gs.add_log(f"  Grabbin' klaws {rolls}: " + (f"{t.name} is held fast until the end of the "
                                                 f"next turn" if held else "no grip"))
     return held
+
+
+def magno_stop(gs, ship, result, choose=None):
+    """Magno-Tracktor Beams (Xenos p.55): when the ship moves into base
+    contact with an enemy vessel it may stop all movement there (ignoring
+    minimum speed); if it does it must declare a boarding action against that
+    ship. Crippled vessels can't use them. Cuts the validated move `result`
+    (path, final position and heading, distance) at the first enemy base the
+    path touches, when `choose(ship, target)` agrees (default: the boarding's expected VP,
+    less the fire given up, above 0: `ai_hazards.boarding_gain`), and returns the
+    target, else None. The caller declares the boarding after the move."""
+    import math
+    from .geometry import BASE_CONTACT_MARGIN_CM
+    if hasattr(result, "magno_target"):          # a recorded move: the decision stands
+        return gs.get_ship_by_id(result.magno_target) if result.magno_target else None
+    if ("magno_tracktor" not in ship.special_rules or ship.is_crippled
+            or not getattr(gs, "rule_boarding", False) or ship.has_boarded
+            or len(result.path or []) < 2):
+        return None
+    enemies = [s for s in gs.get_ships() if s.player != ship.player
+               and not s.is_destroyed and not s.is_disengaged
+               and s.status not in ("drifting_hulk", "burning_hulk", "destroyed")]
+    pts = [tuple(p[:2]) for p in result.path]
+    walked = 0.0
+    best = None                                  # (distance walked, enemy, point, heading)
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        seg = math.hypot(x1 - x0, y1 - y0)
+        if seg < 1e-9:
+            continue
+        for e in enemies:
+            reach = ship.base_radius + e.base_radius + BASE_CONTACT_MARGIN_CM
+            if math.hypot(x0 - e.x, y0 - e.y) <= reach:
+                continue                         # already touching: not moved "into" it
+            dx, dy = (x1 - x0) / seg, (y1 - y0) / seg
+            fx, fy = x0 - e.x, y0 - e.y
+            b = fx * dx + fy * dy
+            disc = b * b - (fx * fx + fy * fy - reach * reach)
+            if disc < 0:
+                continue
+            t = -b - math.sqrt(disc)
+            if 0 <= t <= seg and (best is None or walked + t < best[0]):
+                best = (walked + t, e, (x0 + dx * t, y0 + dy * t),
+                        math.degrees(math.atan2(dy, dx)) % 360.0, (x0, y0, t))
+        if best is not None:
+            break                                # the first contact along the path
+        walked += seg
+    if best is None:
+        return None
+    dist, target, point, heading, _seg = best
+    if choose is None:
+        from .ai_hazards import boarding_gain
+        choose = lambda s, t: boarding_gain(s, t, gs) > 0
+    if not choose(ship, target):
+        result.magno_target = None               # kept in the record (replays)
+        return None
+    result.magno_target = target.id
+    # cut the path at the contact point
+    keep, acc = [pts[0]], 0.0
+    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
+        seg = math.hypot(x1 - x0, y1 - y0)
+        if acc + seg >= dist - 1e-9:
+            break
+        keep.append((x1, y1))
+        acc += seg
+    keep.append(point)
+    result.path = keep
+    result.final_x, result.final_y = point
+    result.final_heading = heading
+    result.total_distance = dist
+    result.turns_used = min(result.turns_used, max(0, len(keep) - 2))
+    gs.add_log(f"{ship.name}'s magno-tracktor beam locks on {target.name}: it stops "
+               f"and must board")
+    return target

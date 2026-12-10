@@ -48,6 +48,18 @@ class GameContext:
         from .teams import is_ai
         return is_ai(self.gs, player, ship)
 
+    def magno_choice(self, ship, target) -> bool:
+        """A magno-tracktor beam locking on: the human is asked whether to stop and
+        board ("Auto" is the AI's reading, the expected VP above 0); the AI just answers."""
+        from .ai_hazards import boarding_gain
+        best = boarding_gain(ship, target, self.gs) > 0
+        if self.is_ai_controlled(ship.player, ship):
+            return best
+        return self.prompt.yes_no(
+            "Magno-tracktor beam",
+            f"{ship.name} has moved into base contact with {target.name}.\n"
+            f"Stop here and board it?", best)
+
     # ── Logging ──────────────────────────────────────────────────────────────
 
     def log(self, text: str):

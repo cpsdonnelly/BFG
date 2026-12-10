@@ -46,14 +46,18 @@ def result_from(data: dict) -> MovementResult:
     commands=[[c.action, c.value] for c in A["commands"] or []], on_aaf=A["on_aaf"],
     contacts=A["contacts"] is not None)))
 def apply_move(gs, dice, ship, result: MovementResult, commands, on_aaf: bool,
-               contacts=None, log=None):
+               contacts=None, log=None, magno_choice=None):
     """Make a validated move: the ship moves (execute_movement), the ordnance
     it ran into attacks it (`contacts`, s.15, as each ship moves: the AI and
     the window pass the same resolver), the asteroid / warp rift / cloud tests it ran into
     (s.39), and its movement this phase is counted (staged moves).
     Returns the ship as it ends."""
     start_heading, start_xy = ship.heading, (ship.x, ship.y)
+    from .orks import magno_stop
+    magno_target = magno_stop(gs, ship, result, magno_choice)   # Ork magno-tracktor beam
     execute_movement(ship, result, gs, dice)
+    if magno_target is not None:
+        declare_boarding(gs, ship.id, magno_target.id)
     from .space_hulks import after_move as _hulk_after_move
     _hulk_after_move(gs, dice, ship.id, start_heading, start_xy)
     if contacts is not None:

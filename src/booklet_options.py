@@ -1432,7 +1432,7 @@ def ork_profile_options(row: dict) -> List[Dict]:
     one shield replaced by +D3 shields rolled each game turn, src/orks.py) and
     the Onslaught's free swap ("reduce gunz to FP2 to add a zzapp gun (30cm FP1
     F)"), soopa boostas (+5cm, +1D6cm on All Ahead Full), grabbin' klaws
-    (src/orks.grabbin_klaws_hold). Not yet: magno-tracktor beams. The kroozers' zzapp gunz swaps: ork_launcha_options."""
+    (src/orks.grabbin_klaws_hold). Magno-tracktor beams (src/orks.magno_stop). The kroozers' zzapp gunz swaps: ork_launcha_options."""
     notes = row.get("notes") or ""
     opts = []
     m = re.search(r"[Gg]rabbin' klaws \+(\d+)pts", notes)
@@ -1442,6 +1442,12 @@ def ork_profile_options(row: dict) -> List[Dict]:
                          "destroy the defender, two 4+ on 2D6 lock the ships together "
                          "(as a drawn combat) until the end of the next turn.", cost,
                          {"add_special_rules": ["grabbin_klaws"]}))
+    m = re.search(r"[Mm]agno-[Tt]racktor [Bb]eam \+(\d+)pts", notes)
+    if m:
+        cost = int(m.group(1))
+        opts.append(_opt("Magno-tracktor beam", f"+{cost}pts: on moving into base contact "
+                         "with an enemy vessel the ship may stop there and must board it.",
+                         cost, {"add_special_rules": ["magno_tracktor"]}))
     m = re.search(r"[Ss]oopa boostas \+(\d+)pts", notes)
     if m:
         cost = int(m.group(1))

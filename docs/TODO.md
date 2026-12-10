@@ -364,7 +364,7 @@ Done: To do 2, 3, 6; most of 7.
    secrets handed over in advance let a player read its own turn's rolls. Owner decision: cheat-proof is the online default; shared seed is an
    option the players can choose instead. Team play (To do 22) adds one peer
    per seat. Retire `WebGameContext` and the LAN `network.py` rather than extend them.
-24. AI list builder. Not yet: reserves and detachments, the builder in the window (a minimal
+24. AI list builder. Reserves built 2026-12-10 (`ListBuilder._add_reserves`: half the builds, one per `reserve_ratio` ships of the type, after the escorts and after the fill; the Dominion's own ratios are left to the fleet checks; sweep of every list at 1500pts: 19 of 87 builds took reserves, the same 6 builds invalid as without). Not yet: detachments, reserve ships' own options, the builder in the window (a minimal
    Tk button, To do 26's demo), squadron formations and capital squadrons (To do 28),
    commander placement after the Ld roll (To do 29), upgrades bought by role rather than at
    random. (Built so far: TODO_DONE.md 24.)
@@ -395,8 +395,7 @@ Done: To do 2, 3, 6; most of 7.
 
 31. Log of random decisions: done (TODO_DONE.md 31).
 
-32. Playability. Still to do: catalog gaps: the Ork magno-tracktor beam option (stopping a move on
-   contact to board: movement, prompt and AI not built; the Emissary, kustom force fields, zzapp gunz swaps, soopa
+32. Playability. Still to do: catalog gaps: the Ork magno-tracktor beam (built 2026-12-10: option, `orks.magno_stop` cuts the move at the first enemy base and declares the boarding; the AI and the window use one rule, the boarding's expected VP less the fire given up above 0 (`ai_hazards.boarding_gain`, also the AI's boarding declaration); a human is asked whether to stop, `GameContext.magno_choice`, the decision kept in the move's record; the Emissary, kustom force fields, zzapp gunz swaps, soopa
    boostas, looted torpedoes, Dynasty upgrades and Eldar commanders are built); the AI doesn't
    deploy its own ships (the human places them or presses Auto-Place; To do 28); with "No
    fleet list" the Edit dialog still offers every list's options (s.4: no restrictions,

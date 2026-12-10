@@ -1,5 +1,18 @@
 # Session status and history
 
+## 2026-12-10 (latest) handoff for the next session: magno-tracktor beam and list-builder reserves
+
+**Start here.** Read CLAUDE.md, docs/CLAIMS.md, then this entry. Built this session (all pushed, merged to `main`):
+- To do 32's Ork magno-tracktor beam: done (details in the next entry). Not exercised in a golden game or a window yet: run `tools/golden.py verify` and one GUI move with an Ork fleet taking the option before relying on it.
+- To do 24's reserves: `list_builder.ListBuilder._add_reserves` (s.4 quota, `RESERVE_CHANCE` 0.5). Sweep (every list, 1500pts, 3 seeds): no new invalid builds; `rt_expedition` and `rt_wolf_pack` fail to build a valid fleet with or without reserves (a likely small fix). Reserve ships take options only from the joined list (the booklet also allows their own list's refits).
+- Tests: `pytest -q` 2243 pass. No seeded replay-check game or golden run this session.
+
+**Next, in order** (non-AI first): To do 24's detachments and the two failing lists; To do 7's set-up dialogs (minimal Tk) and gaps; then 9; then the AI items (33, 34 is claimed by `copilot/independent-project-audit`). Fixed by the owner: Rust port (20), online play (23), ML AI (12, 1). Claim the task in docs/CLAIMS.md first.
+
+## 2026-12-10 (claude/battlefleet-gothic-simulator-3sUkl): Ork magno-tracktor beam
+
+Option in `booklet_options.ork_profile_options`; `orks.magno_stop` (called from `actions.apply_move`) cuts a validated move at the first enemy base the path touches and `declare_boarding` follows. Default choice: expected VP of the boarding less the fire given up, above 0 (`ai_hazards.boarding_gain`; no dice, so replays stay exact). A human is asked whether to stop (`GameContext.magno_choice`); the decision is kept in the move's record. Full pytest passes (2242); golden games not rerun (no fleet uses the option yet).
+
 ## 2026-12-10: strategy planner easy-AI follow-up
 
 - Claimed To do 34 and added strategy first moves to the easy AI's greedy candidate set.
@@ -22,6 +35,7 @@
   rolls); `flake8 --select=E9,F src/` passed.
 - Per owner choice, the shared AI/cosmetic RNG stream replay compatibility issue is documented
   but deferred. Current next work remains Claude's claimed To do 7/9/32/24 items.
+
 
 
 ## 2026-12-10 (latest): handoff - To do 21 done, small non-AI gaps, window panels
