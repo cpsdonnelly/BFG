@@ -67,3 +67,19 @@ def test_magno_tracktor_beam_is_a_fleet_option():
     from src.ship_catalog import find_ship_class
     d = find_ship_class("Kill Kroozer").to_ship_dict("k", 1, upgrades=["Magno-tracktor beam"])
     assert "magno_tracktor" in d["special_rules"]
+
+
+def test_magno_tracktor_decision_is_kept_for_replays():
+    from src.orks import magno_stop
+    from src.movement import MovementResult
+    from tests.conftest import make_gs, make_ship
+    ork = make_ship(id="o", player=1, x=100, y=100, heading=0, special_rules=["magno_tracktor"])
+    foe = make_ship(id="f", player=2, x=140, y=100, heading=0)
+    gs = make_gs([ork, foe]); gs.rule_boarding = True
+    r = MovementResult()
+    r.path = [(100, 100), (160, 100)]
+    r.final_x, r.final_y, r.total_distance = 160, 100, 60
+    assert magno_stop(gs, ork, r, choose=lambda s, t: False) is None
+    assert r.magno_target is None
+    assert magno_stop(gs, ork, r, choose=lambda s, t: True) is None   # declined stays declined
+    assert r.final_x == 160

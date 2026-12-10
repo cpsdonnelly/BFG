@@ -62,6 +62,7 @@ class MovementPanel(SpecialOrderMixin, MovementDialogMixin):
             final_ship = apply_move(self.ctx.gs, self.ctx.dice, ship, result, commands,
                                     order == "all_ahead_full",
                                     contacts=self.ctx.ordnance._resolve_moving_ship_contacts,
+                                    magno_choice=self.ctx.magno_choice,
                                     log=self.ctx.log)
             if final_ship:
                 # Lock the ship only when its movement budget is exhausted
@@ -268,6 +269,7 @@ class MovementPanel(SpecialOrderMixin, MovementDialogMixin):
         moved = apply_move(self.ctx.gs, self.ctx.dice, ship, result, commands,
                            order == "all_ahead_full",
                            contacts=self.ctx.ordnance._resolve_moving_ship_contacts,
+                                    magno_choice=self.ctx.magno_choice,
                            log=self.ctx.log)     # the terrain tests too (it skipped them)
 
         # Resolve ramming if a target was declared (actions.resolve_declared_ram)
@@ -355,6 +357,7 @@ class MovementPanel(SpecialOrderMixin, MovementDialogMixin):
             apply_move(self.ctx.gs, self.ctx.dice, ship, result, commands,
                        order == "all_ahead_full",
                        contacts=self.ctx.ordnance._resolve_moving_ship_contacts,
+                                    magno_choice=self.ctx.magno_choice,
                        log=self.ctx.log)      # the terrain tests too (it skipped them)
             self.ctx.tc.mark_ship_moved(ship.id)
             moved_count += 1

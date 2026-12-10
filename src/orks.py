@@ -141,6 +141,8 @@ def magno_stop(gs, ship, result, choose=None):
     import math
     from .boarding import troop_rating
     from .geometry import BASE_CONTACT_MARGIN_CM
+    if hasattr(result, "magno_target"):          # a recorded move: the decision stands
+        return gs.get_ship_by_id(result.magno_target) if result.magno_target else None
     if ("magno_tracktor" not in ship.special_rules or ship.is_crippled
             or not getattr(gs, "rule_boarding", False) or ship.has_boarded
             or len(result.path or []) < 2):
@@ -178,7 +180,9 @@ def magno_stop(gs, ship, result, choose=None):
     if choose is None:
         choose = lambda s, t: (troop_rating(s) >= troop_rating(t, defending=True))
     if not choose(ship, target):
+        result.magno_target = None               # kept in the record (replays)
         return None
+    result.magno_target = target.id
     # cut the path at the contact point
     keep, acc = [pts[0]], 0.0
     for (x0, y0), (x1, y1) in zip(pts, pts[1:]):

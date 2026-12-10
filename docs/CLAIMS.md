@@ -26,7 +26,7 @@ to do next, so no two sessions start the same work. Task numbers are the To do I
 
 | Task | What | Status | Branch | Since |
 | --- | --- | --- | --- | --- |
-| 32 | Ork magno-tracktor beam: built, only a human decline prompt left | done | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-10 |
+| 32 | Ork magno-tracktor beam: built, with the human's prompt | done | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-10 |
 | 7, 9, 32, 24 | Set-up dialogs (minimal Tk), magno-tracktor beam, list builder reserves | next | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-09 |
 | 7, 9 | Leftovers shelved for the owner (UNCONFIRMED_READINGS, OPEN_QUESTIONS) and set-up dialogs | next | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-09 |
 | 4, 5 | Leftovers waiting on the owner (docs/OPEN_QUESTIONS.md Q2-Q5) and the radical Ordo Xenos's reserve | next | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-03 |

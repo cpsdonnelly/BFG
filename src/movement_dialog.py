@@ -398,7 +398,8 @@ class _MoveShipDialog:
         from .actions import apply_move
         apply_move(self.ctx.gs, self.ctx.dice, self.ship, result, self.commands,
                    self.order == SpecialOrder.ALL_AHEAD_FULL.value,
-                   contacts=self.ctx.ordnance._resolve_moving_ship_contacts, log=self.ctx.log)
+                   contacts=self.ctx.ordnance._resolve_moving_ship_contacts,
+                                    magno_choice=self.ctx.magno_choice, log=self.ctx.log)
         self._rok_drift()
         self.ctx.tc.mark_ship_moved(self.ship.id)
         self.ctx.tc.record_action(
@@ -753,6 +754,7 @@ class _MoveSquadronDialog:
             apply_move(self.ctx.gs, self.ctx.dice, s, res, self.commands,
                        s.special_order == SpecialOrder.ALL_AHEAD_FULL.value,
                        contacts=self.ctx.ordnance._resolve_moving_ship_contacts,
+                                    magno_choice=self.ctx.magno_choice,
                        log=self.ctx.log)
             self.ctx.tc.mark_ship_moved(s.id)
             self.ctx.log(
