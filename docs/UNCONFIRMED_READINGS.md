@@ -180,3 +180,8 @@ Earlier IDs (A2, B1 ...) are the 2026-12-03 review's numbering.
 - **R45. Grabbin' klaws' lock.** Built: the lock is a drawn combat, resolved again at the
   attacker's next end phase like any grapple; after that boarding the klaws roll again or the
   ships let go ("until the end of the next turn"). A true draw still grapples for good.
+- **R46. The Rogue Trader's man o' war** ("assigned to the most expensive man o' war present
+  (by points and Fortune cost combined)"; also in a Fleet Detachment). Built: points plus
+  Fortune summed, without the commanders' own options (the Rogue Trader's and Bond-Captains',
+  their re-rolls, the Warrant); a tie lets him take either; checked in the fleet builder and
+  when he moves at deployment.

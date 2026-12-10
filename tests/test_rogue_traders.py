@@ -44,3 +44,17 @@ def test_fraal_targeting_matrix():
     assert a.get_target_orientation(t) == "closing"
     from src.ship_catalog import find_ship_class
     assert "fraal_targeting" in find_ship_class(RAIDER).special_rules
+
+
+def test_the_rogue_trader_rides_the_dearest_man_o_war():
+    from src.ship_catalog import find_ship_class
+    from src.fleet_model import make_fleet_row
+    from src.fleet_lists import commander_placement_errors
+    e = find_ship_class("Rogue Trader Man O' War (base Brig)")
+    brig_rt = make_fleet_row(e, upgrades=["Lord Captain (Ld 8)"], list_key="rt_expedition")
+    galleon = make_fleet_row(e, upgrades=["MoW chassis: Galleon"], list_key="rt_expedition")
+    assert commander_placement_errors("rt_expedition", [brig_rt, galleon])
+    gal_rt = make_fleet_row(e, upgrades=["MoW chassis: Galleon", "Lord Captain (Ld 8)"],
+                            list_key="rt_expedition")
+    brig = make_fleet_row(e, list_key="rt_expedition")
+    assert not commander_placement_errors("rt_expedition", [gal_rt, brig])

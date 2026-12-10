@@ -1114,6 +1114,42 @@ def cutter_refit_errors(rows: List[Dict]) -> List[str]:
 
 
 def commander_placement_errors(main_key: Optional[str], rows: List[Dict]) -> List[str]:
+    return _rt_placement_errors(rows) + _placement_errors(main_key, rows)
+
+
+RT_COMMANDERS = ("Lord Captain (Ld 8)", "Venerable Lord Captain (Ld 9)")
+
+
+def _rt_placement_errors(rows: List[Dict]) -> List[str]:
+    """A Rogue Trader "must be assigned to the most expensive man o' war present
+    (by points and Fortune cost combined)" (05_rogue-traders.md; also in a Fleet
+    Detachment). Reading: a man o' war's points plus its Fortune, without the
+    commanders' options (the Rogue Trader's and Bond-Captains', re-rolls, the Warrant)."""
+    from .fortune import MOW, spent
+    cmd = [r for r in rows if set(RT_COMMANDERS) & set(r.get("upgrades", []))]
+    mows = [r for r in rows if r["entry"].ship_class == MOW]
+    if not cmd or not mows:
+        return []
+    r = cmd[0]
+
+    def worth(x):
+        by = {u.name: u for u in x["entry"].upgrades_available}
+        own = [u for u in x.get("upgrades", []) if u in RT_COMMANDERS
+               or u.startswith(("Lord Captain", "Venerable Lord Captain", "Warrant of Trade",
+                                "Bond-Captain", "Veteran Bond-Captain", "Commander:"))
+               or "re-roll" in u.lower()]
+        bare = dict(x, upgrades=[u for u in x.get("upgrades", []) if u not in own])
+        pts = x["points"] - sum(by[u].points_cost for u in own if u in by)
+        return pts + spent([bare], "rt_expedition")
+    best = max(worth(x) for x in mows)
+    if r not in mows or worth(r) < best:
+        who = next(iter(set(RT_COMMANDERS) & set(r["upgrades"])))
+        return [f"{who} must be assigned to the most expensive man o' war (points and Fortune "
+                f"combined: {best}), not the {r['entry'].ship_class}."]
+    return []
+
+
+def _placement_errors(main_key: Optional[str], rows: List[Dict]) -> List[str]:
     fl = LISTS.get(main_key or "")
     if not fl:
         return []

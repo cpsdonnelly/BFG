@@ -384,8 +384,8 @@ Done: To do 2, 3, 6; most of 7.
    players' formation setter. (Built so far: TODO_DONE.md 28.)
 
 29. Commander placement. Not yet: secondary commanders moving at deployment (waits on
-   the owner: OPEN_QUESTIONS Q6), the Rogue Trader detachment's man o' war (men o' war aren't
-   built). (The Harvest Monument's "largest capital ship" is enforced by the fleet list's
+   the owner: OPEN_QUESTIONS Q6). (The Rogue Trader's most expensive man o' war, built
+   2026-12-10: `fleet_lists._rt_placement_errors`, R46. The Harvest Monument's "largest capital ship" is enforced by the fleet list's
    placement rule, `fleet_lists.commander_placement_errors`.) (Built so far:
    TODO_DONE.md 29.)
 
