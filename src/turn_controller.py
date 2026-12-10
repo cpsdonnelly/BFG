@@ -162,6 +162,7 @@ class TurnController:
             "ships": copy.deepcopy(self.gs.ships),
             "ordnance": copy.deepcopy(self.gs.ordnance),
             "blast_markers": copy.deepcopy(self.gs.blast_markers),
+            "rng_counter": self.gs.rng_counter,
         }
 
     def reset_after_load(self):
@@ -179,6 +180,7 @@ class TurnController:
         self.gs.ships = self._phase_start_snapshot["ships"]
         self.gs.ordnance = self._phase_start_snapshot["ordnance"]
         self.gs.blast_markers = self._phase_start_snapshot["blast_markers"]
+        self.gs.rng_counter = self._phase_start_snapshot["rng_counter"]
         self.gs.clear_transient()
         self.ships_moved.clear()
         self.ships_fired.clear()

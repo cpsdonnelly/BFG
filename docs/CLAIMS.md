@@ -26,7 +26,8 @@ to do next, so no two sessions start the same work. Task numbers are the To do I
 
 | Task | What | Status | Branch | Since |
 | --- | --- | --- | --- | --- |
-| Audit | Independent general code audit and findings report | active | copilot/independent-project-audit | 2026-12-10 |
+| Audit | Independent general code audit and findings report | done | copilot/independent-project-audit | 2026-12-10 |
+| 35 | Machine-independent AI thinking (owner-approved parts a-c) | active | copilot/independent-project-audit | 2026-12-10 |
 | 7, 9, 32, 24 | Set-up dialogs (minimal Tk), magno-tracktor beam, list builder reserves | next | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-09 |
 | 7, 9 | Leftovers shelved for the owner (UNCONFIRMED_READINGS, OPEN_QUESTIONS) and set-up dialogs | next | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-09 |
 | 4, 5 | Leftovers waiting on the owner (docs/OPEN_QUESTIONS.md Q2-Q5) and the radical Ordo Xenos's reserve | next | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-03 |
@@ -56,6 +57,10 @@ Fixed by the owner, not to be claimed early: 20 (Rust port), 23 (online play), 1
 (ML-trained AI; on hold).
 
 ## Done
+
+- 2026-12-10, copilot/independent-project-audit: Independent code audit and report
+  (`docs/INDEPENDENT_CODE_AUDIT_2026-12-10.md`); phase undo now restores the seeded
+  non-dice RNG cursor.
 
 - 2026-12-03, claude/battlefleet-gothic-simulator-3sUkl: To do 14 Eldar and Necron gaps
   (small leftovers in docs/TODO.md 14, unclaimed).
