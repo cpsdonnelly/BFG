@@ -398,8 +398,8 @@ Done: To do 2, 3, 6; most of 7.
 
 31. Log of random decisions: done (TODO_DONE.md 31).
 
-32. Playability. Still to do: catalog gaps: the Ork grabbin' klaws and magno-tracktor beam
-   options (rules not built; the Emissary, kustom force fields, zzapp gunz swaps, soopa
+32. Playability. Still to do: catalog gaps: the Ork magno-tracktor beam option (stopping a move on
+   contact to board: movement, prompt and AI not built; the Emissary, kustom force fields, zzapp gunz swaps, soopa
    boostas, looted torpedoes, Dynasty upgrades and Eldar commanders are built); the AI doesn't
    deploy its own ships (the human places them or presses Auto-Place; To do 28); with "No
    fleet list" the Edit dialog still offers every list's options (s.4: no restrictions,

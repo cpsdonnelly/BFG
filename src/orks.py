@@ -102,3 +102,28 @@ def own_goal(ship, dice, gs) -> bool:
         from .actions import resolve_kill
         resolve_kill(gs, dice, fresh.id)
     return True
+
+
+
+def grabbin_klaws_hold(gs, dice, attackers, target) -> bool:
+    """Grabbin' Klaws (Xenos p.55): after a boarding roll as the attacker that
+    failed to destroy the defender (the Ork ship not destroyed itself), 2D6:
+    both 4+ and the ships are locked together as a drawn combat until the end
+    of the next turn (the next boarding in the attacker's end phase rolls
+    again or lets go). Several attackers with klaws roll 1D6 per set; two 4+
+    lock them all. Crippled ships can't use them. Returns whether they hold."""
+    t = gs.get_ship_by_id(target.id)
+    if t is None or t.is_destroyed or t.status in ("drifting_hulk", "burning_hulk"):
+        return False
+    klaws = [gs.get_ship_by_id(a.id) for a in attackers]
+    klaws = [a for a in klaws if a is not None and "grabbin_klaws" in a.special_rules
+             and not a.is_destroyed and not a.is_crippled]
+    if not klaws:
+        return False
+    n = 2 if len(klaws) == 1 else len(klaws)
+    rolls = dice.roll_d6(n, f"Grabbin' klaws: {', '.join(a.name for a in klaws)} "
+                            f"(two 4+ to hold on)")
+    held = sum(1 for r in rolls if r >= 4) >= 2
+    gs.add_log(f"  Grabbin' klaws {rolls}: " + (f"{t.name} is held fast until the end of the "
+                                                f"next turn" if held else "no grip"))
+    return held

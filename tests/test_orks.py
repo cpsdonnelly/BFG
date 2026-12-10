@@ -14,3 +14,22 @@ def test_soopa_boostas_and_the_kroozers_zzapp_gunz_swaps():
     # built-in soopa boostas: the +1D6 without a second +5cm
     deth = find_ship_class("Dethdeala (0-1)")
     assert "soopa_boostas" in deth.special_rules and deth.speed == 25
+
+
+def test_grabbin_klaws_hold_on_two_fours():
+    from src.orks import grabbin_klaws_hold
+    from tests.conftest import DiceStub, make_gs, make_ship
+    ork = make_ship(id="o", player=1, special_rules=["grabbin_klaws"])
+    ork2 = make_ship(id="o2", player=1, special_rules=["grabbin_klaws"])
+    foe = make_ship(id="f", player=2)
+    gs = make_gs([ork, ork2, foe])
+    d = DiceStub([4, 5])
+    assert grabbin_klaws_hold(gs, d, [ork], foe) and d._idx == 2
+    d = DiceStub([4, 3])
+    assert not grabbin_klaws_hold(gs, d, [ork], foe) and d._idx == 2
+    d = DiceStub([6, 2])                       # two sets: a D6 each, two 4+ needed
+    assert not grabbin_klaws_hold(gs, d, [ork, ork2], foe) and d._idx == 2
+    crippled = make_ship(id="c", player=1, special_rules=["grabbin_klaws"], hits_remaining=3)
+    gs2 = make_gs([crippled, foe])
+    d = DiceStub([])
+    assert not grabbin_klaws_hold(gs2, d, [crippled], foe) and d._idx == 0

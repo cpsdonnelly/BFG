@@ -81,6 +81,10 @@ class EndPhasePanel:
                     f"{new_carrier.name} has seized the artefact!\n"
                     f"{'Escape the board to win!' if new_carrier.player == gs.scenario_attacker else 'Defend it!'}")
 
+            from .orks import grabbin_klaws_hold
+            if not result["grapple"] and grabbin_klaws_hold(
+                    self.ctx.gs, self.ctx.dice, attackers, target):
+                result["grapple"] = True          # locked as a drawn combat (Xenos p.55)
             if result["grapple"]:
                 # Mutual grapple — link ships together
                 for attacker in attackers:

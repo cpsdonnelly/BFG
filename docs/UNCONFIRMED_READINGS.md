@@ -177,3 +177,6 @@ Earlier IDs (A2, B1 ...) are the 2026-12-03 review's numbering.
 - **R44. Soopa boostas fitted as standard** (Dethdeala, Kroolboy, Savage Gunship: "Free soopa
   boostas"). Built: their +5cm is the profile's speed ("Ships always equipped with them have
   this extra speed in their profile"); they also get the extra +1D6cm on All Ahead Full.
+- **R45. Grabbin' klaws' lock.** Built: the lock is a drawn combat, resolved again at the
+  attacker's next end phase like any grapple; after that boarding the klaws roll again or the
+  ships let go ("until the end of the next turn"). A true draw still grapples for good.
