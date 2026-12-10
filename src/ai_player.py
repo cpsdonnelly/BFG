@@ -1609,7 +1609,8 @@ class AIPlayer:
         if off_table_destroyed(gs, moved):
             return -2.0 * ship_value(ship, gs) / units
         cache = self.__dict__.setdefault("_leave_cache", {})
-        key = (ship.id, gs.turn_number, ship.hits_remaining)
+        from .ai_hazards import _state_stamp
+        key = (_state_stamp(gs), ship.id, ship.hits_remaining)
         if key not in cache:
             if "immobile" in ship.special_rules:
                 cache[key] = -1e6

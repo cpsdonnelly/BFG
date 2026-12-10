@@ -30,6 +30,14 @@ Option in `booklet_options.ork_profile_options`; `orks.magno_stop` (called from 
 - Validation: 2253 tests passed; `flake8 --select=E9,F src/` passed; seeded seed-1
   replay matched exactly (284 rolls).
 
+## 2026-12-10: To do 37 cowardly AI hardening
+
+- Claimed and completed the remaining cowardly-AI follow-up: off-table squadron values now
+  use a full game-state cache stamp, preventing stale results after mate damage.
+- Added a focused regression test for mate-damage cache invalidation.
+- Validation: 2254 tests passed; `flake8 --select=E9,F src/` passed; seeded seed-1 replay
+  matched exactly (284 rolls).
+
 
 ## 2026-12-10: independent code audit and To do 35
 

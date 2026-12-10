@@ -3008,6 +3008,17 @@ Done: To do 2, 3, 6; most of 7.
    (planetary defences from the scenario's extra points first), units allowed and counted,
    the list's rules for the rest, Cruiser Clash, `scenarios.force_errors`;
    `game_fleet_errors` at every booklet scenario's start (window and headless runner).
+
+37. Cowardly AI (owner, 2026-12-09): Eldar and other fragile fleets no longer leave the
+   table simply because staying is valued at the current position. Staying uses the
+   enemy fire after the ship's best withdrawing move (`retreat_incoming_hits`), the
+   Eldar moves score their true ends, and exposure is capped at the ship's value.
+   Disengagement also values the guns shifted onto the rest of the fleet
+   (`shifted_fire_loss`) and uses certainty equivalents with the current game margin
+   when a turn limit applies. Forced disengage fleeing lasts only while its cause lasts,
+   squadron mates account for coherency and rest-of-squadron disengage tests, and
+   off-table values include escort-squadron mates. Cached off-table squadron values are
+   now keyed by the full game-state stamp, so mate damage cannot leave stale AI value.
    Fleet builder: "Show scenario units", a scenario + side chooser with "Show its rules",
    the check for that scenario, Save (over its own file) and Save As New; loading a fleet
    keeps its Support Assets. Set-up: "Edit..." per fleet, "Show fleets with scenario units"
