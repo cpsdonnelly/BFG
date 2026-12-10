@@ -22,6 +22,14 @@ Option in `booklet_options.ork_profile_options`; `orks.magno_stop` (called from 
 - Validation: 2249 tests passed; `git diff --check` passed; one seeded AI game and replay
   matched exactly (219 rolls).
 
+## 2026-12-10: To do 34 exact VP move scoring
+
+- Removed the one-VP-per-hit floor from VP-to-firepower movement terms. The move score now
+  converts with exact `FP_HITS * value_per_hit`; zero-value hits contribute zero rather than
+  inventing a firepower unit.
+- Validation: 2253 tests passed; `flake8 --select=E9,F src/` passed; seeded seed-1
+  replay matched exactly (284 rolls).
+
 
 ## 2026-12-10: independent code audit and To do 35
 

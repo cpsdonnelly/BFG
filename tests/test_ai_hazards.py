@@ -42,7 +42,7 @@ def test_planner_steers_out_of_a_torpedo_line():
                   hits_max=8, leadership=8,
                   weapons=[{"name": "Prow", "weapon_type": "battery", "range_cm": 30,
                             "strength": 4, "arcs": ["front"]}])
-    e = make_ship(id="e", player=2, x=110.0, y=60.0)
+    e = make_ship(id="e", player=2, x=110.0, y=60.0, points_value=250)
     gs = make_gs([s, e])
     # a salvo crossing the ship's straight-ahead end point (60, 60) next phase
     gs.add_ordnance(make_marker(id="t", ordnance_type="torpedo_standard", owner_player=2,
@@ -78,10 +78,12 @@ def test_commanders_ship_counts_its_exposure_and_braces_earlier():
     from src.ai_player import AIPlayer, ai_should_brace
     from src.turn_controller import TurnController
     gun = {"name": "Port", "weapon_type": "battery", "range_cm": 30, "strength": 8, "arcs": ["left"]}
+    friendly_gun = dict(gun, range_cm=100)
     flag = make_ship(id="c", player=1, x=0.0, y=0.0, is_flagship=True, rerolls_remaining=1,
                      points_value=250, hits_max=8)
-    plain = make_ship(id="p", player=1, x=0.0, y=0.0, points_value=250, hits_max=8)
-    foe = make_ship(id="e", player=2, x=40.0, y=0.0, weapons=[gun])
+    plain = make_ship(id="p", player=1, x=0.0, y=0.0, points_value=250, hits_max=8,
+                      weapons=[friendly_gun])
+    foe = make_ship(id="e", player=2, x=40.0, y=0.0, points_value=250, weapons=[gun])
     gs = make_gs([flag, plain, foe])
     ai = AIPlayer(1, TurnController(gs, DiceStub([])), gs, DiceStub([]))
     # off the foe's port side (its battery bears there; astern it wouldn't)

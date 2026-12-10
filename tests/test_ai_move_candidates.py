@@ -162,6 +162,7 @@ def test_low_value_order_skipped_when_it_risks_later_orders():
     me = _ship("Lunar Class Cruiser", 1, 60.0, 60.0, 0.0)
     later = _ship("Lunar Class Cruiser", 1, 60.0, 30.0, 0.0, 1)
     foe = _ship("Lunar Class Cruiser", 2, 75.0, 82.0, 0.0)
+    foe.hits_remaining = 1
     ai, gs = _ai([me, later, foe])
     me = gs.get_ship_by_id(me.id)
     me.leadership = 5

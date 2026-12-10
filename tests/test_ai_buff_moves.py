@@ -4,13 +4,17 @@ from tests.conftest import make_ship, make_gs, DiceStub
 from src.ai_player import AIPlayer
 from src.turn_controller import TurnController
 
+GUN = {"name": "Batteries", "weapon_type": "battery", "range_cm": 30, "strength": 6,
+       "arcs": ["left", "front", "right"]}
+
 
 def _game():
     ships = [make_ship(id="h", player=1, x=60.0, y=60.0, points_value=200,
                        special_rules=["tyranid", "synapse:8:30"])]
     ships += [make_ship(id=f"c{i}", player=1, x=20.0 + 3 * i, y=60.0 + 9 * i,
-                        points_value=100, special_rules=["tyranid"]) for i in range(3)]
-    ships.append(make_ship(id="e", player=2, x=60.0, y=150.0))
+                        points_value=100, special_rules=["tyranid"],
+                        weapons=[dict(GUN)] if i == 0 else []) for i in range(3)]
+    ships.append(make_ship(id="e", player=2, x=60.0, y=150.0, points_value=250))
     gs = make_gs(ships)
     return gs, AIPlayer(1, TurnController(gs, DiceStub([])), gs, DiceStub([]))
 

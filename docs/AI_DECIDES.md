@@ -103,6 +103,9 @@ Movement:
   strategy's first move to these candidates and scores them normally (To do 34); Very easy
   picks by softmax. The move score also has
   both broadsides busy (8 b), kiting (8 c), teleport reach / exposure (8 j) and boarding (8 h).
+- VP-valued movement terms are converted to firepower units using the exact expected VP of
+  `FP_HITS` against the selected target (`FP_HITS * value_per_hit`), with no 1 VP/hit floor.
+  If a hit on that target has no expected VP value, the VP term has no firepower-unit value.
 - Explosions (`explosion_position_vp`): keep out of the 3D6cm radius of ships likely to die; a
   ship of ours likely to die ends next to enemies.
 - Set-up choices: the Mimic Engine's free 15cm move (`mimic_free_move_pick`): the option with

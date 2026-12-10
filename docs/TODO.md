@@ -415,11 +415,6 @@ Done: To do 2, 3, 6; most of 7.
    of a weaker result), used for all four crits in `ai_hazards.boarding_vp`. (Built so far:
    TODO_DONE.md 33.)
 
-34. Strategy candidates for every ship. Follow-ups still: the move score's firepower units
-   in VP (its `max(1.0, value_per_hit)` floors). Easy-AI candidates, squadron sharing,
-   carried plans, and three-turn plans for long-range flanks/kiting are built
-   (TODO_DONE.md 34).
-
 37. Cowardly AI (owner, 2026-12-09): look into unwanted cowardly behaviour (ships, and whole
    fleets, leaving the table too readily) and code it so that it happens less. Found in To do
    13's runs: the Eldar fleet sailed off the table in turns 3-9 against Orks, IGOUGO and AA

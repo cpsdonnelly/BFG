@@ -2873,11 +2873,11 @@ Done: To do 2, 3, 6; most of 7.
    (engine: `combat.add_thrusters_crits`; AI: the effect only, `crit_effect_value` over
    `torpedo_salvo_pmf`; tests `test_dark_eldar_catalog.py`,
    `test_ai_de_movement_torps.py`).
-   Done since: the hull-hit scale (see the session status), Brace's loss terms on it,
+   Done since: the hull-hit scale (see the session status), the move score's exact
+   `FP_HITS * value_per_hit` conversion (To do 34), Brace's loss terms on it,
    `CRIT_VP_PER_HIT` gone. Still guessed, to replace:
-   - The move score's firepower unit and its `max(1.0, value_per_hit)` floors (the
-     planner's VP evaluation replaces them, To do 34); `formations.turret_value`'s "half a
-     chance a threat"; the fire guard's fallback (half a hit, inside a nested fire value);
+   - `formations.turret_value`'s "half a chance a threat"; the fire guard's fallback
+     (half a hit, inside a nested fire value);
      the escort finishing chance still one turn (`finish_chance`), capital ships now the
      rest of the game.
    - Poisson counts in `damage_vp` (exact counts are To do 30);
@@ -2930,8 +2930,9 @@ Done: To do 2, 3, 6; most of 7.
    key across their remaining turns, and simulated squadron mates share the same plan.
    Built 2026-12-10: flank and kite strategies use a three-turn horizon; closer,
    screen and hold-band plans remain at two turns. The search depth covers the longest
-   selected plan. Not yet: the move score's firepower units in VP (its
-   `max(1.0, value_per_hit)` floors). First games: see the session status.
+   selected plan. Built 2026-12-10: VP-valued movement terms now convert using
+   `FP_HITS * value_per_hit` without a one-VP-per-hit floor; if the expected VP of a hit
+   is zero, the term contributes zero because no firepower-unit conversion is defined.
 
 4 (2026-12-04). Chaos daemonships: the upgrade and its limits, starting in the Warp, warp
    translation, spectral (untouchable, -1 Ld aura), materialising, haunting (repairs on 4+,

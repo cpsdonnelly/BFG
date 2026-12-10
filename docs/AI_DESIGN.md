@@ -648,6 +648,9 @@ easy with the rest.
 Built for movement (To do 11 i): Very easy picks its move by a softmax on its move score, so its
 mistakes look human rather than random; not yet for its targets and orders, which are random /
 fixed rules; Hard gets the coordination pass or tuned weights.
+VP-valued movement terms use the exact expected VP per firepower unit against the selected
+target; when that target has no expected VP value per hit, those terms contribute zero rather
+than using an arbitrary floor.
 The expert AI now pays the normal AI's path-hazard cost for each move it chooses between
 (Built, To do 11 b): mines, torpedoes and attack craft in flight, asteroid fields, warp rifts,
 clouds and blast markers, so it no longer drives into an asteroid field it can avoid. Deeper in
