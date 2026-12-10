@@ -32,6 +32,15 @@ Built readings waiting for confirmation are listed separately, numbered R1...:
 - **Q5. A Ramilies replacing a planet.** Its profile: "may replace a planet (30cm range)".
   Nothing else in the booklet: which scenarios, what "30cm range" means (its gravity well?),
   and how it counts as the planet. Not built until answered.
+- **Q6. Placing secondary commanders at deployment (To do 29).** s.5: commanders are assigned
+  "during deployment" after the Ld roll, and secondary commanders "are treated exactly like
+  regular fleet commanders". The fleet commander can already move to another capital ship then.
+  For a secondary commander (Strategic Commander, Aspiring Champion, Magos Explorator,
+  Bond-Captain), please confirm: (a) may he move at deployment too, or stays on the ship he was
+  bought for? (b) If he moves: to any capital ship without a commander, or also onto an escort
+  (and so its squadron)? (c) His +1 Ld (max 9) is added to the ship's or squadron's rolled Ld:
+  on a move, the ship he leaves drops back to its roll and the ship he joins gets +1 (max 9),
+  with a Renegade's -1 and a Freebooter Kaptin's +1 kept as they are?
 
 ## Changes from the review (status)
 

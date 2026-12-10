@@ -383,9 +383,10 @@ Done: To do 2, 3, 6; most of 7.
 28. AI deployment. not yet: deployment by strategy, the alternating deployment orders, the
    players' formation setter. (Built so far: TODO_DONE.md 28.)
 
-29. Commander placement. Not yet: secondary commanders (Strategic Commanders, Dracons,
-   Veteran Captains...), the Rogue Trader detachment's man o' war (men o' war aren't built),
-   the Harvest Monument's "largest capital ship" placement (from To do 14). (Built so far:
+29. Commander placement. Not yet: secondary commanders moving at deployment (waits on
+   the owner: OPEN_QUESTIONS Q6), the Rogue Trader detachment's man o' war (men o' war aren't
+   built). (The Harvest Monument's "largest capital ship" is enforced by the fleet list's
+   placement rule, `fleet_lists.commander_placement_errors`.) (Built so far:
    TODO_DONE.md 29.)
 
 30. Exact hit distributions for the AI's threat and VP values. not yet, the sim ships carry
