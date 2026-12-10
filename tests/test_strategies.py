@@ -114,3 +114,34 @@ def test_easy_ai_tries_strategy_first_moves():
     cmds = ai._plan_move_toward(gs.get_ship_by_id("m"), gs.get_ship_by_id("f"), "", 0)
     assert cmds
     assert ai._last_move_source == "strategy:flank_left"
+
+
+def test_strategy_plan_is_carried_to_the_next_turn():
+    me = make_ship(id="m", player=1, x=0.0, y=40.0, heading=0.0, speed=25,
+                   weapons=[dict(GUN)], points_value=150)
+    foe = make_ship(id="f", player=2, x=50.0, y=40.0, heading=180.0,
+                    weapons=[dict(GUN)], points_value=150)
+    ai, gs = _ai([me, foe], difficulty="normal")
+    plan = Strategy("flank_left", "rel_heading", "f", 225.0, 20.0)
+    ai._strategy_plans = {"ship:m": (plan, gs.turn_number + 1)}
+    ship = gs.get_ship_by_id("m")
+    enemy = gs.get_ship_by_id("f")
+    carried = ai._carried_strategy_move(ship, enemy, "", 0)
+    assert carried and carried[0][1].name == "flank_left"
+    gs.turn_number += 3
+    assert ai._carried_strategy(ship) is None
+
+
+def test_squadron_generates_one_heading_and_shares_it():
+    me0 = make_ship(id="m0", player=1, x=0.0, y=40.0, heading=0.0, speed=25,
+                    squadron_id="sq", weapons=[dict(GUN)], points_value=150)
+    me1 = make_ship(id="m1", player=1, x=5.0, y=40.0, heading=0.0, speed=25,
+                    squadron_id="sq", weapons=[dict(GUN)], points_value=150)
+    foe = make_ship(id="f", player=2, x=50.0, y=40.0, heading=180.0,
+                    weapons=[dict(GUN)], points_value=150)
+    ai, gs = _ai([me0, me1, foe], difficulty="normal")
+    lead = gs.get_ship_by_id("m0")
+    mate = gs.get_ship_by_id("m1")
+    enemy = gs.get_ship_by_id("f")
+    assert ai._strategy_moves(lead, enemy, "", 0)
+    assert ai._strategy_moves(mate, enemy, "", 0) == []

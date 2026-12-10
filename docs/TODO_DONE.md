@@ -2926,9 +2926,10 @@ Done: To do 2, 3, 6; most of 7.
    only), so seeded games replay; expert used to be cut by time. `BFG_SEARCH_STATS=1`
    shows the strategy chosen. Built 2026-12-10: the easy AI now adds every strategy's
    first move to its greedy candidate set and scores it normally; very easy remains
-   deliberately simpler. Not yet: squadrons planning one heading, strategies longer than 2 turns, the move score's
-   firepower units in VP (its `max(1.0, value_per_hit)` floors), a strategy carried over
-   between turns (each turn re-plans from scratch). First games: see the session status.
+   deliberately simpler. Built 2026-12-10: strategy plans are carried at a ship/squadron
+   key across their remaining turns, and simulated squadron mates share the same plan.
+   Not yet: strategies longer than 2 turns and the move score's firepower units in VP
+   (its `max(1.0, value_per_hit)` floors). First games: see the session status.
 
 4 (2026-12-04). Chaos daemonships: the upgrade and its limits, starting in the Warp, warp
    translation, spectral (untouchable, -1 Ld aura), materialising, haunting (repairs on 4+,

@@ -401,6 +401,7 @@ class AIPlayer:
         # game flow (the window's own resolver, as for a human's moves); None:
         # left for the flow to resolve after the phase
         self.contacts_fn = None
+        self._strategy_plans = {}
 
     # ── Movement phase ───────────────────────────────────────────────────────
 
@@ -1095,6 +1096,11 @@ class AIPlayer:
                 turn_deg, dist, turn_at, src = cand
                 candidates.append((turn_deg, dist, turn_at,
                                    src if src else "strategy:" + strategy.name))
+        if self.difficulty in ("easy", "normal", "hard", "expert", "master"):
+            for cand, strategy in self._carried_strategy_move(
+                    ship, enemy, order, aaf_bonus):
+                candidates.append((cand[0], cand[1], cand[2],
+                                   "strategy:" + strategy.name))
         for cand in candidates:
             turn_deg, dist, turn_at, src = cand
             score = self._move_score(ship, enemy, order, turn_deg, dist, turn_at)
@@ -1132,6 +1138,14 @@ class AIPlayer:
         if self.difficulty != "very_easy":
             best_cmds = self._with_orbit_turns(ship, enemy, order, aaf_bonus, best_cmds,
                                                best_score)
+        if best_src and str(best_src).startswith("strategy:"):
+            name = str(best_src).split("strategy:", 1)[1].split(" (", 1)[0]
+            for candidate, strategy in (self._strategy_moves(ship, enemy, order, aaf_bonus)
+                                        + self._carried_strategy_move(
+                                            ship, enemy, order, aaf_bonus)):
+                if strategy.name == name:
+                    self._remember_strategy(ship, strategy)
+                    break
         return best_cmds
 
     def _orbit_turn_cmd(self, x: float, y: float, heading: float, ship_id: str):
@@ -2147,6 +2161,64 @@ class AIPlayer:
             return True
         return valid
 
+    def _strategy_key(self, ship: Ship) -> str:
+        """A strategy belongs to a squadron as a unit, or to one ship."""
+        return "squadron:" + ship.squadron_id if ship.squadron_id else "ship:" + ship.id
+
+    def _remember_strategy(self, ship: Ship, strategy) -> None:
+        if strategy is None:
+            return
+        turns = max(1, getattr(strategy, "turns", 1))
+        self._strategy_plans[self._strategy_key(ship)] = (
+            strategy, self.gs.turn_number + turns - 1)
+
+    def _carried_strategy(self, ship: Ship):
+        entry = self._strategy_plans.get(self._strategy_key(ship))
+        if not entry:
+            return None
+        strategy, expires = entry
+        if self.gs.turn_number > expires:
+            self._strategy_plans.pop(self._strategy_key(ship), None)
+            return None
+        return strategy
+
+    def _carried_strategy_move(self, ship: Ship, enemy: Ship, order: str,
+                               aaf_bonus: int):
+        """One candidate for a strategy already carried into this turn."""
+        from .movement import turn_distance
+        strategy = self._carried_strategy(ship)
+        if strategy is None:
+            return []
+        from .strategies import plan_waypoint
+        wp = plan_waypoint(strategy, ship, self.gs.get_ships())
+        if wp is None:
+            return []
+        valid = self._candidate_validator(ship, order, aaf_bonus)
+        min_spd, max_spd = get_effective_speed(ship, order, aaf_bonus)
+        ta = ship.turn_angle if get_max_turns(order, ship) > 0 else 0
+        if not ta:
+            return []
+        min_td = turn_distance(ship, order)
+        points = {min_td, max(min_td, min_spd)}
+        if min_td == 0:
+            points.add(0.0)
+        found = []
+
+        def add(turn_deg, dist, turn_at, src):
+            if abs(turn_deg) <= 0.5:
+                turn_deg, turn_at = 0.0, None
+            if valid(turn_deg, dist, turn_at):
+                found.append((turn_deg, dist, turn_at, src))
+
+        self._head_for(ship, wp[0], wp[1], points, min_spd, max_spd, ta, add,
+                       "strategy:" + strategy.name)
+        if not found:
+            return []
+        best = min(found, key=lambda c: math.hypot(
+            *(lambda p: (p[0] - wp[0], p[1] - wp[1]))(
+                self._simulate_final_pos(ship, c[0], c[1], c[2]))))
+        return [(best, strategy)]
+
     def _strategy_moves(self, ship: Ship, enemy: Ship, order: str, aaf_bonus: int):
         """[((turn_deg, dist, turn_at, source), Strategy)] (To do 34, owner):
         this turn's first move towards each strategy's waypoint
@@ -2156,6 +2228,12 @@ class AIPlayer:
         Eldar MMS ships (their two-leg moves) or a ship that can't turn."""
         from .strategies import strategies_for, plan_waypoint
         from .movement import turn_distance
+        if ship.squadron_id:
+            mates = [s for s in self.gs.get_ships()
+                     if s.squadron_id == ship.squadron_id and s.player == ship.player
+                     and not s.is_destroyed and not s.is_disengaged]
+            if mates and mates[0].id != ship.id:
+                return []
         if "eldar_mms" in ship.special_rules:
             return []
         min_spd, max_spd = get_effective_speed(ship, order, aaf_bonus)

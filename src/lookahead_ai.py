@@ -53,6 +53,7 @@ class SimShip:
     night_shields: bool = False  # the Tormentor (Xenos p.11): +10cm for enemy guns
     tyranid: bool = False       # dies on the Tyranid table (ai_hazards.blast_kinds)
     turn_dist: float = -1.0     # movement before a turn (movement.turn_distance); -1: by type
+    squadron_id: str = ""
 
     @property
     def is_crippled(self) -> bool:
@@ -76,6 +77,7 @@ class SimShip:
             torps_loaded=self.torps_loaded, base_radius=self.base_radius,
             p_plasma=self.p_plasma, p_warp=self.p_warp, turn_dist=self.turn_dist,
             tyranid=self.tyranid, night_shields=self.night_shields,
+            squadron_id=self.squadron_id,
         )
 
     @classmethod
@@ -99,6 +101,7 @@ class SimShip:
             shields_remaining=ship.effective_shields, shields_max=ship.shields_max,
             armor_prow=ship.armor_prow, armor_side=ship.armor_side,
             weapons=ship.weapons, armor_rear=ship.armor_rear,
+            squadron_id=getattr(ship, "squadron_id", ""),
         )
 
     def bearing_to(self, tx: float, ty: float) -> float:
@@ -891,6 +894,7 @@ class LookaheadAI(AIPlayer):
         # strategies (To do 34): each one's first move, always searched, the
         # plan followed for its turns after it
         roots += self._strategy_moves(ship, enemy, order, aaf_bonus)
+        roots += self._carried_strategy_move(ship, enemy, order, aaf_bonus)
         self._last_strategy = None
         for (turn_deg, dist, turn_at, _src), strat in roots:
             candidate = state.clone()
@@ -900,7 +904,14 @@ class LookaheadAI(AIPlayer):
             fx, fy, fh = self._simulate_final_pos(ship, turn_deg, dist, turn_at)
             sim_ship.x, sim_ship.y, sim_ship.heading = fx, fy, fh
             if strat is not None and strat.turns > 1:
-                candidate.plans[ship.id] = [strat, strat.turns - 1]
+                if ship.squadron_id:
+                    mates = [m for m in candidate.alive(self.player)
+                             if m.squadron_id == ship.squadron_id]
+                    for mate in mates:
+                        mate_plan = mate.id
+                        candidate.plans[mate_plan] = [strat, strat.turns - 1]
+                else:
+                    candidate.plans[ship.id] = [strat, strat.turns - 1]
 
             enemy_moves = _generate_best_moves(candidate, 3 - self.player, self)
             next_s = _simulate_turn(candidate, self.player, {}, enemy_moves)
@@ -918,6 +929,8 @@ class LookaheadAI(AIPlayer):
                 best_score = score
                 best_cmds = self._move_cmds(ship, turn_deg, dist, turn_at)
                 self._last_strategy = strat.name if strat is not None else None
+                if strat is not None:
+                    self._remember_strategy(ship, strat)
 
         if stats_enabled:
             st = self.search_stats
