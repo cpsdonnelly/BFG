@@ -59,12 +59,29 @@ def main(path: str) -> None:
     root.title(f"Replay - {os.path.basename(path)}")
     ctl = tk.Toplevel(root)
     ctl.title("Replay controls")
+    ctl.geometry("+20+20")
     pos = tk.IntVar(value=0)
-    label = tk.Label(ctl, text="", font=("Consolas", 10, "bold"))
-    label.pack(fill=tk.X, padx=6, pady=4)
-    tk.Label(ctl, text=report(out).splitlines()[0], font=("Consolas", 8),
-             fg="#2a7" if out["ok"] else "#c33").pack(fill=tk.X, padx=6)
-    log = tk.Text(ctl, width=90, height=24, font=("Consolas", 8))
+    # one slim row (step, slider, the details toggle); the details (the replay's
+    # verdict and the log) show and hide (owner: keep the controls out of the way)
+    row = tk.Frame(ctl)
+    row.pack(fill=tk.X, padx=4, pady=2)
+    details = tk.Frame(ctl)
+    label = tk.Label(details, text="", font=("Consolas", 9, "bold"), anchor=tk.W)
+    label.pack(fill=tk.X, padx=2)
+    tk.Label(details, text=report(out).splitlines()[0], font=("Consolas", 8), anchor=tk.W,
+             fg="#2a7" if out["ok"] else "#c33").pack(fill=tk.X, padx=2)
+    log = tk.Text(details, width=90, height=24, font=("Consolas", 8))
+    shown = [False]
+    step = tk.Label(row, text="", font=("Consolas", 8), width=7)
+
+    def toggle(*_a):
+        if shown[0]:
+            details.pack_forget()
+            more.config(text="Details \u25bc")
+        else:
+            details.pack(fill=tk.BOTH, expand=True)
+            more.config(text="Details \u25b2")
+        shown[0] = not shown[0]
 
     def show(*_a):
         i = max(0, min(len(frames) - 1, pos.get()))
@@ -72,22 +89,30 @@ def main(path: str) -> None:
         gs.restore_snapshot(snap)
         board.redraw()
         label.config(text=f"{i} / {len(frames) - 1}: {name}")
+        step.config(text=f"{i}/{len(frames) - 1}")
+        ctl.title(f"Replay {i}/{len(frames) - 1}: {name}")
         log.config(state=tk.NORMAL)
         log.delete("1.0", tk.END)
         log.insert("1.0", "\n".join(final_log[:n][-400:]))
         log.see(tk.END)
         log.config(state=tk.DISABLED)
 
-    row = tk.Frame(ctl)
-    row.pack(fill=tk.X, padx=6)
-    tk.Button(row, text="< Previous", command=lambda: (pos.set(pos.get() - 1), show())
-              ).pack(side=tk.LEFT)
-    tk.Button(row, text="Next >", command=lambda: (pos.set(pos.get() + 1), show())
-              ).pack(side=tk.LEFT, padx=4)
+    def go(d):
+        pos.set(max(0, min(len(frames) - 1, pos.get() + d)))
+        show()
+    tk.Button(row, text="<", width=2, command=lambda: go(-1)).pack(side=tk.LEFT)
+    tk.Button(row, text=">", width=2, command=lambda: go(1)).pack(side=tk.LEFT, padx=2)
+    step.pack(side=tk.LEFT)
     tk.Scale(row, from_=0, to=len(frames) - 1, orient=tk.HORIZONTAL, variable=pos,
-             command=show, showvalue=False, length=420).pack(side=tk.LEFT, fill=tk.X,
-                                                               expand=True, padx=6)
-    log.pack(fill=tk.BOTH, expand=True, padx=6, pady=4)
+             command=show, showvalue=False, length=260).pack(side=tk.LEFT, fill=tk.X,
+                                                               expand=True, padx=4)
+    more = tk.Button(row, text="Details \u25bc", font=("Consolas", 8), command=toggle)
+    more.pack(side=tk.LEFT)
+    log.pack(fill=tk.BOTH, expand=True, padx=2, pady=2)
+    for w in (root, ctl):            # keys: Left / Right step, D shows / hides the details
+        w.bind("<Left>", lambda _e: go(-1))
+        w.bind("<Right>", lambda _e: go(1))
+        w.bind("<d>", toggle)
     show()
     root.mainloop()
 

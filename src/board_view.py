@@ -75,12 +75,21 @@ class BoardView:
                                  borderwidth=0)
         self.info_text.pack(padx=5, pady=5, fill=tk.BOTH, expand=True)
 
-        # Status bar
+        # Status bar, with the side panel's hide / show toggle (owner: panels
+        # can be tucked away to give the board the room; F9 does the same)
         self.status_var = tk.StringVar(value="Ready")
-        self.status_bar = tk.Label(master, textvariable=self.status_var,
-                                    bg="#1a1a2e", fg="#aaaaaa", anchor="w",
-                                    font=("Consolas", 9))
-        self.status_bar.pack(fill=tk.X)
+        bar = tk.Frame(master, bg="#1a1a2e")
+        bar.pack(fill=tk.X)
+        self._panel_shown = True
+        self._panel_btn = tk.Button(bar, text="Hide panel  ▶", font=("Consolas", 8),
+                                    bg="#2a2a3e", fg="#cccccc", relief=tk.FLAT,
+                                    command=self.toggle_side_panel)
+        self._panel_btn.pack(side=tk.RIGHT, padx=2)
+        self.status_bar = tk.Label(bar, textvariable=self.status_var,
+                                   bg="#1a1a2e", fg="#aaaaaa", anchor="w",
+                                   font=("Consolas", 9))
+        self.status_bar.pack(side=tk.LEFT, fill=tk.X, expand=True)
+        master.bind("<F9>", lambda _e: self.toggle_side_panel())
 
         # Scaling
         self.margin = 30  # pixels
@@ -599,6 +608,18 @@ class BoardView:
         return None
 
     # Drawing
+    def toggle_side_panel(self) -> None:
+        """Hide or show the side panel (the ship info, the game's controls and
+        log): hidden, the board takes the whole window."""
+        if self._panel_shown:
+            self.side_panel.pack_forget()
+            self._panel_btn.config(text="◀  Show panel")
+        else:
+            self.side_panel.pack(side=tk.RIGHT, fill=tk.Y)
+            self._panel_btn.config(text="Hide panel  ▶")
+        self._panel_shown = not self._panel_shown
+        self.master.after(50, self.redraw)
+
     def _viewer_seat(self):
         """The one human side in a game against the AI: the board shows the
         game as it sees it (an AI's hidden decoy as its disguise, src/decoy.py).

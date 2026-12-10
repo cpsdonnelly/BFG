@@ -1652,3 +1652,13 @@ hulk (s.34, "any capital ship to represent the hulk") is set up 15cm above the t
 opposite the planet, and scores nothing for either side (left out of victory points and hulk
 capture). Reading R34: the defender owns it, so it drifts 4D6cm in the defender's movement
 phase; it blocks fire and may be shot like any hulk (`scenarios._add_neutral_hulk`).
+
+### The window: panels and pop-ups out of the way (owner, 2026-12-10)
+
+"Make sure there is an option to minimize it ... a pop up menu that you can hide and unhide.
+The same thinking goes for other menus." Built (minimal Tk): the board's side panel (ship
+info, the game's controls and log) hides and shows from the status bar or F9
+(`BoardView.toggle_side_panel`); every pop-up window has a small "Hide" button that tucks it
+into an always-on-top "Show: <title>" tab and brings it back with its modal grab
+(`src/tk_peek.py`, installed at start-up); the replay viewer's controls are one slim bar with a
+Details toggle (D) and Left / Right to step. Carry the same rule into the browser window.

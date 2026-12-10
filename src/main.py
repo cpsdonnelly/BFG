@@ -99,6 +99,8 @@ def _load_fleet_checked(path: str, player: int, root):
 def main():
     # Launch setup dialog
     root = tk.Tk()
+    from .tk_peek import install as _peek_install
+    _peek_install()        # every pop-up window can be hidden and shown again
     root.withdraw()  # hide main window during setup
 
     setup = _show_setup_dialog(root)
