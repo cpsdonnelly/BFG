@@ -864,12 +864,12 @@ class LookaheadAI(AIPlayer):
                           order: str, aaf_bonus: int) -> List[MoveCommand]:
         """Override: choose move using minimax search rather than greedy heuristic."""
         min_spd, max_spd = get_effective_speed(ship, order, aaf_bonus)
-        from .strategies import PLAN_TURNS
+        from .strategies import MAX_PLAN_TURNS
         base = self._depth_now()
         self._base_depth = base
         # every root line is judged over the same horizon, at least a
         # strategy's turns (To do 34), the extra turns one line each
-        self.DEPTH = max(base, min(PLAN_TURNS, self._turns_left()))
+        self.DEPTH = max(base, min(MAX_PLAN_TURNS, self._turns_left()))
         import os
         stats_enabled = bool(os.environ.get("BFG_SEARCH_STATS"))
         started = time.monotonic() if stats_enabled else None

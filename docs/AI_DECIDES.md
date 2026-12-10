@@ -306,7 +306,7 @@ shields each turn, the real table, its own ordnance in flight); leaf = VP banked
 `LATER_TURN_WEIGHT`; with a turn limit, the chance of winning from that margin
 (`win_score`, To do 2); root moves are the normal AI's candidates, best first, at most
 `ROOT_MOVES` 12, plus every strategy's first move (To do 34, each followed in the sim for
-`PLAN_TURNS` 2), and pay the path-hazard cost (To do 11 b); lances valued by their hit roll;
+`PLAN_TURNS` 2-3), and pay the path-hazard cost (To do 11 b); lances valued by their hit roll;
 cut by `WORK_BUDGET_FOR` (deterministic candidate ship-move evaluations and ships advanced in
 simulated turns; no wall-clock cutoff affects a decision).
 

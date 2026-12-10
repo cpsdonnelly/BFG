@@ -212,7 +212,7 @@ Moved out of CLAUDE.md (owner: keep CLAUDE.md small, it is read every session). 
   Craft Orders"; the AI re-targets its craft each ordnance phase.
 
 - **AI difficulty (owner):** very easy and easy look 0 turns ahead (no search), normal 1
-  (now 2 along one line: every root line is judged over the strategies' `PLAN_TURNS` 2, To
+  (now 2-3 along one line: every root line is judged over the longest selected strategy, To
   do 34), hard 3, expert 5, master 10 or to the end of the game, whichever is shorter. Easy plays for
   the most expected VP like normal (every value and planner), adds every strategy's first move
   to the greedy candidates (To do 34), and only without the lookahead;

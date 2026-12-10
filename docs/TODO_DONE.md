@@ -2928,8 +2928,10 @@ Done: To do 2, 3, 6; most of 7.
    first move to its greedy candidate set and scores it normally; very easy remains
    deliberately simpler. Built 2026-12-10: strategy plans are carried at a ship/squadron
    key across their remaining turns, and simulated squadron mates share the same plan.
-   Not yet: strategies longer than 2 turns and the move score's firepower units in VP
-   (its `max(1.0, value_per_hit)` floors). First games: see the session status.
+   Built 2026-12-10: flank and kite strategies use a three-turn horizon; closer,
+   screen and hold-band plans remain at two turns. The search depth covers the longest
+   selected plan. Not yet: the move score's firepower units in VP (its
+   `max(1.0, value_per_hit)` floors). First games: see the session status.
 
 4 (2026-12-04). Chaos daemonships: the upgrade and its limits, starting in the Warp, warp
    translation, spectral (untouchable, -1 Ld aura), materialising, haunting (repairs on 4+,

@@ -241,8 +241,8 @@ Each ship lists the strategies its weapons, speed and state allow:
 Each strategy's first move is searched alongside the usual candidates, and the simulated
 ship keeps following the plan the next turn while the enemy replies. So a move that looks
 poor on its own, such as swinging wide now to be behind the enemy next turn, is valued by
-what it leads to. Every line is judged over the same two turns (normal now looks two turns
-ahead along one line). The search stops at a deterministic work budget rather than a
+what it leads to. Every line is judged over the same two or three turns (long-range flank
+and kite plans extend to three; normal looks farther along one line). The search stops at a deterministic work budget rather than a
 wall-clock deadline, so hardware speed cannot change a choice.
 
 ### Matchup-aware manoeuvre (To do 8; owner ideas, not hard rules; a and f built, the rest planned)
@@ -518,7 +518,7 @@ Each ordnance phase the AI plans fighters across all its carriers:
 ## 7. Thinking over several turns
 
 - **Normal AI** (Built): its movement search plays out 2 turns (since the strategy
-  planner: every line is followed for the strategies' two turns, the second along one line);
+  planner: every line is followed for the strategies' two or three turns, extra turns along one line);
   its other choices look about one turn ahead, through: the enemy's next turn of fire
   (exposure, disengaging), the threat a kill removes, explosions before our next move, next
   turn's launch when holding bays, and ordnance planners looking two game turns (four ordnance

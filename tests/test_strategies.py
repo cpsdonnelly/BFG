@@ -94,6 +94,17 @@ def test_the_search_tries_every_strategy_and_judges_them_over_the_same_horizon()
     assert ai.beam(0) == 4 and ai.beam(1) == 1        # the strategy's extra turn: one line
 
 
+def test_long_range_strategies_can_follow_three_turns():
+    me = make_ship(id="m", player=1, x=0.0, y=40.0, heading=0.0, speed=25,
+                   weapons=[dict(GUN)], points_value=150)
+    foe = make_ship(id="f", player=2, x=50.0, y=40.0, heading=180.0,
+                    weapons=[dict(GUN)], points_value=150)
+    ai, gs = _ai([me, foe])
+    plans = strategies_for(ai, gs.get_ship_by_id("m"), gs.get_ship_by_id("f"))
+    flank = next(p for p in plans if p.name == "flank_left")
+    assert flank.turns == 3
+
+
 def test_easy_ai_tries_strategy_first_moves():
     from src.ai_player import AIPlayer
     from src.turn_controller import TurnController

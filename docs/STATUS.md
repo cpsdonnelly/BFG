@@ -5,8 +5,9 @@
 - Claimed To do 34 and added strategy first moves to the easy AI's greedy candidate set.
   Very easy remains unchanged. Added a focused strategy test.
 - Added real-turn strategy carry-over and shared simulated plans for squadron mates.
-- Validation: 2246 tests passed; `git diff --check` passed; one seeded AI game and replay
-  matched exactly (291 rolls).
+- Added three-turn horizons for flank and kite strategies; closer strategies remain at two.
+- Validation: 2249 tests passed; `git diff --check` passed; one seeded AI game and replay
+  matched exactly (219 rolls).
 
 
 ## 2026-12-10: independent code audit and To do 35
