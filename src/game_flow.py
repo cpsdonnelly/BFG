@@ -82,8 +82,11 @@ class GameFlow(AAPanelMixin):
         # To do 21: every hook's answer is a recorded decision (a replay reads
         # it back instead of asking the AI or a player again)
         from .recorder import recorded_hook
+        # (not the hooks that act as well as decide: they record their own
+        # decision inside, then act - Brace rolls its check, a re-roll is spent)
+        acting = {"brace_hook", "ld_reroll_hook"}
         for k in [k for k in vars(tc.gs) if k.endswith("_hook") and callable(getattr(tc.gs, k))
-                  and not getattr(getattr(tc.gs, k), "recorded", False)]:
+                  and k not in acting and not getattr(getattr(tc.gs, k), "recorded", False)]:
             setattr(tc.gs, k, recorded_hook(tc.gs, k[:-5], getattr(tc.gs, k)))
 
         self._game_over = False
@@ -108,13 +111,18 @@ class GameFlow(AAPanelMixin):
 
     def _brace_hook(self, ship, attacker_key, attacker_name, expected):
         """GameState.brace_hook: ask the ship's player (the AI decides for its
-        own ships). Only on the Tk main thread; elsewhere nothing is asked."""
+        own ships). A human is asked only on the Tk main thread (elsewhere: no
+        Brace); an AI ship decides on any thread, so the expert's moves (a worker
+        thread) and a replay decide alike (To do 21)."""
         import threading
-        if threading.current_thread() is not threading.main_thread():
+        if (threading.current_thread() is not threading.main_thread()
+                and not self.ctx.is_ai_controlled(ship.player, ship)):
             return False
         from .combat import squadron_group
+        main = threading.current_thread() is threading.main_thread()
         return self.combat._brace_before_attack(
             attacker_key, attacker_name, ship, expected,
+            log_fn=None if main else self.ctx.gs.add_log,      # no Tk off the main thread
             group=squadron_group(ship, self.ctx.gs.get_ships()))
 
     def _mr_suppress_hook(self, ship, group):
@@ -204,26 +212,34 @@ class GameFlow(AAPanelMixin):
     def _ld_reroll_hook(self, ship, label, roll, needed):
         """GameState.ld_reroll_hook: a failed Leadership test may use a fleet
         commander re-roll (s.5). A human owner is asked; the AI uses one while
-        it has two or more left. Main thread only."""
+        it has two or more left. A human is asked only on the main thread; the AI
+        decides on any thread (To do 21: the same game whichever thread runs it)."""
         import threading
-        if threading.current_thread() is not threading.main_thread():
+        if (threading.current_thread() is not threading.main_thread()
+                and not self.ctx.is_ai_controlled(ship.player, ship)):
             return False
         tc = self.ctx.tc
         left = tc.get_fleet_rerolls(ship.player, ship)
         if left <= 0:
             return False
-        if self.ctx.is_ai_controlled(ship.player, ship):
+        from . import recorder
+
+        def choose():
             from .ai_rerolls import should_reroll     # importance-based (owner guidance)
-            use = should_reroll(ship, label, self.ctx.gs, left)
-        else:
-            from .ai_rerolls import should_reroll
-            use = self.ctx.prompt.choose("Leadership Test Failed - Re-roll?",
+            if self.ctx.is_ai_controlled(ship.player, ship):
+                return bool(should_reroll(ship, label, self.ctx.gs, left))
+            return bool(self.ctx.prompt.choose("Leadership Test Failed - Re-roll?",
                 f"{ship.name}: {label} failed (rolled {roll} vs Ld {needed}). "
                 f"Use a fleet commander re-roll ({left} left)?",
                 [("Re-roll", True), ("Don't", False)],
-                should_reroll(ship, label, self.ctx.gs, left))
+                should_reroll(ship, label, self.ctx.gs, left)))
+        # the decision recorded (To do 21), the re-roll spent here either way
+        use = recorder.decide(self.ctx.gs, ship.player, "ld_reroll", choose, _always=True,
+                              ship=ship.id)
         if use and tc.use_fleet_reroll(ship.player, ship):
-            self.ctx.log(f"  {ship.name}: fleet re-roll for {label}")
+            log = self.ctx.log if threading.current_thread() is threading.main_thread() \
+                else self.ctx.gs.add_log                    # no Tk off the main thread
+            log(f"  {ship.name}: fleet re-roll for {label}")
             return True
         return False
 
@@ -1358,7 +1374,10 @@ class GameFlow(AAPanelMixin):
         return (gs.turn_number, gs.current_phase, gs.active_player)
 
     def _report_ai_error(self, phase: str, exc: Exception):
-        """An AI failure ends the AI's phase instead of freezing the game."""
+        """An AI failure ends the AI's phase instead of freezing the game (a
+        verified replay stops there instead: the error is the divergence)."""
+        if getattr(self, "replay_phases", ()) and getattr(self, "replay_strict", False):
+            raise exc
         import traceback
         traceback.print_exception(type(exc), exc, exc.__traceback__)
         self.ctx.log(f"[AI] Error during {phase} phase: {exc!r} — ending the AI's phase")

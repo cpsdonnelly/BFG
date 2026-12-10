@@ -813,13 +813,13 @@ def execute_movement(ship: Ship, result: MovementResult, gs: GameState,
                 return
             gs.add_log(f"{ship.name} enters asteroid field - navigation test required")
             # Navigation test will be resolved by the game panel
-            ship.special_rules = list(set(ship.special_rules + ["in_asteroid_field"]))
+            ship.special_rules = _with_rule(ship.special_rules, "in_asteroid_field")
         elif ptype == "gas_dust_cloud":
             gs.add_log(f"{ship.name} in gas/dust cloud (acts as blast marker)")
-            ship.special_rules = list(set(ship.special_rules + ["in_dust_cloud"]))
+            ship.special_rules = _with_rule(ship.special_rules, "in_dust_cloud")
         elif ptype == "warp_rift":
             gs.add_log(f"{ship.name} enters WARP RIFT - navigation test required!")
-            ship.special_rules = list(set(ship.special_rules + ["in_warp_rift"]))
+            ship.special_rules = _with_rule(ship.special_rules, "in_warp_rift")
 
     gs.update_ship(ship)
     gs.add_log(f"{ship.name} moved to ({ship.x:.1f}, {ship.y:.1f}) "
@@ -1117,3 +1117,10 @@ def resolve_aaf_speed(ship: Ship, dice: DiceRoller) -> int:
     return sum(results)
 
 
+
+
+def _with_rule(rules, rule: str) -> list:
+    """`rules` with `rule` added once, in order (a set's order changes between
+    runs, and games must replay exactly: To do 21)."""
+    rules = list(rules or [])
+    return rules if rule in rules else rules + [rule]
