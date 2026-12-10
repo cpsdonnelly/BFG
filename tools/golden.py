@@ -45,6 +45,12 @@ def specs():
         out.append((f"scenario_{mode}", ["--scenario", mode, "--turns", "6",
                                          "--seed", str(100 + k)]))
     out.append(("igougo_no_advanced_rules", ["--rules", "none", "--turns", "6", "--seed", "7"]))
+    # team play (To do 22): two players a side, each their own fleet
+    for system, turns in (("igougo", 6), ("aa", 3)):
+        out.append((f"team_{system}",
+                    ["--fleet1", F.format("gothic_1000") + "," + F.format("space_marines_1000"),
+                     "--fleet2", F.format("chaos_1000") + "," + F.format("orks_980"),
+                     "--system", system, "--turns", str(turns), "--seed", "11"]))
     return out
 
 

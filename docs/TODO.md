@@ -252,9 +252,9 @@ Done: To do 2, 3, 6; most of 7.
    that differ), AA replays (`replay.AAReplaySeat`), the game flow's decisions and every hook
    recorded (`recorder.decide`, `recorded_hook`), the determinism test
    (`tests/test_game_record.py`) and the golden games (`tools/golden.py`, `golden/`: every
-   owner fleet in both turn systems, every booklet scenario, no advanced rules). Not yet: team
-   games and human seats in the golden set (both replay through the same paths, untested by
-   it); the audit is by the golden games, so a rule they don't reach may still hold an
+   owner fleet in both turn systems, every booklet scenario, no advanced rules, team play in
+   both turn systems: 52 games). Not yet: a human seat in the golden set (its actions and
+   questions replay through the same recorded paths, but no headless game has a human); the audit is by the golden games, so a rule they don't reach may still hold an
    unrecorded decision.
 22. Team play (owner design): two teams, each team one side, so the engine stays two-sided
    (`player` 1 / 2 is the team) and the number of phases is unchanged. Players on a team are
