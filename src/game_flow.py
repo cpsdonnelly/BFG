@@ -896,7 +896,16 @@ class GameFlow(AAPanelMixin):
                 self.ctx.log(line)
         self.ctx.board.redraw()
 
+    writes_records = False        # the window saves a game record (GamePanel)
+
     def _begin_turn1(self):
+        from . import game_record
+        if self.writes_records and game_record.active() is None and recorder.events() is not None:
+            # the game record from here (To do 17 / 21): written at game over, so a
+            # game with human players replays (tools/replay_verify.py, replay_viewer.py)
+            game_record.begin(self.ctx.gs, {"source": "window",
+                                            "name": getattr(self.ctx.gs, "game_name", "")})
+            self._own_record = True
         with recorder.flow():                 # the flow's own steps (recorder)
             return self._begin_turn1_steps()
 
@@ -1429,9 +1438,31 @@ class GameFlow(AAPanelMixin):
             result = {**result, "winner": winner_at_end(self.ctx.gs, vp_winner)}
         self._game_over = True
         self.ctx.log("=== GAME OVER ===")
+        self._write_record(result)
         self._show_game_over_dialog(
             result["winner"], reason=result["reason"], detail=result["detail"])
         return True
+
+    def _write_record(self, result) -> None:
+        """The window's game record (saves/records/<game>_<seed>.json)."""
+        from . import game_record
+        rec = game_record.active()
+        if not getattr(self, "_own_record", False) or rec is None:
+            return
+        import json
+        import os
+        gs = self.ctx.gs
+        try:
+            d = os.path.join("saves", "records")
+            os.makedirs(d, exist_ok=True)
+            path = os.path.join(d, f"{gs.game_name or 'game'}_{gs.game_seed}.json")
+            with open(path, "w", encoding="utf-8") as fh:
+                json.dump(rec.finish(gs, result), fh)
+            self.ctx.log(f"Game record saved: {path}")
+        except OSError as exc:                  # a record never stops the game
+            self.ctx.log(f"Game record not saved: {exc}")
+        game_record.end()
+        self._own_record = False
 
     def _check_artefact_pickup(self):
         """After movement: check if any ship moved onto the uncarried artefact token."""

@@ -50,6 +50,7 @@ are fixed by the owner):
 17. Third last, To do 20: port the engine to Rust in a new branch (the engine to parity
     with the golden games, the tests and booklet checks with it, then the AI rebuilt,
     including the deeper AI work from step 14 and the AI split; Python retired at parity).
+   Finished 2026-12-10: the window saves a game record at game over (`saves/records/<game>_<seed>.json`, `GameFlow._write_record`), so a game with human players replays from its recorded decisions (`tools/replay_verify.py`) and can be stepped through (`tools/replay_viewer.py`, a minimal Tk viewer); random maps draw from the game's recorded dice (`map_maker._uniform`). A window game's record replays exactly (checked under xvfb).
 18. Second last, To do 23: online play, peer-to-peer lockstep (owner: just before the
     ML-trained AI; needs 17's events and seed, 18's game flow, 22's seats, 21's exact
     determinism; each client runs the ported engine).

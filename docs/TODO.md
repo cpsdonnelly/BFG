@@ -214,11 +214,7 @@ Done: To do 2, 3, 6; most of 7.
 
 16. Performance and a headless runner: done (TODO_DONE.md 16).
 
-17. Recording and replay. Still to do: replaying games with human players (the recorded
-   human decisions fed back in place of the dialogs: needs To do 18's game flow out of the
-   Tk panels, so it waits for it). (The minimal viewer is built: `tools/replay_viewer.py`
-   steps a game record phase by phase with the log; `map_maker`'s terrain now draws from the game's recorded dice.) (Built
-   so far: TODO_DONE.md 17.)
+17. Recording and replay: done 2026-12-10 (TODO_DONE.md 17).
 
 18. Code structure. nothing listed open. (Built so far: TODO_DONE.md 18.)
 

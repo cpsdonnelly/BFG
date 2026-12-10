@@ -16,6 +16,7 @@ class GamePanel(GameFlow):
     The turn flow is GameFlow's (game_flow.py); this adds the window: the
     controls, the log, the dialogs and the phase display.
     """
+    writes_records = True         # a game record at game over (GameFlow._write_record)
 
     def __init__(self, parent_frame: tk.Frame, turn_controller: TurnController,
                  board_view, root: tk.Tk):
