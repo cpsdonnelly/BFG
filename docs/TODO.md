@@ -464,34 +464,4 @@ Done: To do 2, 3, 6; most of 7.
    call-order-dependent choice (only save-file timestamps use the clock today).
 
 
-36. Scenario fleets (owner, 2026-12-02): defence stations, minefields and transports are
-   taken by scenario, not by fleet list (a list's own ones, e.g. the Rogue Trader convoy
-   ships, stay list ships). (a) Every scenario checks the selected fleets are valid for it
-   (points per side, the support units it allows or requires, its force rules). (b) Fleet
-   builder: a toggle (off by default) showing minefields, defence stations and transports;
-   a scenario chooser showing that scenario's rules and checking the fleet against them
-   (e.g. Planet Strike: the defender's extra 20% on planetary defences; such a fleet is
-   then invalid for Cruiser Clash); open a saved fleet, edit it, save it or save it as a new
-   fleet. (c) Fleet selector: a toggle (on by default) hiding fleets with scenario units,
-   and one showing only the fleets valid for the chosen scenario.
-   Built 2026-12-02 (`src/scenario_fleets.py`, `tests/test_scenario_fleets.py`): scenario
-   units by roster group (Support Assets; a faction's Defences / Planetary / Orbital
-   Defences, the Haven Spire; transports), unless a fleet list of the faction offers the
-   class (Rogue Trader convoy ships, hulks, hive ships stay list ships); `SCENARIO_UNITS`,
-   what each scenario allows each side; `fleet_errors(data, mode, side, agreed)`: points
-   (planetary defences from the scenario's extra points first), units allowed and counted,
-   the list's rules for the rest, Cruiser Clash, `scenarios.force_errors`;
-   `game_fleet_errors` at every booklet scenario's start (window and headless runner).
-   Fleet builder: "Show scenario units", a scenario + side chooser with "Show its rules",
-   the check for that scenario, Save (over its own file) and Save As New; loading a fleet
-   keeps its Support Assets. Set-up: "Edit..." per fleet, "Show fleets with scenario units"
-   (off) and "Only fleets valid for the chosen scenario" (each player's side).
-   Owner rulings (2026-12-02, docs/RULINGS.md): (1) the D6x10 extra defence points are
-   rolled and bought at deployment (`src/defence_purchase.py`), never in a fleet file;
-   (2) "a scenario with a planet (present)": the scenarios that always place one;
-   (3) Tau: all five orbital stations barred (Rulebook p.75); (4) Planetary Assault counts
-   the attacker's own fleet (both sides share the limit).
-   The AI's defence pick (owner, 2026-12-02: a strategic choice, not expected VP): random
-   among the defences that keep the most points spendable (`defence_purchase.auto_pick`).
-   Not yet: the selector's filters don't cover team games; the Support Assets' unit limits
-   (0-2 minefields, 0-3 Blackstones...) aren't checked on bought defences.
+36. Scenario fleets: done 2026-12-10 (TODO_DONE.md 36).
