@@ -383,3 +383,80 @@ def test_without_a_hook_the_two_dearest_units_are_alerted_once_each():
     from src import scenarios as sc
     picked = sc.alert_units(_surprise_gs(), 2, {"x": 100, "y": 300, "z": 200}, 2)
     assert sorted(picked) == ["y", "z"] and len(picked) == 2
+
+
+# --- Planetary Assault's patrols placed by the attacker (To do 7) ---------------
+
+def _pa_set_up(hook=None):
+    from src import scenarios as sc
+    from tests.test_low_orbit import _gs
+    from tests.conftest import make_ship, DiceStub
+    gs = _gs([make_ship(id="a", player=1, points_value=300),
+              make_ship(id="d1", player=2, points_value=300),
+              make_ship(id="d2", player=2, points_value=100),
+              make_ship(id="d3", player=2, points_value=90)], mode="planetary_assault")
+    if hook is not None:
+        gs.patrol_anchor_hook = hook
+    dice = DiceStub([2, 3, 4])            # planet size; d2 on 3 (by the attacker), d3 on 4
+    sc.setup_scenario(gs, dice)
+    return gs
+
+
+def test_the_attacker_places_a_patrol_group_and_its_members_stay_legal():
+    from src import planet_scenarios as ps
+    seen = []
+
+    def pick(p, spots):
+        seen.append((p, len(spots)))
+        return 0
+    gs = _pa_set_up(pick)
+    assert seen == [(1, seen[0][1])]        # the attacker chooses, once, for d2's group
+    anchor = gs.scenario_state["patrol_anchor"]["d2"]
+    s2 = gs.get_ship_by_id("d2")
+    pos = ps.auto_positions(gs, [s2], [])
+    assert pos[0] == (anchor[0], anchor[1])
+    assert ps.placement_errors(gs, [s2], pos) == []
+
+
+def test_the_patrol_spots_avoid_the_edges_and_phenomena():
+    from src import planet_scenarios as ps
+    gs = _pa_set_up()
+    spots = ps.patrol_anchor_spots(gs, 2, [])
+    assert 1 <= len(spots) <= ps.PATROL_OPTIONS
+    for x, y in spots:
+        assert ps._patrol_legal(gs, [(x + dx, y + dy) for dx, dy in ps.patrol_offsets(2)])
+
+
+def test_auto_keeps_the_automatic_column():
+    from src import planet_scenarios as ps
+    gs = _pa_set_up(lambda p, spots: None)
+    assert "d2" not in (gs.scenario_state.get("patrol_anchor") or {})
+    s2 = gs.get_ship_by_id("d2")
+    assert ps.auto_positions(gs, [s2], [])[0][0] == gs.table_width - 31.0
+
+
+def test_the_patrol_prompt_offers_auto_then_the_spots():
+    from src import planet_scenarios as ps
+    gs = _pa_set_up()
+    spots = ps.patrol_anchor_spots(gs, 1, [])
+    prompt = _Prompt([0])
+    assert _flow(gs, prompt)._patrol_anchor_hook(1, spots) == 0
+    assert prompt.asked == [["auto"] + list(range(len(spots)))]
+    assert _flow(gs, _Prompt(["auto"]))._patrol_anchor_hook(1, spots) is None
+    assert _flow(gs, _Prompt([]), ai={1})._patrol_anchor_hook(1, spots) is None
+
+
+def test_craftworld_patrols_use_the_attacker_chosen_spot():
+    from src import craftworld as cw
+    from src import scenarios as sc
+    from tests.test_campaign_scenarios import _cw_gs
+    from tests.conftest import DiceStub
+    gs = _cw_gs()
+    gs.scenario_attacker = 2
+    gs.patrol_anchor_hook = lambda p, spots: 0
+    sc.setup_scenario(gs, DiceStub([2]))       # the one patrol: placed by the attacker
+    anchors = gs.scenario_state["patrol_anchor"]
+    assert list(anchors) == ["e0"]
+    e0 = [s for s in gs.get_ships() if s.id == "e0"][0]
+    pos = cw.auto_positions(gs, [e0], [])
+    assert pos[0] == tuple(anchors["e0"])

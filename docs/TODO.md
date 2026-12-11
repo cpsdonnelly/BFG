@@ -132,9 +132,12 @@ Done: To do 2, 3, 6; most of 7.
    divisions and starting markers; Navigate the Storm's rifts; Destroy the Docks' satellites and
    asteroid fields; the Convoy's contact markers (the attacker's) and the defender's entry
    point; Surprise Attack's full-alert units (the defender's, D3). Still open: a human
-   attacker placing Planetary Assault / Craftworld patrols (the attacker positions them and
-   the defender faces them: a deployment-screen change, not a set-up dialog; the position
-   is still the automatic column); The Bait's pursued unit (who chooses is not in the booklet
+   attacker's choice of each Planetary Assault / Craftworld patrol's spot: built 2026-12-11
+   (the group's middle, from six legal spots, `planet_scenarios.choose_patrol_anchors`, the
+   `_patrol_anchor_hook`). Still open: the defender's facing of every patrol ("facing a direction
+   of the defender's choice, regardless of who placed them"): the deployment headings come from
+   `deployment.group_headings`, which knows only the group's centre, so a per-group facing needs
+   the group's key there; The Bait's pursued unit (who chooses is not in the booklet
    text: OPEN_QUESTIONS Q8); the reinforcements' choice after turn 1; hiding contact markers
    from a human (the hot-seat hidden mode waits for online play); the biosphere choice (needs battlezones modelled: the
    engine doesn't roll the phenomena tables); the low orbit defences (ground facilities,

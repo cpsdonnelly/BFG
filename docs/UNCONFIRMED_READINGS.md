@@ -197,3 +197,9 @@ Earlier IDs (A2, B1 ...) are the 2026-12-03 review's numbering.
 - **R49. Surprise Attack's full-alert units, after a human's pick.** Built: the defender picks each of
   its D3 units in turn (the first pick from the whole fleet); Auto from any point takes the dearest
   remaining units (as the Auto split always did, ties in fleet order).
+- **R50. Planetary Assault and Craftworld patrols placed by the attacker: the spot.** Built: the
+  attacker chooses one spot per patrol group (its middle); the group's members keep the automatic
+  column's 12cm spacing around it. A legal spot keeps every member at least 30cm from each table
+  edge (booklet) and out of every phenomenon's area (a round phenomenon's radius, a rectangle's
+  footprint: judgement, the booklet says "not within an area of celestial phenomena"); spots are 20cm
+  apart (judgement). Six spread-out spots are offered; Auto keeps the automatic column.

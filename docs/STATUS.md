@@ -1,5 +1,18 @@
 # Session status and history
 
+## 2026-12-11 (claude/battlefleet-gothic-simulator-3sUkl, later still 4): To do 7, the attacker's patrol spots
+
+- Planetary Assault and Craftworld Assault: the attacker picks a spot for each patrol group it
+  places (`planet_scenarios.choose_patrol_anchors`, `patrol_anchor_spots`, `_patrol_anchor_hook`;
+  Craftworld uses the same). The group's members keep the automatic column's spacing around the
+  spot (`patrol_offsets`); the legal check is the booklet's 30cm from every edge and out of the
+  phenomena (reading R50). Auto keeps the column; the AI always gets Auto.
+- Not built: the defender's facing of each patrol (booklet: "facing a direction of the defender's
+  choice, regardless of who placed them"). Deployment headings come from `deployment.group_headings`
+  by the group's centre only, so the facing needs the group's key there; it's the next step.
+- Tests: tests/test_set_up_choices.py (32 tests). pytest 2280 passed; 52 of 52 golden games replay
+  exactly. Not checked in a real window.
+
 ## 2026-12-11 (claude/battlefleet-gothic-simulator-3sUkl, later still 3): To do 7, the set-up dialogs
 
 - Built (each a minimal prompt through a `GameFlow._..._hook` method, Auto first, recorded like

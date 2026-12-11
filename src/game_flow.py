@@ -77,6 +77,7 @@ class GameFlow(AAPanelMixin):
         tc.gs.convoy_marker_hook = self._convoy_marker_hook
         tc.gs.convoy_entry_hook = self._convoy_entry_hook
         tc.gs.alert_choice_hook = self._alert_choice_hook
+        tc.gs.patrol_anchor_hook = self._patrol_anchor_hook
         tc.gs.flee_target_hook = self._flee_target_hook
         tc.gs.fire_ship_hook = self._fire_ship_hook
         tc.gs.hive_hook = self._hive_hook
@@ -705,6 +706,19 @@ class GameFlow(AAPanelMixin):
         label = next((lab for lab, v in options if v == best), best)
         return self.ctx.prompt.choose(title, f"Player {player}: choose the table edge.",
                                       [(f"Auto ({label})", best)] + list(options), best)
+
+    def _patrol_anchor_hook(self, player: int, spots):
+        """Planetary Assault: the attacker places a defender patrol group (To do 7): an
+        index into `spots` (the group's middle), or None for "Auto" (the automatic column)."""
+        if self.ctx.is_ai_controlled(player) or not spots:
+            return None
+        options = [("Auto (automatic column)", "auto")] + [
+            (f"{x:g}, {y:g}cm", i) for i, (x, y) in enumerate(spots)]
+        ans = self.ctx.prompt.choose(
+            "Planetary Assault: patrol",
+            f"Player {player}: place this patrol (30cm from every edge, not in a phenomenon).",
+            options, "auto")
+        return None if ans == "auto" else ans
 
     def _alert_choice_hook(self, player: int, options):
         """Surprise Attack's full-alert unit (To do 7): an index into `options` (unit,
