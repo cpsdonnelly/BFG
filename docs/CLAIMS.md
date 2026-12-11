@@ -26,7 +26,6 @@ to do next, so no two sessions start the same work. Task numbers are the To do I
 
 | Task | What | Status | Branch | Since |
 | --- | --- | --- | --- | --- |
-| 24 | List builder: detachments (done: Inquisitor and Rogue Trader; the Warrant; the Wolf-Pack 1500 seed 2 gap is open, see docs/STATUS.md) | active | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-10 |
 | 7, 9, 24 | Set-up dialogs (minimal Tk), list builder detachments (reserves built 2026-12-10) | next | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-09 |
 | 7, 9 | Leftovers shelved for the owner (UNCONFIRMED_READINGS, OPEN_QUESTIONS) and set-up dialogs | next | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-09 |
 | 4, 5 | Leftovers waiting on the owner (docs/OPEN_QUESTIONS.md Q2-Q5) and the radical Ordo Xenos's reserve | next | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-03 |
@@ -56,6 +55,12 @@ Fixed by the owner, not to be claimed early: 20 (Rust port), 23 (online play), 1
 (ML-trained AI; on hold).
 
 ## Done
+
+- 2026-12-11, claude/battlefleet-gothic-simulator-3sUkl: To do 24's list builder: Warrant of
+  Rogue Trader commanders, joining detachments (Inquisitor, Rogue Trader commander). Shelved: the
+  Wolf-Pack Warrant (OPEN_QUESTIONS Q7); still open in docs/TODO.md 24: the window button (To do
+  26), reserve ships' own options, squadron formations (To do 28), commander placement (To do 29),
+  upgrades by role; a kept move trial's picks are unlogged.
 
 - 2026-12-10, claude/battlefleet-gothic-simulator-3sUkl: To do 24's Warrant of Trade on
   the Rogue Trader lists' commander (the Wolf-Pack gap above is open).

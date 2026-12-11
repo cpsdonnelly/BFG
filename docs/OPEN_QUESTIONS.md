@@ -42,6 +42,17 @@ Built readings waiting for confirmation are listed separately, numbered R1...:
   on a move, the ship he leaves drops back to its roll and the ship he joins gets +1 (max 9),
   with a Renegade's -1 and a Freebooter Kaptin's +1 kept as they are?
 
+- **Q7. The Wolf-Pack's Warrant of Trade on a pirate captain's ship (To do 24).** The booklet
+  says the first Pirate Captain "requires a Warrant of Trade origin, treated as the pirates'
+  origin story" (05_rogue-traders.md, Wolf-Pack). The Warrant is an option "on the fleet
+  commander's ship" and the fleet's Fortune rating comes from it. In a Wolf-Pack the Pirate
+  Captain can sit on a Space Marine Strike Cruiser entry, and the catalog offers the Warrant
+  only to ships whose own faction is Rogue Traders, so no build (AI or human) can take it
+  there: `rt_wolf_pack` at 1500pts, seed 2, stays invalid. Please confirm: (a) the Warrant may be
+  bought on whatever ship carries the first Pirate Captain, whatever its faction? (b) If so, is
+  it the same origin list, and is its Fortune rating the same? Until answered the builder
+  leaves that case invalid rather than guess.
+
 ## Changes from the review (status)
 
 | Item | Change | Status |
