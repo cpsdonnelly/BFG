@@ -8,6 +8,8 @@ lightning arc, portals). Readings to confirm with the owner are marked
 import re
 from typing import Iterable, List, Optional
 
+from .order_rules import NECRON_FORBIDDEN_ORDERS, order_allowed as _order_allowed
+
 # --- Reactive hulls -------------------------------------------------------------
 
 
@@ -35,13 +37,12 @@ HULK_ARMOUR = 4          # Without a Trace: Necron hulks have 4+ Armour
 # radiation, gas clouds and blast markers; they repair critical damage on 4+
 REPAIR_ON = 4
 
-# Orders a Necron ship may not use (no torpedoes, craft only for surface
-# engagements): Reload Ordnance (the tomb complex excepted)
-FORBIDDEN_ORDERS = ("reload_ordnance",)
+FORBIDDEN_ORDERS = NECRON_FORBIDDEN_ORDERS
 
 
 def order_allowed(order: str, tomb_complex: bool = False) -> bool:
-    return tomb_complex or order not in FORBIDDEN_ORDERS
+    rules = ("necron", "tomb_complex") if tomb_complex else ("necron",)
+    return _order_allowed(order, rules)
 
 
 # --- Deadly Awakening -----------------------------------------------------------

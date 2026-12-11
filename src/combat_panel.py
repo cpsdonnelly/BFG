@@ -566,8 +566,6 @@ class CombatPanel(CombatDialogMixin):
                 continue
             wr = attacker.weapons_remaining or {}
             avail = wr.get(str(i), w.get("strength", 0))
-            if in_asteroid_field:
-                avail = max(1, (avail + 1) // 2)
             if avail <= 0:
                 continue
             avail_weapons.append((i, w, avail))

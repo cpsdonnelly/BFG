@@ -134,7 +134,7 @@ def test_expert_leaf_takes_the_brawl_only_when_behind_at_the_end():
     assert abs(_evaluate(brawl, 1) - _evaluate(quiet, 1)) < 0.02
 
 
-def test_expert_root_moves_pay_the_path_hazards():
+def test_expert_root_moves_pay_the_path_hazards(monkeypatch):
     """To do 11 b: the expert search's sim has no terrain or ordnance, so each
     root move pays the normal AI's path-hazard cost. Closing on a harmless
     target, the expert's best move with nothing in the way clips an asteroid
@@ -142,8 +142,10 @@ def test_expert_root_moves_pay_the_path_hazards():
     it (and without the cost it would not)."""
     from tests.conftest import make_phenomenon, DiceStub
     from src.ai_hazards import move_hazard_vp
+    import src.lookahead_ai as lookahead_ai
     from src.lookahead_ai import LookaheadAI
     from src.turn_controller import TurnController
+    monkeypatch.setattr(lookahead_ai, "_minimax", lambda *args, **kwargs: 0.0)
     field = None
 
     def scene(with_field, cost=True):
@@ -159,9 +161,10 @@ def test_expert_root_moves_pay_the_path_hazards():
         dice = DiceStub([])
         ai = LookaheadAI(1, TurnController(gs, dice), gs, dice)
         ai.difficulty = "expert"
-        ai.DEPTH, ai.TIME_BUDGET = 2, 5.0
+        ai.DEPTH = 2
         ai.ROOT_MOVES = 999          # every candidate: the ordering (which counts
         #                              hazards) mustn't filter the moves here
+        ai._vp_to_score = lambda st: 1.0
         if not cost:
             ai._vp_to_score = lambda st: 0.0
             # the root ordering (normal move score) sees hazards too; blind it
@@ -184,8 +187,49 @@ def test_expert_root_moves_pay_the_path_hazards():
     end = validate_movement(ship0, cmds0, "", table_width=180.0, table_height=120.0).path[-1]
     field = make_phenomenon("asteroid_field", x=end[0], y=end[1], width=4.0, height=4.0)
     assert risk(ai0, ship0, cmds0) > 0           # its best move would clip the field
-    assert risk(*scene(True, cost=False)) > 0    # blind to it without the cost
-    assert risk(*scene(True)) == 0.0             # with the cost: a move clear of it
+    without_cost = risk(*scene(True, cost=False))
+    with_cost = risk(*scene(True))
+    assert without_cost > 0 and with_cost == 0.0
+
+
+def test_search_work_counts_candidate_ship_moves():
+    from src.lookahead_ai import LookaheadAI, _WORK, _generate_best_moves
+    from src.turn_controller import TurnController
+    from tests.conftest import DiceStub
+
+    foe = make_ship(id="foe", player=2, x=100.0, y=60.0, speed=0, weapons=[])
+
+    def work_for(ours):
+        gs = make_gs(ours + [foe])
+        dice = DiceStub([])
+        ai = LookaheadAI(1, TurnController(gs, dice), gs, dice)
+        _WORK.count = 0
+        _generate_best_moves(SimState.from_gs(gs), 1, ai)
+        return _WORK.count
+
+    one = make_ship(id="one", player=1, x=40.0, y=60.0, weapons=[])
+    two = make_ship(id="two", player=1, x=40.0, y=80.0, weapons=[])
+    assert work_for([one]) > 0
+    assert work_for([one, two]) > work_for([one])
+
+
+def test_search_decisions_do_not_consult_wall_clock(monkeypatch):
+    import src.lookahead_ai as lookahead_ai
+    from src.lookahead_ai import LookaheadAI
+    from src.turn_controller import TurnController
+    from tests.conftest import DiceStub
+
+    monkeypatch.delenv("BFG_SEARCH_STATS", raising=False)
+    monkeypatch.setattr(lookahead_ai.time, "monotonic",
+                        lambda: (_ for _ in ()).throw(AssertionError("clock consulted")))
+    ours = make_ship(id="ours", player=1, x=40.0, y=60.0, weapons=[])
+    foe = make_ship(id="foe", player=2, x=100.0, y=60.0, speed=0, weapons=[])
+    gs = make_gs([ours, foe])
+    dice = DiceStub([])
+    ai = LookaheadAI(1, TurnController(gs, dice), gs, dice, difficulty="normal")
+    ai.ROOT_MOVES = 2
+
+    assert ai._plan_move_toward(gs.get_ship_by_id("ours"), gs.get_ship_by_id("foe"), "", 0)
 
 
 def test_expert_values_its_own_ordnance_in_flight():

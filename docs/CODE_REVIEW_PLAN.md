@@ -24,8 +24,10 @@ different:
 - One rule's logic is split across many files.
 - [reported] Some tags are checked but never produced (`armageddon_broken`, `tomb_complex`,
   `gate_reserve` as a ship rule).
-- Others are produced but never checked (`no_teleport`, `guided_missiles` in the old
-  database, `ork_nob`, `space_marine_captain`, `more_dakka`).
+- A reverse catalog check now detects produced tags with no engine-code reader. The ten
+  currently unreferenced upgrade tags are listed as `KNOWN_UNREFERENCED` in
+  `tests/test_special_rule_tags.py`; whether these are metadata or missing behavior is not
+  clear, so no effects are inferred.
 
 Better options:
 - Tag constants (`rules.DARK_AGE = "chapter_tactic:dark_age"`).

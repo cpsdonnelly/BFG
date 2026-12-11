@@ -301,3 +301,31 @@ def test_fleeing_ends_when_what_forced_it_is_gone():
     refresh_must_flee(gs, 1)
     assert not gs.get_ship_by_id("a").must_flee
     assert gs.get_ship_by_id("b").must_flee and gs.get_ship_by_id("c").must_flee
+
+
+def test_off_table_squadron_value_refreshes_with_mate_damage():
+    """To do 37: an escort's off-table score includes every mate's disengage
+    value. A mate taking damage must invalidate that cached fleet result."""
+    from src.ai_player import AIPlayer
+    from src.turn_controller import TurnController
+
+    escort = make_ship(id="e", player=1, ship_type="escort", squadron_id="s",
+                       hits_max=4, hits_remaining=4, points_value=80,
+                       weapons=[dict(GUNS[0])])
+    mate = make_ship(id="m", player=1, ship_type="escort", squadron_id="s",
+                     hits_max=4, hits_remaining=4, points_value=80)
+    enemy = make_ship(id="x", player=2, x=60.0, y=60.0,
+                      points_value=180, weapons=[dict(GUNS[0])])
+    gs = make_gs([escort, mate, enemy])
+    gs.table_width, gs.table_height = 180.0, 120.0
+    ai = AIPlayer(1, TurnController(gs, DiceStub([])), gs, DiceStub([]))
+    ai.difficulty = "normal"
+    first = ai._off_table_score(gs.get_ship_by_id("e"), 120.0, 60.0,
+                                gs.get_ship_by_id("x"))
+
+    damaged = gs.get_ship_by_id("m")
+    damaged.hits_remaining = 1
+    gs.update_ship(damaged)
+    second = ai._off_table_score(gs.get_ship_by_id("e"), 120.0, 60.0,
+                                 gs.get_ship_by_id("x"))
+    assert second != first

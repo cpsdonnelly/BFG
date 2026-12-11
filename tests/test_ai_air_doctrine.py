@@ -75,7 +75,12 @@ def test_out_carriered_the_ai_protects_its_carrier_and_flies_more_cap():
     assert weak._anticipated_weight() > even._anticipated_weight()
     inside = weak._carrier_exposure(mine, 10.0, 0.0, tgt)
     outside = weak._carrier_exposure(mine, -80.0, 0.0, tgt)
-    assert inside > even._carrier_exposure(mine, 10.0, 0.0, tgt) > 0 and outside == 0.0
+    from src.ai_player import _move_fp_unit
+    inside_vp = inside * _move_fp_unit(tgt, gs_weak)
+    even_target = gs_even.get_ship_by_id(tgt.id)
+    even_vp = even._carrier_exposure(mine, 10.0, 0.0, even_target) * \
+        _move_fp_unit(even_target, gs_even)
+    assert inside_vp > even_vp > 0 and outside == 0.0
     # gun ships carry no carrier-protection term
     assert weak._carrier_exposure(_gun_cruiser("g", 1, 0.0), 10.0, 0.0, tgt) == 0.0
 

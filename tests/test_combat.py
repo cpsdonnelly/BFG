@@ -98,3 +98,72 @@ def test_range_measured_from_ship_position():
     weapon = {"range_cm": 30}
     assert check_weapon_in_range(s, weapon, 80, 50)
     assert not check_weapon_in_range(s, weapon, 81, 50)
+
+
+def test_crit_table_dispatch_keeps_special_table_priority():
+    from src.tables import TORMENTOR_CRITICAL_HITS, crit_table_for
+    ship = make_ship(special_rules=["station_quadrant_crits", "tormentor_crits"])
+    assert crit_table_for(ship) is TORMENTOR_CRITICAL_HITS
+
+
+def test_critical_tables_carry_leadership_loss_effects():
+    from src.combat import apply_crit_effects
+    from src.tables import (DARK_ELDAR_CRITICAL_HITS, ELDAR_CRITICAL_HITS,
+                            TORMENTOR_CRITICAL_HITS)
+    from tests.conftest import make_gs
+
+    for table in (ELDAR_CRITICAL_HITS, DARK_ELDAR_CRITICAL_HITS, TORMENTOR_CRITICAL_HITS):
+        ship = make_ship(leadership=8)
+        apply_crit_effects(ship, table[2], make_gs([ship]))
+        assert table[2]["ld_loss"] == 1
+        assert ship.leadership == 7
+
+
+def test_critical_tables_carry_removed_rule_effects():
+    from src.combat import apply_crit_effects
+    from src.tables import (DARK_ELDAR_CRITICAL_HITS, ELDAR_CRITICAL_HITS,
+                            TORMENTOR_CRITICAL_HITS)
+    from tests.conftest import make_gs
+
+    for table, rule in ((ELDAR_CRITICAL_HITS, "holofield"),
+                        (DARK_ELDAR_CRITICAL_HITS, "shadowfield"),
+                        (TORMENTOR_CRITICAL_HITS, "shadowfield")):
+        ship = make_ship(special_rules=[rule])
+        entry = table[10]
+        apply_crit_effects(ship, entry, make_gs([ship]))
+        assert entry["remove_special_rule"] == rule
+        assert rule not in ship.special_rules
+
+
+def test_critical_tables_carry_commander_loss_effects():
+    from src.combat import apply_crit_effects
+    from src.tables import (CRITICAL_HITS, DARK_ELDAR_CRITICAL_HITS, ELDAR_CRITICAL_HITS,
+                            NECRON_CRITICAL_HITS, TORMENTOR_CRITICAL_HITS,
+                            TYRANID_CRITICAL_HITS)
+    from tests.conftest import make_gs
+
+    tables = (CRITICAL_HITS, DARK_ELDAR_CRITICAL_HITS, ELDAR_CRITICAL_HITS,
+              NECRON_CRITICAL_HITS, TORMENTOR_CRITICAL_HITS, TYRANID_CRITICAL_HITS)
+    for table in tables:
+        ship = make_ship()
+        entry = table[9]
+        apply_crit_effects(ship, entry, make_gs([ship]))
+        assert entry["commander_slain"]
+        assert "commander_slain" in ship.special_rules
+
+
+def test_bridge_smashed_effects_are_table_data():
+    from src.combat import apply_crit_effects
+    from src.tables import CRITICAL_HITS, TORMENTOR_CRITICAL_HITS
+    from tests.conftest import make_gs
+
+    for table in (CRITICAL_HITS, TORMENTOR_CRITICAL_HITS):
+        entry = table[9]
+        ordinary = make_ship(leadership=8)
+        assert not apply_crit_effects(ordinary, entry, make_gs([ordinary]))
+        assert ordinary.leadership == 5
+
+        demiurg = make_ship(hits_remaining=2, leadership=8,
+                            special_rules=["demiurg_commerce"])
+        assert not apply_crit_effects(demiurg, entry, make_gs([demiurg]))
+        assert demiurg.hits_remaining == 1 and demiurg.leadership == 8

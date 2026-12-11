@@ -1833,10 +1833,9 @@ Done: To do 2, 3, 6; most of 7.
    start at any turn; older snapshot files load as before. Checks (`tests/test_recording.py`):
    the same events from one seed and from the replayed record; a snapshot brings back
    scenario, sub-plot and counter state; seeded games unchanged by recording (same hashes).
-   Still to do: replaying games with human players (the recorded human decisions fed back
-   in place of the dialogs: needs To do 18's game flow out of the Tk panels, so it waits for
-   it), the viewer stepping through a game (snapshots + events + the text log),
-   `map_maker`'s terrain randomness (part of the start state for now).
+   Still to do: the viewer stepping through a game (snapshots + events + the text log),
+   `map_maker`'s terrain randomness (part of the start state for now). Human-seat replay was
+   added to the golden set under To do 21 (2026-12-11).
 18. Code structure (plan section 4; pure refactors, no behaviour change, tests unchanged;
    checked by `tools/refactor_check.sh`: 16 seeded AI-vs-AI games, Navy v Tau in both turn
    systems and Space Marines v Orks, whose final-state hashes a refactor must not change).
@@ -1956,17 +1955,42 @@ Done: To do 2, 3, 6; most of 7.
    rams, every phase replayed from the record, the same game (`tests/test_headless_game.py`,
    repairs, a teleport and its brace among the decisions); a recorded repair choice the AI
    wouldn't make replays (`tests/test_end_phase_replay.py`). Next: alternate activation's
-   per-unit phases; then games with human players replay in full (the replay setting each
-   seat's human / AI as recorded).
+   per-unit phases; a human-vs-AI game now replays in full with each seat's recorded AI /
+   human configuration (To do 21, 2026-12-11).
    Plan items:
-   special-rule tag constants and a test that every tag checked is produced and vice versa;
-   crit entries carrying their effects; one `order_allowed`; one effective launch strength /
-   fire pool (UI halving inline today); a `ScenarioDef` registry replacing the scenario-mode
+   special-rule tag constants and a test that every tag checked is produced (reverse
+   catalog-to-engine references are now covered by `tests/test_special_rule_tags.py`; ten
+   unreferenced option tags remain listed there pending clarification; tag constants remain);
+   crit entries carrying their effects (table-driven Leadership losses, lost-rule
+   removal, commander slaying and Bridge Smashed's conditional Demiurg effect, 2026-12-11);
+   `crit_table_for` now uses an ordered
+   tag-to-table dispatch and retains its prior tag precedence (2026-12-11); one `order_allowed`
+   (Eldar MMS and Necron restrictions
+   now share `src/order_rules.py`; controller errors retain their prior text, 2026-12-11);
+   one effective launch strength /
+   fire pool (ordnance launch previews now use the engine's launch helpers; asteroid-field
+   fire now reaches the engine unhalved to avoid applying that modifier twice); a `ScenarioDef`
+   registry replacing the scenario-mode
    ladders; `ai_player.py` split (movement, scenario terms, orders, shooting, ordnance, AA)
-   with `_move_score` as a list of terms; one `mount_expected_hits` helper replacing the
+   with `_move_score` recording ordered score terms and move-score conversions moved to
+   `ai_move_score.py` (2026-12-11); one `mount_expected_hits` helper replacing the
    0.35 copies (done as `ai_hazards.battery_hits` / `_gun_hits`, To do 30); `ai/weights.py` for every judgement weight; rules out
-   of the UI (squadron limits in fleet_builder, hull repair in game_panel); the long functions
-   (`_resolve_ship_contacts`, `_apply_damage`, `validate_movement`, `setup_scenario`).
+   of the UI (squadron limits already live in `squadrons.py`; campaign hull repair is now shared
+   with `campaign.py`, 2026-12-11); the long functions
+   (`_resolve_ship_contacts` now delegates optional blast-marker / Miasma losses to
+   `_remove_blast_contact_ordnance`, turret defence choices to `_choose_turret_defence`,
+   attack-craft waves to `_resolve_attack_craft_waves`, and torpedo contacts to
+   `_resolve_torpedo_contact`, bomber attacks to `_resolve_bomber_contact`, and minefield
+   contacts to `_resolve_mine_field_contact` and assault boats to
+   `_resolve_assault_boat_contact`, 2026-12-11; `_apply_damage`
+   delegates shield / bypass
+   resolution to `_resolve_shield_hits`, defensive saves to `_resolve_damage_saves`, hulk
+   handling to `_apply_hulk_damage`, and ship hull hits / criticals / crippling to
+   `_apply_ship_hull_damage`;
+   `validate_movement` delegates its early special-move sequence checks to
+   `_special_move_sequence_error` and final distance constraints to
+   `_validate_movement_distance`, turn finalization to `_finalize_turn`, and turn-start checks
+   to `_turn_start_error`, 2026-12-11; `setup_scenario`).
 19. Dark Eldar and Tyranids (export 14, listed but unsupported, `UNBUILT_FACTION_RULES`).
    Dark Eldar (`bfgxr/rules/08_dark-eldar.md`): +1 Ld (the Eldar column), no minimum speed or
    turning distance, auto-pass Come to New Heading, shadowfields (a right shift, tracking
@@ -2142,7 +2166,8 @@ Done: To do 2, 3, 6; most of 7.
       Planetary Assault capacity = spore cysts, Escalating +1, Exterminatus defender).
    4. AI: instinct-aware orders and synapse chains, closest-target shooting, contact weapons
       in the move score (base contact for tendrils / claws), the owner's three Tyranid fleets
-      as files (docs/OWNER_FLEETS.md).
+      as files (docs/OWNER_FLEETS.md), and next-turn Instinctive Behaviour valuation at
+      each candidate end (`_tyranid_instinct_next_turn`, 2026-12-11).
    Moved from TODO.md on 2026-12-03 when the item was finished:
    19. Dark Eldar and Tyranids. (Built 2026-12-02: the AI's boarding value with the 2D6
    (highest) for Tyranids and the Infested Space Station (`ai_hazards.boarding_vp`);
@@ -2314,6 +2339,18 @@ Done: To do 2, 3, 6; most of 7.
    - a golden set of recorded games covering every faction, scenario, optional rule and
      both turn systems, regenerated and re-verified after each rules change;
    - a determinism test in the suite (record, replay, compare).
+   Built 2026-12-10 (docs/RECORD_FORMAT.md): the record format v1 (`src/game_record.py`,
+   `headless_runner --record`), phase check points, the verifier (`src/replay_verify.py`,
+   `tools/replay_verify.py`: no AI consulted, the first divergence with the ships and parts
+   that differ), AA replays (`replay.AAReplaySeat`), the game flow's decisions and every hook
+   recorded (`recorder.decide`, `recorded_hook`), the determinism test
+   (`tests/test_game_record.py`) and the golden games (`tools/golden.py`, `golden/`: every
+   owner fleet in both turn systems, every booklet scenario, no advanced rules, team play in
+   both turn systems). To do 21's human-seat replay follow-up completed 2026-12-11:
+   one human-vs-AI IGOUGO golden records a human move and movement-phase prompt; the replay
+   preserves the original seat configuration while executing both seats from recorded events.
+   The audit is by the golden games, so a rule they don't reach may still hold an unrecorded
+   decision.
 22. Team play (owner design): two teams, each team one side, so the engine stays two-sided
    (`player` 1 / 2 is the team) and the number of phases is unchanged. Players on a team are
    "like the same player but cut up": each ship belongs to one team member (a controller,
@@ -2873,11 +2910,11 @@ Done: To do 2, 3, 6; most of 7.
    (engine: `combat.add_thrusters_crits`; AI: the effect only, `crit_effect_value` over
    `torpedo_salvo_pmf`; tests `test_dark_eldar_catalog.py`,
    `test_ai_de_movement_torps.py`).
-   Done since: the hull-hit scale (see the session status), Brace's loss terms on it,
+   Done since: the hull-hit scale (see the session status), the move score's exact
+   `FP_HITS * value_per_hit` conversion (To do 34), Brace's loss terms on it,
    `CRIT_VP_PER_HIT` gone. Still guessed, to replace:
-   - The move score's firepower unit and its `max(1.0, value_per_hit)` floors (the
-     planner's VP evaluation replaces them, To do 34); `formations.turret_value`'s "half a
-     chance a threat"; the fire guard's fallback (half a hit, inside a nested fire value);
+   - `formations.turret_value`'s "half a chance a threat"; the fire guard's fallback
+     (half a hit, inside a nested fire value);
      the escort finishing chance still one turn (`finish_chance`), capital ships now the
      rest of the game.
    - Poisson counts in `damage_vp` (exact counts are To do 30);
@@ -2924,10 +2961,15 @@ Done: To do 2, 3, 6; most of 7.
    `NODE_BUDGET_FOR` sim turns a decision (normal 450, hard 550, expert 1100, master
    2800; about 330 a second, so each falls inside its time budget, which stays as a guard
    only), so seeded games replay; expert used to be cut by time. `BFG_SEARCH_STATS=1`
-   shows the strategy chosen. Not yet: the easy AI (no search: it never tries them),
-   squadrons planning one heading, strategies longer than 2 turns, the move score's
-   firepower units in VP (its `max(1.0, value_per_hit)` floors), a strategy carried over
-   between turns (each turn re-plans from scratch). First games: see the session status.
+   shows the strategy chosen. Built 2026-12-10: the easy AI now adds every strategy's
+   first move to its greedy candidate set and scores it normally; very easy remains
+   deliberately simpler. Built 2026-12-10: strategy plans are carried at a ship/squadron
+   key across their remaining turns, and simulated squadron mates share the same plan.
+   Built 2026-12-10: flank and kite strategies use a three-turn horizon; closer,
+   screen and hold-band plans remain at two turns. The search depth covers the longest
+   selected plan. Built 2026-12-10: VP-valued movement terms now convert using
+   `FP_HITS * value_per_hit` without a one-VP-per-hit floor; if the expected VP of a hit
+   is zero, the term contributes zero because no firepower-unit conversion is defined.
 
 4 (2026-12-04). Chaos daemonships: the upgrade and its limits, starting in the Warp, warp
    translation, spectral (untouchable, -1 Ld aura), materialising, haunting (repairs on 4+,
@@ -3003,6 +3045,17 @@ Done: To do 2, 3, 6; most of 7.
    (planetary defences from the scenario's extra points first), units allowed and counted,
    the list's rules for the rest, Cruiser Clash, `scenarios.force_errors`;
    `game_fleet_errors` at every booklet scenario's start (window and headless runner).
+
+37. Cowardly AI (owner, 2026-12-09): Eldar and other fragile fleets no longer leave the
+   table simply because staying is valued at the current position. Staying uses the
+   enemy fire after the ship's best withdrawing move (`retreat_incoming_hits`), the
+   Eldar moves score their true ends, and exposure is capped at the ship's value.
+   Disengagement also values the guns shifted onto the rest of the fleet
+   (`shifted_fire_loss`) and uses certainty equivalents with the current game margin
+   when a turn limit applies. Forced disengage fleeing lasts only while its cause lasts,
+   squadron mates account for coherency and rest-of-squadron disengage tests, and
+   off-table values include escort-squadron mates. Cached off-table squadron values are
+   now keyed by the full game-state stamp, so mate damage cannot leave stale AI value.
    Fleet builder: "Show scenario units", a scenario + side chooser with "Show its rules",
    the check for that scenario, Save (over its own file) and Save As New; loading a fleet
    keeps its Support Assets. Set-up: "Edit..." per fleet, "Show fleets with scenario units"
@@ -3019,3 +3072,22 @@ Done: To do 2, 3, 6; most of 7.
    Finished 2026-12-10: the team set-up dialog offers each side the fleets the selector's filters allow
    (`team_setup_ui.ask_teams(choices=)`, each member's fleet checked as the side's whole fleet);
    the Support Assets' unit limits were already checked on bought defences (`defence_purchase.choices`).
+
+35. Machine-independent AI thinking (owner, 2026-12-02): the AI must decide the same on any
+   hardware or load, so games and replays match everywhere (and online play, To do 23,
+   needs it). Owner-approved parts a-c, built 2026-12-10:
+   (a) minimax decisions no longer depend on `time.monotonic`; the wall-clock cutoff was
+   removed. A deterministic work budget caps search instead, with elapsed time available
+   only in optional `BFG_SEARCH_STATS` diagnostics.
+   (b) Replaced whole-turn node counting with work units for candidate ship-move evaluations
+   and ships advanced in simulated turns (`lookahead_ai.WORK_BUDGET_FOR`), so positions with
+   more ships consume more of the budget. The budgets (normal 54,000; hard 66,000; expert
+   132,000; master 336,000) retain approximately the prior scale on typical fleets.
+   (c) Audited clock and call-order sources. AI craft-type maps now preserve catalog order,
+   and squadron wave target ties choose the first target in launch order, not hash-set order.
+   Added tests for wall-clock independence, fleet-scaled work accounting and deterministic
+   target ties. Full suite: 2243 passed; a seeded game and replay check matched (310 rolls).
+   Not changed by owner choice: `rng.game_random` shares a counter across AI decisions and
+   cosmetic values; replay skips recorded AI draws, which can shift later cosmetic values.
+   This compatibility issue is documented in `docs/INDEPENDENT_CODE_AUDIT_2026-12-10.md`
+   and deferred.

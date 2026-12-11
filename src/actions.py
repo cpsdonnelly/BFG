@@ -848,9 +848,8 @@ def fire_at_squadron_ships(panel, attacker_id: str, member_ids, squadron: str, o
         return {"error": err}
     if weapon.get("strength_dice") and str(w_idx) not in wr:
         log(f"  {weapon['name']}: rolled {weapon['strength_dice']} = {full_avail}")
-    avail = max(1, (full_avail + 1) // 2) if in_asteroid_field else full_avail
     sr = resolve_batteries_vs_squadron(
-        attacker, shot_weapon(weapon, avail), target_type, orient, eligible, ctx.dice,
+        attacker, shot_weapon(weapon, full_avail), target_type, orient, eligible, ctx.dice,
         blast_markers, lock_on, phenomena, gs.ships, no_column_shifts=in_asteroid_field)
     log(f"  {sr.description}")
 

@@ -99,9 +99,13 @@ Movement:
   torpedoes (they launch from the end position: full within one torpedo move, half within two).
 - Candidates (To do 11 a): the even grid plus turn points, goals (guns to bear, range band,
   prow-on, rear arc, second target, escort support, Lock On next, boarding reach), a denser grid
-  when crowded, hill-climbing of the best three, ships moving in support order; Easy picks by
-  softmax (`_move_candidates`, `_refine_move`, `_coordinated_order`). The move score also has
+  when crowded, hill-climbing of the best three, ships moving in support order. Easy adds every
+  strategy's first move to these candidates and scores them normally (To do 34); Very easy
+  picks by softmax. The move score also has
   both broadsides busy (8 b), kiting (8 c), teleport reach / exposure (8 j) and boarding (8 h).
+- VP-valued movement terms are converted to firepower units using the exact expected VP of
+  `FP_HITS` against the selected target (`FP_HITS * value_per_hit`), with no 1 VP/hit floor.
+  If a hit on that target has no expected VP value, the VP term has no firepower-unit value.
 - Explosions (`explosion_position_vp`): keep out of the 3D6cm radius of ships likely to die; a
   ship of ours likely to die ends next to enemies.
 - Set-up choices: the Mimic Engine's free 15cm move (`mimic_free_move_pick`): the option with
@@ -244,7 +248,8 @@ Ordnance:
   without it, each ship's hits by `damage_vp`); it used to count all of that fire as risk
   avoided, so lone light ships (Necron Shrouds) left on turn 2-3. A move off the table
   (`_off_table_score`) by an escort in a squadron is valued as the whole squadron leaving
-  (each mate's `disengage_gain` at its own test: s.37 makes them try).
+  (each mate's `disengage_gain` at its own test: s.37 makes them try). Its cache uses the
+  full game-state stamp, so mate damage or movement cannot reuse stale disengagement value.
 - Necron lightning arcs (`_lightning_plan`): Tesla Pylons fire their forced split; otherwise
   every whole-number split between the closest targets of its arcs (no target priority test)
   is valued (`expected_hits`, `added_vp` with the hits committed this phase) and the best
@@ -305,8 +310,9 @@ shields each turn, the real table, its own ordnance in flight); leaf = VP banked
 `LATER_TURN_WEIGHT`; with a turn limit, the chance of winning from that margin
 (`win_score`, To do 2); root moves are the normal AI's candidates, best first, at most
 `ROOT_MOVES` 12, plus every strategy's first move (To do 34, each followed in the sim for
-`PLAN_TURNS` 2), and pay the path-hazard cost (To do 11 b); lances valued by their hit roll;
-cut by `NODE_BUDGET_FOR` (deterministic).
+`PLAN_TURNS` 2-3), and pay the path-hazard cost (To do 11 b); lances valued by their hit roll;
+cut by `WORK_BUDGET_FOR` (deterministic candidate ship-move evaluations and ships advanced in
+simulated turns; no wall-clock cutoff affects a decision).
 
 ## 12. The Activated Blackstone's Super Mega-Death Shot (`src/blackstone.py`)
 

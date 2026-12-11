@@ -119,6 +119,8 @@ compares the `ships` summaries instead.
 
 1. Refuse a record of another `format` or `version`.
 2. Build the state from `start`.
+   Preserve its AI/human seat settings; the headless verifier schedules
+   recorded actions for both players without changing who the record says is AI.
 3. Take dice from `rolls` in order.
 4. Play every phase: each player's actions from their depth-0 seat events
    (in alternate activation, in the order recorded, with the `aa_*` events

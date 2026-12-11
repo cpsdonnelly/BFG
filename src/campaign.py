@@ -100,6 +100,11 @@ def post_battle_update(cs: CampaignState, gs: GameState,
     return cs
 
 
+def hull_repair_possible(ship: dict) -> bool:
+    """Campaign repair may restore hull only up to the crippled threshold."""
+    return ship.get("hits_remaining", 0) < ship.get("hits_max", 8) // 2
+
+
 def apply_repairs(fleet_path: str, repair_orders: list, budget: int) -> int:
     """
     Apply repair orders to a fleet file in place.  Returns remaining budget.
@@ -110,7 +115,6 @@ def apply_repairs(fleet_path: str, repair_orders: list, budget: int) -> int:
     Hull repair: restores 1 HP per application (up to cripple threshold = hits_max // 2).
     Crit repair: removes the critical at the given index.
     """
-    from .campaign import CampaignState
     crit_cost = CampaignState.CRIT_REPAIR_COST
     hull_cost = CampaignState.HULL_REPAIR_COST
 
@@ -135,12 +139,10 @@ def apply_repairs(fleet_path: str, repair_orders: list, budget: int) -> int:
                 ship["critical_damage"] = crits
                 remaining -= crit_cost
 
-        elif action == "hull" and remaining >= hull_cost:
-            max_restore = ship.get("hits_max", 8) // 2  # cripple threshold
-            if ship.get("hits_remaining", 0) < max_restore:
-                ship["hits_remaining"] = min(
-                    max_restore, ship.get("hits_remaining", 0) + 1)
-                remaining -= hull_cost
+        elif (action == "hull" and remaining >= hull_cost
+              and hull_repair_possible(ship)):
+            ship["hits_remaining"] = ship.get("hits_remaining", 0) + 1
+            remaining -= hull_cost
 
     with open(fleet_path, "w") as f:
         json.dump(fleet_data, f, indent=2)
