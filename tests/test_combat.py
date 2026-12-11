@@ -150,3 +150,20 @@ def test_critical_tables_carry_commander_loss_effects():
         apply_crit_effects(ship, entry, make_gs([ship]))
         assert entry["commander_slain"]
         assert "commander_slain" in ship.special_rules
+
+
+def test_bridge_smashed_effects_are_table_data():
+    from src.combat import apply_crit_effects
+    from src.tables import CRITICAL_HITS, TORMENTOR_CRITICAL_HITS
+    from tests.conftest import make_gs
+
+    for table in (CRITICAL_HITS, TORMENTOR_CRITICAL_HITS):
+        entry = table[9]
+        ordinary = make_ship(leadership=8)
+        assert not apply_crit_effects(ordinary, entry, make_gs([ordinary]))
+        assert ordinary.leadership == 5
+
+        demiurg = make_ship(hits_remaining=2, leadership=8,
+                            special_rules=["demiurg_commerce"])
+        assert not apply_crit_effects(demiurg, entry, make_gs([demiurg]))
+        assert demiurg.hits_remaining == 1 and demiurg.leadership == 8

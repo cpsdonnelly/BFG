@@ -1733,9 +1733,12 @@ def apply_crit_effects(target: Ship, crit_data: Dict, game_state: GameState) -> 
     Leadership losses (`ld_loss`; Bridge Smashed -3 or the Demiurg's extra
     damage instead) and lost rules (Eldar Holofield destroyed). Changes target
     in place. True if the ship is reduced to 0."""
-    if crit_data.get("ld_loss"):
+    ld_loss = crit_data.get("ld_loss", 0)
+    if crit_data.get("ld_loss_unless_special_rule") in target.special_rules:
+        ld_loss = 0
+    if ld_loss:
         # Table entries encode the loss; repair handling remains type-specific.
-        target.leadership = max(1, target.leadership - crit_data["ld_loss"])
+        target.leadership = max(1, target.leadership - ld_loss)
     remove_rule = crit_data.get("remove_special_rule")
     if remove_rule is None and crit_data["crit_type"] == "holofield_destroyed":
         remove_rule = "holofield"
@@ -1746,15 +1749,15 @@ def apply_crit_effects(target: Ship, crit_data: Dict, game_state: GameState) -> 
         # aboard is killed for scoring and its re-rolls are lost for the rest of
         # the battle, even if the crit is later repaired
         target.special_rules = list(target.special_rules) + ["commander_slain"]
-    if crit_data["crit_type"] == "bridge_smashed":
-        if "demiurg_commerce" in target.special_rules:
-            # Demiurg: one extra point of damage instead of -3 Ld
-            target.hits_remaining = max(0, target.hits_remaining - 1)
-            game_state.add_log(f"  {target.name} (Demiurg): Bridge Smashed deals 1 extra damage")
-            if target.hits_remaining <= 0:
-                return True
-        else:
-            target.leadership = max(1, target.leadership - 3)
+    conditional_damage = crit_data.get("conditional_extra_damage")
+    if (conditional_damage
+            and conditional_damage["special_rule"] in target.special_rules):
+        damage = conditional_damage["amount"]
+        target.hits_remaining = max(0, target.hits_remaining - damage)
+        game_state.add_log(f"  {target.name} (Demiurg): Bridge Smashed deals "
+                           f"{damage} extra damage")
+        if target.hits_remaining <= 0:
+            return True
     return False
 
 

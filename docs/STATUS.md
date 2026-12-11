@@ -1,5 +1,10 @@
 # Session status and history
 
+## 2026-12-11: To do 18 critical-entry conditional effect
+
+- Bridge Smashed entries now carry the normal Leadership loss and Demiurg damage alternative.
+- Validation: 2,265 tests passed; source lint passed.
+
 ## 2026-12-11: To do 18 critical-entry commander effect
 
 - Critical-table entries that kill the commander now carry `commander_slain`; the shared

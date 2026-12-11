@@ -1961,8 +1961,7 @@ Done: To do 2, 3, 6; most of 7.
    special-rule tag constants and a test that every tag checked is produced (done one way,
    `tests/test_special_rule_tags.py`; the constants and the produced-but-unchecked direction
    remain); crit entries carrying their effects (table-driven Leadership losses, lost-rule
-   removal and commander slaying; conditional Bridge Smashed effects remain in the handler,
-   2026-12-11);
+   removal, commander slaying and Bridge Smashed's conditional Demiurg effect, 2026-12-11);
    `crit_table_for` now uses an ordered
    tag-to-table dispatch and retains its prior tag precedence (2026-12-11); one `order_allowed`
    (Eldar MMS and Necron restrictions
