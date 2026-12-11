@@ -143,7 +143,8 @@ ELDAR_CRITICAL_HITS = {
     7:  {"name": "Superstructure Damaged", "extra_damage": 1, "crit_type": "eldar_superstructure", "repairable": True},
     8:  {"name": "Mainsail Shredded", "extra_damage": 0, "crit_type": "mainsail_shredded", "repairable": True},
     9:  {"name": "Infinity Circuit Smashed", "extra_damage": 1, "crit_type": "infinity_circuit_smashed", "repairable": False, "ld_loss": 3},
-    10: {"name": "Field Generators Destroyed", "extra_damage": 0, "crit_type": "field_generators", "repairable": False},
+    10: {"name": "Field Generators Destroyed", "extra_damage": 0, "crit_type": "field_generators",
+         "repairable": False, "remove_special_rule": "holofield"},
     11: {"name": "Hull Breach", "extra_damage": "D3", "crit_type": "hull_breach", "repairable": False},
     12: {"name": "Bulkhead Collapse", "extra_damage": "D6", "crit_type": "bulkhead_collapse", "repairable": False},
 }
@@ -162,7 +163,8 @@ DARK_ELDAR_CRITICAL_HITS = {
     7:  {"name": "Superstructure Damaged", "extra_damage": 0, "crit_type": "de_superstructure", "repairable": True},
     8:  {"name": "Thrusters Damaged", "extra_damage": 1, "crit_type": "thrusters_damaged", "repairable": True},
     9:  {"name": "Commanders Slain", "extra_damage": 0, "crit_type": "commanders_slain", "repairable": False, "ld_loss": 1},
-    10: {"name": "Shadowfield Generators Destroyed", "extra_damage": 0, "crit_type": "shadowfield_destroyed", "repairable": False},
+    10: {"name": "Shadowfield Generators Destroyed", "extra_damage": 0, "crit_type": "shadowfield_destroyed",
+         "repairable": False, "remove_special_rule": "shadowfield"},
     11: {"name": "Hull Breach", "extra_damage": "D3", "crit_type": "hull_breach", "repairable": False},
     12: {"name": "Bulkhead Collapse", "extra_damage": "D6", "crit_type": "bulkhead_collapse", "repairable": False},
 }
@@ -239,7 +241,8 @@ TORMENTOR_CRITICAL_HITS = {
     7:  {"name": "Superstructure Damaged", "extra_damage": 1, "crit_type": "tormentor_superstructure", "repairable": True},
     8:  {"name": "Polarization Field Offline", "extra_damage": 0, "crit_type": "polarization_offline", "repairable": True},
     9:  {"name": "Bridge Smashed", "extra_damage": 1, "crit_type": "bridge_smashed", "repairable": False},
-    10: {"name": "Shadowfield Generators Destroyed", "extra_damage": 0, "crit_type": "shadowfield_destroyed", "repairable": False},
+    10: {"name": "Shadowfield Generators Destroyed", "extra_damage": 0, "crit_type": "shadowfield_destroyed",
+         "repairable": False, "remove_special_rule": "shadowfield"},
     11: {"name": "Hull Breach", "extra_damage": "D3", "crit_type": "hull_breach", "repairable": False},
     12: {"name": "Bulkhead Collapse", "extra_damage": "D6", "crit_type": "bulkhead_collapse", "repairable": False},
 }

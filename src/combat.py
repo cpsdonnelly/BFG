@@ -1736,17 +1736,17 @@ def apply_crit_effects(target: Ship, crit_data: Dict, game_state: GameState) -> 
     if crit_data.get("ld_loss"):
         # Table entries encode the loss; repair handling remains type-specific.
         target.leadership = max(1, target.leadership - crit_data["ld_loss"])
-    if crit_data["crit_type"] in ("holofield_destroyed", "field_generators"):
-        # Eldar Field Generators Destroyed (XR, update 62): no holofields nor shields
-        target.special_rules = [r for r in target.special_rules if r != "holofield"]
+    remove_rule = crit_data.get("remove_special_rule")
+    if remove_rule is None and crit_data["crit_type"] == "holofield_destroyed":
+        remove_rule = "holofield"
+    if remove_rule:
+        target.special_rules = [r for r in target.special_rules if r != remove_rule]
     from .models import COMMAND_CRITS
     if crit_data["crit_type"] in COMMAND_CRITS and "commander_slain" not in target.special_rules:
         # Bridge Smashed and the alien tables' result 9 (update 62): the commander
         # aboard is killed for scoring and its re-rolls are lost for the rest of
         # the battle, even if the crit is later repaired
         target.special_rules = list(target.special_rules) + ["commander_slain"]
-    if crit_data["crit_type"] == "shadowfield_destroyed":
-        target.special_rules = [r for r in target.special_rules if r != "shadowfield"]
     if crit_data["crit_type"] == "bridge_smashed":
         if "demiurg_commerce" in target.special_rules:
             # Demiurg: one extra point of damage instead of -3 Ld

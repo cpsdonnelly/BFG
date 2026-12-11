@@ -1,5 +1,11 @@
 # Session status and history
 
+## 2026-12-11: To do 18 critical-entry rule removal
+
+- Eldar Field Generators and Dark Eldar / Tormentor Shadowfield entries now carry the
+  special rule removed by the critical effect.
+- Validation: 2,263 tests passed; source lint passed.
+
 ## 2026-12-11: To do 18 scenario end-check dispatch
 
 - `scenario.check_scenario_end`'s mode ladder is now the table `SCENARIO_END_CHECKS` (one function per mode); bodies moved unchanged. First step of the `ScenarioDef` registry; the ladders in `game_panel`, `board_view`, `end_phase_panel`, `disengage` and `ai_player` remain.
@@ -21,7 +27,9 @@
 
 - Replaced the critical-table tag if-chain with an ordered dispatch table, preserving the
   existing precedence when multiple tags are present.
-- Validation: 2,260 tests passed, source lint passed, and `tools/refactor_check.sh` passed.
+- Validation: 2,260 tests passed and source lint passed. The refactor-check output was
+  inconclusive because repeated runs of the same source produce different hashes with
+  unseeded AI choices.
 
 ## 2026-12-11: To do 18 campaign hull repair rules
 

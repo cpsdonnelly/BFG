@@ -117,3 +117,19 @@ def test_critical_tables_carry_leadership_loss_effects():
         apply_crit_effects(ship, table[2], make_gs([ship]))
         assert table[2]["ld_loss"] == 1
         assert ship.leadership == 7
+
+
+def test_critical_tables_carry_removed_rule_effects():
+    from src.combat import apply_crit_effects
+    from src.tables import (DARK_ELDAR_CRITICAL_HITS, ELDAR_CRITICAL_HITS,
+                            TORMENTOR_CRITICAL_HITS)
+    from tests.conftest import make_gs
+
+    for table, rule in ((ELDAR_CRITICAL_HITS, "holofield"),
+                        (DARK_ELDAR_CRITICAL_HITS, "shadowfield"),
+                        (TORMENTOR_CRITICAL_HITS, "shadowfield")):
+        ship = make_ship(special_rules=[rule])
+        entry = table[10]
+        apply_crit_effects(ship, entry, make_gs([ship]))
+        assert entry["remove_special_rule"] == rule
+        assert rule not in ship.special_rules
