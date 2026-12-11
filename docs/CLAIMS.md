@@ -51,7 +51,7 @@ conflicts) before building it.
 | --- | --- | --- | --- | --- | --- | --- |
 | Catalogue batch: BFG Magazine 11-19 (BFG-Scenarios phase 1, not an extraction) | BFG Magazine 11-19 | 21 catalogue entries in cpsdonnelly/BFG-Scenarios (merged to main 2026-12-10) | catalogue | released | claude/blissful-meitner-4kdr30 | 2026-12-10 |
 | Catalogue batch: Fanatic Magazine and Fanatic Online (BFG-Scenarios phase 1, not an extraction) | Fanatic Magazine 1-10, Fanatic Online | 11 catalogue entries in cpsdonnelly/BFG-Scenarios (merged to main 2026-12-10) | catalogue | released | claude/blissful-meitner-4kdr30 | 2026-12-10 |
-| Catalogue batch: Project Distant Darkness (BFG-Scenarios phase 1, not an extraction) | Project Distant Darkness (3 files) | catalogue entries in cpsdonnelly/BFG-Scenarios | catalogue | active | claude/blissful-meitner-4kdr30 | 2026-12-11 |
+| Catalogue batch: Project Distant Darkness (BFG-Scenarios phase 1, not an extraction) | Project Distant Darkness (3 files) | 28 catalogue entries in cpsdonnelly/BFG-Scenarios (merged to main 2026-12-11) | catalogue | released | claude/blissful-meitner-4kdr30 | 2026-12-11 |
 
 Unclaimed, in the agreed order: 35 (machine-independent AI thinking, owner 2026-12-02: parts a-c, see docs/TODO.md), 34 (strategy planner follow-ups), 18's leftovers, 21 (the replay standard).
 Fixed by the owner, not to be claimed early: 20 (Rust port), 23 (online play), 12 and 1
