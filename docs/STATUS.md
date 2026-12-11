@@ -149,6 +149,7 @@
 - Also open: `ListBuilder._moves` builds trial fleets with `_add_commander(log=False)`; a kept
   trial's commander and Warrant picks are never logged (To do 31). Pre-existing for the commander.
 - Tests: pytest 2245 passed; flake8 E9,F clean. No golden run (no rules change to games).
+
 ## 2026-12-11: To do 18 movement-distance validation helper
 
 - Extracted the final speed, minimum-movement, and under-5cm defense checks from
