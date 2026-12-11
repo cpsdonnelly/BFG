@@ -621,6 +621,75 @@ class OrdnanceMovementMixin:
                     wave_spent.update(plan["removed_after"])
         return wave_spent
 
+    def _resolve_torpedo_contact(self, marker, ships, forced, touching,
+                                 contact_point, to_remove_after):
+        """Resolve this salvo against valid ships in the order it reaches them."""
+        from .ordnance import (check_torpedo_contact, resolve_torpedo_attack,
+                               torpedo_may_attack)
+        from . import combat as _combat
+
+        heading = math.radians(marker.heading)
+        targets = sorted(
+            ships,
+            key=lambda ship: (ship.x - marker.x) * math.cos(heading)
+            + (ship.y - marker.y) * math.sin(heading))
+        for ship in targets:
+            if ship.is_destroyed or ship.is_disengaged or ship.status == "destroyed":
+                continue
+            if (ship.id in (marker.launch_exempt_ships or [])
+                    and marker.launched_turn == self.ctx.gs.turn_number):
+                continue
+            if not torpedo_may_attack(marker, ship, self.ctx.gs):
+                continue
+            if not touching(marker, ship):
+                continue
+
+            if self._check_cap_intercept(marker, ship, to_remove_after):
+                break
+            if _combat.disruptor_vs_ordnance(
+                    ship, marker.id, self.ctx.gs, self.ctx.dice):
+                to_remove_after.add(marker.id)
+                break
+
+            self.ctx.log(
+                f"  Torpedoes contact {ship.name}"
+                + (" (FRIENDLY FIRE!)" if ship.player == marker.owner_player else "")
+                + "!")
+            hit_at = (None if forced is not None or check_torpedo_contact(marker, ship)
+                      else contact_point(marker, ship))
+            attacker = marker
+            if hit_at is not None:
+                attacker = OrdnanceMarker.from_dict(
+                    {**marker.to_dict(), "x": hit_at[0], "y": hit_at[1]})
+            braced = self._brace_vs_ordnance(
+                marker, ship,
+                marker.strength * max(0, 7 - ship.armor_vs(attacker.x, attacker.y)) / 6)
+            ship = self.ctx.gs.get_ship_by_id(ship.id) or ship
+            result = resolve_torpedo_attack(
+                attacker, ship, self.ctx.dice, self.ctx.gs,
+                all_ships=ships,
+                brace_decision_fn=None if braced is not None else self._raid_brace_fn())
+            marker.attacked_turns = {
+                **(marker.attacked_turns or {}),
+                ship.id: self.ctx.gs.turn_number}
+            raids = result.get("raids")
+            if raids:
+                self.ctx.log(
+                    f"  Raid result: {len(raids['crits_applied'])} crit(s), "
+                    f"{raids['damage']} damage, {raids['repelled']} repelled, "
+                    f"{raids['failures']} failed")
+
+            marker.strength = result["remaining_strength"]
+            if result["hits"] > 0:
+                self.ctx.check_destruction(ship)
+            if marker.strength <= 0:
+                to_remove_after.add(marker.id)
+                break
+            for index, ordnance in enumerate(self.ctx.gs.ordnance):
+                if ordnance["id"] == marker.id:
+                    self.ctx.gs.ordnance[index] = marker.to_dict()
+                    break
+
     def _resolve_ship_contacts(self, ships, mover=None, skip_ids=frozenset(),
                                forced=None):
         """Ordnance touching ships attacks them (s.15): turrets fire at incoming
@@ -632,10 +701,8 @@ class OrdnanceMovementMixin:
         ship moving into ordnance during its own move; only those resolve, and
         they count as touching whatever the end positions."""
         from .star_forts import hidden_from as _sf_hidden   # a star fort's quadrants
-        from .ordnance import (check_torpedo_contact, resolve_torpedo_attack,
-                               torpedo_may_attack, is_torpedo_salvo,
+        from .ordnance import (check_torpedo_contact, is_torpedo_salvo,
                                resolve_bomber_attack, resolve_mine_contact)
-        from . import combat as _combat
         from .geometry import circle_touches_square
 
         path_start = getattr(self, "_ord_path_start", None) or {}
@@ -700,76 +767,8 @@ class OrdnanceMovementMixin:
                                or mr_modes.get(marker.id) == "assault_boat")
 
             if is_torp:
-                # Torpedoes attack ANY ship they contact (friend or foe), except
-                # friendly ships that were in base contact with the launcher at
-                # launch (captured in marker.launch_exempt_ships).
-                # Ships in the order the salvo reaches them along its path
-                _h = math.radians(marker.heading)
-                for s in sorted(ships, key=lambda sh: (sh.x - marker.x) * math.cos(_h)
-                                + (sh.y - marker.y) * math.sin(_h)):
-                    if s.is_destroyed or s.is_disengaged:
-                        continue
-                    if s.status == "destroyed":
-                        continue
-                    if (s.id in (marker.launch_exempt_ships or [])
-                            and marker.launched_turn == self.ctx.gs.turn_number):
-                        continue
-                    if not torpedo_may_attack(marker, s, self.ctx.gs):
-                        continue   # not a valid target, outside the launch arc, or already attacked
-                    if not touching(marker, s):
-                        continue
-
-                    # CAP fighters intercept before the torpedo hits
-                    if self._check_cap_intercept(marker, s, to_remove_after):
-                        break
-                    # a Pthuxutl disruptor cannon fires before the turrets
-                    if _combat.disruptor_vs_ordnance(s, marker.id, self.ctx.gs, self.ctx.dice):
-                        to_remove_after.add(marker.id)
-                        break
-
-                    self.ctx.log(
-                        f"  Torpedoes contact {s.name}"
-                        + (" (FRIENDLY FIRE!)" if s.player == marker.owner_player else "")
-                        + "!")
-                    # The attack comes from where the salvo touched the ship
-                    # (armour facing, shield impacts), not where it ended up
-                    hit_at = (None if forced is not None or check_torpedo_contact(marker, s)
-                              else contact_point(marker, s))
-                    attacker = marker
-                    if hit_at is not None:
-                        attacker = OrdnanceMarker.from_dict(
-                            {**marker.to_dict(), "x": hit_at[0], "y": hit_at[1]})
-                    # Brace for Impact before turrets and to-hit rolls (s.7)
-                    braced = self._brace_vs_ordnance(
-                        marker, s, marker.strength * max(0, 7 - s.armor_vs(attacker.x, attacker.y)) / 6)
-                    s = self.ctx.gs.get_ship_by_id(s.id) or s     # keep the brace
-                    result = resolve_torpedo_attack(
-                        attacker, s, self.ctx.dice, self.ctx.gs,
-                        all_ships=ships,
-                        brace_decision_fn=None if braced is not None else self._raid_brace_fn())
-                    marker.attacked_turns = {**(marker.attacked_turns or {}),
-                                             s.id: self.ctx.gs.turn_number}
-                    raids = result.get("raids")
-                    if raids:
-                        self.ctx.log(
-                            f"  Raid result: {len(raids['crits_applied'])} crit(s), "
-                            f"{raids['damage']} damage, {raids['repelled']} repelled, "
-                            f"{raids['failures']} failed")
-
-                    # remaining_strength = initial − turret_kills − hits;
-                    # torps destroyed by turrets and torps that struck the target
-                    # are both spent — only misses pass through.
-                    marker.strength = result["remaining_strength"]
-                    if result["hits"] > 0:
-                        self.ctx.check_destruction(s)
-                    if marker.strength <= 0:
-                        to_remove_after.add(marker.id)
-                        break
-                    # Update marker for next ship in path
-                    for j, od in enumerate(self.ctx.gs.ordnance):
-                        if od["id"] == marker.id:
-                            self.ctx.gs.ordnance[j] = marker.to_dict()
-                            break
+                self._resolve_torpedo_contact(
+                    marker, ships, forced, touching, contact_point, to_remove_after)
 
             elif is_bomber:
                 # Bombers attack the enemy ship their wave (or they alone)

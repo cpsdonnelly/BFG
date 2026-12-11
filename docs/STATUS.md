@@ -8,6 +8,8 @@
 - Extracted the s.28 turret-defence choice and ship refresh into `_choose_turret_defence`.
 - Extracted CAP and turret resolution against incoming attack-craft waves into
   `_resolve_attack_craft_waves`, preserving wave plans and spent-marker handling.
+- Extracted per-salvo torpedo contact resolution into `_resolve_torpedo_contact`, retaining
+  first-contact ordering, attack state, and carry-through behavior.
 - Validation: 2,266 tests passed, source lint passed, and whitespace checks passed.
 
 ## 2026-12-11: To do 18 damage resolution helper
