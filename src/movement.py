@@ -502,12 +502,8 @@ def _validate_movement(ship: Ship, commands: List[MoveCommand],
 
             # If we were in a turn, finalize it
             if in_a_turn:
-                if abs(net_turn_degrees) > turn_cap + 0.1:
-                    result.add_error(
-                        f"Net turn of {abs(net_turn_degrees):.0f}° "
-                        f"exceeds maximum {turn_cap}°")
-                elif abs(net_turn_degrees) > 0.1:  # non-zero net turn
-                    turns_made += 1
+                turns_made = _finalize_turn(result, net_turn_degrees, turn_cap,
+                                            turns_made)
                 # else: turns cancelled out, no turn consumed
                 in_a_turn = False
                 net_turn_degrees = 0.0
@@ -597,12 +593,7 @@ def _validate_movement(ship: Ship, commands: List[MoveCommand],
 
     # Finalize any pending turn
     if in_a_turn:
-        if abs(net_turn_degrees) > turn_cap + 0.1:
-            result.add_error(
-                f"Net turn of {abs(net_turn_degrees):.0f}° "
-                f"exceeds maximum {turn_cap}°")
-        elif abs(net_turn_degrees) > 0.1:
-            turns_made += 1
+        turns_made = _finalize_turn(result, net_turn_degrees, turn_cap, turns_made)
 
     # Speed limits for the whole phase. Blast markers (owner ruling on s.11): the
     # 5cm reduction applies at the point of first contact; a ship with no
@@ -635,6 +626,17 @@ def _validate_movement(ship: Ship, commands: List[MoveCommand],
                                 phase_distance, stop_at_contact)
 
     return result
+
+
+def _finalize_turn(result: MovementResult, net_turn_degrees: float,
+                   turn_cap: float, turns_made: int) -> int:
+    if abs(net_turn_degrees) > turn_cap + 0.1:
+        result.add_error(
+            f"Net turn of {abs(net_turn_degrees):.0f}° "
+            f"exceeds maximum {turn_cap}°")
+    elif abs(net_turn_degrees) > 0.1:
+        turns_made += 1
+    return turns_made
 
 
 def _validate_movement_distance(result: MovementResult, ship: Ship,

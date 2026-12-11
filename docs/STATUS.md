@@ -5,6 +5,8 @@
 - Extracted the final speed, minimum-movement, and under-5cm defense checks from
   `_validate_movement` into `_validate_movement_distance`, preserving existing messages and
   exact distance thresholds.
+- Consolidated the two turn-completion checks in `_finalize_turn`, preserving angle tolerance,
+  error text and turn counts.
 - Validation: 2,267 tests passed, source lint passed, and whitespace checks passed.
 
 ## 2026-12-11: To do 18 produced special-rule coverage
