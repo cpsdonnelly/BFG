@@ -26,7 +26,7 @@ to do next, so no two sessions start the same work. Task numbers are the To do I
 
 | Task | What | Status | Branch | Since |
 | --- | --- | --- | --- | --- |
-| 7 | Set-up dialogs (minimal Tk): Escalating divisions and Navigate the Storm's rifts done 2026-12-11; the Escalating markers, Destroy the Docks' satellites, the Convoy's clusters and the rest of To do 7's list | active | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-11 |
+| 7 | Set-up dialogs (minimal Tk): Escalating divisions, starting markers, Navigate the Storm's rifts and Destroy the Docks' satellites done 2026-12-11; still open: Destroy the Docks' fields, the Convoy's clusters and the rest of To do 7's list | active | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-11 |
 | 9 | Leftovers shelved for the owner and set-up dialogs | next | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-09 | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-09 |
 | 4, 5 | Leftovers waiting on the owner (docs/OPEN_QUESTIONS.md Q2-Q5) and the radical Ordo Xenos's reserve | next | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-03 |
 | 33 | The remaining guessed AI values | next | claude/battlefleet-gothic-simulator-3sUkl | 2026-11-26 |

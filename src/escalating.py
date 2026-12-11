@@ -125,6 +125,39 @@ def _start_spots(gs, player: int, other: Optional[Tuple[float, float]]):
     return want or spots
 
 
+START_CHOICES = 6               # the spots a human chooses between (To do 7)
+
+
+def start_candidates(spots, k: int = START_CHOICES) -> List[Tuple[float, float]]:
+    """Up to k legal starting spots, spread across the player's area (each the
+    farthest from those already chosen; the first is the spot nearest the middle)."""
+    if not spots:
+        return []
+    cx = sum(x for x, _ in spots) / len(spots)
+    cy = sum(y for _, y in spots) / len(spots)
+    picked = [min(spots, key=lambda s: math.hypot(s[0] - cx, s[1] - cy))]
+    while len(picked) < min(k, len(spots)):
+        best = max(spots, key=lambda s: min(math.hypot(s[0] - q[0], s[1] - q[1])
+                                             for q in picked))
+        if best in picked:
+            break
+        picked.append(best)
+    return picked
+
+
+def choose_start(gs, player: int, cands) -> Optional[Tuple[float, float]]:
+    """A human player's starting marker spot through `gs.marker_choice_hook(player,
+    spots)`: an index into `cands`. None (Auto, or the AI, or an answer that isn't a
+    spot) leaves the spot to the dice as before."""
+    hook = getattr(gs, "marker_choice_hook", None)
+    if hook is None or not cands:
+        return None
+    i = hook(player, cands)
+    if isinstance(i, int) and not isinstance(i, bool) and 0 <= i < len(cands):
+        return cands[i]
+    return None
+
+
 def setup(gs, dice) -> None:
     """Before deployment: divisions (kept if already chosen), each player's
     random starting division, the roll-off for who places its marker first
@@ -150,12 +183,14 @@ def setup(gs, dice) -> None:
         spots = _start_spots(gs, p, tuple(other) if other else None)
         if not spots:
             spots = [(gs.table_width / 2.0, gs.table_height / 2.0)]
-        xs = sorted({x for x, _ in spots})
-        r = dice.roll_d6(1, f"Escalating Engagement: player {p}'s marker spot")[0]
-        x_pick = xs[min(len(xs) - 1, int((r - 0.5) / 6.0 * len(xs)))]
-        col = [s for s in spots if s[0] == x_pick]
-        # the middle of the player's own band at that x
-        spot = col[len(col) // 2]
+        spot = choose_start(gs, p, start_candidates(spots))
+        if spot is None:
+            xs = sorted({x for x, _ in spots})
+            r = dice.roll_d6(1, f"Escalating Engagement: player {p}'s marker spot")[0]
+            x_pick = xs[min(len(xs) - 1, int((r - 0.5) / 6.0 * len(xs)))]
+            col = [s for s in spots if s[0] == x_pick]
+            # the middle of the player's own band at that x
+            spot = col[len(col) // 2]
         start[str(p)] = [round(spot[0], 3), round(spot[1], 3)]
     waiting = {}
     for p in (1, 2):

@@ -72,6 +72,7 @@ class GameFlow(AAPanelMixin):
         tc.gs.division_choice_hook = self._division_choice_hook
         tc.gs.rift_choice_hook = self._rift_choice_hook
         tc.gs.satellite_choice_hook = self._satellite_choice_hook
+        tc.gs.marker_choice_hook = self._marker_choice_hook
         tc.gs.flee_target_hook = self._flee_target_hook
         tc.gs.fire_ship_hook = self._fire_ship_hook
         tc.gs.hive_hook = self._hive_hook
@@ -700,6 +701,19 @@ class GameFlow(AAPanelMixin):
         label = next((lab for lab, v in options if v == best), best)
         return self.ctx.prompt.choose(title, f"Player {player}: choose the table edge.",
                                       [(f"Auto ({label})", best)] + list(options), best)
+
+    def _marker_choice_hook(self, player: int, spots):
+        """Escalating Engagement's starting contact marker (To do 7): an index into
+        `spots`, or None for "Auto" (the dice place it, as before)."""
+        if self.ctx.is_ai_controlled(player) or not spots:
+            return None
+        options = [("Auto (dice)", "auto")] + [
+            (f"{x:g}, {y:g}cm", i) for i, (x, y) in enumerate(spots)]
+        ans = self.ctx.prompt.choose(
+            "Escalating Engagement: starting marker",
+            f"Player {player}: place your contact marker (30cm from every edge, 60cm from the "
+            f"enemy's marker).", options, "auto")
+        return None if ans == "auto" else ans
 
     def _satellite_choice_hook(self, player: int, group: str, k: int, auto: str, types):
         """Destroy the Docks' defender satellite (To do 7): one of `types`, or "Auto"

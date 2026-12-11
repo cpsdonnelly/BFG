@@ -1,5 +1,15 @@
 # Session status and history
 
+## 2026-12-11 (claude/battlefleet-gothic-simulator-3sUkl, later still 2): To do 7, Escalating starting markers
+
+- A human places the starting contact marker: one of six spread-out legal spots (30cm from
+  every edge, 60cm from the enemy's marker; `escalating.start_candidates`), or Auto, which keeps the
+  dice roll as before (`escalating.choose_start`, `GameFlow._marker_choice_hook`). A human's pick
+  rolls no marker dice, so the dice stream differs only for that choice, and replays read the
+  recorded answer.
+- Tests: tests/test_set_up_choices.py. pytest 2265 passed; 52 of 52 golden games replay exactly.
+  Not checked in a real window.
+
 ## 2026-12-11 (claude/battlefleet-gothic-simulator-3sUkl, later still): To do 7, Destroy the Docks' satellites
 
 - The defender's eight satellites are chosen by a human, one slot at a time, from the three

@@ -2,6 +2,8 @@
 from src import escalating as ee
 from src import scenarios as sc
 from src.game_flow import GameFlow
+import math
+from tests.conftest import DiceStub
 from tests.test_scenarios_booklet import _ee_gs
 
 
@@ -178,3 +180,51 @@ def test_the_satellite_prompt_offers_the_types_and_auto():
     assert prompt.asked == [["Auto-type"] + list(dd.SATELLITE_TYPES)]
     assert _flow(gs, _Prompt([]), ai={2})._satellite_choice_hook(
         2, "inner", 0, "Auto-type", dd.SATELLITE_TYPES) == "Auto-type"
+
+
+# --- Escalating Engagement's starting marker (To do 7) ------------------------
+
+def test_start_candidates_are_legal_and_spread_out():
+    from src import escalating as ee
+    gs = _ee_gs()
+    spots = ee._start_spots(gs, 1, None)
+    cands = ee.start_candidates(spots)
+    assert len(cands) == ee.START_CHOICES
+    assert len(set(cands)) == len(cands)
+    for x, y in cands:
+        assert (x, y) in spots and 30 <= x <= gs.table_width - 30
+    # spread: the closest pair is farther apart than a 5cm grid step
+    d = min(math.hypot(a[0] - b[0], a[1] - b[1]) for i, a in enumerate(cands)
+            for b in cands[:i]) if len(cands) > 1 else 0
+    assert d >= 20.0
+
+
+def test_a_human_places_the_starting_marker_and_no_dice_are_rolled():
+    from src import escalating as ee
+    gs = _ee_gs()
+    gs.marker_choice_hook = lambda p, cands: 0 if p == 1 else 2
+    # starting division D6s (p1: 2; p2: 4 re-rolled, then 1), roll-off 3 v 5; no marker dice
+    dice = DiceStub([2, 4, 1, 3, 5])
+    sc.setup_scenario(gs, dice)
+    assert dice._idx == 5
+    cands = ee.start_candidates(ee._start_spots(gs, 1, None))
+    assert gs.scenario_state["start"]["1"] == [round(cands[0][0], 3), round(cands[0][1], 3)]
+
+
+def test_auto_rolls_the_marker_as_before():
+    gs = _ee_gs()
+    gs.marker_choice_hook = lambda p, cands: None
+    dice = DiceStub([2, 4, 1, 3, 5, 3, 3])
+    sc.setup_scenario(gs, dice)
+    assert dice._idx == 7
+
+
+def test_the_marker_prompt_offers_auto_then_the_spots():
+    from src import escalating as ee
+    gs = _ee_gs()
+    cands = ee.start_candidates(ee._start_spots(gs, 1, None))
+    prompt = _Prompt([0])
+    assert _flow(gs, prompt)._marker_choice_hook(1, cands) == 0
+    assert prompt.asked == [["auto"] + list(range(len(cands)))]
+    assert _flow(gs, _Prompt(["auto"]))._marker_choice_hook(1, cands) is None
+    assert _flow(gs, _Prompt([]), ai={1})._marker_choice_hook(1, cands) is None
