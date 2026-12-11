@@ -1960,8 +1960,8 @@ Done: To do 2, 3, 6; most of 7.
    Plan items:
    special-rule tag constants and a test that every tag checked is produced (done one way,
    `tests/test_special_rule_tags.py`; the constants and the produced-but-unchecked direction
-   remain); crit entries carrying their effects (Eldar and Dark Eldar Leadership losses and
-   the Eldar / Dark Eldar / Tormentor lost-rule effects now live in their table entries,
+   remain); crit entries carrying their effects (table-driven Leadership losses, lost-rule
+   removal and commander slaying; conditional Bridge Smashed effects remain in the handler,
    2026-12-11);
    `crit_table_for` now uses an ordered
    tag-to-table dispatch and retains its prior tag precedence (2026-12-11); one `order_allowed`

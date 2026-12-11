@@ -1,5 +1,11 @@
 # Session status and history
 
+## 2026-12-11: To do 18 critical-entry commander effect
+
+- Critical-table entries that kill the commander now carry `commander_slain`; the shared
+  effect handler applies the entry metadata.
+- Validation: 2,264 tests passed; source lint passed.
+
 ## 2026-12-11: To do 18 critical-entry rule removal
 
 - Eldar Field Generators and Dark Eldar / Tormentor Shadowfield entries now carry the

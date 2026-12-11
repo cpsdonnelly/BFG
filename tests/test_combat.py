@@ -133,3 +133,20 @@ def test_critical_tables_carry_removed_rule_effects():
         apply_crit_effects(ship, entry, make_gs([ship]))
         assert entry["remove_special_rule"] == rule
         assert rule not in ship.special_rules
+
+
+def test_critical_tables_carry_commander_loss_effects():
+    from src.combat import apply_crit_effects
+    from src.tables import (CRITICAL_HITS, DARK_ELDAR_CRITICAL_HITS, ELDAR_CRITICAL_HITS,
+                            NECRON_CRITICAL_HITS, TORMENTOR_CRITICAL_HITS,
+                            TYRANID_CRITICAL_HITS)
+    from tests.conftest import make_gs
+
+    tables = (CRITICAL_HITS, DARK_ELDAR_CRITICAL_HITS, ELDAR_CRITICAL_HITS,
+              NECRON_CRITICAL_HITS, TORMENTOR_CRITICAL_HITS, TYRANID_CRITICAL_HITS)
+    for table in tables:
+        ship = make_ship()
+        entry = table[9]
+        apply_crit_effects(ship, entry, make_gs([ship]))
+        assert entry["commander_slain"]
+        assert "commander_slain" in ship.special_rules

@@ -1741,8 +1741,7 @@ def apply_crit_effects(target: Ship, crit_data: Dict, game_state: GameState) -> 
         remove_rule = "holofield"
     if remove_rule:
         target.special_rules = [r for r in target.special_rules if r != remove_rule]
-    from .models import COMMAND_CRITS
-    if crit_data["crit_type"] in COMMAND_CRITS and "commander_slain" not in target.special_rules:
+    if crit_data.get("commander_slain") and "commander_slain" not in target.special_rules:
         # Bridge Smashed and the alien tables' result 9 (update 62): the commander
         # aboard is killed for scoring and its re-rolls are lost for the rest of
         # the battle, even if the crit is later repaired
