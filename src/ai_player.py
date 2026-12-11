@@ -7,6 +7,7 @@ import math
 
 from . import actions
 from .ai_hazards import craft_turret_p, lance_p, BATTERY_HITS_PER_FP as FP_HITS
+from .ai_move_score import _move_fp_unit, _move_vp_to_fp
 # The move score counts guns in firepower points: a battery point is FP_HITS
 # expected hits (the Gunnery table's average, To do 30), a lance lance_p / FP_HITS
 # points, a torpedo TORPEDO_FP_EQUIV (0.35 hits a torpedo against 5+ after
@@ -35,18 +36,6 @@ from .dark_eldar import mimic_hidden
 from .ordnance import ship_torpedo_types, SHORT_BURN_SPEED, unused_once_torpedoes
 from .ordnance import (fleet_craft_slots, fleet_craft_excess, ai_craft_to_recall, impaler_bays,
                        TORPEDO_SPEED_DEFAULT)
-
-
-def _move_fp_unit(target: Ship, gs) -> float:
-    """Expected VP represented by one battery firepower point against target."""
-    from .ai_hazards import value_per_hit
-    return FP_HITS * max(0.0, value_per_hit(target, gs))
-
-
-def _move_vp_to_fp(vp: float, target: Ship, gs) -> float:
-    """Express expected VP in the move score's firepower units."""
-    unit = _move_fp_unit(target, gs)
-    return vp / unit if unit > 0 else 0.0
 
 
 def _brace_hull_hits(gs: GameState, target: Ship, incoming_hits: int,

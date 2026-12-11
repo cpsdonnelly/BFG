@@ -1,5 +1,11 @@
 # Session status and history
 
+## 2026-12-11: To do 18 move-score helper module
+
+- Moved the firepower-unit conversion helpers into `ai_move_score.py`; `ai_player` continues
+  to expose the same helper names for existing callers.
+- Validation: 2,265 tests passed, source lint passed, and the seeded replay matched (284 rolls).
+
 ## 2026-12-11: To do 18 move score terms
 
 - `_move_score` now records its contributions in order and accumulates them without changing
