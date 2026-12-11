@@ -54,6 +54,7 @@ conflicts) before building it.
 | Catalogue batch: Project Distant Darkness (BFG-Scenarios phase 1, not an extraction) | Project Distant Darkness (3 files) | 28 catalogue entries in cpsdonnelly/BFG-Scenarios (merged to main 2026-12-11) | catalogue | released | claude/blissful-meitner-4kdr30 | 2026-12-11 |
 | Catalogue batch: Warp Storm and Planet Killer (BFG-Scenarios phase 1, not an extraction) | Warp Storm (two parts), Planet Killer 1 | 10 catalogue entries in cpsdonnelly/BFG-Scenarios (merged to main 2026-12-11) | catalogue | released | claude/blissful-meitner-4kdr30 | 2026-12-11 |
 | Catalogue batch: Warp Rift (BFG-Scenarios phase 1, not an extraction) | Warp Rift (about 50 files) | 55 catalogue entries in cpsdonnelly/BFG-Scenarios (merged to main 2026-12-11) | catalogue | released | claude/blissful-meitner-4kdr30 | 2026-12-11 |
+| Reconcile the Tactica Voidis overlap at PDF p.75 and p.84 (my tv-points-of-interest and tv-star-fort-assault against the BBGM batch's tv-bbgm-* entries; read-only on their file, reconciliation notes in review/) (BFG-Scenarios phase 1, not an extraction) | Tactica Voidis | review note in cpsdonnelly/BFG-Scenarios review/ and any fixes to my own tv-* entries | catalogue | active | claude/blissful-meitner-4kdr30 | 2026-12-11 |
 
 Unclaimed, in the agreed order: 35 (machine-independent AI thinking, owner 2026-12-02: parts a-c, see docs/TODO.md), 34 (strategy planner follow-ups), 18's leftovers, 21 (the replay standard).
 Fixed by the owner, not to be claimed early: 20 (Rust port), 23 (online play), 12 and 1
