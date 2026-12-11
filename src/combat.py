@@ -486,6 +486,12 @@ def effective_battery_firepower(attacker: Ship, weapon: Dict,
     return fp
 
 
+def asteroid_field_halved(value: int) -> int:
+    """s.39: a weapon fired from inside an asteroid field has half its strength,
+    rounding up, and never less than 1 (the preview the firing dialogs show)."""
+    return max(1, (value + 1) // 2)
+
+
 def _in_field_together(a: Ship, b: Ship) -> bool:
     from .optional_rules import shared_asteroid_field, phenomena
     phen = phenomena()

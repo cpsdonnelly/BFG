@@ -98,3 +98,8 @@ def test_range_measured_from_ship_position():
     weapon = {"range_cm": 30}
     assert check_weapon_in_range(s, weapon, 80, 50)
     assert not check_weapon_in_range(s, weapon, 81, 50)
+
+
+def test_asteroid_field_halved_rounds_up_and_keeps_one():
+    from src.combat import asteroid_field_halved
+    assert [asteroid_field_halved(n) for n in (1, 2, 5, 6)] == [1, 1, 3, 3]

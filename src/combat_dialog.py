@@ -5,7 +5,7 @@ from .models import Ship, SpecialOrder
 from .chapter_tactics import weapon_range, shadow_engines_hidden
 from .dark_eldar import mimic_hidden
 from .combat import (check_los_clear, squadron_group, squadron_fire_preview,
-                     check_weapon_in_arc)
+                     check_weapon_in_arc, asteroid_field_halved)
 from .eldar import dying_race_disabled
 
 
@@ -112,7 +112,7 @@ class _FireDialog:
             ast_range_cap = (10 if self.in_asteroid_field
                              and wtype != "nova_cannon" else None)
             if self.in_asteroid_field and wtype in ("battery", "lance"):
-                avail_str = max(1, (avail_str + 1) // 2)
+                avail_str = asteroid_field_halved(avail_str)
 
             heavy = weapon.get("strength_close") is not None
             rolled = weapon.get("strength_dice")

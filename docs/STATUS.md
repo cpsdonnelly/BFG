@@ -1,5 +1,10 @@
 # Session status and history
 
+## 2026-12-11: To do 18 asteroid-field preview halving
+
+- The two firing dialogs (`combat_dialog`, `combat_panel`) shared an inline `max(1, (v + 1) // 2)`; it is now `combat.asteroid_field_halved`, with a test. No behaviour change.
+- Validation: 2258 tests passed; `flake8 --select=E9,F` passed on the changed files.
+
 ## 2026-12-11: To do 18 ordnance launch previews
 
 - Ordnance launch previews and combined strength now use the engine's torpedo, mine, and
