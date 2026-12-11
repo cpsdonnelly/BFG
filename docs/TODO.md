@@ -127,7 +127,8 @@ Done: To do 2, 3, 6; most of 7.
    Attack's full-alert units in the set-up dialogs;
    off-table entry (The Raiders / Rearguard /
    Surprise Attack: shelved for the owner, UNCONFIRMED_READINGS R42);
-   dialogs for players' set-up choices (Escalating divisions and markers, Navigate the
+   dialogs for players' set-up choices (Escalating divisions: built 2026-12-11, a minimal
+   prompt in game_flow `_division_choice_hook`; Escalating markers, Navigate the
    Storm's rifts, Destroy the Docks' satellites and fields, the narrative Convoy's clusters
    and markers, a human attacker placing Planetary Assault / Craftworld patrols) and hiding
    contact markers from a human; the biosphere choice (needs battlezones modelled: the

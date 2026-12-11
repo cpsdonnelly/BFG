@@ -63,6 +63,38 @@ def auto_divisions(gs, player: int) -> List[List[str]]:
     return divs
 
 
+def division_errors(gs, player: int, divs: List[List[str]]) -> List[str]:
+    """Problems with a player's chosen divisions: every unit of the fleet in
+    exactly one division, one to five divisions, none empty."""
+    units = set(_units(gs, player))
+    out: List[str] = []
+    if not 1 <= len(divs) <= MAX_DIVISIONS:
+        out.append(f"Player {player}: 1 to {MAX_DIVISIONS} divisions, not {len(divs)}.")
+    if any(not d for d in divs):
+        out.append(f"Player {player}: every division needs a unit.")
+    flat = [k for d in divs for k in d]
+    if sorted(flat) != sorted(units):
+        out.append(f"Player {player}: every unit in exactly one division.")
+    return out
+
+
+def choose_divisions(gs, player: int) -> None:
+    """A player's divisions at set-up (To do 7). A human answers through
+    `gs.division_choice_hook(player, auto)`, which returns the divisions (lists of
+    unit keys) or `auto` ("Auto", the AI's split). A choice that breaks the rules
+    (`division_errors`) is replaced by `auto`. Stored in `scenario_state`."""
+    auto = auto_divisions(gs, player)
+    hook = getattr(gs, "division_choice_hook", None)
+    divs = hook(player, auto) if hook is not None else auto
+    if division_errors(gs, player, divs):
+        divs = auto
+    st = dict(gs.scenario_state or {})
+    all_divs = dict(st.get("divisions") or {})
+    all_divs[str(player)] = [list(d) for d in divs]
+    st["divisions"] = all_divs
+    gs.scenario_state = st
+
+
 def _pick(dice, n: int, label: str) -> int:
     """A random division index 0..n-1 by D6 (re-rolled above n)."""
     if n <= 1:

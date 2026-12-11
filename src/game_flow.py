@@ -69,6 +69,7 @@ class GameFlow(AAPanelMixin):
         tc.gs.mds_fire_hook = self._mds_fire_hook
         tc.gs.mds_combine_hook = self._mds_combine_hook
         tc.gs.edge_choice_hook = self._edge_choice_hook
+        tc.gs.division_choice_hook = self._division_choice_hook
         tc.gs.flee_target_hook = self._flee_target_hook
         tc.gs.fire_ship_hook = self._fire_ship_hook
         tc.gs.hive_hook = self._hive_hook
@@ -697,6 +698,32 @@ class GameFlow(AAPanelMixin):
         label = next((lab for lab, v in options if v == best), best)
         return self.ctx.prompt.choose(title, f"Player {player}: choose the table edge.",
                                       [(f"Auto ({label})", best)] + list(options), best)
+
+    def _division_choice_hook(self, player: int, auto):
+        """Escalating Engagement's divisions at set-up (To do 7): "Auto" is the AI's
+        split; otherwise the number of divisions, then the division of each unit
+        (dearest first). Returns the divisions (lists of unit keys)."""
+        from .escalating import _units
+        if self.ctx.is_ai_controlled(player):
+            return auto
+        units = sorted(_units(self.ctx.gs, player).items(), key=lambda kv: (-kv[1], kv[0]))
+        names = [k for k, _v in units]
+        top = min(5, len(names))
+        counts = [(f"{k} division{'s' if k > 1 else ''}", k) for k in range(1, top + 1)]
+        n = self.ctx.prompt.choose(
+            "Escalating Engagement: divisions",
+            f"Player {player}: split the fleet into how many divisions (one contact marker each)?",
+            [(f"Auto ({len(auto)})", "auto")] + counts, "auto")
+        if n == "auto" or not names:
+            return auto
+        divs = [[] for _ in range(n)]
+        for k in names:
+            i = self.ctx.prompt.choose(
+                "Escalating Engagement: divisions",
+                f"Player {player}: which division does {k} join?",
+                [(f"Division {j + 1}", j) for j in range(n)], 0)
+            divs[i].append(k)
+        return divs
 
     def _mds_charge_hook(self, ship) -> bool:
         """An Activated Blackstone at the start of its turn may begin charging

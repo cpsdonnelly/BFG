@@ -1,5 +1,19 @@
 # Session status and history
 
+## 2026-12-11 (claude/battlefleet-gothic-simulator-3sUkl): To do 7, Escalating divisions
+
+- A human chooses Escalating Engagement's divisions at set-up: "Auto" (the AI's split), or
+  the number of divisions (1 to 5) and then the division of each unit, dearest first. Minimal
+  Tk prompts through `GameFlow._division_choice_hook` (recorded like every `_hook`, so replays
+  read the answer back). `escalating.choose_divisions` validates it (`division_errors`: every
+  unit once, 1-5 divisions, none empty); a bad split falls back to Auto. The AI is never asked.
+- Open in To do 7: the starting markers are still placed automatically (the booklet's
+  placement; reading kept), and the other set-up dialogs listed in docs/TODO.md 7.
+- Tests: tests/test_escalating_divisions.py (12 with the Escalating tests); pytest 2256 passed.
+  Full golden verify (2026-12-11): 52 of 52 replay exactly.
+- Not run: a real Tk window (the prompt is the same `choose` every edge choice uses; a
+  xvfb check is still worth doing before the merge).
+
 ## 2026-12-10 (claude/battlefleet-gothic-simulator-3sUkl, later still): To do 24, detachments
 
 - The AI list builder now takes a joining fleet detachment (`ListBuilder._pick_detachment`,

@@ -1085,7 +1085,10 @@ def setup_scenario(gs, dice=None, layout: Optional[int] = None) -> None:
         if dice is None:
             from .dice import DiceRoller
             dice = DiceRoller(mode="auto")
-        from .escalating import setup as _ee_setup
+        from .escalating import setup as _ee_setup, choose_divisions
+        if not (gs.scenario_state or {}).get("divisions"):
+            for p in (1, 2):
+                choose_divisions(gs, p)           # human or AI split (To do 7)
         _ee_setup(gs, dice)
     elif mode == "alien_intervention":
         # The defender's allies of convenience (ships of another faction than
