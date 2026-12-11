@@ -509,3 +509,48 @@ def test_without_a_facing_the_caller_heading_stands():
     z = {zz.player: zz for zz in zones}[2]
     ok, _ = state.place_group([((z.x_min + z.x_max) / 2.0, (z.y_min + z.y_max) / 2.0)], [45.0])
     assert ok and state.placed_ships[0].heading == 45.0
+
+
+# --- The Bait's reinforcements on a long edge after turn 1 (To do 7) ---------------
+
+def _bait_gs():
+    from src import scenarios as sc
+    from tests.test_scenarios_booklet import _gs
+    from tests.conftest import make_ship
+    flee = make_ship(id="fl", player=2, points_value=180)
+    big = make_ship(id="bg", player=2, points_value=365)
+    att = make_ship(id="at", player=1, points_value=200, x=10.0, y=60.0)
+    gs = _gs([flee, big, att], mode="the_bait")
+    sc.setup_scenario(gs)
+    return gs
+
+
+def test_the_bait_turn_one_has_no_long_edge_option():
+    from src import scenarios as sc
+    gs = _bait_gs()
+    gs.turn_number = 1
+    assert sc.bait_long_edge_options(gs) == [(None, 0.0)]
+
+
+def test_a_later_turn_lets_the_reinforcements_enter_on_a_long_edge():
+    from src import scenarios as sc
+    gs = _bait_gs()
+    gs.turn_number = 3                              # the second game turn (igougo)
+    opts = sc.bait_long_edge_options(gs)
+    assert opts[0] == (None, 0.0) and ("top", 30.0) in opts and ("bottom", 0.0) in opts
+    gs.bait_arrival_hook = lambda p, options: options.index(("top", 30.0))
+    came = sc.arrivals(gs, 2, None, None)
+    assert came                                     # the reserve units arrive
+    arrived = [s for s in gs.get_ships() if s.id == "bg"]
+    assert arrived[0].y > gs.table_height - 5.0 and arrived[0].heading == 270.0
+    assert arrived[0].x <= gs.table_width - 30.0 + 1e-6   # 30cm from the short (right) edge
+
+
+def test_the_bait_arrival_auto_keeps_the_short_edge():
+    from src import scenarios as sc
+    gs = _bait_gs()
+    gs.turn_number = 3
+    gs.bait_arrival_hook = lambda p, options: 0
+    sc.arrivals(gs, 2, None, None)
+    arrived = [s for s in gs.get_ships() if s.id == "bg"]
+    assert arrived[0].x > gs.table_width - 10.0 and arrived[0].heading == 180.0

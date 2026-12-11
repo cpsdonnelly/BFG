@@ -467,6 +467,10 @@ def place_arrival_at(gs, ships, edge: str, index: int = 0) -> None:
             break
         off += 1
     facing = {"left": 0.0, "right": 180.0, "top": 270.0, "bottom": 90.0}[edge]
+    _set_arrivals(gs, ships, line, facing)
+
+
+def _set_arrivals(gs, ships, line, facing: float) -> None:
     from .necrons import arrive_awake
     for s, (px, py) in zip(ships, line):
         s.x, s.y = px, py
@@ -475,6 +479,48 @@ def place_arrival_at(gs, ships, edge: str, index: int = 0) -> None:
         s.is_disengaged = False
         arrive_awake(gs, s)
         gs.update_ship(s)
+
+
+BAIT_STEP_CM = 30.0             # The Bait: up to 30cm along a long edge per turn after the first
+
+
+def bait_long_edge_options(gs) -> List[Tuple[Optional[str], float]]:
+    """The Bait's reinforcements after turn 1 (booklet: "deployed up to 30cm along one of
+    the long table edges for each turn after the first, as measured from their short table
+    edge"). Index 0 is the short edge (the usual entry); then each long edge at 0, half and
+    the full distance from the short edge. Only from the second turn on."""
+    game_turn = gs.turn_number if getattr(gs, "turn_system", "igougo") == "aa" \
+        else (gs.turn_number + 1) // 2
+    reach = min(BAIT_STEP_CM * (game_turn - 1), gs.table_width)
+    if reach <= 0:
+        return [(None, 0.0)]
+    opts: List[Tuple[Optional[str], float]] = [(None, 0.0)]
+    for edge in ("top", "bottom"):
+        for d in sorted({0.0, reach / 2.0, reach}):
+            opts.append((edge, d))
+    return opts
+
+
+def place_arrival_long(gs, ships, edge: str, d: float) -> None:
+    """Reinforcements entering on a long edge, d cm from the (right) short edge they
+    come from, stacked along the edge (4cm apart), facing in."""
+    w, h = gs.table_width, gs.table_height
+    r = ships[0].base_radius + 0.1
+    line = [(min(w - r, max(r, w - d - 4.0 * i)), (h - r) if edge == "top" else r)
+            for i in range(len(ships))]
+    _set_arrivals(gs, ships, line, 270.0 if edge == "top" else 90.0)
+
+
+def bait_arrival_spot(gs, player: int, options):
+    """A pursued ship's reinforcement spot after turn 1 through `gs.bait_arrival_hook(
+    player, options)`: an index (0 = the short edge). None: the short edge."""
+    hook = getattr(gs, "bait_arrival_hook", None)
+    if hook is None or len(options) < 2:
+        return (None, 0.0)
+    i = hook(player, options)
+    if isinstance(i, int) and not isinstance(i, bool) and 0 <= i < len(options):
+        return options[i]
+    return (None, 0.0)
 
 
 def arrivals(gs, player: int, wants=None, dice=None) -> List[str]:
@@ -523,13 +569,21 @@ def arrivals(gs, player: int, wants=None, dice=None) -> List[str]:
         names = ", ".join(s.name for s in ships)
         gs.add_log(f"[Reinforcements] arriving from the {entry_edge(gs)} edge: {names}")
         return [names]
+    bait = getattr(gs, "scenario_mode", "") == "the_bait"
     for i, (_k, ships) in enumerate(sorted(reserve_units(gs, player).items())):
         names = ", ".join(s.name for s in ships)
         if wants is not None and not wants(names):
             continue
-        place_arrival(gs, ships, i)
-        came.append(names)
-        gs.add_log(f"[Reinforcements] arriving from the {entry_edge(gs)} edge: {names}")
+        spot = bait_arrival_spot(gs, player, bait_long_edge_options(gs)) if bait else (None, 0.0)
+        if spot[0] is None:
+            place_arrival(gs, ships, i)
+            came.append(names)
+            gs.add_log(f"[Reinforcements] arriving from the {entry_edge(gs)} edge: {names}")
+        else:
+            place_arrival_long(gs, ships, spot[0], spot[1])
+            came.append(names)
+            gs.add_log(f"[Reinforcements] arriving on the {spot[0]} long edge, {spot[1]:g}cm "
+                       f"from the short edge: {names}")
     return came
 
 

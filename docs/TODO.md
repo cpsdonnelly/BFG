@@ -123,7 +123,8 @@ Done: To do 2, 3, 6; most of 7.
    profile; the hot-seat hidden mode waits for online play) and the
    sub-plots' AI beyond kill bonuses (surveying features, the Treasure Haul's play);  Kill the Admiral in the expert search's leaf and boarding crits reaching
    Bridge Smashed; racing Domination's 10 against the turn order; reinforcements entering
-   along the long edges after turn 1 and choosing them / The Bait's pursued unit / Surprise
+   along the long edges after turn 1 and choosing them (built 2026-12-11: The Bait's arrival spot,
+   `scenarios.bait_long_edge_options`, R52) / The Bait's pursued unit / Surprise
    Attack's full-alert units in the set-up dialogs;
    off-table entry (The Raiders / Rearguard /
    Surprise Attack: shelved for the owner, UNCONFIRMED_READINGS R42);

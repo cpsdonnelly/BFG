@@ -79,6 +79,7 @@ class GameFlow(AAPanelMixin):
         tc.gs.alert_choice_hook = self._alert_choice_hook
         tc.gs.patrol_anchor_hook = self._patrol_anchor_hook
         tc.gs.patrol_facing_hook = self._patrol_facing_hook
+        tc.gs.bait_arrival_hook = self._bait_arrival_hook
         tc.gs.flee_target_hook = self._flee_target_hook
         tc.gs.fire_ship_hook = self._fire_ship_hook
         tc.gs.hive_hook = self._hive_hook
@@ -707,6 +708,22 @@ class GameFlow(AAPanelMixin):
         label = next((lab for lab, v in options if v == best), best)
         return self.ctx.prompt.choose(title, f"Player {player}: choose the table edge.",
                                       [(f"Auto ({label})", best)] + list(options), best)
+
+    def _bait_arrival_hook(self, player: int, options):
+        """The Bait's reinforcements after turn 1 (To do 7): an index into `options`
+        ((edge, cm from the short edge), index 0 the short edge, the usual entry). An AI
+        or "Auto" takes the short edge."""
+        if self.ctx.is_ai_controlled(player):
+            return 0
+        labels = ["Short edge (the usual entry)"] + [
+            f"{edge} long edge, {d:g}cm from the short edge"
+            for edge, d in options[1:]]
+        ans = self.ctx.prompt.choose(
+            "The Bait: reinforcements",
+            f"Player {player}: where do the reinforcements enter? (up to 30cm a turn along a "
+            f"long edge, from the second turn)",
+            [(lab, i) for i, lab in enumerate(labels)], 0)
+        return ans if isinstance(ans, int) else 0
 
     def _patrol_facing_hook(self, player: int, headings):
         """The defender's facing for a patrol group (booklet: "a direction of the

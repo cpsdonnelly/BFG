@@ -208,4 +208,11 @@ Earlier IDs (A2, B1 ...) are the 2026-12-03 review's numbering.
   eight facings (0, 45 ... 315 degrees, 0 = +x) for each patrol group at set-up; Auto keeps the usual
   facing (towards the enemy). The facing is applied when the group is placed, so the window's rotation
   control has no effect on a patrol (a limitation of the minimal window).
+- **R52. The Bait's reinforcements after turn 1.** The booklet: "they may be deployed up to 30cm along
+  one of the long table edges for each turn after the first (as measured from their short table edge)".
+  Built: from the second game turn, a player may bring a reinforcing group on at a long edge, 0, half or
+  the full reach from the short edge (reach = 30cm for each turn after the first, the table's length at
+  most); the short edge stays the usual entry. Turn 1 is unchanged. Reading: "as measured from their short
+  table edge" is the distance along the long edge from that short edge. Parol's Bait's text only copies
+  The Bait's set-up, so it keeps the short edge (not changed here).
 

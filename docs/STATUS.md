@@ -1,5 +1,16 @@
 # Session status and history
 
+## 2026-12-11 (claude/battlefleet-gothic-simulator-3sUkl, later still 6): To do 7, The Bait's reinforcements
+
+- After turn 1 the Bait's reinforcing groups can enter on a long edge, 0, half or the full reach from
+  their short edge (reach 30cm per turn after the first; reading R52). `scenarios.bait_long_edge_options`,
+  `place_arrival_long`, `bait_arrival_spot`; the window's `GameFlow._bait_arrival_hook` (index 0 = the
+  usual short edge; AI and Auto take it). Turn 1 has no choice.
+- Tests: tests/test_set_up_choices.py. pytest 2286 passed; 52 of 52 golden games replay exactly. Not
+  checked in a real window.
+- Still open in To do 7: The Bait's pursued unit (OPEN_QUESTIONS Q8, the booklet doesn't say who picks)
+  and the blocked items.
+
 ## 2026-12-11 (claude/battlefleet-gothic-simulator-3sUkl, later still 5): To do 7, the patrols' facing
 
 - The defender picks the facing (eight headings, Auto = towards the enemy) of every Planetary /
