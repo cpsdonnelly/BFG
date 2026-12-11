@@ -720,6 +720,37 @@ class OrdnanceMovementMixin:
             to_remove_after.add(marker.id)
             break
 
+    def _resolve_mine_field_contact(self, marker, ships, touching, to_remove_after):
+        """Detonate a minefield against the first eligible ship it touches."""
+        from .ordnance import resolve_mine_contact
+
+        for ship in ships:
+            if ship.is_destroyed or ship.is_disengaged:
+                continue
+            if ship.status in ("drifting_hulk", "burning_hulk", "destroyed"):
+                continue
+            if (ship.id in (marker.launch_exempt_ships or [])
+                    and marker.launched_turn == self.ctx.gs.turn_number):
+                continue
+            if not touching(marker, ship):
+                continue
+            if self._check_cap_intercept(marker, ship, to_remove_after):
+                break
+
+            self.ctx.log(
+                f"  Mine contacts {ship.name}"
+                + (" (FRIENDLY FIRE!)" if ship.player == marker.owner_player else "")
+                + "!")
+            self._brace_vs_ordnance(
+                marker, ship, 8 * max(0, 7 - ship.armor_vs(marker.x, marker.y)) / 6)
+            ship = self.ctx.gs.get_ship_by_id(ship.id) or ship
+            result = resolve_mine_contact(
+                marker, ship, self.ctx.dice, self.ctx.gs, ships)
+            if result["hits"] > 0:
+                self.ctx.check_destruction(ship)
+            to_remove_after.add(marker.id)
+            break
+
     def _resolve_ship_contacts(self, ships, mover=None, skip_ids=frozenset(),
                                forced=None):
         """Ordnance touching ships attacks them (s.15): turrets fire at incoming
@@ -731,8 +762,7 @@ class OrdnanceMovementMixin:
         ship moving into ordnance during its own move; only those resolve, and
         they count as touching whatever the end positions."""
         from .star_forts import hidden_from as _sf_hidden   # a star fort's quadrants
-        from .ordnance import (check_torpedo_contact, is_torpedo_salvo,
-                               resolve_mine_contact)
+        from .ordnance import check_torpedo_contact, is_torpedo_salvo
         from .geometry import circle_touches_square
 
         path_start = getattr(self, "_ord_path_start", None) or {}
@@ -804,37 +834,8 @@ class OrdnanceMovementMixin:
                 self._resolve_bomber_contact(marker, ships, to_remove_after)
 
             elif marker.ordnance_type == OrdnanceType.MINE_FIELD.value:
-                # Mine fields detonate against any ship in contact (friend or foe).
-                # Only friendly ships that were in base contact with the launcher
-                # at launch are exempt (captured in marker.launch_exempt_ships).
-                for s in ships:
-                    if s.is_destroyed or s.is_disengaged:
-                        continue
-                    if s.status in ("drifting_hulk", "burning_hulk", "destroyed"):
-                        continue
-                    if (s.id in (marker.launch_exempt_ships or [])
-                            and marker.launched_turn == self.ctx.gs.turn_number):
-                        continue
-                    if not touching(marker, s):
-                        continue
-
-                    # CAP fighters intercept the mine before it detonates
-                    if self._check_cap_intercept(marker, s, to_remove_after):
-                        break
-
-                    self.ctx.log(
-                        f"  Mine contacts {s.name}"
-                        + (" (FRIENDLY FIRE!)" if s.player == marker.owner_player else "")
-                        + "!")
-                    self._brace_vs_ordnance(
-                        marker, s, 8 * max(0, 7 - s.armor_vs(marker.x, marker.y)) / 6)
-                    s = self.ctx.gs.get_ship_by_id(s.id) or s     # keep the brace
-                    result = resolve_mine_contact(
-                        marker, s, self.ctx.dice, self.ctx.gs, ships)
-                    if result["hits"] > 0:
-                        self.ctx.check_destruction(s)
-                    to_remove_after.add(marker.id)
-                    break  # one ship triggers the field
+                self._resolve_mine_field_contact(
+                    marker, ships, touching, to_remove_after)
 
             elif is_assault_boat:
                 if not self.ctx.gs.rule_hit_and_run:

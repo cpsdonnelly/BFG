@@ -12,6 +12,8 @@
   first-contact ordering, attack state, and carry-through behavior.
 - Extracted bomber attacks against their wave's assigned ship into
   `_resolve_bomber_contact`.
+- Extracted minefield detonation and its first eligible ship contact into
+  `_resolve_mine_field_contact`.
 - Validation: 2,266 tests passed, source lint passed, and whitespace checks passed.
 
 ## 2026-12-11: To do 18 damage resolution helper
