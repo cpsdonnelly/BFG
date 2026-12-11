@@ -853,7 +853,7 @@ class GamePanel(GameFlow):
                         orders_var.append({"ship_id": s, "action": "hull"})
                         budget_var.set(budget_var.get() - cost)
                         refresh_budget()
-                tk.Button(frame, text="+1 HP (10 pts)", command=_hull,
+                tk.Button(frame, text=f"+1 HP ({hull_cost} pts)", command=_hull,
                           font=("Consolas", 7), bg="#2a3a2a", fg="#aaccaa").pack(anchor=tk.W)
             # Crit repair buttons
             for idx, crit in enumerate(crits):
@@ -864,7 +864,7 @@ class GamePanel(GameFlow):
                         orders_var.append({"ship_id": s, "action": "crit", "crit_index": i})
                         budget_var.set(budget_var.get() - cost)
                         refresh_budget()
-                tk.Button(frame, text=f"Repair: {crit_name} (25 pts)", command=_crit,
+                tk.Button(frame, text=f"Repair: {crit_name} ({crit_cost} pts)", command=_crit,
                           font=("Consolas", 7), bg="#3a2a2a", fg="#ccaaaa").pack(anchor=tk.W)
 
         def on_apply():
