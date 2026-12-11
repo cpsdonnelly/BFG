@@ -286,8 +286,6 @@ class FireVolley:
                     if weapon.get("strength_dice"):
                         self._log(f"  {weapon['name']}: rolled {weapon['strength_dice']} "
                                   f"= {pool}")
-                    if self.in_asteroid_field:
-                        pool = max(1, (pool + 1) // 2)
                     avail_str = pool
                 if mode:
                     self._pool_modes[w_idx] = mode
@@ -455,8 +453,6 @@ class FireVolley:
                 is not None) and str(w_idx) not in self.attacker.weapons_remaining:
             if weapon.get("strength_dice"):
                 self._log(f"  {weapon['name']}: rolled {weapon['strength_dice']} = {pool}")
-            if self.in_asteroid_field:
-                pool = max(1, (pool + 1) // 2)
             avail_str = pool
         if mode:
             self._pool_modes[w_idx] = mode
@@ -677,8 +673,6 @@ class FireVolley:
                 if err:
                     self._log(f"  {err}")
                     continue
-                if self.in_asteroid_field:
-                    pool = max(1, (pool + 1) // 2)
                 shots[i] = shot_weapon(w, pool)
                 fired_weapon_indices.append((i, pool, pool))
                 done.add(i)

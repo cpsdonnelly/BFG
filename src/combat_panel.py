@@ -4,8 +4,7 @@ import math
 from typing import Optional, Tuple
 
 from .models import Ship, SpecialOrder, OrdnanceMarker
-from .combat import (check_weapon_in_arc, apply_damage, squadron_group,
-                     asteroid_field_halved)
+from .combat import check_weapon_in_arc, apply_damage, squadron_group
 from .game_context import GameContext
 from .combat_dialog import CombatDialogMixin
 
@@ -567,8 +566,6 @@ class CombatPanel(CombatDialogMixin):
                 continue
             wr = attacker.weapons_remaining or {}
             avail = wr.get(str(i), w.get("strength", 0))
-            if in_asteroid_field:
-                avail = asteroid_field_halved(avail)
             if avail <= 0:
                 continue
             avail_weapons.append((i, w, avail))

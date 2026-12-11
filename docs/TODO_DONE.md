@@ -1962,8 +1962,9 @@ Done: To do 2, 3, 6; most of 7.
    crit entries carrying their effects; one `order_allowed` (Eldar MMS and Necron restrictions
    now share `src/order_rules.py`; controller errors retain their prior text, 2026-12-11);
    one effective launch strength /
-   fire pool (ordnance launch previews now use the engine's launch helpers; the asteroid-field preview halving
-   is `combat.asteroid_field_halved`, 2026-12-11; crippled / order halving previews remain inline); a `ScenarioDef` registry replacing the scenario-mode
+   fire pool (ordnance launch previews now use the engine's launch helpers; asteroid-field
+   fire now reaches the engine unhalved to avoid applying that modifier twice); a `ScenarioDef`
+   registry replacing the scenario-mode
    ladders; `ai_player.py` split (movement, scenario terms, orders, shooting, ordnance, AA)
    with `_move_score` as a list of terms; one `mount_expected_hits` helper replacing the
    0.35 copies (done as `ai_hazards.battery_hits` / `_gun_hits`, To do 30); `ai/weights.py` for every judgement weight; rules out

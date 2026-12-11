@@ -1,9 +1,13 @@
 # Session status and history
 
-## 2026-12-11: To do 18 asteroid-field preview halving
+## 2026-12-11: To do 18 asteroid-field fire strength
 
-- The two firing dialogs (`combat_dialog`, `combat_panel`) shared an inline `max(1, (v + 1) // 2)`; it is now `combat.asteroid_field_halved`, with a test. No behaviour change.
-- Validation: 2258 tests passed; `flake8 --select=E9,F` passed on the changed files.
+- Removed UI-side asteroid-field halving before combat resolution. The combat engine already
+  applies the rule per weapon, so the duplicate halving made strength 6 resolve as 2 instead
+  of 3; launch dialogs still label the half-strength restriction.
+- Added an action-level regression test for firing at a squadron inside the field.
+- Validation: 2258 tests passed; `flake8 --select=E9,F src/` passed; the real fire dialog under
+  Xvfb resolved an FP6 battery at FP3.
 
 ## 2026-12-11: To do 18 ordnance launch previews
 
