@@ -1,10 +1,11 @@
 # Session status and history
 
-## 2026-12-11: To do 18 ordnance contact helper
+## 2026-12-11: To do 18 ordnance contact helpers
 
 - Extracted the optional blast-marker / Miasma ordnance-loss pass from
   `_resolve_ship_contacts` into `_remove_blast_contact_ordnance`; it preserves wave-level
   rolls, removals, and log ordering.
+- Extracted the s.28 turret-defence choice and ship refresh into `_choose_turret_defence`.
 - Validation: 2,266 tests passed, source lint passed, and whitespace checks passed.
 
 ## 2026-12-11: To do 18 damage resolution helper

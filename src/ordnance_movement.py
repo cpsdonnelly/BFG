@@ -492,6 +492,38 @@ class OrdnanceMovementMixin:
             self.ctx.gs.ordnance = [o for o in self.ctx.gs.ordnance if o["id"] not in gone]
         return (frozenset(skip_ids) | gone) if gone else skip_ids
 
+    def _choose_turret_defence(self, ships, mover, skip_ids, touching):
+        """Record which incoming ordnance type each ship's turrets defend against."""
+        from .ordnance import (ATTACK_CRAFT_TYPES, choose_turret_target,
+                               is_torpedo_salvo as is_torp, attacks_ships as _attacks)
+
+        live = [OrdnanceMarker.from_dict(o) for o in self.ctx.gs.ordnance]
+        for ship in ships:
+            if (ship.is_destroyed or ship.is_disengaged or ship.turrets_used_vs
+                    or "ork_turrets" in ship.special_rules or ship.effective_turrets <= 0):
+                continue
+            incoming = [marker for marker in live
+                        if marker.owner_player != ship.player and marker.id not in skip_ids
+                        and not marker.cap_ship_id
+                        and (mover is None or marker.owner_player == mover)
+                        and touching(marker, ship)]
+            craft = [marker for marker in incoming
+                     if marker.ordnance_type in ATTACK_CRAFT_TYPES
+                     and _attacks(marker.ordnance_type)]
+            torps = [marker for marker in incoming
+                     if is_torp(marker) or "mine" in marker.ordnance_type]
+            if craft and torps:
+                kind = choose_turret_target(
+                    ship, craft, torps, self.ctx.gs,
+                    ai=self.ctx.is_ai_controlled(ship.player, ship))
+                fresh = self.ctx.gs.get_ship_by_id(ship.id)
+                fresh.turrets_used_vs = kind
+                self.ctx.gs.update_ship(fresh)
+                self.ctx.log(f"  {ship.name} turrets defend against "
+                             f"{'attack craft' if kind == 'craft' else 'torpedoes / mines'} "
+                             f"this phase")
+        return [self.ctx.gs.get_ship_by_id(ship.id) or ship for ship in ships]
+
     def _resolve_ship_contacts(self, ships, mover=None, skip_ids=frozenset(),
                                forced=None):
         """Ordnance touching ships attacks them (s.15): turrets fire at incoming
@@ -537,29 +569,7 @@ class OrdnanceMovementMixin:
         # s.28 turret split: a ship touched this phase by both attack craft that
         # attack it and torpedoes / mines chooses which its turrets defend against
         # (Orks fire at everything); the AI by expected hits saved, a human is asked
-        from .ordnance import (choose_turret_target, is_torpedo_salvo as _is_torp,
-                               attacks_ships as _attacks)
-        live = [OrdnanceMarker.from_dict(o) for o in self.ctx.gs.ordnance]
-        for s in ships:
-            if (s.is_destroyed or s.is_disengaged or s.turrets_used_vs
-                    or "ork_turrets" in s.special_rules or s.effective_turrets <= 0):
-                continue
-            mine = [m for m in live if m.owner_player != s.player and m.id not in skip_ids
-                    and not m.cap_ship_id and (mover is None or m.owner_player == mover)
-                    and touching(m, s)]
-            craft = [m for m in mine if m.ordnance_type in ATTACK_CRAFT_TYPES
-                     and _attacks(m.ordnance_type)]
-            torps = [m for m in mine if _is_torp(m) or "mine" in m.ordnance_type]
-            if craft and torps:
-                kind = choose_turret_target(s, craft, torps, self.ctx.gs,
-                                            ai=self.ctx.is_ai_controlled(s.player, s))
-                fresh = self.ctx.gs.get_ship_by_id(s.id)
-                fresh.turrets_used_vs = kind
-                self.ctx.gs.update_ship(fresh)
-                self.ctx.log(f"  {s.name} turrets defend against "
-                             f"{'attack craft' if kind == 'craft' else 'torpedoes / mines'} "
-                             f"this phase")
-        ships = [self.ctx.gs.get_ship_by_id(s.id) or s for s in ships]
+        ships = self._choose_turret_defence(ships, mover, skip_ids, touching)
 
         # Owner: the moving player moves markers one at a time, so it chooses
         # which of its ordnance meets a ship's CAP first. Craft first is the
