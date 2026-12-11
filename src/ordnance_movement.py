@@ -524,6 +524,103 @@ class OrdnanceMovementMixin:
                              f"this phase")
         return [self.ctx.gs.get_ship_by_id(ship.id) or ship for ship in ships]
 
+    def _resolve_attack_craft_waves(self, ships, mover, skip_ids, touching,
+                                    to_remove_after):
+        """Resolve CAP and turret fire against attack-craft waves before attacks."""
+        from .ordnance import (ATTACK_CRAFT_TYPES, attacks_ships, craft_roles,
+                               resolve_bomber_interception)
+        from .waves import ship_attack_plan
+        from . import combat as _combat
+
+        live_ordnance = [OrdnanceMarker.from_dict(o) for o in self.ctx.gs.ordnance]
+        self._wave_plan = {}
+        planned = set()
+        wave_spent = set()
+        for ship in ships:
+            if ship.is_destroyed or ship.is_disengaged:
+                continue
+            touching_craft = [
+                marker for marker in live_ordnance
+                if marker.ordnance_type in ATTACK_CRAFT_TYPES and not marker.cap_ship_id
+                and (mover is None or marker.owner_player == mover)
+                and marker.owner_player != ship.player
+                and marker.id not in skip_ids and marker.id not in planned
+                and touching(marker, ship)]
+            groups = {}
+            for marker in touching_craft:
+                groups.setdefault(marker.wave_id or marker.id, []).append(marker)
+            for key, group in groups.items():
+                if group[0].wave_id:
+                    group = sorted((marker for marker in live_ordnance
+                                    if marker.wave_id == key
+                                    and marker.id not in to_remove_after),
+                                   key=lambda marker: marker.wave_order)
+                group = self._cap_vs_group(group, ship, to_remove_after)
+                if not group or not any(attacks_ships(m.ordnance_type) for m in group):
+                    continue
+                planned.update(m.id for m in group)
+                if any("bomber" in craft_roles(m.ordnance_type) for m in group):
+                    self._brace_vs_ordnance(group[0], ship, 2.0 * len(group))
+                    ship = self.ctx.gs.get_ship_by_id(ship.id) or ship
+                from .waves import mr_suppress_candidates, apply_mr_suppress, best_mr_suppress
+                mr_suppress = {}
+                if mr_suppress_candidates(group) and len(group) > 1:
+                    from .ordnance import turret_hit_on, ordnance_turrets
+                    owner = group[0].owner_player
+                    hook = getattr(self.ctx.gs, "mr_suppress_hook", None)
+                    if self.ctx.is_ai_controlled(owner) or hook is None:
+                        from .ordnance import get_massed_turret_bonus
+                        turrets = ordnance_turrets(ship, self.ctx.gs)
+                        n = best_mr_suppress(
+                            group, turrets, (7 - turret_hit_on(ship)) / 6.0,
+                            ship.lowest_armor_value,
+                            shots=turrets + get_massed_turret_bonus(ship, ships))
+                    else:
+                        n = hook(ship, group)
+                    group, mr_suppress = apply_mr_suppress(group, n or 0)
+                    if mr_suppress:
+                        self.ctx.log(f"  {len(mr_suppress)} multi-role squadron(s) suppress "
+                                     f"{ship.name}'s turrets instead of attacking")
+                if group and _combat.disruptor_vs_ordnance(
+                        ship, group[0].id, self.ctx.gs, self.ctx.dice):
+                    to_remove_after.update(m.id for m in group)
+                    continue
+                result = resolve_bomber_interception(
+                    len(group), ship, ships, self.ctx.dice, self.ctx.gs,
+                    marker=group[0] if group else None)
+                for msg in result["log"]:
+                    self.ctx.log(msg)
+                plan = ship_attack_plan(
+                    group, result["killed"], mr_suppress,
+                    self.ctx.gs.rule_turret_suppression_remastered)
+                by_id = {m.id: m for m in group}
+                for mid in plan["killed"]:
+                    marker = by_id[mid]
+                    self.ctx.log(f"  {marker.ordnance_type} [{marker.id[:8]}] destroyed by turrets")
+                    to_remove_after.add(marker.id)
+                n_bombers = sum(1 for m in plan["attackers"]
+                                if "bomber" in craft_roles(m.ordnance_type))
+                for marker in plan["attackers"]:
+                    self._wave_plan[marker.id] = {
+                        "ship": ship.id,
+                        "suppressed": marker.id in plan["suppressed"],
+                        "fighters": plan["suppressors"],
+                        "bombers": n_bombers,
+                        "bonus": (plan.get("bonus", 0)
+                                  if marker.id == plan.get("bonus_to") else 0)}
+                if plan.get("bonus"):
+                    self.ctx.log(f"  Remastered suppression: {plan['suppressors']} fighter(s) "
+                                 f"in the wave add {plan['bonus']} attack(s) (capped at "
+                                 f"{n_bombers} surviving bomber(s))")
+                if group[0].wave_id:
+                    if plan["suppressors"] and not plan.get("bonus") and \
+                            not self.ctx.gs.rule_turret_suppression_remastered:
+                        self.ctx.log(f"  {plan['suppressors']} fighter squadron(s) in the "
+                                     f"wave suppress turrets for "
+                                     f"{len(plan['suppressed'])} bomber squadron(s)")
+                    wave_spent.update(plan["removed_after"])
+        return wave_spent
+
     def _resolve_ship_contacts(self, ships, mover=None, skip_ids=frozenset(),
                                forced=None):
         """Ordnance touching ships attacks them (s.15): turrets fire at incoming
@@ -535,12 +632,10 @@ class OrdnanceMovementMixin:
         ship moving into ordnance during its own move; only those resolve, and
         they count as touching whatever the end positions."""
         from .star_forts import hidden_from as _sf_hidden   # a star fort's quadrants
-        from .ordnance import craft_roles
         from .ordnance import (check_torpedo_contact, resolve_torpedo_attack,
                                torpedo_may_attack, is_torpedo_salvo,
-                               resolve_bomber_attack, resolve_mine_contact,
-                               resolve_bomber_interception, attacks_ships,
-                               ATTACK_CRAFT_TYPES)
+                               resolve_bomber_attack, resolve_mine_contact)
+        from . import combat as _combat
         from .geometry import circle_touches_square
 
         path_start = getattr(self, "_ord_path_start", None) or {}
@@ -578,102 +673,9 @@ class OrdnanceMovementMixin:
         # formations.contact_order_values)
         self._torps_first_vs_cap(ships, mover, skip_ids, touching, to_remove_after)
 
-        # Phase 1: attack craft wave interception — turrets (with massed bonus) fire
-        # once per ship at every incoming wave of bombers and assault boats before
-        # any attack or hit-and-run raid resolves.
-        live_ordnance = [OrdnanceMarker.from_dict(o) for o in self.ctx.gs.ordnance]
-        from .waves import ship_attack_plan
-        from . import combat as _combat          # the Pthuxutl disruptor cannon
-        self._wave_plan = {}            # attacking marker id -> how it attacks which ship
-        planned = set()
-        wave_spent = set()              # whole waves removed after attacking (s.25)
-        for s in ships:
-            if s.is_destroyed or s.is_disengaged:
-                continue
-            # Enemy attack craft touching this ship, by wave (a lone squadron is
-            # its own group). Turrets fire once at each group that must attack.
-            touching_craft = [
-                m for m in live_ordnance
-                if m.ordnance_type in ATTACK_CRAFT_TYPES and not m.cap_ship_id
-                and (mover is None or m.owner_player == mover)
-                and m.owner_player != s.player
-                and m.id not in skip_ids and m.id not in planned
-                and touching(m, s)]
-            groups = {}
-            for m in touching_craft:
-                groups.setdefault(m.wave_id or m.id, []).append(m)
-            for key, group in groups.items():
-                if group[0].wave_id:    # the whole wave, lead first
-                    group = sorted((m for m in live_ordnance if m.wave_id == key
-                                    and m.id not in to_remove_after), key=lambda m: m.wave_order)
-                # CAP fighters intercept any enemy ordnance the ship encounters,
-                # on contact, lead first, before the turrets fire (s.26; s.23)
-                group = self._cap_vs_group(group, s, to_remove_after)
-                if not group or not any(attacks_ships(m.ordnance_type) for m in group):
-                    continue            # fighters alone don't attack ships
-                planned.update(m.id for m in group)
-                # Brace for Impact before the turrets fire at a wave that may make
-                # attack runs (s.7); raids keep their own order (s.31)
-                if any("bomber" in craft_roles(m.ordnance_type) for m in group):
-                    self._brace_vs_ordnance(group[0], s, 2.0 * len(group))
-                    s = self.ctx.gs.get_ship_by_id(s.id) or s     # keep the brace
-                # s.27: multi-role fighter-bombers may suppress turrets instead
-                # of attacking, chosen before the turrets fire (suppressors to
-                # the front; at least one squadron attacks)
-                from .waves import mr_suppress_candidates, apply_mr_suppress, best_mr_suppress
-                mr_suppress = {}
-                if mr_suppress_candidates(group) and len(group) > 1:
-                    from .ordnance import turret_hit_on, ordnance_turrets
-                    owner = group[0].owner_player
-                    hook = getattr(self.ctx.gs, "mr_suppress_hook", None)
-                    if self.ctx.is_ai_controlled(owner) or hook is None:
-                        from .ordnance import get_massed_turret_bonus
-                        t = ordnance_turrets(s, self.ctx.gs)
-                        n = best_mr_suppress(group, t, (7 - turret_hit_on(s)) / 6.0,
-                                             s.lowest_armor_value,
-                                             shots=t + get_massed_turret_bonus(s, ships))
-                    else:
-                        n = hook(s, group)
-                    group, mr_suppress = apply_mr_suppress(group, n or 0)
-                    if mr_suppress:
-                        self.ctx.log(f"  {len(mr_suppress)} multi-role squadron(s) suppress "
-                                     f"{s.name}'s turrets instead of attacking")
-                # a Pthuxutl disruptor cannon fires before the turrets
-                if group and _combat.disruptor_vs_ordnance(s, group[0].id, self.ctx.gs, self.ctx.dice):
-                    to_remove_after.update(m.id for m in group)
-                    continue
-                p1 = resolve_bomber_interception(
-                    len(group), s, ships, self.ctx.dice, self.ctx.gs,
-                    marker=group[0] if group else None)
-                for msg in p1["log"]:
-                    self.ctx.log(msg)
-                plan = ship_attack_plan(group, p1["killed"], mr_suppress,
-                                        self.ctx.gs.rule_turret_suppression_remastered)
-                by_id = {m.id: m for m in group}
-                for mid in plan["killed"]:      # (Remastered: fighters first)
-                    m = by_id[mid]
-                    self.ctx.log(f"  {m.ordnance_type} [{m.id[:8]}] destroyed by turrets")
-                    to_remove_after.add(m.id)
-                n_bombers = sum(1 for m in plan["attackers"]
-                                if "bomber" in craft_roles(m.ordnance_type))
-                for m in plan["attackers"]:
-                    self._wave_plan[m.id] = {"ship": s.id,
-                                             "suppressed": m.id in plan["suppressed"],
-                                             "fighters": plan["suppressors"],
-                                             "bombers": n_bombers,
-                                             "bonus": (plan.get("bonus", 0)
-                                                       if m.id == plan.get("bonus_to") else 0)}
-                if plan.get("bonus"):
-                    self.ctx.log(f"  Remastered suppression: {plan['suppressors']} fighter(s) "
-                                 f"in the wave add {plan['bonus']} attack(s) (capped at "
-                                 f"{n_bombers} surviving bomber(s))")
-                if group[0].wave_id:
-                    if plan["suppressors"] and not plan.get("bonus") and \
-                            not self.ctx.gs.rule_turret_suppression_remastered:
-                        self.ctx.log(f"  {plan['suppressors']} fighter squadron(s) in the "
-                                     f"wave suppress turrets for "
-                                     f"{len(plan['suppressed'])} bomber squadron(s)")
-                    wave_spent.update(plan["removed_after"])
+        # Phase 1: attack craft wave interception precedes every attack.
+        wave_spent = self._resolve_attack_craft_waves(
+            ships, mover, skip_ids, touching, to_remove_after)
 
         # Multi-role craft that can attack as bombers or assault boats choose
         # now, after the turrets have fired, one way per wave (s.24)

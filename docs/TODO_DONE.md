@@ -1977,8 +1977,9 @@ Done: To do 2, 3, 6; most of 7.
    of the UI (squadron limits already live in `squadrons.py`; campaign hull repair is now shared
    with `campaign.py`, 2026-12-11); the long functions
    (`_resolve_ship_contacts` now delegates optional blast-marker / Miasma losses to
-   `_remove_blast_contact_ordnance` and turret defence choices to `_choose_turret_defence`,
-   2026-12-11; `_apply_damage` delegates shield / bypass
+   `_remove_blast_contact_ordnance`, turret defence choices to `_choose_turret_defence`,
+   and attack-craft waves to `_resolve_attack_craft_waves`, 2026-12-11; `_apply_damage`
+   delegates shield / bypass
    resolution to `_resolve_shield_hits`, defensive saves to `_resolve_damage_saves`, hulk
    handling to `_apply_hulk_damage`, and ship hull hits / criticals / crippling to
    `_apply_ship_hull_damage`;

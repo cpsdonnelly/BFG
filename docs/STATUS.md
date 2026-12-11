@@ -6,6 +6,8 @@
   `_resolve_ship_contacts` into `_remove_blast_contact_ordnance`; it preserves wave-level
   rolls, removals, and log ordering.
 - Extracted the s.28 turret-defence choice and ship refresh into `_choose_turret_defence`.
+- Extracted CAP and turret resolution against incoming attack-craft waves into
+  `_resolve_attack_craft_waves`, preserving wave plans and spent-marker handling.
 - Validation: 2,266 tests passed, source lint passed, and whitespace checks passed.
 
 ## 2026-12-11: To do 18 damage resolution helper
