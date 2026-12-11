@@ -66,19 +66,15 @@ def _in_rect(x, y, r, pad=0.0) -> bool:
     return r[0] - pad <= x <= r[2] + pad and r[1] - pad <= y <= r[3] + pad
 
 
-def rift_spot(gs, player: int, attacker: int, w_cm: float = 10.0,
-              h_cm: float = 10.0) -> Optional[Tuple[float, float]]:
-    """Where a player places its next rift (judgement): the attacker on the
-    convoy's way from the defender's zone to the exit point, the defender as
-    far off that way as it can. Legal: at least 10cm from every other rift
-    (reading: edge to edge); kept out of the deployment zones and the exit
-    point (judgement, so both fleets can deploy and leave)."""
+def _scored_spots(gs, player: int, attacker: int, w_cm: float, h_cm: float):
+    """Every legal spot for a rift of this size with its value for the player,
+    best first (ties: the first found)."""
     zs = zones(gs)
     dz, ex = zs["defender"], exit_target(gs)
     ax, ay = (dz[0] + dz[2]) / 2.0, (dz[1] + dz[3]) / 2.0
     rifts = [p for p in gs.get_phenomena() if p.phenomenon_type == "warp_rift"]
     hw, hh = w_cm / 2.0, h_cm / 2.0
-    best, best_v = None, None
+    out = []
     y = hh + 5.0
     while y <= gs.table_height - hh - 5.0:
         x = hw + 5.0
@@ -94,11 +90,54 @@ def rift_spot(gs, player: int, attacker: int, w_cm: float = 10.0,
                         break
             if ok:
                 d = _seg_dist(x, y, ax, ay, ex[0], ex[1])
-                v = -d if player == attacker else d
-                if best_v is None or v > best_v + 1e-9:
-                    best, best_v = (x, y), v
+                out.append((-d if player == attacker else d, x, y))
             x += 5.0
         y += 5.0
+    out.sort(key=lambda t: -t[0])          # stable: the first found wins a tie
+    return out
+
+
+def rift_spot(gs, player: int, attacker: int, w_cm: float = 10.0,
+              h_cm: float = 10.0) -> Optional[Tuple[float, float]]:
+    """Where a player places its next rift (judgement): the attacker on the
+    convoy's way from the defender's zone to the exit point, the defender as
+    far off that way as it can. Legal: at least 10cm from every other rift
+    (reading: edge to edge); kept out of the deployment zones and the exit
+    point (judgement, so both fleets can deploy and leave)."""
+    spots = _scored_spots(gs, player, attacker, w_cm, h_cm)
+    return (spots[0][1], spots[0][2]) if spots else None
+
+
+RIFT_OPTIONS = 6                # the spots a human chooses between (To do 7)
+
+
+def candidate_spots(gs, player: int, attacker: int, w_cm: float,
+                    h_cm: float) -> List[Tuple[float, float]]:
+    """Up to RIFT_OPTIONS legal spots for the player to choose between, the best
+    first, each at least RIFT_GAP from the others (so the choices differ)."""
+    picked: List[Tuple[float, float]] = []
+    for _v, x, y in _scored_spots(gs, player, attacker, w_cm, h_cm):
+        if all(max(abs(x - px) - w_cm, abs(y - py) - h_cm) >= RIFT_GAP
+               for px, py in picked):
+            picked.append((x, y))
+            if len(picked) == RIFT_OPTIONS:
+                break
+    return picked
+
+
+def choose_spot(gs, player: int, attacker: int, w_cm: float,
+                h_cm: float) -> Optional[Tuple[float, float]]:
+    """A rift's spot: a human picks among `candidate_spots` through
+    `gs.rift_choice_hook(player, spots)`, which returns an index or None ("Auto",
+    the AI's best spot). An answer that isn't one of the spots is Auto too."""
+    best = rift_spot(gs, player, attacker, w_cm, h_cm)
+    hook = getattr(gs, "rift_choice_hook", None)
+    if hook is None or best is None:
+        return best
+    spots = candidate_spots(gs, player, attacker, w_cm, h_cm)
+    i = hook(player, spots)
+    if isinstance(i, int) and not isinstance(i, bool) and 0 <= i < len(spots):
+        return spots[i]
     return best
 
 
@@ -106,7 +145,8 @@ def setup(gs, dice=None) -> None:
     """Instead of the normal battlezone, the players place eight warp rifts
     each, the attacker first, and no other celestial phenomena (the ones on
     the table are removed). Each rift is D3x5cm wide and D3x10cm long (s.39).
-    Placed automatically (judgement, see rift_spot)."""
+    Each rift is placed automatically (judgement, see rift_spot) unless a human
+    picks it (`choose_spot`)."""
     if dice is None:
         from .dice import DiceRoller
         dice = DiceRoller(mode="auto")
@@ -118,7 +158,7 @@ def setup(gs, dice=None) -> None:
         p = att if i % 2 == 0 else 3 - att
         a, b = dice.roll_d6(2, f"Warp rift {i + 1}: D3x5cm wide, D3x10cm long")
         wide, long_ = 5.0 * ((a + 1) // 2), 10.0 * ((b + 1) // 2)
-        spot = rift_spot(gs, p, att, long_, wide)
+        spot = choose_spot(gs, p, att, long_, wide)
         if spot is None:
             continue
         gs.add_phenomenon(Phenomenon(id=f"storm_rift_{i}", phenomenon_type="warp_rift",

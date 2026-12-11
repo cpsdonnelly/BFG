@@ -70,6 +70,7 @@ class GameFlow(AAPanelMixin):
         tc.gs.mds_combine_hook = self._mds_combine_hook
         tc.gs.edge_choice_hook = self._edge_choice_hook
         tc.gs.division_choice_hook = self._division_choice_hook
+        tc.gs.rift_choice_hook = self._rift_choice_hook
         tc.gs.flee_target_hook = self._flee_target_hook
         tc.gs.fire_ship_hook = self._fire_ship_hook
         tc.gs.hive_hook = self._hive_hook
@@ -698,6 +699,19 @@ class GameFlow(AAPanelMixin):
         label = next((lab for lab, v in options if v == best), best)
         return self.ctx.prompt.choose(title, f"Player {player}: choose the table edge.",
                                       [(f"Auto ({label})", best)] + list(options), best)
+
+    def _rift_choice_hook(self, player: int, spots):
+        """Navigate the Storm's warp rift at set-up (To do 7): the index of one of
+        `spots` (the best first), or None for "Auto", the AI's best spot."""
+        if self.ctx.is_ai_controlled(player) or not spots:
+            return None
+        options = [(f"Auto ({spots[0][0]:g}, {spots[0][1]:g}cm)", "auto")] + [
+            (f"{x:g}, {y:g}cm" + (" (best)" if i == 0 else ""), i)
+            for i, (x, y) in enumerate(spots)]
+        ans = self.ctx.prompt.choose(
+            "Navigate the Storm: warp rift",
+            f"Player {player}: where does this warp rift go?", options, "auto")
+        return None if ans == "auto" else ans
 
     def _division_choice_hook(self, player: int, auto):
         """Escalating Engagement's divisions at set-up (To do 7): "Auto" is the AI's

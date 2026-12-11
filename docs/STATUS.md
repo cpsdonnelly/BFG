@@ -1,5 +1,15 @@
 # Session status and history
 
+## 2026-12-11 (claude/battlefleet-gothic-simulator-3sUkl, later): To do 7, Navigate the Storm's rifts
+
+- A human places each warp rift by picking one of six legal spots (the best first, each at
+  least 10cm from the others): `navigate_storm.candidate_spots` / `choose_spot`, through
+  `GameFlow._rift_choice_hook` (Auto = the AI's best spot). Scoring moved to `_scored_spots`,
+  shared by the AI's `rift_spot`, so both use one set of legality rules.
+- Tests: tests/test_set_up_choices.py (divisions and rifts). pytest 2259 passed; 52 of 52
+  golden games replay exactly (incl. both storm games). Not checked in a real window (same
+  prompt as the other choices).
+
 ## 2026-12-11 (claude/battlefleet-gothic-simulator-3sUkl): To do 7, Escalating divisions
 
 - A human chooses Escalating Engagement's divisions at set-up: "Auto" (the AI's split), or

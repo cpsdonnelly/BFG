@@ -101,3 +101,51 @@ def test_set_up_asks_both_players_then_places_as_before():
     dice = DiceStub([2, 4, 1, 3, 5, 3, 3])
     sc.setup_scenario(gs, dice)
     assert seen == [1, 2] and dice._idx == 7
+
+
+# --- Navigate the Storm's warp rifts (To do 7) ---------------------------------
+
+def _storm_gs():
+    from tests.test_scenarios_booklet import _gs
+    from tests.conftest import make_ship
+    ships = [make_ship(id="d0", player=1, points_value=200, speed=20),
+             make_ship(id="a0", player=2, points_value=200, speed=20)]
+    gs = _gs(ships, mode="navigate_storm", w=180.0, h=120.0)
+    gs.scenario_attacker = 2
+    return gs
+
+
+def test_candidate_spots_are_legal_distinct_and_best_first():
+    from src import navigate_storm as ns
+    gs = _storm_gs()
+    spots = ns.candidate_spots(gs, 1, 2, 10.0, 10.0)
+    assert spots and len(spots) <= ns.RIFT_OPTIONS
+    assert spots[0] == ns.rift_spot(gs, 1, 2, 10.0, 10.0)
+    for i, (x, y) in enumerate(spots):
+        for px, py in spots[:i]:
+            assert max(abs(x - px) - 10.0, abs(y - py) - 10.0) >= ns.RIFT_GAP
+
+
+def test_a_human_picks_a_candidate_and_a_bad_answer_is_auto():
+    from src import navigate_storm as ns
+    gs = _storm_gs()
+    spots = ns.candidate_spots(gs, 1, 2, 10.0, 10.0)
+    gs.rift_choice_hook = lambda p, s: 2
+    assert ns.choose_spot(gs, 1, 2, 10.0, 10.0) == spots[2]
+    gs.rift_choice_hook = lambda p, s: 99            # not one of the spots
+    assert ns.choose_spot(gs, 1, 2, 10.0, 10.0) == spots[0]
+    gs.rift_choice_hook = lambda p, s: None          # Auto
+    assert ns.choose_spot(gs, 1, 2, 10.0, 10.0) == spots[0]
+
+
+def test_the_rift_prompt_offers_the_spots_and_auto():
+    gs = _storm_gs()
+    from src import navigate_storm as ns
+    spots = ns.candidate_spots(gs, 1, 2, 10.0, 10.0)
+    prompt = _Prompt([1])
+    flow = _flow(gs, prompt)
+    assert flow._rift_choice_hook(1, spots) == 1
+    assert prompt.asked == [["auto"] + list(range(len(spots)))]
+    prompt = _Prompt(["auto"])
+    assert _flow(gs, prompt)._rift_choice_hook(1, spots) is None
+    assert _flow(gs, _Prompt([]), ai={1})._rift_choice_hook(1, spots) is None
