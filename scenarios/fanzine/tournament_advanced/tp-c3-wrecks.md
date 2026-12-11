@@ -1,7 +1,7 @@
 # C3 Wrecks O' Plenty
 
 Source: BFG Tournament Mission Pack, PDF page 18 (mission C3, "Battlefleet Gothic Tournament, Mission 2: Wrecks O' Plenty"; year not printed in the text layer). No printed page number. Author not printed.
-Extraction notes: text layer; replacement characters for the "ti" ligature repaired; page not rendered (text read from the text layer, section order from the page structure). Page-level tournament rules are on PDF p.2. Overview flavour kept.
+Extraction notes: text layer; replacement characters for the "ti" ligature repaired; page image checked 2026-12-11 against the text layer. Page-level tournament rules are on PDF p.2. Overview flavour kept.
 Cross-reference: revised as "Wrecks O'Plenty" in BFG Advanced Scenarios, PDF p.11 (see adv-wrecks-o-plenty.md). The Advanced version has a medium ringed planet in the centre, 3 asteroid fields, 3 gas clouds, a warp rift and a small planet, wreck tokens that cannot be targeted, salvage by boarding action worth 75 VP, an overload on a roll of 1 striking every ship within 3D6 cm with three lance shots, and bonus Battle Points. C3 here has wrecks worth 200 VP, salvaged by moving to the base, with the Catastrophic Damage Table on a roll of 1.
 
 ## Verbatim text
@@ -40,7 +40,7 @@ Not stated (page 2 of the pack: 1250 or 1500 points, official fleet list). An "A
 
 - Terrain set by the tournament organiser: 1 large ringed gas giant in the middle of the map with a ringed template/field around it, 5 asteroid fields, 4 gas clouds, 1 small planetoid and 7 wrecks placed 10cm from the edge of the ringed gas giant in a circle with even spacing.
 - Fleets deploy within 20 cm of the long board edge. The left side of the table has 11 markers marked 2-12 (origin points of the asteroids; see Unclear text).
-- The diagram was not checked against the rendered page.
+- Diagram (checked against the page image 2026-12-11): a plain star field showing two deployment zones, each 20cm deep, along the two long table edges. No other measurements.
 
 ## First turn
 

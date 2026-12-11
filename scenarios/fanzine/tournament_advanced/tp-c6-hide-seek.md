@@ -1,7 +1,7 @@
 # C6 Hide n' Seek
 
 Source: BFG Tournament Mission Pack, PDF page 21 (mission C6, "Battlefleet Gothic Tournament, Mission 2 [as printed]: Hide n' Seek"; year not printed in the text layer). No printed page number. Author not printed.
-Extraction notes: text layer; replacement characters for the "ti" ligature repaired; page not rendered (text read from the text layer). Page-level tournament rules are on PDF p.2. Overview flavour kept. The header prints "Mission 2" for this C6 mission (C3 and C5 also print "Mission 2"); kept as a note. No Advanced Scenarios revision.
+Extraction notes: text layer; replacement characters for the "ti" ligature repaired; page image checked 2026-12-11 against the text layer. Page-level tournament rules are on PDF p.2. Overview flavour kept. The header prints "Mission 2" for this C6 mission (C3 and C5 also print "Mission 2"); kept as a note. No Advanced Scenarios revision.
 
 ## Verbatim text
 
@@ -42,7 +42,7 @@ Not stated (page 2 of the pack: 1250 or 1500 points, official fleet list). An "A
 ## Battlezone and set-up
 
 - Terrain set by the tournament organiser: 5 asteroid fields, 4 gas clouds, 1 small planetoid and 1 anomaly in the centre of the table.
-- Fleets deploy within 20 cm of the long board edge. The diagram was not checked (no deployment diagram read).
+- Fleets deploy within 20 cm of the long board edge. Diagram (checked against the page image 2026-12-11): a plain star field showing two deployment zones, each 20cm deep, along the two long table edges. No other measurements.
 
 ## First turn
 

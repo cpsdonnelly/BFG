@@ -1,7 +1,7 @@
 # C1 Protect the Salvage
 
 Source: BFG Tournament Mission Pack, PDF page 16 (mission C1, "Battlefleet Gothic Tournament, Mission 3: Protect the Salvage"; year not visible in the text layer, series style matches the 2013-2015 C-missions). No printed page number. Author not printed.
-Extraction notes: text layer; section order follows the page layout (headings sit in the wrong places in the raw text). Replacement characters for the "ti" ligature repaired. Page-level tournament rules are on PDF p.2. The mission overview is kept as printed (it explains the no-disengage rule). The page was not rendered; text was read from the text layer only.
+Extraction notes: text layer, page image checked 2026-12-11; section order follows the page layout (headings sit in the wrong places in the raw text). Replacement characters for the "ti" ligature repaired. Page-level tournament rules are on PDF p.2. The mission overview is kept as printed (it explains the no-disengage rule). The page was not rendered; text was read from the text layer and page image.
 
 ## Verbatim text
 
@@ -37,7 +37,7 @@ Not stated (page 2 of the pack: 1250 or 1500 points, official fleet list). Each 
 ## Battlezone and set-up
 
 - Terrain set by the tournament organiser: 3 asteroid fields, 3 gas clouds, 1 warp rift and either a moon or a medium planet in the centre of the table.
-- Fleets deploy within 20 cm of the long board edge. The diagram (not read from an image) is not described in the text layer.
+- Fleets deploy within 20 cm of the long board edge. Diagram (checked against the page image 2026-12-11): a plain star field showing two deployment zones, each 20cm deep, along the two long table edges. No other measurements.
 
 ## First turn
 
