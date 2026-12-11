@@ -5,6 +5,8 @@
 - Extracted shield bypass, overloaded capacitor discards, and shield absorption from
   `_apply_damage` into `_resolve_shield_hits`; hit counts, roll order, logs, and summary
   fields are preserved.
+- Extracted reactive hull, bonded exo-plating, Foresight, and Brace saves into
+  `_resolve_damage_saves`, preserving their order and the reported save count.
 - Validation: 2,266 tests passed, source lint passed, and whitespace checks passed.
 
 ## 2026-12-11: To do 18 movement validation helper

@@ -1402,6 +1402,81 @@ def _resolve_shield_hits(target: Ship, remaining_hits: int, bypass_hits: int,
     return remaining_hits, bypass, shield_absorb, capacitor_discards
 
 
+def _resolve_damage_saves(target: Ship, remaining_hits: int, hits: int,
+                          dice: DiceRoller, game_state: GameState,
+                          target_braced: bool, rolled_to_hit: bool,
+                          attacker_key: str, bypass: int
+                          ) -> Tuple[int, bool, bool, int]:
+    """Apply special defence saves, Foresight, and Brace in their original order."""
+    brace_saves = 0
+    # Activated Blackstone warp cannons: no reactive hull or exo-plating save
+    # ("any other special defences"); Brace is still allowed.
+    shooter = game_state.get_ship_by_id(attacker_key) if (
+        bypass > 0 and game_state is not None and attacker_key) else None
+    warp = (shooter is not None and "warp_cannons" in (shooter.special_rules or [])) or \
+        bool(game_state is not None and game_state.__dict__.get("_ignore_defences"))
+    # Necron reactive hulls: a save on each hit wherever a Brace save could be
+    # used, 6+ / 5+ / 4+ by hull size, 2+ when braced (replacing Brace's usual 4+).
+    rh = None if warp else next((int(r.split(":", 1)[1]) for r in target.special_rules
+                                 if r.startswith("reactive_hull:")), None)
+    if rh is not None and remaining_hits > 0:
+        from .necrons import hull_save
+        need = hull_save(rh, target_braced)
+        rolls = dice.roll_d6(remaining_hits, f"{target.name} reactive hull save ({need}+)")
+        saves = sum(1 for r in rolls if r >= need)
+        brace_saves = saves
+        remaining_hits -= saves
+        target_braced = False             # its save replaces Brace's
+
+    # Tyranid bonded exo-plating (Kraken, Carnivore; Xenos p.114): a 4+ save
+    # wherever a Brace save could be used, and unaffected by Brace.
+    if "bonded_exo_plating" in target.special_rules and remaining_hits > 0 and not warp:
+        rolls = dice.roll_d6(remaining_hits, f"{target.name} bonded exo-plating save (4+)")
+        saves = sum(1 for r in rolls if r >= 4)
+        brace_saves = saves
+        remaining_hits -= saves
+        target_braced = False
+
+    # Eldar Seer Council: Foresight braces the commander's ship after the hits
+    # are rolled, once a battle.
+    foresight = False
+    if not target_braced and remaining_hits > 0 and rolled_to_hit:
+        from .eldar import use_foresight
+        foresight = use_foresight(game_state, target, hits)
+        if foresight:
+            target_braced = True
+
+    # Brace saves (4+ per hull hit only, not shield hits).
+    if target_braced and remaining_hits > 0:
+        saves = 0
+        for _ in range(remaining_hits):
+            save_roll = dice.roll_d6(1, f"{target.name} Brace save (4+)")
+            if save_roll[0] >= 4:
+                saves += 1
+        # Heed the Machine Spirit: a braced capital ship may test on Ld 7
+        # (ignoring modifiers); if passed, one failed save succeeds. Once per
+        # attacker per turn.
+        failed = remaining_hits - saves
+        from .chapter_tactics import machine_spirit_ship
+        key = attacker_key or "?"
+        from .movement import sirens_summon
+        if (failed > 0 and machine_spirit_ship(target)
+                and key not in (target.machine_spirit_used_vs or [])
+                and not sirens_summon(target, game_state)):
+            target.machine_spirit_used_vs = list(target.machine_spirit_used_vs or []) + [key]
+            ld_roll = dice.roll_2d6(f"{target.name} Heed the Machine Spirit (Ld 7)")
+            if ld_roll <= 7:
+                saves += 1
+                game_state.add_log(f"  {target.name}: Heed the Machine Spirit passed "
+                                   f"({ld_roll}) — one failed save succeeds")
+            else:
+                game_state.add_log(f"  {target.name}: Heed the Machine Spirit failed ({ld_roll})")
+        brace_saves = saves
+        remaining_hits -= saves
+
+    return remaining_hits, target_braced, foresight, brace_saves
+
+
 def _apply_damage(target: Ship, hits: int, dice: DiceRoller,
                  game_state: GameState,
                  ignores_shields: bool = False,
@@ -1452,71 +1527,10 @@ def _apply_damage(target: Ship, hits: int, dice: DiceRoller,
     if capacitor_discards:
         summary["capacitor_discards"] = capacitor_discards
 
-    # Necron reactive hulls (Xenos p.40): a save on each hit wherever a Brace
-    # save could be used, 6+ / 5+ / 4+ by hull size, 2+ when braced (replacing
-    # Brace's usual 4+)
-    # Activated Blackstone warp cannons (all its hits bypass the shields):
-    # no reactive hull or exo-plating save ("any other special defences")
-    shooter = game_state.get_ship_by_id(attacker_key) if (
-        bypass > 0 and game_state is not None and attacker_key) else None
-    warp = (shooter is not None and "warp_cannons" in (shooter.special_rules or [])) or \
-        bool(game_state is not None and game_state.__dict__.get("_ignore_defences"))
-    rh = None if warp else next((int(r.split(":", 1)[1]) for r in target.special_rules
-                                 if r.startswith("reactive_hull:")), None)
-    if rh is not None and remaining_hits > 0:
-        from .necrons import hull_save
-        need = hull_save(rh, target_braced)
-        rolls = dice.roll_d6(remaining_hits, f"{target.name} reactive hull save ({need}+)")
-        saves = sum(1 for r in rolls if r >= need)
-        summary["brace_saves"] = saves
-        remaining_hits -= saves
-        target_braced = False             # its save replaces Brace's
-
-    # Tyranid bonded exo-plating (Kraken, Carnivore; Xenos p.114): a 4+ save
-    # wherever a Brace save could be used, and unaffected by Brace
-    if "bonded_exo_plating" in target.special_rules and remaining_hits > 0 and not warp:
-        rolls = dice.roll_d6(remaining_hits, f"{target.name} bonded exo-plating save (4+)")
-        saves = sum(1 for r in rolls if r >= 4)
-        summary["brace_saves"] = saves
-        remaining_hits -= saves
-        target_braced = False
-
-    # Eldar Seer Council (MMS p.15): Foresight braces the commander's ship
-    # after the hits are rolled, once a battle (eldar.use_foresight)
-    foresight = False
-    if not target_braced and remaining_hits > 0 and rolled_to_hit:
-        from .eldar import use_foresight
-        foresight = use_foresight(game_state, target, hits)
-        if foresight:
-            target_braced = True
-
-    # Brace saves (4+ per HULL hit only, not shield hits)
-    if target_braced and remaining_hits > 0:
-        saves = 0
-        for _ in range(remaining_hits):
-            save_roll = dice.roll_d6(1, f"{target.name} Brace save (4+)")
-            if save_roll[0] >= 4:
-                saves += 1
-        # Heed the Machine Spirit: a braced capital ship may test on Ld 7
-        # (ignoring modifiers); if passed, one failed save succeeds. Once per
-        # attacker per turn.
-        failed = remaining_hits - saves
-        from .chapter_tactics import machine_spirit_ship
-        key = attacker_key or "?"
-        from .movement import sirens_summon
-        if (failed > 0 and machine_spirit_ship(target)
-                and key not in (target.machine_spirit_used_vs or [])
-                and not sirens_summon(target, game_state)):
-            target.machine_spirit_used_vs = list(target.machine_spirit_used_vs or []) + [key]
-            ld_roll = dice.roll_2d6(f"{target.name} Heed the Machine Spirit (Ld 7)")
-            if ld_roll <= 7:
-                saves += 1
-                game_state.add_log(f"  {target.name}: Heed the Machine Spirit passed "
-                                   f"({ld_roll}) — one failed save succeeds")
-            else:
-                game_state.add_log(f"  {target.name}: Heed the Machine Spirit failed ({ld_roll})")
-        summary["brace_saves"] = saves
-        remaining_hits -= saves
+    remaining_hits, target_braced, foresight, brace_saves = _resolve_damage_saves(
+        target, remaining_hits, hits, dice, game_state, target_braced,
+        rolled_to_hit, attacker_key, bypass)
+    summary["brace_saves"] = brace_saves
 
     # Apply hull damage
     summary["hull_hits"] = max(0, remaining_hits)
