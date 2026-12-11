@@ -122,8 +122,12 @@ def setup(gs, dice) -> None:
             else sd["id"]
         if sd["player"] == dfn and k in reserves:
             _to_reserve(sd)
+    from .planet_scenarios import choose_patrol_anchors, choose_patrol_facings
     gs.scenario_state = {"low_orbit_planet": PLANET_ID, "assault_points": 0.0, "assaulted": {},
                          "alert": alert, "patrol_by_attacker": by_attacker,
+                         "patrol_anchor": choose_patrol_anchors(gs, by_attacker),
+                         "patrol_facing": choose_patrol_facings(
+                             gs, [k for k in sorted(units) if k not in alert]),
                          "gate_reserves": sorted(reserves), "fortress_damage": 0,
                          "spear_damage": 0, "spear_loaded": True, "eldar_turns": 0}
     gs.add_log(f"[Craftworld Assault] on alert in the gravity well: {alert}; patrols placed "
@@ -135,6 +139,10 @@ def auto_positions(gs, group, placed):
     edge as a patrol may be, 30cm in); the rest as Planetary Assault."""
     st = gs.scenario_state or {}
     if group and _key(group[0]) in st.get("patrol_by_attacker", []):
+        anchor = (st.get("patrol_anchor") or {}).get(_key(group[0]))
+        if anchor is not None:              # the attacker chose the spot (To do 7)
+            from .planet_scenarios import patrol_offsets
+            return [(anchor[0] + dx, anchor[1] + dy) for dx, dy in patrol_offsets(len(group))]
         k = sum(1 for p in placed if p.player == group[0].player
                 and _key(p) in st.get("patrol_by_attacker", []))
         x = gs.table_width - 31.0

@@ -11,7 +11,7 @@ the winner choosing who goes first.
 from __future__ import annotations
 
 import math
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
 
 PLANET_RADIUS = {"planet_small": 3.0, "planet_medium": 5.0, "planet_large": 8.0}
 PLANET_BY_D6 = {1: "planet_small", 2: "planet_medium", 3: "planet_medium",
@@ -52,6 +52,94 @@ def place_planet(gs, dice) -> None:
                                  width=2 * r, height=2 * r, radius=r))
 
 
+PATROL_OPTIONS = 6              # the spots the attacker chooses between (To do 7)
+PATROL_SPACING = 12.0           # between a patrol group's members (as the automatic column)
+PATROL_MARGIN = 30.0            # booklet: at least 30cm from every table edge
+PATROL_APART = 20.0             # the attacker's patrol spots kept this far apart
+
+
+def patrol_offsets(n: int) -> List[Tuple[float, float]]:
+    """A patrol group's members around its spot: alternate sides, as the automatic column."""
+    return [(0.0, (-1) ** i * PATROL_SPACING * ((i + 1) // 2)) for i in range(n)]
+
+
+def _in_phenomenon(gs, x: float, y: float) -> bool:
+    for p in gs.get_phenomena():
+        if p.radius > 0 and math.hypot(x - p.x, y - p.y) <= p.radius:
+            return True
+        if p.radius == 0 and abs(x - p.x) <= p.width / 2.0 and abs(y - p.y) <= p.height / 2.0:
+            return True
+    return False
+
+
+def _patrol_legal(gs, positions) -> bool:
+    """A patrol's members at least 30cm from every table edge and not in an area of
+    celestial phenomena (booklet, Planetary Assault patrols)."""
+    return all(PATROL_MARGIN <= x <= gs.table_width - PATROL_MARGIN
+               and PATROL_MARGIN <= y <= gs.table_height - PATROL_MARGIN
+               and not _in_phenomenon(gs, x, y) for x, y in positions)
+
+
+def patrol_anchor_spots(gs, n: int, taken) -> List[Tuple[float, float]]:
+    """Spots where a patrol group of n ships may be placed (judgement: the spot is
+    the group's middle, and the members stay legal), spread out for the attacker."""
+    from .escalating import start_candidates
+    spots = []
+    y = PATROL_MARGIN
+    while y <= gs.table_height - PATROL_MARGIN + 1e-9:
+        x = PATROL_MARGIN
+        while x <= gs.table_width - PATROL_MARGIN + 1e-9:
+            members = [(x + dx, y + dy) for dx, dy in patrol_offsets(n)]
+            if _patrol_legal(gs, members) and all(
+                    math.hypot(x - tx, y - ty) >= PATROL_APART for tx, ty in taken):
+                spots.append((x, y))
+            x += 5.0
+        y += 5.0
+    return start_candidates(spots, PATROL_OPTIONS)
+
+
+def choose_patrol_anchors(gs, keys) -> Dict[str, List[float]]:
+    """The attacker's spot for each patrol group it places (To do 7): a human picks
+    through `gs.patrol_anchor_hook(attacker, spots)`; Auto (or no hook, or the AI)
+    keeps the automatic column, so the key is left out."""
+    hook = getattr(gs, "patrol_anchor_hook", None)
+    anchors: Dict[str, List[float]] = {}
+    if hook is None:
+        return anchors
+    att = gs.scenario_attacker
+    taken: List[Tuple[float, float]] = []
+    for k in keys:
+        n = sum(1 for sd in gs.ships if _key(sd) == k)
+        if n == 0:
+            continue
+        spots = patrol_anchor_spots(gs, n, taken)
+        i = hook(att, spots)
+        if isinstance(i, int) and not isinstance(i, bool) and 0 <= i < len(spots):
+            anchors[k] = [round(spots[i][0], 3), round(spots[i][1], 3)]
+            taken.append(spots[i])
+    return anchors
+
+
+PATROL_FACINGS = tuple(float(d) for d in range(0, 360, 45))   # eight facings (0 = +x)
+
+
+def choose_patrol_facings(gs, keys) -> Dict[str, float]:
+    """The defender's facing for each patrol group (booklet, set-up): a human picks
+    through `gs.patrol_facing_hook(defender, headings)`; Auto, the AI or a bad answer
+    leaves the usual facing (the enemy's zone)."""
+    from .scenarios import defender
+    hook = getattr(gs, "patrol_facing_hook", None)
+    out: Dict[str, float] = {}
+    if hook is None:
+        return out
+    dfn = defender(gs)
+    for k in keys:
+        i = hook(dfn, list(PATROL_FACINGS))
+        if isinstance(i, int) and not isinstance(i, bool) and 0 <= i < len(PATROL_FACINGS):
+            out[k] = PATROL_FACINGS[i]
+    return out
+
+
 def setup(gs, dice) -> None:
     from .scenarios import _to_reserve, defender
     place_planet(gs, dice)
@@ -90,6 +178,8 @@ def setup(gs, dice) -> None:
         st["patrol_by_attacker"] = [
             k for k in sorted(units) if k not in alert
             and dice.roll_d6(1, f"Planetary Assault: patrol {k} (1-3 placed by the attacker)")[0] <= 3]
+        st["patrol_anchor"] = choose_patrol_anchors(gs, st["patrol_by_attacker"])
+        st["patrol_facing"] = choose_patrol_facings(gs, [k for k in sorted(units) if k not in alert])
         st["assault_points"] = 0.0
         st["assaulted"] = {}
         gs.add_log(f"[Planetary Assault] on alert in the gravity well: {alert}; patrols placed "
@@ -492,6 +582,10 @@ def auto_positions(gs, group, placed):
                     for i in range(len(group))]
         by_att = set((gs.scenario_state or {}).get("patrol_by_attacker", []))
         if mode(gs) == "planetary_assault" and _key_ship(group[0]) in by_att:
+            anchor = ((gs.scenario_state or {}).get("patrol_anchor") or {}).get(_key_ship(group[0]))
+            if anchor is not None:          # the attacker chose the spot (To do 7)
+                return [(anchor[0] + dx, anchor[1] + dy)
+                        for dx, dy in patrol_offsets(len(group))]
             # placed by the attacker (judgement: as close to the attacker's edge
             # as a patrol may be, 30cm in, as Craftworld Assault)
             k = sum(1 for p in placed if p.player == group[0].player and _key_ship(p) in by_att)

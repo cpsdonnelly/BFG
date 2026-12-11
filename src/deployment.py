@@ -198,6 +198,8 @@ class DeploymentState:
         # Indices into self.groups[player]
         self.next_idx: Dict[int, int] = {1: 0, 2: 0}
         self.placed_ships: List[Ship] = []
+        # a group's set-up facing (scenarios.group_facing), if its scenario gives one
+        self.facing_of = None
 
         if mode == "alternating":
             self.active_player = 2  # P2 goes first by convention
@@ -238,6 +240,9 @@ class DeploymentState:
         group = self.current_group()
         if group is None:
             return False, ["No group to place."]
+        facing = self.facing_of(group) if self.facing_of is not None else None
+        if facing is not None:          # chosen at set-up: the window's rotation doesn't change it
+            headings = [facing] * len(group)
 
         zone = self.zones[self.active_player]
         ok, errors = validate_squadron_placement(
@@ -385,6 +390,8 @@ def deployment_state(gs, mode: str = "sequential") -> "DeploymentState":
     state = DeploymentState(
         ships[1], ships[2], zones, mode=mode,
         extra_check=lambda g, pos, hd, placed: placement_errors(gs, g, pos, hd, placed))
+    from .scenarios import group_facing
+    state.facing_of = lambda g: group_facing(gs, g)
     state.placed_ships.extend(Ship.from_dict(s) for s in gs.ships if s["id"] in fixed)
     if order is not None:
         state.active_player = order[1]

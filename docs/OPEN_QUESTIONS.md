@@ -42,6 +42,25 @@ Built readings waiting for confirmation are listed separately, numbered R1...:
   on a move, the ship he leaves drops back to its roll and the ship he joins gets +1 (max 9),
   with a Renegade's -1 and a Freebooter Kaptin's +1 kept as they are?
 
+- **Q7. The Wolf-Pack's Warrant of Trade on a pirate captain's ship (To do 24).** The booklet
+  says the first Pirate Captain "requires a Warrant of Trade origin, treated as the pirates'
+  origin story" (05_rogue-traders.md, Wolf-Pack). The Warrant is an option "on the fleet
+  commander's ship" and the fleet's Fortune rating comes from it. In a Wolf-Pack the Pirate
+  Captain can sit on a Space Marine Strike Cruiser entry, and the catalog offers the Warrant
+  only to ships whose own faction is Rogue Traders, so no build (AI or human) can take it
+  there: `rt_wolf_pack` at 1500pts, seed 2, stays invalid. Please confirm: (a) the Warrant may be
+  bought on whatever ship carries the first Pirate Captain, whatever its faction? (b) If so, is
+  it the same origin list, and is its Fortune rating the same? Until answered the builder
+  leaves that case invalid rather than guess.
+
+- **Q8. Who chooses The Bait's pursued unit (To do 7).** The booklet's Bait set-up says only
+  that "the pursued vessel is placed in the centre of the table first, facing one of the short
+  table edges", and that the pursuers are more than 60cm away. It doesn't say which player
+  picks the pursued ship or squadron. The code keeps any pick already stored and otherwise uses
+  the defender's dearest unit within 250pts (judgement). Please confirm: (a) the defender
+  picks it? (b) the attacker picks it, or (c) the current automatic pick stays? Until answered
+  there is no human choice for it.
+
 ## Changes from the review (status)
 
 | Item | Change | Status |

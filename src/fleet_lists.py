@@ -889,6 +889,11 @@ def fleet_list_errors(main_key: Optional[str], rows: List[Dict], fleet_points: i
             continue
         mine = rows if fl is main else by_list.get(fl["key"], [])
         n_cmd = sum(1 for r in mine for u in r.get("upgrades", []) if u in cmd["options"])
+        if fl is main and any(d["key"] == "rt_detachment" for d in dets):
+            # the Rogue Trader "may also serve as the joined fleet's required fleet
+            # commander" (05_rogue-traders.md, Fleet Detachment)
+            n_cmd += sum(1 for r in by_list.get("rt_detachment", [])
+                         for u in r.get("upgrades", []) if u in RT_COMMANDERS)
         if points_limit >= cmd.get("required_at", 750) and not n_cmd:
             what = ("a fleet of more than 750 pts needs" if cmd["required_at"] == 751 else
                     f"a fleet of {cmd['required_at']}+ pts needs" if cmd["required_at"]

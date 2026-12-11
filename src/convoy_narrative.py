@@ -139,6 +139,55 @@ def marker_spots(gs, n: int) -> List[Tuple[float, float]]:
     return [grid[i % len(grid)] for i in range(n)]
 
 
+CHOICE_OPTIONS = 6              # the spots a human chooses between (To do 7)
+
+
+def marker_candidates(gs, placed) -> List[Tuple[float, float]]:
+    """Legal contact marker spots for the attacker (booklet: 30cm apart, not within
+    30cm of a table edge), spread out; none when they don't fit (then the grid)."""
+    from .escalating import start_candidates
+    w, h = gs.table_width, gs.table_height
+    spots = []
+    y = MARKER_GAP
+    while y <= h - MARKER_GAP + 1e-9:
+        x = MARKER_GAP
+        while x <= w - MARKER_GAP + 1e-9:
+            if all(math.hypot(x - px, y - py) >= MARKER_GAP for px, py in placed):
+                spots.append((x, y))
+            x += 5.0
+        y += 5.0
+    return start_candidates(spots, CHOICE_OPTIONS)
+
+
+def marker_choice(gs, player: int, spots, auto) -> Tuple[float, float]:
+    """A contact marker's spot through `gs.convoy_marker_hook(player, spots)`: an
+    index, or None for Auto (`auto`, the grid spot)."""
+    hook = getattr(gs, "convoy_marker_hook", None)
+    if hook is None or not spots:
+        return auto
+    i = hook(player, spots)
+    if isinstance(i, int) and not isinstance(i, bool) and 0 <= i < len(spots):
+        return spots[i]
+    return auto
+
+
+def entry_choice(gs, player: int, edge: str) -> float:
+    """The defender's entry point along the rolled short edge: at least 45cm from
+    either long edge (booklet). A human picks through `gs.convoy_entry_hook(player,
+    ys)`, an index into evenly spaced heights; Auto is the table's middle."""
+    h = gs.table_height
+    auto = h / 2.0
+    hook = getattr(gs, "convoy_entry_hook", None)
+    if hook is None:
+        return auto
+    lo, hi = 45.0, h - 45.0
+    ys = [round(lo + (hi - lo) * k / (CHOICE_OPTIONS - 1), 3) for k in range(CHOICE_OPTIONS)]
+    i = hook(player, ys)
+    if isinstance(i, int) and not isinstance(i, bool) and 0 <= i < len(ys):
+        return ys[i]
+    return auto
+
+
 def setup(gs, dice) -> None:
     """The attacker's force generated and its contact markers placed; the
     defender's entry point (a D6 for the short edge: 1-3 left, 4-6 right,
@@ -155,14 +204,19 @@ def setup(gs, dice) -> None:
     spots = marker_spots(gs, len(units))
     markers = []
     for i, (u, (x, y)) in enumerate(zip(units, spots)):
+        # the attacker sets up its markers (booklet); a human picks each spot, Auto
+        # being the automatic grid spot (To do 7)
+        x, y = marker_choice(gs, att, marker_candidates(gs, [(m["x"], m["y"])
+                                                              for m in markers]), (x, y))
         markers.append(dict(u, id=f"contact_{i}", x=x, y=y, active=False))
     edge = "left" if dice.roll_d6(1, "Convoy: the convoy's entry edge (1-3 left, "
                                      "4-6 right)")[0] <= 3 else "right"
+    entry_y = entry_choice(gs, dfn, edge)
     for sd in gs.ships:
         if sd["player"] == dfn:
             _to_reserve(sd)
     gs.scenario_state = {"markers": markers, "entry_edge": edge,
-                         "entry_y": gs.table_height / 2.0, "faction": faction,
+                         "entry_y": entry_y, "faction": faction,
                          "replaced": built, "escaped": [], "start_pos": {}}
     kinds = {k: sum(1 for u in units if u["kind"] == k) for k in ("unit", "torpedoes", "craft")}
     gs.add_log(f"[Convoy] the attacker's force: {kinds['unit']} ship unit(s), "

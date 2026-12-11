@@ -1,5 +1,140 @@
 # Session status and history
 
+## 2026-12-11 (claude/battlefleet-gothic-simulator-3sUkl, later still 6): To do 7, The Bait's reinforcements
+
+- After turn 1 the Bait's reinforcing groups can enter on a long edge, 0, half or the full reach from
+  their short edge (reach 30cm per turn after the first; reading R52). `scenarios.bait_long_edge_options`,
+  `place_arrival_long`, `bait_arrival_spot`; the window's `GameFlow._bait_arrival_hook` (index 0 = the
+  usual short edge; AI and Auto take it). Turn 1 has no choice.
+- Tests: tests/test_set_up_choices.py. pytest 2286 passed; 52 of 52 golden games replay exactly. Not
+  checked in a real window.
+- Still open in To do 7: The Bait's pursued unit (OPEN_QUESTIONS Q8, the booklet doesn't say who picks)
+  and the blocked items.
+
+## 2026-12-11 (claude/battlefleet-gothic-simulator-3sUkl, later still 5): To do 7, the patrols' facing
+
+- The defender picks the facing (eight headings, Auto = towards the enemy) of every Planetary /
+  Craftworld patrol group at set-up (`planet_scenarios.choose_patrol_facings`; Craftworld too).
+  `scenarios.group_facing` looks it up by the group's key and `DeploymentState.place_group` applies it,
+  so every placement path takes it (window, Auto-Place, AI). Reading R51: the window's rotation has no
+  effect on a set patrol.
+- Tests: tests/test_set_up_choices.py (35). pytest 2283 passed; 52 of 52 golden games replay exactly.
+  Not checked in a real window.
+
+## 2026-12-11 (claude/battlefleet-gothic-simulator-3sUkl, later still 4): To do 7, the attacker's patrol spots
+
+- Planetary Assault and Craftworld Assault: the attacker picks a spot for each patrol group it
+  places (`planet_scenarios.choose_patrol_anchors`, `patrol_anchor_spots`, `_patrol_anchor_hook`;
+  Craftworld uses the same). The group's members keep the automatic column's spacing around the
+  spot (`patrol_offsets`); the legal check is the booklet's 30cm from every edge and out of the
+  phenomena (reading R50). Auto keeps the column; the AI always gets Auto.
+- Not built: the defender's facing of each patrol (booklet: "facing a direction of the defender's
+  choice, regardless of who placed them"). Deployment headings come from `deployment.group_headings`
+  by the group's centre only, so the facing needs the group's key there; it's the next step.
+- Tests: tests/test_set_up_choices.py (32 tests). pytest 2280 passed; 52 of 52 golden games replay
+  exactly. Not checked in a real window.
+
+## 2026-12-11 (claude/battlefleet-gothic-simulator-3sUkl, later still 3): To do 7, the set-up dialogs
+
+- Built (each a minimal prompt through a `GameFlow._..._hook` method, Auto first, recorded like
+  every hook, validated with Auto as the fallback): Destroy the Docks' asteroid fields
+  (`destroy_docks.field_spots` / `field_choice`, the attacker first); the Convoy's contact markers
+  (the attacker's, `convoy_narrative.marker_candidates` / `marker_choice`) and the defender's entry
+  point (`entry_choice`); Surprise Attack's full-alert units (`scenarios.alert_units`, the
+  defender's D3; Auto keeps the old ordering, ties in fleet order, so Auto is unchanged).
+- Readings R47 to R49 (docs/UNCONFIRMED_READINGS.md). Question Q8 (docs/OPEN_QUESTIONS.md): who
+  picks The Bait's pursued unit; the booklet doesn't say.
+- Not built, and why: attacker-placed Planetary Assault / Craftworld patrols need the deployment
+  screen to let the attacker place the defender's ships (a window change, not a set-up dialog);
+  the reinforcements' choice after turn 1 (not yet looked at); the rest of To do 7's list are
+  blocked or belong to the AI.
+- Tests: tests/test_set_up_choices.py (about 30 tests). pytest 2275 passed; 52 of 52 golden games
+  replay exactly. Not checked in a real window.
+
+## 2026-12-11 (claude/battlefleet-gothic-simulator-3sUkl, later still 2): To do 7, Escalating starting markers
+
+- A human places the starting contact marker: one of six spread-out legal spots (30cm from
+  every edge, 60cm from the enemy's marker; `escalating.start_candidates`), or Auto, which keeps the
+  dice roll as before (`escalating.choose_start`, `GameFlow._marker_choice_hook`). A human's pick
+  rolls no marker dice, so the dice stream differs only for that choice, and replays read the
+  recorded answer.
+- Tests: tests/test_set_up_choices.py. pytest 2265 passed; 52 of 52 golden games replay exactly.
+  Not checked in a real window.
+
+## 2026-12-11 (claude/battlefleet-gothic-simulator-3sUkl, later still): To do 7, Destroy the Docks' satellites
+
+- The defender's eight satellites are chosen by a human, one slot at a time, from the three
+  types (the booklet's "any mix"); "Auto" keeps the mix this module used before. Through
+  `destroy_docks.satellite_choice` and `GameFlow._satellite_choice_hook` (recorded like every
+  hook). A value that isn't one of the three types is Auto.
+- Not done: the fields and the placement of satellites (automatic, as before).
+- Tests: tests/test_set_up_choices.py. pytest 2261 passed; 52 of 52 golden games replay exactly.
+  Not checked in a real window.
+
+## 2026-12-11 (claude/battlefleet-gothic-simulator-3sUkl, later): To do 7, Navigate the Storm's rifts
+
+- A human places each warp rift by picking one of six legal spots (the best first, each at
+  least 10cm from the others): `navigate_storm.candidate_spots` / `choose_spot`, through
+  `GameFlow._rift_choice_hook` (Auto = the AI's best spot). Scoring moved to `_scored_spots`,
+  shared by the AI's `rift_spot`, so both use one set of legality rules.
+- Tests: tests/test_set_up_choices.py (divisions and rifts). pytest 2259 passed; 52 of 52
+  golden games replay exactly (incl. both storm games). Not checked in a real window (same
+  prompt as the other choices).
+
+## 2026-12-11 (claude/battlefleet-gothic-simulator-3sUkl): To do 7, Escalating divisions
+
+- A human chooses Escalating Engagement's divisions at set-up: "Auto" (the AI's split), or
+  the number of divisions (1 to 5) and then the division of each unit, dearest first. Minimal
+  Tk prompts through `GameFlow._division_choice_hook` (recorded like every `_hook`, so replays
+  read the answer back). `escalating.choose_divisions` validates it (`division_errors`: every
+  unit once, 1-5 divisions, none empty); a bad split falls back to Auto. The AI is never asked.
+- Open in To do 7: the starting markers are still placed automatically (the booklet's
+  placement; reading kept), and the other set-up dialogs listed in docs/TODO.md 7.
+- Tests: tests/test_escalating_divisions.py (12 with the Escalating tests); pytest 2256 passed.
+  Full golden verify (2026-12-11): 52 of 52 replay exactly.
+- Not run: a real Tk window (the prompt is the same `choose` every edge choice uses; a
+  xvfb check is still worth doing before the merge).
+
+## 2026-12-10 (claude/battlefleet-gothic-simulator-3sUkl, later still): To do 24, detachments
+
+- The AI list builder now takes a joining fleet detachment (`ListBuilder._pick_detachment`,
+  half the builds, logged; `DETACHMENT_CHANCE`). The Inquisitorial Fleet Detachment gets its
+  1-3 Inquisitors (one, a non-Lord, placed before the fill: `_add_inquisitors`, the points
+  kept back by `_reserve`); the Rogue Trader Fleet Detachment gets its Rogue Trader as the
+  fleet commander, who also counts as the joined fleet's required commander (booklet, 05
+  Fleet Detachment; the validator now counts him in `fleet_lists.fleet_list_errors`).
+- Repair can drop ships, so a valid fleet is refilled once after repair (kept only if still
+  valid). Attempts prefer the valid fleet with the fewest points unspent (a valid build within
+  50 points of full stops the attempts). A build that stays invalid with a detachment is retried
+  without one (`build` / `_attempts`).
+- The commander step no longer shares a ship with an option it conflicts with (`ship_option_errors`).
+- Sweep, every fleet list at 1000pts, seeds 1-2: 0 invalid builds (baseline also 0); 17 of 56
+  take a detachment; mean 995 pts (baseline 966); 0 under 900 (baseline 5). Dominion, 30 seeds:
+  0 invalid (baseline 0).
+- Tests: pytest 2248 passed. The carrier-heavy test now pins "no detachment": its seed's fleet
+  changed with the detachment branch, and the Emperor build is unchanged without one.
+- Not done: detachments in the window (the demo's builder button, To do 26); the Wolf-Pack
+  Warrant gap for a Space Marine pirate captain (entry below; still a design call).
+- Golden games run 2026-12-11 (`tools/golden.py verify`): 52 of 52 replay exactly, after the
+  validator change (fleets with a Rogue Trader detachment and no own commander).
+
+## 2026-12-10 (claude/battlefleet-gothic-simulator-3sUkl, later): To do 24, Rogue Trader lists build
+
+- Fixed: the AI list builder never took the Warrant of Trade origin, so every Rogue Trader
+  force it built broke `fortune.fortune_errors` (rt_expedition and most of rt_wolf_pack).
+  `ListBuilder._add_warrant` now picks one (free, random among the options the ship's checks
+  accept) on the commander's ship, right after the commander option. Test added in
+  tests/test_list_builder.py. 1000pts: both lists build clean for seeds 1-4.
+- Still open (To do 24): Wolf-Pack at 1500pts, seed 2, still misses the Warrant. The pirate
+  Captain there sits on a Space Marine Strike Cruiser entry; `fortune.warrant_options` offers the
+  Warrant only to ships whose own entry is Rogue Traders, and the catalog attaches options per
+  entry, not per fleet list. Fix needs a decision (offer the Warrant on any commander ship of an
+  RT list, which touches the catalog, the window and the fleet builder). The same gap blocks a
+  human player from taking it there.
+- Also open: `ListBuilder._moves` builds trial fleets with `_add_commander(log=False)`; a kept
+  trial's commander and Warrant picks are never logged (To do 31). Pre-existing for the commander.
+- Tests: pytest 2245 passed; flake8 E9,F clean. No golden run (no rules change to games).
+
 ## 2026-12-10 (latest) handoff for the next session: magno-tracktor beam and list-builder reserves
 
 **Start here.** Read CLAUDE.md, docs/CLAIMS.md, then this entry. Built this session (all pushed, merged to `main`):

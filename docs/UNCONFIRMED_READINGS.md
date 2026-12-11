@@ -185,3 +185,34 @@ Earlier IDs (A2, B1 ...) are the 2026-12-03 review's numbering.
   Fortune summed, without the commanders' own options (the Rogue Trader's and Bond-Captains',
   their re-rolls, the Warrant); a tie lets him take either; checked in the fleet builder and
   when he moves at deployment.
+- **R47. Destroy the Docks' asteroid fields** ("place an asteroid field anywhere outside the
+  planet's gravity well (30cm from the marker's edge)", the attacker first). Built: a legal spot is
+  outside the well measured to the field's centre less its 7.5cm radius, on the table, and at least
+  20cm from the other field (judgement: the "30cm from the marker's edge" read as the well's edge,
+  and the fields kept apart). A human picks one of six spread-out spots; Auto keeps the old
+  automatic positions.
+- **R48. The Convoy's entry point along the defender's edge.** Built: a human picks one of six
+  heights evenly spaced from 45cm along the table to 45cm short of its other end (the booklet's "at least 45cm
+  from either long edge"); Auto is the table's middle, as before. The six heights are judgement.
+- **R49. Surprise Attack's full-alert units, after a human's pick.** Built: the defender picks each of
+  its D3 units in turn (the first pick from the whole fleet); Auto from any point takes the dearest
+  remaining units (as the Auto split always did, ties in fleet order).
+- **R50. Planetary Assault and Craftworld patrols placed by the attacker: the spot.** Built: the
+  attacker chooses one spot per patrol group (its middle); the group's members keep the automatic
+  column's 12cm spacing around it. A legal spot keeps every member at least 30cm from each table
+  edge (booklet) and out of every phenomenon's area (a round phenomenon's radius, a rectangle's
+  footprint: judgement, the booklet says "not within an area of celestial phenomena"); spots are 20cm
+  apart (judgement). Six spread-out spots are offered; Auto keeps the automatic column.
+- **R51. A patrol's facing (Planetary Assault and Craftworld Assault).** The booklet: a patrol faces "a
+  direction of the defender's choice (regardless of who placed them)". Built: the defender picks one of
+  eight facings (0, 45 ... 315 degrees, 0 = +x) for each patrol group at set-up; Auto keeps the usual
+  facing (towards the enemy). The facing is applied when the group is placed, so the window's rotation
+  control has no effect on a patrol (a limitation of the minimal window).
+- **R52. The Bait's reinforcements after turn 1.** The booklet: "they may be deployed up to 30cm along
+  one of the long table edges for each turn after the first (as measured from their short table edge)".
+  Built: from the second game turn, a player may bring a reinforcing group on at a long edge, 0, half or
+  the full reach from the short edge (reach = 30cm for each turn after the first, the table's length at
+  most); the short edge stays the usual entry. Turn 1 is unchanged. Reading: "as measured from their short
+  table edge" is the distance along the long edge from that short edge. Parol's Bait's text only copies
+  The Bait's set-up, so it keeps the short edge (not changed here).
+

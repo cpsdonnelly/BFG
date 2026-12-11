@@ -54,6 +54,59 @@ def _add(gs, name: str, player: int, sid: str, squadron: str = ""):
     return s
 
 
+SATELLITE_TYPES = ("Orbital Weapons Platform", "Orbital Defence Laser Platform",
+                   "Orbital Torpedo Launcher")
+
+
+def satellite_choice(gs, player: int, group: str, k: int, auto: str) -> str:
+    """One of the defender's eight satellites (To do 7): the defender chooses any
+    mix of the three types. A human answers through `gs.satellite_choice_hook(
+    player, group, k, auto, types)`; "Auto" (the mix this module used before) and
+    any answer that isn't a type give `auto`."""
+    hook = getattr(gs, "satellite_choice_hook", None)
+    if hook is None:
+        return auto
+    ans = hook(player, group, k, auto, SATELLITE_TYPES)
+    return ans if ans in SATELLITE_TYPES else auto
+
+
+FIELD_OPTIONS = 6               # the spots a human chooses between
+
+
+def field_spots(gs, placed) -> List[Tuple[float, float]]:
+    """Legal asteroid field spots (a 5cm grid, the field 7.5cm from the centre):
+    outside the planet's gravity well, on the table, 20cm from the fields already
+    placed; spread out, for the player to choose between."""
+    from .escalating import start_candidates
+    w, h = gs.table_width, gs.table_height
+    pl = planet(gs)
+    well = pl.gravity_well_radius
+    spots = []
+    y = 8.0
+    while y <= h - 8.0 + 1e-9:
+        x = 8.0
+        while x <= w - 8.0 + 1e-9:
+            outside = math.hypot(x - pl.x, y - pl.y) - 7.5 > well
+            clear = all(math.hypot(x - px, y - py) >= 20.0 for px, py in placed)
+            if outside and clear:
+                spots.append((x, y))
+            x += 5.0
+        y += 5.0
+    return start_candidates(spots, FIELD_OPTIONS)
+
+
+def field_choice(gs, player: int, spots, auto) -> Tuple[float, float]:
+    """An asteroid field's spot: a human picks one of `spots` through
+    `gs.field_choice_hook(player, spots)` (an index, or None for Auto: `auto`)."""
+    hook = getattr(gs, "field_choice_hook", None)
+    if hook is None or not spots:
+        return auto
+    i = hook(player, spots)
+    if isinstance(i, int) and not isinstance(i, bool) and 0 <= i < len(spots):
+        return spots[i]
+    return auto
+
+
 def setup(gs, dice) -> None:
     """Battlezone: no other phenomena; a large planet at the centre; an
     asteroid field from each player outside the gravity well (judgement: the
@@ -71,8 +124,15 @@ def setup(gs, dice) -> None:
                                  height=2 * PLANET_R, radius=PLANET_R))
     pl = planet(gs)
     well = pl.gravity_well_radius
-    for i, (ax, ay) in enumerate(((w / 2.0, min(h - 8.0, h / 2.0 + well + 9.0)),
-                                  (max(8.0, w / 2.0 - well - 9.0), h / 2.0))):
+    autos = ((w / 2.0, min(h - 8.0, h / 2.0 + well + 9.0)),
+             (max(8.0, w / 2.0 - well - 9.0), h / 2.0))
+    placed: List[Tuple[float, float]] = []
+    for i, auto in enumerate(autos):
+        # the attacker places first (booklet), then the defender; a human picks from
+        # spots outside the well, the automatic position being Auto (To do 7)
+        player = gs.scenario_attacker if i == 0 else defender(gs)
+        ax, ay = field_choice(gs, player, field_spots(gs, placed), auto)
+        placed.append((ax, ay))
         gs.add_phenomenon(Phenomenon(id=f"docks_asteroids_{i}",
                                      phenomenon_type="asteroid_field", x=ax, y=ay,
                                      width=15.0, height=15.0, radius=0))
@@ -92,7 +152,8 @@ def setup(gs, dice) -> None:
                 roles[role].append(s.id)
                 n += 1
     for group in ("inner", "outer"):
-        for k, name in enumerate(SATELLITES):
+        for k, auto_name in enumerate(SATELLITES):
+            name = satellite_choice(gs, dfn, group, k, auto_name)
             s = _add(gs, name, dfn, f"docks_{group}_{k}")
             if s is not None:
                 roles[group].append(s.id)

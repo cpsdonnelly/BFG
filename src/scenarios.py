@@ -467,6 +467,10 @@ def place_arrival_at(gs, ships, edge: str, index: int = 0) -> None:
             break
         off += 1
     facing = {"left": 0.0, "right": 180.0, "top": 270.0, "bottom": 90.0}[edge]
+    _set_arrivals(gs, ships, line, facing)
+
+
+def _set_arrivals(gs, ships, line, facing: float) -> None:
     from .necrons import arrive_awake
     for s, (px, py) in zip(ships, line):
         s.x, s.y = px, py
@@ -475,6 +479,48 @@ def place_arrival_at(gs, ships, edge: str, index: int = 0) -> None:
         s.is_disengaged = False
         arrive_awake(gs, s)
         gs.update_ship(s)
+
+
+BAIT_STEP_CM = 30.0             # The Bait: up to 30cm along a long edge per turn after the first
+
+
+def bait_long_edge_options(gs) -> List[Tuple[Optional[str], float]]:
+    """The Bait's reinforcements after turn 1 (booklet: "deployed up to 30cm along one of
+    the long table edges for each turn after the first, as measured from their short table
+    edge"). Index 0 is the short edge (the usual entry); then each long edge at 0, half and
+    the full distance from the short edge. Only from the second turn on."""
+    game_turn = gs.turn_number if getattr(gs, "turn_system", "igougo") == "aa" \
+        else (gs.turn_number + 1) // 2
+    reach = min(BAIT_STEP_CM * (game_turn - 1), gs.table_width)
+    if reach <= 0:
+        return [(None, 0.0)]
+    opts: List[Tuple[Optional[str], float]] = [(None, 0.0)]
+    for edge in ("top", "bottom"):
+        for d in sorted({0.0, reach / 2.0, reach}):
+            opts.append((edge, d))
+    return opts
+
+
+def place_arrival_long(gs, ships, edge: str, d: float) -> None:
+    """Reinforcements entering on a long edge, d cm from the (right) short edge they
+    come from, stacked along the edge (4cm apart), facing in."""
+    w, h = gs.table_width, gs.table_height
+    r = ships[0].base_radius + 0.1
+    line = [(min(w - r, max(r, w - d - 4.0 * i)), (h - r) if edge == "top" else r)
+            for i in range(len(ships))]
+    _set_arrivals(gs, ships, line, 270.0 if edge == "top" else 90.0)
+
+
+def bait_arrival_spot(gs, player: int, options):
+    """A pursued ship's reinforcement spot after turn 1 through `gs.bait_arrival_hook(
+    player, options)`: an index (0 = the short edge). None: the short edge."""
+    hook = getattr(gs, "bait_arrival_hook", None)
+    if hook is None or len(options) < 2:
+        return (None, 0.0)
+    i = hook(player, options)
+    if isinstance(i, int) and not isinstance(i, bool) and 0 <= i < len(options):
+        return options[i]
+    return (None, 0.0)
 
 
 def arrivals(gs, player: int, wants=None, dice=None) -> List[str]:
@@ -523,13 +569,21 @@ def arrivals(gs, player: int, wants=None, dice=None) -> List[str]:
         names = ", ".join(s.name for s in ships)
         gs.add_log(f"[Reinforcements] arriving from the {entry_edge(gs)} edge: {names}")
         return [names]
+    bait = getattr(gs, "scenario_mode", "") == "the_bait"
     for i, (_k, ships) in enumerate(sorted(reserve_units(gs, player).items())):
         names = ", ".join(s.name for s in ships)
         if wants is not None and not wants(names):
             continue
-        place_arrival(gs, ships, i)
-        came.append(names)
-        gs.add_log(f"[Reinforcements] arriving from the {entry_edge(gs)} edge: {names}")
+        spot = bait_arrival_spot(gs, player, bait_long_edge_options(gs)) if bait else (None, 0.0)
+        if spot[0] is None:
+            place_arrival(gs, ships, i)
+            came.append(names)
+            gs.add_log(f"[Reinforcements] arriving from the {entry_edge(gs)} edge: {names}")
+        else:
+            place_arrival_long(gs, ships, spot[0], spot[1])
+            came.append(names)
+            gs.add_log(f"[Reinforcements] arriving on the {spot[0]} long edge, {spot[1]:g}cm "
+                       f"from the short edge: {names}")
     return came
 
 
@@ -938,6 +992,42 @@ def deployment_order(gs) -> Optional[Tuple[str, int]]:
     return None
 
 
+def group_facing(gs, group) -> Optional[float]:
+    """The facing a deployment group must take, chosen by the defender at set-up
+    (booklet: a patrol faces "a direction of the defender's choice, regardless of who
+    placed" it), or None: the placement's usual facing."""
+    if not group or getattr(gs, "scenario_mode", "") not in ("planetary_assault",
+                                                              "craftworld_assault"):
+        return None
+    s0 = group[0]
+    key = s0.squadron_id if (s0.ship_type == "escort" and s0.squadron_id) else s0.id
+    return ((gs.scenario_state or {}).get("patrol_facing") or {}).get(key)
+
+
+def alert_units(gs, player: int, units: Dict[str, int], n: int) -> List[str]:
+    """Surprise Attack (booklet: "the defender must choose D3 ships or squadrons ...
+    to be on full alert"). A human picks each one through `gs.alert_choice_hook(
+    player, options)` (options: (unit, points) pairs, dearest first; an index, or None
+    for Auto). Auto from that point is the dearest remaining units (judgement)."""
+    order = sorted(units, key=units.get, reverse=True)      # as the Auto split always was
+    def dearest(keys):
+        return [k for k in order if k in keys]
+    picked: List[str] = []
+    hook = getattr(gs, "alert_choice_hook", None)
+    if hook is not None:
+        for _ in range(min(n, len(units))):
+            keys = dearest([k for k in units if k not in picked])
+            i = hook(player, [(k, units[k]) for k in keys])
+            if not (isinstance(i, int) and not isinstance(i, bool) and 0 <= i < len(keys)):
+                break
+            picked.append(keys[i])
+    for k in dearest([k for k in units if k not in picked]):
+        if len(picked) >= n:
+            break
+        picked.append(k)
+    return picked
+
+
 def choose_edge(gs, player: int, title: str, options, best: str) -> str:
     """A player's choice of table edge at set-up: a human through
     `gs.edge_choice_hook(player, title, options, best)` ("Auto" = `best`, the
@@ -1085,7 +1175,10 @@ def setup_scenario(gs, dice=None, layout: Optional[int] = None) -> None:
         if dice is None:
             from .dice import DiceRoller
             dice = DiceRoller(mode="auto")
-        from .escalating import setup as _ee_setup
+        from .escalating import setup as _ee_setup, choose_divisions
+        if not (gs.scenario_state or {}).get("divisions"):
+            for p in (1, 2):
+                choose_divisions(gs, p)           # human or AI split (To do 7)
         _ee_setup(gs, dice)
     elif mode == "alien_intervention":
         # The defender's allies of convenience (ships of another faction than
@@ -1119,7 +1212,7 @@ def setup_scenario(gs, dice=None, layout: Optional[int] = None) -> None:
         for sd in gs.ships:
             if sd["player"] == defender(gs):
                 units[_group_key_d(sd)] = units.get(_group_key_d(sd), 0) + sd.get("points_value", 0)
-        alert = sorted(units, key=units.get, reverse=True)[:n]
+        alert = alert_units(gs, defender(gs), units, n)
         gs.scenario_state = {"standby": sorted(k for k in units if k not in alert),
                              "alerted": {}}
         gs.add_log(f"[Surprise Attack] on full alert: {alert}; the rest on standby")

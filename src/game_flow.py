@@ -69,6 +69,17 @@ class GameFlow(AAPanelMixin):
         tc.gs.mds_fire_hook = self._mds_fire_hook
         tc.gs.mds_combine_hook = self._mds_combine_hook
         tc.gs.edge_choice_hook = self._edge_choice_hook
+        tc.gs.division_choice_hook = self._division_choice_hook
+        tc.gs.rift_choice_hook = self._rift_choice_hook
+        tc.gs.satellite_choice_hook = self._satellite_choice_hook
+        tc.gs.marker_choice_hook = self._marker_choice_hook
+        tc.gs.field_choice_hook = self._field_choice_hook
+        tc.gs.convoy_marker_hook = self._convoy_marker_hook
+        tc.gs.convoy_entry_hook = self._convoy_entry_hook
+        tc.gs.alert_choice_hook = self._alert_choice_hook
+        tc.gs.patrol_anchor_hook = self._patrol_anchor_hook
+        tc.gs.patrol_facing_hook = self._patrol_facing_hook
+        tc.gs.bait_arrival_hook = self._bait_arrival_hook
         tc.gs.flee_target_hook = self._flee_target_hook
         tc.gs.fire_ship_hook = self._fire_ship_hook
         tc.gs.hive_hook = self._hive_hook
@@ -697,6 +708,162 @@ class GameFlow(AAPanelMixin):
         label = next((lab for lab, v in options if v == best), best)
         return self.ctx.prompt.choose(title, f"Player {player}: choose the table edge.",
                                       [(f"Auto ({label})", best)] + list(options), best)
+
+    def _bait_arrival_hook(self, player: int, options):
+        """The Bait's reinforcements after turn 1 (To do 7): an index into `options`
+        ((edge, cm from the short edge), index 0 the short edge, the usual entry). An AI
+        or "Auto" takes the short edge."""
+        if self.ctx.is_ai_controlled(player):
+            return 0
+        labels = ["Short edge (the usual entry)"] + [
+            f"{edge} long edge, {d:g}cm from the short edge"
+            for edge, d in options[1:]]
+        ans = self.ctx.prompt.choose(
+            "The Bait: reinforcements",
+            f"Player {player}: where do the reinforcements enter? (up to 30cm a turn along a "
+            f"long edge, from the second turn)",
+            [(lab, i) for i, lab in enumerate(labels)], 0)
+        return ans if isinstance(ans, int) else 0
+
+    def _patrol_facing_hook(self, player: int, headings):
+        """The defender's facing for a patrol group (booklet: "a direction of the
+        defender's choice"): an index into `headings` (degrees; 0 = +x), or None for
+        "Auto" (the usual facing, towards the enemy)."""
+        if self.ctx.is_ai_controlled(player):
+            return None
+        options = [("Auto (towards the enemy)", "auto")] + [
+            (f"{h:g} degrees", i) for i, h in enumerate(headings)]
+        ans = self.ctx.prompt.choose(
+            "Patrol: facing",
+            f"Player {player}: which way does this patrol face?", options, "auto")
+        return None if ans == "auto" else ans
+
+    def _patrol_anchor_hook(self, player: int, spots):
+        """Planetary Assault: the attacker places a defender patrol group (To do 7): an
+        index into `spots` (the group's middle), or None for "Auto" (the automatic column)."""
+        if self.ctx.is_ai_controlled(player) or not spots:
+            return None
+        options = [("Auto (automatic column)", "auto")] + [
+            (f"{x:g}, {y:g}cm", i) for i, (x, y) in enumerate(spots)]
+        ans = self.ctx.prompt.choose(
+            "Planetary Assault: patrol",
+            f"Player {player}: place this patrol (30cm from every edge, not in a phenomenon).",
+            options, "auto")
+        return None if ans == "auto" else ans
+
+    def _alert_choice_hook(self, player: int, options):
+        """Surprise Attack's full-alert unit (To do 7): an index into `options` (unit,
+        points), or None for "Auto" (the dearest remaining unit)."""
+        if self.ctx.is_ai_controlled(player) or not options:
+            return None
+        labels = [(f"Auto (dearest: {options[0][0]}, {options[0][1]} pts)", "auto")] + [
+            (f"{k} ({v} pts)", i) for i, (k, v) in enumerate(options)]
+        ans = self.ctx.prompt.choose(
+            "Surprise Attack: full alert",
+            f"Player {player}: choose a ship or squadron to go on full alert.", labels, "auto")
+        return None if ans == "auto" else ans
+
+    def _convoy_marker_hook(self, player: int, spots):
+        """The Convoy's contact marker (To do 7): an index into `spots`, or None for
+        "Auto" (the automatic grid spot)."""
+        if self.ctx.is_ai_controlled(player) or not spots:
+            return None
+        options = [("Auto (grid)", "auto")] + [
+            (f"{x:g}, {y:g}cm", i) for i, (x, y) in enumerate(spots)]
+        ans = self.ctx.prompt.choose(
+            "Convoy: contact marker",
+            f"Player {player}: place a face-down contact marker (30cm apart, not within 30cm of "
+            f"an edge).", options, "auto")
+        return None if ans == "auto" else ans
+
+    def _convoy_entry_hook(self, player: int, heights):
+        """The Convoy's entry point along the defender's rolled edge (To do 7): an index
+        into `heights`, or None for "Auto" (the middle of the edge)."""
+        if self.ctx.is_ai_controlled(player) or not heights:
+            return None
+        options = [("Auto (middle)", "auto")] + [
+            (f"{y:g}cm along the edge", i) for i, y in enumerate(heights)]
+        ans = self.ctx.prompt.choose(
+            "Convoy: entry point",
+            f"Player {player}: where does the convoy enter? (at least 45cm from either long edge)",
+            options, "auto")
+        return None if ans == "auto" else ans
+
+    def _field_choice_hook(self, player: int, spots):
+        """Destroy the Docks' asteroid field (To do 7): an index into `spots`, or None
+        for "Auto" (the module's automatic position)."""
+        if self.ctx.is_ai_controlled(player) or not spots:
+            return None
+        options = [("Auto (automatic position)", "auto")] + [
+            (f"{x:g}, {y:g}cm", i) for i, (x, y) in enumerate(spots)]
+        ans = self.ctx.prompt.choose(
+            "Destroy the Docks: asteroid field",
+            f"Player {player}: place your asteroid field outside the planet's gravity well.",
+            options, "auto")
+        return None if ans == "auto" else ans
+
+    def _marker_choice_hook(self, player: int, spots):
+        """Escalating Engagement's starting contact marker (To do 7): an index into
+        `spots`, or None for "Auto" (the dice place it, as before)."""
+        if self.ctx.is_ai_controlled(player) or not spots:
+            return None
+        options = [("Auto (dice)", "auto")] + [
+            (f"{x:g}, {y:g}cm", i) for i, (x, y) in enumerate(spots)]
+        ans = self.ctx.prompt.choose(
+            "Escalating Engagement: starting marker",
+            f"Player {player}: place your contact marker (30cm from every edge, 60cm from the "
+            f"enemy's marker).", options, "auto")
+        return None if ans == "auto" else ans
+
+    def _satellite_choice_hook(self, player: int, group: str, k: int, auto: str, types):
+        """Destroy the Docks' defender satellite (To do 7): one of `types`, or "Auto"
+        (the module's mix for that slot)."""
+        if self.ctx.is_ai_controlled(player):
+            return auto
+        options = [(f"Auto ({auto})", auto)] + [(t, t) for t in types]
+        return self.ctx.prompt.choose(
+            "Destroy the Docks: satellite",
+            f"Player {player}: the {group} platform {k + 1} of 4: which satellite?",
+            options, auto)
+
+    def _rift_choice_hook(self, player: int, spots):
+        """Navigate the Storm's warp rift at set-up (To do 7): the index of one of
+        `spots` (the best first), or None for "Auto", the AI's best spot."""
+        if self.ctx.is_ai_controlled(player) or not spots:
+            return None
+        options = [(f"Auto ({spots[0][0]:g}, {spots[0][1]:g}cm)", "auto")] + [
+            (f"{x:g}, {y:g}cm" + (" (best)" if i == 0 else ""), i)
+            for i, (x, y) in enumerate(spots)]
+        ans = self.ctx.prompt.choose(
+            "Navigate the Storm: warp rift",
+            f"Player {player}: where does this warp rift go?", options, "auto")
+        return None if ans == "auto" else ans
+
+    def _division_choice_hook(self, player: int, auto):
+        """Escalating Engagement's divisions at set-up (To do 7): "Auto" is the AI's
+        split; otherwise the number of divisions, then the division of each unit
+        (dearest first). Returns the divisions (lists of unit keys)."""
+        from .escalating import _units
+        if self.ctx.is_ai_controlled(player):
+            return auto
+        units = sorted(_units(self.ctx.gs, player).items(), key=lambda kv: (-kv[1], kv[0]))
+        names = [k for k, _v in units]
+        top = min(5, len(names))
+        counts = [(f"{k} division{'s' if k > 1 else ''}", k) for k in range(1, top + 1)]
+        n = self.ctx.prompt.choose(
+            "Escalating Engagement: divisions",
+            f"Player {player}: split the fleet into how many divisions (one contact marker each)?",
+            [(f"Auto ({len(auto)})", "auto")] + counts, "auto")
+        if n == "auto" or not names:
+            return auto
+        divs = [[] for _ in range(n)]
+        for k in names:
+            i = self.ctx.prompt.choose(
+                "Escalating Engagement: divisions",
+                f"Player {player}: which division does {k} join?",
+                [(f"Division {j + 1}", j) for j in range(n)], 0)
+            divs[i].append(k)
+        return divs
 
     def _mds_charge_hook(self, ship) -> bool:
         """An Activated Blackstone at the start of its turn may begin charging

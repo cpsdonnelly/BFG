@@ -123,14 +123,23 @@ Done: To do 2, 3, 6; most of 7.
    profile; the hot-seat hidden mode waits for online play) and the
    sub-plots' AI beyond kill bonuses (surveying features, the Treasure Haul's play);  Kill the Admiral in the expert search's leaf and boarding crits reaching
    Bridge Smashed; racing Domination's 10 against the turn order; reinforcements entering
-   along the long edges after turn 1 and choosing them / The Bait's pursued unit / Surprise
+   along the long edges after turn 1 and choosing them (built 2026-12-11: The Bait's arrival spot,
+   `scenarios.bait_long_edge_options`, R52) / The Bait's pursued unit / Surprise
    Attack's full-alert units in the set-up dialogs;
    off-table entry (The Raiders / Rearguard /
    Surprise Attack: shelved for the owner, UNCONFIRMED_READINGS R42);
-   dialogs for players' set-up choices (Escalating divisions and markers, Navigate the
-   Storm's rifts, Destroy the Docks' satellites and fields, the narrative Convoy's clusters
-   and markers, a human attacker placing Planetary Assault / Craftworld patrols) and hiding
-   contact markers from a human; the biosphere choice (needs battlezones modelled: the
+   dialogs for players' set-up choices, built 2026-12-11 (minimal prompts through the game
+   flow's `_..._hook` methods, each with Auto first and recorded as a decision): Escalating
+   divisions and starting markers; Navigate the Storm's rifts; Destroy the Docks' satellites and
+   asteroid fields; the Convoy's contact markers (the attacker's) and the defender's entry
+   point; Surprise Attack's full-alert units (the defender's, D3). Still open: a human
+   attacker's choice of each Planetary Assault / Craftworld patrol's spot: built 2026-12-11
+   (the group's middle, from six legal spots, `planet_scenarios.choose_patrol_anchors`, the
+   `_patrol_anchor_hook`). The defender's facing of every patrol built 2026-12-11 (`scenarios.group_facing`,
+   `planet_scenarios.choose_patrol_facings`, applied in `DeploymentState.place_group`; reading R51).
+   The Bait's pursued unit (who chooses is not in the booklet
+   text: OPEN_QUESTIONS Q8); the reinforcements' choice after turn 1; hiding contact markers
+   from a human (the hot-seat hidden mode waits for online play); the biosphere choice (needs battlezones modelled: the
    engine doesn't roll the phenomena tables); the low orbit defences (ground facilities,
    blocked: OPEN_QUESTIONS Q2); the Planet Killer's forced disengage tests and Chaos ships keeping out of its
    shot; the Imperial AI leaving once 2000 VP ahead (Macharia); the AI docking damaged
@@ -364,10 +373,13 @@ Done: To do 2, 3, 6; most of 7.
    secrets handed over in advance let a player read its own turn's rolls. Owner decision: cheat-proof is the online default; shared seed is an
    option the players can choose instead. Team play (To do 22) adds one peer
    per seat. Retire `WebGameContext` and the LAN `network.py` rather than extend them.
-24. AI list builder. Reserves built 2026-12-10 (`ListBuilder._add_reserves`: half the builds, one per `reserve_ratio` ships of the type, after the escorts and after the fill; the Dominion's own ratios are left to the fleet checks; sweep of every list at 1500pts: 19 of 87 builds took reserves, the same 6 builds invalid as without). Not yet: detachments, reserve ships' own options, the builder in the window (a minimal
+24. AI list builder. Reserves built 2026-12-10 (`ListBuilder._add_reserves`: half the builds, one per `reserve_ratio` ships of the type, after the escorts and after the fill; the Dominion's own ratios are left to the fleet checks; sweep of every list at 1500pts: 19 of 87 builds took reserves, the same 6 builds invalid as without). Not yet: reserve ships' own options, the builder in the window (a minimal
    Tk button, To do 26's demo), squadron formations and capital squadrons (To do 28),
    commander placement after the Ld roll (To do 29), upgrades bought by role rather than at
-   random. (Built so far: TODO_DONE.md 24.)
+   random. Open 2026-12-10: a Wolf-Pack commander on a Space Marine Strike Cruiser entry never
+   gets the Warrant of Trade (the catalog attaches it by the entry's faction; a design call,
+   STATUS 2026-12-10); a kept move trial's commander picks are unlogged. Built 2026-12-10: the
+   joining detachments in the builder (STATUS, latest). (Built so far: TODO_DONE.md 24.)
 
 25. Fleet building completeness: done (TODO_DONE.md 25).
 
