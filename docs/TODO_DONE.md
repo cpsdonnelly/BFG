@@ -1958,7 +1958,7 @@ Done: To do 2, 3, 6; most of 7.
    per-unit phases; a human-vs-AI game now replays in full with each seat's recorded AI /
    human configuration (To do 21, 2026-12-11).
    Plan items:
-   special-rule tag constants and a test that every tag checked is produced and vice versa;
+   special-rule tag constants and a test that every tag checked is produced (done one way, `tests/test_special_rule_tags.py`; the constants and the produced-but-unchecked direction remain);
    crit entries carrying their effects; one `order_allowed` (Eldar MMS and Necron restrictions
    now share `src/order_rules.py`; controller errors retain their prior text, 2026-12-11);
    one effective launch strength /

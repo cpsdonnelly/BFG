@@ -1,5 +1,10 @@
 # Session status and history
 
+## 2026-12-11: To do 18 special-rule tag test
+
+- `tests/test_special_rule_tags.py`: every tag tested with `"tag" in ship.special_rules` must appear elsewhere in `src/` or the data (so something produces it). Only `gate_reserve` (set through `scenario_state` for now) is allowed. The reverse direction (produced, never checked) is not tested: the tags are also read by the AI and the UI by other patterns.
+- Validation: 2259 tests passed.
+
 ## 2026-12-11: To do 18 campaign hull repair rules
 
 - Moved the campaign hull-repair eligibility check into `campaign.hull_repair_possible`, shared
