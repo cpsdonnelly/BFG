@@ -15,7 +15,6 @@ Chaos Forces: One Cruiser up to 250 points, 500 points of reinforcements, Cruise
 
 Victory: If the Imperials win, they gain an extra 200 points to be used in Escalation. If Chaos wins, they gain an extra 200 points to be used in Escalation.
 
-(Refight section, printed page 42: the historical forces were, Imperial: a Gothic-class Cruiser, the Furies (Admiral Ramirez, Ld8, 2 rerolls); a Lunar-class Cruiser, the Divine Retribution. Slaaneshi: a Hades-class Heavy Cruiser, the Violator (Gunther Rhea, Ld8, Mark of Slaanesh); a Murder-class Cruiser, the Raptor; a Slaughter-class Cruiser, the Tormentor.)
 
 ## Forces
 
@@ -48,3 +47,4 @@ No scenario victory conditions are printed. Campaign result: the winning side, I
 - Whether the Chaos 500 points of reinforcements includes the 250-point cruiser is not stated (reading: separate).
 - The Bait scenario itself is not reproduced.
 - The preceding Blockade victory text says the Imperials may include "another 100 points in The Baiting Violator", which would give 600 points; the Imperial force here says 500 points.
+- Moved from Verbatim text (bot note, not source wording): (Refight section, printed page 42: the historical forces were, Imperial: a Gothic-class Cruiser, the Furies (Admiral Ramirez, Ld8, 2 rerolls); a Lunar-class Cruiser, the Divine Retribution. Slaaneshi: a Hades-class Heavy Cruiser, the Violator (Gunther Rhea, Ld8, Mark of Slaanesh); a Murder-class Cruiser, the Raptor; a Slaughter-class Cruiser, the Tormentor.)

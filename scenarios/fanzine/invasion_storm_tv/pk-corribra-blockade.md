@@ -15,7 +15,6 @@ Chaos Forces: 800 points, Cruisers only, Warmaster Janobeg the Vile (Ld8, Mark o
 
 Victory: If the Imperials win, they may include another 100 points in The Baiting Violator. If Chaos wins, they may discount one of their ships in The Baiting Violator in terms of Imperial Victory points - one ship may be brought on as reinforcements without any penalty to the Chaos player.
 
-(Refight section, printed page 42: the historical forces were, Imperial: a Tyrant-class Cruiser, the Hammer of Light, with upgraded weapon's batteries; a Gothic-class Cruiser, the Furies. Slaaneshi: a Styx-class Heavy Cruiser, the Annihilator, with Lord Janobeg the Vile (Ld8, Mark of Slaanesh); a Murder-class Cruiser, the Raptor; a Slaughter-class Cruiser, the Tormentor.)
 
 ## Forces
 
@@ -48,3 +47,4 @@ No scenario victory conditions are printed. Campaign result: if the Imperials wi
 - "Discount one of their ships ... in terms of Imperial Victory points" is not defined: reading, one Chaos ship gives the Imperials no victory points in the next game; it "may be brought on as reinforcements without any penalty to the Chaos player" is ambiguous about which rule imposes a penalty.
 - The Blockade Run scenario itself is not reproduced; its rules come from the rulebook.
 - "Janobeg the Vile" is called "Lord Drusil" in the refight text on page 42 for the Slaaneshi leader of the blockade (the campaign text names Janobeg); source inconsistency.
+- Moved from Verbatim text (bot note, not source wording): (Refight section, printed page 42: the historical forces were, Imperial: a Tyrant-class Cruiser, the Hammer of Light, with upgraded weapon's batteries; a Gothic-class Cruiser, the Furies. Slaaneshi: a Styx-class Heavy Cruiser, the Annihilator, with Lord Janobeg the Vile (Ld8, Mark of Slaanesh); a Murder-class Cruiser, the Raptor; a Slaughter-class Cruiser, the Tormentor.)

@@ -15,7 +15,6 @@ Chaos Forces: 700 points, Cruisers only
 
 Victory: If Chaos win, there is no change to the campaign. If the Eldar win, the Chaos player will lose 200 points from his force in Escalation.
 
-(Refight section, printed pages 42-43: the historical forces were, Chaos: a Styx-class Heavy Cruiser, the Annihilator (Lord Janobeg the Vile, Mark of Slaanesh); a Murder-class Cruiser, the Raptor; a Slaughter-class Cruiser, the Tormentor. Eldar: two Eclipse-class Cruisers, the Star Walker and the Glide of Night; three Hellebore-class Frigates, the Drake Spinner, the Shadowfast and the Dark Wind.)
 
 ## Forces
 
@@ -47,3 +46,4 @@ No scenario victory conditions are printed. Campaign result: if Chaos wins, no c
 - The Eldar fleet is "no restrictions" at 700 points; the historical refight Eldar force has cruisers and frigates only.
 - The Cruiser Clash scenario itself is not reproduced; it is in the rulebook (and the booklet).
 - Which Chaos ships the "200 points" removed from Escalation are not stated (reading: owner's choice).
+- Moved from Verbatim text (bot note, not source wording): (Refight section, printed pages 42-43: the historical forces were, Chaos: a Styx-class Heavy Cruiser, the Annihilator (Lord Janobeg the Vile, Mark of Slaanesh); a Murder-class Cruiser, the Raptor; a Slaughter-class Cruiser, the Tormentor. Eldar: two Eclipse-class Cruisers, the Star Walker and the Glide of Night; three Hellebore-class Frigates, the Drake Spinner, the Shadowfast and the Dark Wind.)
