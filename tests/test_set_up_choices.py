@@ -149,3 +149,32 @@ def test_the_rift_prompt_offers_the_spots_and_auto():
     prompt = _Prompt(["auto"])
     assert _flow(gs, prompt)._rift_choice_hook(1, spots) is None
     assert _flow(gs, _Prompt([]), ai={1})._rift_choice_hook(1, spots) is None
+
+
+# --- Destroy the Docks' satellites (To do 7) ----------------------------------
+
+def test_satellites_follow_the_human_choice_and_fall_back_to_auto():
+    from src import destroy_docks as dd
+    from tests.test_scenarios_booklet import _docks_gs
+    from src import scenarios as sc
+    gs = _docks_gs()
+    gs.satellite_choice_hook = lambda p, grp, k, auto, types: (
+        "Orbital Torpedo Launcher" if grp == "outer" else "not a satellite")
+    sc.setup_scenario(gs)
+    names = [s.name for s in gs.get_ships() if s.id.startswith("docks_outer_")]
+    inner = [s.name for s in gs.get_ships() if s.id.startswith("docks_inner_")]
+    assert names == ["Orbital Torpedo Launcher"] * 4
+    assert inner == list(dd.SATELLITES)          # a bad answer is the auto mix
+
+
+def test_the_satellite_prompt_offers_the_types_and_auto():
+    from src import destroy_docks as dd
+    from tests.test_scenarios_booklet import _docks_gs
+    gs = _docks_gs()
+    prompt = _Prompt([dd.SATELLITE_TYPES[2]])
+    flow = _flow(gs, prompt)
+    got = flow._satellite_choice_hook(2, "inner", 0, "Auto-type", dd.SATELLITE_TYPES)
+    assert got == dd.SATELLITE_TYPES[2]
+    assert prompt.asked == [["Auto-type"] + list(dd.SATELLITE_TYPES)]
+    assert _flow(gs, _Prompt([]), ai={2})._satellite_choice_hook(
+        2, "inner", 0, "Auto-type", dd.SATELLITE_TYPES) == "Auto-type"

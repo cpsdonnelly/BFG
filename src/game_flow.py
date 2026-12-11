@@ -71,6 +71,7 @@ class GameFlow(AAPanelMixin):
         tc.gs.edge_choice_hook = self._edge_choice_hook
         tc.gs.division_choice_hook = self._division_choice_hook
         tc.gs.rift_choice_hook = self._rift_choice_hook
+        tc.gs.satellite_choice_hook = self._satellite_choice_hook
         tc.gs.flee_target_hook = self._flee_target_hook
         tc.gs.fire_ship_hook = self._fire_ship_hook
         tc.gs.hive_hook = self._hive_hook
@@ -699,6 +700,17 @@ class GameFlow(AAPanelMixin):
         label = next((lab for lab, v in options if v == best), best)
         return self.ctx.prompt.choose(title, f"Player {player}: choose the table edge.",
                                       [(f"Auto ({label})", best)] + list(options), best)
+
+    def _satellite_choice_hook(self, player: int, group: str, k: int, auto: str, types):
+        """Destroy the Docks' defender satellite (To do 7): one of `types`, or "Auto"
+        (the module's mix for that slot)."""
+        if self.ctx.is_ai_controlled(player):
+            return auto
+        options = [(f"Auto ({auto})", auto)] + [(t, t) for t in types]
+        return self.ctx.prompt.choose(
+            "Destroy the Docks: satellite",
+            f"Player {player}: the {group} platform {k + 1} of 4: which satellite?",
+            options, auto)
 
     def _rift_choice_hook(self, player: int, spots):
         """Navigate the Storm's warp rift at set-up (To do 7): the index of one of

@@ -1,5 +1,15 @@
 # Session status and history
 
+## 2026-12-11 (claude/battlefleet-gothic-simulator-3sUkl, later still): To do 7, Destroy the Docks' satellites
+
+- The defender's eight satellites are chosen by a human, one slot at a time, from the three
+  types (the booklet's "any mix"); "Auto" keeps the mix this module used before. Through
+  `destroy_docks.satellite_choice` and `GameFlow._satellite_choice_hook` (recorded like every
+  hook). A value that isn't one of the three types is Auto.
+- Not done: the fields and the placement of satellites (automatic, as before).
+- Tests: tests/test_set_up_choices.py. pytest 2261 passed; 52 of 52 golden games replay exactly.
+  Not checked in a real window.
+
 ## 2026-12-11 (claude/battlefleet-gothic-simulator-3sUkl, later): To do 7, Navigate the Storm's rifts
 
 - A human places each warp rift by picking one of six legal spots (the best first, each at

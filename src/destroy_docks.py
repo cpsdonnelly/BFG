@@ -54,6 +54,22 @@ def _add(gs, name: str, player: int, sid: str, squadron: str = ""):
     return s
 
 
+SATELLITE_TYPES = ("Orbital Weapons Platform", "Orbital Defence Laser Platform",
+                   "Orbital Torpedo Launcher")
+
+
+def satellite_choice(gs, player: int, group: str, k: int, auto: str) -> str:
+    """One of the defender's eight satellites (To do 7): the defender chooses any
+    mix of the three types. A human answers through `gs.satellite_choice_hook(
+    player, group, k, auto, types)`; "Auto" (the mix this module used before) and
+    any answer that isn't a type give `auto`."""
+    hook = getattr(gs, "satellite_choice_hook", None)
+    if hook is None:
+        return auto
+    ans = hook(player, group, k, auto, SATELLITE_TYPES)
+    return ans if ans in SATELLITE_TYPES else auto
+
+
 def setup(gs, dice) -> None:
     """Battlezone: no other phenomena; a large planet at the centre; an
     asteroid field from each player outside the gravity well (judgement: the
@@ -92,7 +108,8 @@ def setup(gs, dice) -> None:
                 roles[role].append(s.id)
                 n += 1
     for group in ("inner", "outer"):
-        for k, name in enumerate(SATELLITES):
+        for k, auto_name in enumerate(SATELLITES):
+            name = satellite_choice(gs, dfn, group, k, auto_name)
             s = _add(gs, name, dfn, f"docks_{group}_{k}")
             if s is not None:
                 roles[group].append(s.id)
