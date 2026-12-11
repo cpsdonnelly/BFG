@@ -1491,6 +1491,71 @@ def _apply_hulk_damage(target: Ship, summary: Dict, dice: DiceRoller,
     return True
 
 
+def _apply_ship_hull_damage(target: Ship, summary: Dict, dice: DiceRoller,
+                            game_state: GameState, crit_on: int, auto_crit: bool,
+                            no_crits: bool, ghost_light: bool, foresight: bool,
+                            origin: Optional[Tuple[float, float]], attacker_key: str,
+                            gunnery: bool) -> None:
+    """Apply hull hits, critical effects, destruction, and crippling to a ship."""
+    was_crippled = target.is_crippled
+    hull_hits_applied = 0
+    for _ in range(summary["hull_hits"]):
+        hull_hits_applied += 1
+        target.hits_remaining -= 1
+
+        if target.hits_remaining <= 0:
+            summary["destroyed"] = True
+            break
+
+        if no_crits or ghost_light:
+            continue                   # Tyranid feeder tendrils / Stryxis Ghost-Light: no crits
+        # Critical hit check: D6 per hull hit, 6 = crit (crit_on 4 for
+        # bombardment cannons and killkannons).
+        if auto_crit:
+            is_crit = True             # vortex torpedoes: every hit is a critical hit
+        else:
+            crit_roll = dice.roll_d6(1, f"Crit check for hit on {target.name}"
+                                     + (f" ({crit_on}+)" if crit_on != 6 else ""))
+            is_crit = crit_roll[0] >= crit_on
+            if is_crit and foresight:
+                # Foresight's "re-roll criticals" (owner ruling 2026-12-03):
+                # a critical check die that scores a critical is re-rolled.
+                crit_roll = dice.roll_d6(1, f"Foresight: crit check re-rolled on {target.name}")
+                is_crit = crit_roll[0] >= crit_on
+        if is_crit and not uses_crit_table(target):
+            # Small escorts/defenses take +1 damage instead of a critical.
+            target.hits_remaining -= 1
+            game_state.report(f"  Critical on {target.name}: +1 damage")
+            if target.hits_remaining <= 0:
+                summary["destroyed"] = True
+                break
+        elif is_crit:
+            fires = sum(1 for c in target.critical_damage if c.get("crit_type") == "fire")
+            if roll_critical_hit(target, dice, game_state, summary, origin=origin):
+                summary["destroyed"] = True
+                break
+            new = sum(1 for c in target.critical_damage
+                      if c.get("crit_type") == "fire") - fires
+            if new > 0:
+                from .inquisition import purgator_fires
+                if purgator_fires(game_state, attacker_key, target):
+                    # A Purgator vessel's Fire critical causes two Fires; the
+                    # bonus Fire causes no more.
+                    add_fire_crits(target, new, game_state, write=False)
+                    summary.setdefault("crits", []).append("Fire! (Purgator)")
+            if gunnery and _pyro_acid_attacker(game_state, attacker_key):
+                # Pyro-acid batteries (Xenos p.107) add a Fire to each critical.
+                add_fire_crits(target, 1, game_state, write=False)
+                summary.setdefault("crits", []).append("Fire! (pyro-acid)")
+
+    if summary["destroyed"]:
+        summary["unused_hits"] = summary["hull_hits"] - hull_hits_applied
+
+    if not was_crippled and target.is_crippled and not summary["destroyed"]:
+        summary["crippled"] = True
+        game_state.report(f"  {target.name} is now CRIPPLED")
+
+
 def _apply_damage(target: Ship, hits: int, dice: DiceRoller,
                  game_state: GameState,
                  ignores_shields: bool = False,
@@ -1558,65 +1623,8 @@ def _apply_damage(target: Ship, hits: int, dice: DiceRoller,
     # Owner ruling: a hulk that takes at least one point of damage rolls on
     # the Catastrophic Damage table again (no critical hits on a hulk).
     if not _apply_hulk_damage(target, summary, dice, game_state):
-        was_crippled = target.is_crippled
-
-        hull_hits_applied = 0
-        for i in range(summary["hull_hits"]):
-            hull_hits_applied += 1
-            target.hits_remaining -= 1
-
-            if target.hits_remaining <= 0:
-                summary["destroyed"] = True
-                break
-
-            if no_crits or ghost_light:
-                continue                   # Tyranid feeder tendrils / Stryxis Ghost-Light: no crits
-            # Critical hit check: D6 per hull hit, 6 = crit (crit_on 4 for
-            # bombardment cannons and killkannons)
-            if auto_crit:
-                is_crit = True             # vortex torpedoes: every hit is a critical hit
-            else:
-                crit_roll = dice.roll_d6(1, f"Crit check for hit on {target.name}"
-                                         + (f" ({crit_on}+)" if crit_on != 6 else ""))
-                is_crit = crit_roll[0] >= crit_on
-                if is_crit and foresight:
-                    # Foresight's "re-roll criticals" (owner ruling 2026-12-03):
-                    # a critical check die that scores a critical is re-rolled
-                    crit_roll = dice.roll_d6(1, f"Foresight: crit check re-rolled on {target.name}")
-                    is_crit = crit_roll[0] >= crit_on
-            if is_crit and not uses_crit_table(target):
-                # Small escorts/defenses take +1 damage instead of a critical
-                target.hits_remaining -= 1
-                game_state.report(f"  Critical on {target.name}: +1 damage")
-                if target.hits_remaining <= 0:
-                    summary["destroyed"] = True
-                    break
-            elif is_crit:
-                fires = sum(1 for c in target.critical_damage if c.get("crit_type") == "fire")
-                if roll_critical_hit(target, dice, game_state, summary, origin=origin):
-                    summary["destroyed"] = True
-                    break
-                new = sum(1 for c in target.critical_damage
-                          if c.get("crit_type") == "fire") - fires
-                if new > 0:
-                    from .inquisition import purgator_fires
-                    if purgator_fires(game_state, attacker_key, target):
-                        # a Purgator vessel's Fire critical causes two Fires
-                        # (the bonus Fire causes no more): radical Hereticus
-                        add_fire_crits(target, new, game_state, write=False)
-                        summary.setdefault("crits", []).append("Fire! (Purgator)")
-                if gunnery and _pyro_acid_attacker(game_state, attacker_key):
-                    # Pyro-acid batteries (Xenos p.107): a critical hit they
-                    # cause comes with an extra Fire
-                    add_fire_crits(target, 1, game_state, write=False)
-                    summary.setdefault("crits", []).append("Fire! (pyro-acid)")
-
-        if summary["destroyed"]:
-            summary["unused_hits"] = summary["hull_hits"] - hull_hits_applied
-
-        if not was_crippled and target.is_crippled and not summary["destroyed"]:
-            summary["crippled"] = True
-            game_state.report(f"  {target.name} is now CRIPPLED")
+        _apply_ship_hull_damage(target, summary, dice, game_state, crit_on, auto_crit,
+                                no_crits, ghost_light, foresight, origin, attacker_key, gunnery)
 
     _report_damage(game_state, target, hits, summary)
 
