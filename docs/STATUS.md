@@ -1,5 +1,13 @@
 # Session status and history
 
+## 2026-12-11: To do 18 produced special-rule coverage
+
+- Added the reverse check to `tests/test_special_rule_tags.py`: every special-rule tag
+  exposed by the ship catalog or its upgrades must have an engine-code reference, including
+  parser and prefix-based readers. Ten current upgrade tags have no reader and are explicitly
+  tracked rather than given guessed behavior.
+- Validation: 2,267 tests passed, source lint passed, and whitespace checks passed.
+
 ## 2026-12-11: To do 18 ordnance contact helpers
 
 - Extracted the optional blast-marker / Miasma ordnance-loss pass from
