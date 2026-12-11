@@ -7,6 +7,8 @@
   exact distance thresholds.
 - Consolidated the two turn-completion checks in `_finalize_turn`, preserving angle tolerance,
   error text and turn counts.
+- Extracted the turn-start checks into `_turn_start_error`, preserving the precedence of turn
+  limits, order restrictions and minimum-distance errors.
 - Validation: 2,267 tests passed, source lint passed, and whitespace checks passed.
 
 ## 2026-12-11: To do 18 produced special-rule coverage

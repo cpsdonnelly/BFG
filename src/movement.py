@@ -547,36 +547,11 @@ def _validate_movement(ship: Ship, commands: List[MoveCommand],
             signed = turn_degrees if cmd.action == "turn_left" else -turn_degrees
 
             if not in_a_turn:
-                # Starting a new turn action (account for turns used in prior staged moves)
-                if turns_made + turns_already_used >= max_turns:
-                    if max_turns == 0:
-                        # Determine why turns are blocked
-                        has_engine_crit = any(
-                            c.get("crit_type") == "engine_room"
-                            for c in ship.critical_damage)
-                        if has_engine_crit:
-                            reason = "Engine Room Damaged (no turns until repaired)"
-                        elif "ponderous" in ship.special_rules and special_order == SpecialOrder.COME_TO_NEW_HEADING.value:
-                            reason = "Ponderous (cannot use Come to New Heading)"
-                        elif special_order in (SpecialOrder.ALL_AHEAD_FULL.value, SpecialOrder.LOCK_ON.value):
-                            reason = f"on {special_order} (no turns allowed)"
-                        else:
-                            reason = special_order
-                        result.add_error(f"No turns allowed: {reason}")
-                    else:
-                        total_used = turns_made + turns_already_used
-                        result.add_error(
-                            f"Already used {total_used}/{max_turns} turns")
-                    continue
-
-                # Minimum straight-ahead distance before every turn (s.10; Come to
-                # New Heading must still move the minimum before each turn)
-                if distance_since_last_turn < min_turn_dist:
-                    after = " since its last turn" if (turns_made or turns_already_used) else ""
-                    result.add_error(
-                        f"Must move {min_turn_dist}cm before turning "
-                        f"(only moved {distance_since_last_turn:.1f}cm{after}). "
-                        f"{ship.ship_type}s need {min_turn_dist}cm minimum.")
+                error = _turn_start_error(
+                    ship, special_order, max_turns, turns_made, turns_already_used,
+                    distance_since_last_turn, min_turn_dist)
+                if error:
+                    result.add_error(error)
                     continue
 
                 in_a_turn = True
@@ -626,6 +601,35 @@ def _validate_movement(ship: Ship, commands: List[MoveCommand],
                                 phase_distance, stop_at_contact)
 
     return result
+
+
+def _turn_start_error(ship: Ship, special_order: str, max_turns: int,
+                      turns_made: int, turns_already_used: int,
+                      distance_since_last_turn: float,
+                      min_turn_dist: float) -> Optional[str]:
+    if turns_made + turns_already_used >= max_turns:
+        if max_turns == 0:
+            has_engine_crit = any(
+                c.get("crit_type") == "engine_room" for c in ship.critical_damage)
+            if has_engine_crit:
+                reason = "Engine Room Damaged (no turns until repaired)"
+            elif ("ponderous" in ship.special_rules
+                  and special_order == SpecialOrder.COME_TO_NEW_HEADING.value):
+                reason = "Ponderous (cannot use Come to New Heading)"
+            elif special_order in (SpecialOrder.ALL_AHEAD_FULL.value, SpecialOrder.LOCK_ON.value):
+                reason = f"on {special_order} (no turns allowed)"
+            else:
+                reason = special_order
+            return f"No turns allowed: {reason}"
+        total_used = turns_made + turns_already_used
+        return f"Already used {total_used}/{max_turns} turns"
+
+    if distance_since_last_turn < min_turn_dist:
+        after = " since its last turn" if (turns_made or turns_already_used) else ""
+        return (f"Must move {min_turn_dist}cm before turning "
+                f"(only moved {distance_since_last_turn:.1f}cm{after}). "
+                f"{ship.ship_type}s need {min_turn_dist}cm minimum.")
+    return None
 
 
 def _finalize_turn(result: MovementResult, net_turn_degrees: float,

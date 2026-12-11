@@ -1989,8 +1989,8 @@ Done: To do 2, 3, 6; most of 7.
    `_apply_ship_hull_damage`;
    `validate_movement` delegates its early special-move sequence checks to
    `_special_move_sequence_error` and final distance constraints to
-   `_validate_movement_distance`, and turn finalization to `_finalize_turn`, 2026-12-11;
-   `setup_scenario`).
+   `_validate_movement_distance`, turn finalization to `_finalize_turn`, and turn-start checks
+   to `_turn_start_error`, 2026-12-11; `setup_scenario`).
 19. Dark Eldar and Tyranids (export 14, listed but unsupported, `UNBUILT_FACTION_RULES`).
    Dark Eldar (`bfgxr/rules/08_dark-eldar.md`): +1 Ld (the Eldar column), no minimum speed or
    turning distance, auto-pass Come to New Heading, shadowfields (a right shift, tracking
