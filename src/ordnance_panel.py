@@ -3,8 +3,9 @@ from .tk_compat import tk, messagebox
 import math
 
 from .models import (Ship, SpecialOrder, OrdnanceMarker, OrdnanceType,
-                     signed_angle_diff)
-from .ordnance import TORPEDO_SPEED_DEFAULT, craft_stats
+                     armament_halved, signed_angle_diff)
+from .ordnance import (TORPEDO_SPEED_DEFAULT, bay_launch_capacity, craft_stats,
+                       mine_launch_strength, torpedo_launch_strength)
 from .game_context import GameContext
 from .ordnance_movement import OrdnanceMovementMixin
 
@@ -553,24 +554,14 @@ class OrdnancePanel(OrdnanceMovementMixin):
 
         # Combined strength: sum all torpedo/bay weapon strengths
         def _ship_strength(ship, torps):
-            total = 0
-            for w in ship.weapons:
-                wtype = w.get("weapon_type", "")
-                if torps and wtype == "torpedo" and ship.ordnance_loaded_torps:
-                    s = w["strength"]
-                    if ship.is_crippled:
-                        s = ship.crippled_value(s)
-                    if ship.special_order == SpecialOrder.BRACE_FOR_IMPACT.value:
-                        s = (s + 1) // 2
-                    total += s
-                elif not torps and wtype == "launch_bay" and ship.ordnance_loaded_craft:
-                    s = w["strength"]
-                    if ship.is_crippled:
-                        s = ship.crippled_value(s)
-                    if ship.special_order == SpecialOrder.BRACE_FOR_IMPACT.value:
-                        s = (s + 1) // 2
-                    total += s
-            return total
+            if torps:
+                return sum(
+                    torpedo_launch_strength(ship, w)[0]
+                    for w in ship.weapons
+                    if w.get("weapon_type") == "torpedo" and ship.ordnance_loaded_torps)
+            bays = [w for w in ship.weapons if w.get("weapon_type") == "launch_bay"]
+            return (bay_launch_capacity(ship, bays)[0]
+                    if ship.ordnance_loaded_craft else 0)
 
         combined_strength = sum(_ship_strength(s, launch_torps) for s in contributors)
         if combined_strength <= 0:
@@ -924,15 +915,14 @@ class OrdnancePanel(OrdnanceMovementMixin):
             torp_frame.pack(fill=tk.X, pady=3)
 
             for tw in torp_weapons:
-                total_str = tw["strength"]
-                # Halve for crippled, then halve again for braced (cumulative)
+                total_str, _ = torpedo_launch_strength(ship, tw)
                 halve_reasons = []
                 if ship.is_crippled:
-                    total_str = ship.crippled_value(total_str)
                     halve_reasons.append("crippled")
                 if ship.special_order == SpecialOrder.BRACE_FOR_IMPACT.value:
-                    total_str = (total_str + 1) // 2
                     halve_reasons.append("braced")
+                if armament_halved(ship):
+                    halve_reasons.append("armament reduced")
 
                 is_guided = tw.get("torpedo_type") == "guided"
                 label = "Guided Missiles" if is_guided else "Torpedoes"
@@ -1089,14 +1079,14 @@ class OrdnancePanel(OrdnanceMovementMixin):
             mine_frame.pack(fill=tk.X, pady=3)
 
             for mw in mine_weapons:
-                mine_str = mw["strength"]
+                mine_str = mine_launch_strength(ship, mw)
                 mine_halve_reasons = []
                 if ship.is_crippled:
-                    mine_str = ship.crippled_value(mine_str)
                     mine_halve_reasons.append("crippled")
                 if ship.special_order == SpecialOrder.BRACE_FOR_IMPACT.value:
-                    mine_str = (mine_str + 1) // 2
                     mine_halve_reasons.append("braced")
+                if armament_halved(ship):
+                    mine_halve_reasons.append("armament reduced")
 
                 halve_note = f" [{', '.join(mine_halve_reasons)}]" if mine_halve_reasons else ""
                 tk.Label(mine_frame,
@@ -1147,15 +1137,15 @@ class OrdnancePanel(OrdnanceMovementMixin):
                          wraplength=460, justify=tk.LEFT).pack(anchor=tk.W, padx=5)
 
             # Combine all bays on this ship
-            total_bays = sum(w["strength"] for w in bay_weapons)
-            # Halve for crippled, then halve again for braced (cumulative)
+            total_bays, _ = bay_launch_capacity(ship, bay_weapons)
+            ship_bays = total_bays
             bay_halve_reasons = []
             if ship.is_crippled:
-                total_bays = ship.crippled_value(total_bays)
                 bay_halve_reasons.append("crippled")
             if ship.special_order == SpecialOrder.BRACE_FOR_IMPACT.value:
-                total_bays = (total_bays + 1) // 2
                 bay_halve_reasons.append("braced")
+            if armament_halved(ship):
+                bay_halve_reasons.append("armament reduced")
             # Cap by remaining fleet capacity
             total_bays = min(total_bays, fleet_remaining)
 
@@ -1176,7 +1166,7 @@ class OrdnancePanel(OrdnanceMovementMixin):
                 bay_cap_label = f"This ship can launch: {total_bays} squadrons"
             if bay_halve_reasons:
                 bay_cap_label += f" [{', '.join(bay_halve_reasons)}]"
-            if fleet_remaining < sum(w["strength"] for w in bay_weapons):
+            if fleet_remaining < ship_bays:
                 bay_cap_label += f" (fleet cap limits to {total_bays})"
             tk.Label(bay_frame,
                      text=bay_cap_label,

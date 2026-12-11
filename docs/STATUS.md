@@ -1,5 +1,11 @@
 # Session status and history
 
+## 2026-12-11: To do 18 ordnance launch previews
+
+- Ordnance launch previews and combined strength now use the engine's torpedo, mine, and
+  bay launch calculations, including the shared armament-halved rule.
+- Validation: 2257 tests passed; `flake8 --select=E9,F src/` passed.
+
 ## 2026-12-11: To do 21 human-seat replay coverage
 
 - Added `golden/human_igougo.json.gz`, a scripted human-vs-AI game that records a human
