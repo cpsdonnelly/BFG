@@ -1976,7 +1976,8 @@ Done: To do 2, 3, 6; most of 7.
    0.35 copies (done as `ai_hazards.battery_hits` / `_gun_hits`, To do 30); `ai/weights.py` for every judgement weight; rules out
    of the UI (squadron limits already live in `squadrons.py`; campaign hull repair is now shared
    with `campaign.py`, 2026-12-11); the long functions
-   (`_resolve_ship_contacts`, `_apply_damage`, `validate_movement` now delegates its early
+   (`_resolve_ship_contacts`, `_apply_damage` now delegates shield bypass / capacitor /
+   absorption to `_resolve_shield_hits`, `validate_movement` now delegates its early
    special-move sequence checks to `_special_move_sequence_error`, 2026-12-11; `setup_scenario`).
 19. Dark Eldar and Tyranids (export 14, listed but unsupported, `UNBUILT_FACTION_RULES`).
    Dark Eldar (`bfgxr/rules/08_dark-eldar.md`): +1 Ld (the Eldar column), no minimum speed or

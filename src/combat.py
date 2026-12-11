@@ -1376,6 +1376,32 @@ def _report_damage(gs, target: Ship, hits: int, summary: dict):
                  else f" ({left}/{target.hits_max} hits left)"))
 
 
+def _resolve_shield_hits(target: Ship, remaining_hits: int, bypass_hits: int,
+                         dice: DiceRoller, game_state: GameState,
+                         ignores_shields: bool, rolled_to_hit: bool
+                         ) -> Tuple[int, int, int, int]:
+    """Resolve shield-bypassing hits, capacitor discards, and shield absorption."""
+    bypass = max(0, min(bypass_hits, remaining_hits))
+    remaining_hits -= bypass
+    shield_absorb = 0
+    capacitor_discards = 0
+    if not ignores_shields:
+        available_shields = current_shields(target, game_state.get_blast_markers())
+        if ("overloaded_shields" in target.special_rules and rolled_to_hit
+                and available_shields > 0 and remaining_hits > 0):
+            rolls = dice.roll_d6(available_shields,
+                                 f"{target.name} Overloaded Shield Capacitors (6s discard hits)")
+            capacitor_discards = min(remaining_hits, sum(1 for r in rolls if r == 6))
+            if capacitor_discards:
+                remaining_hits -= capacitor_discards
+                game_state.add_log(f"{target.name}: Overloaded Shield Capacitors discard "
+                                   f"{capacitor_discards} hit(s)")
+        shield_absorb = min(remaining_hits, available_shields)
+        remaining_hits -= shield_absorb
+    remaining_hits += bypass
+    return remaining_hits, bypass, shield_absorb, capacitor_discards
+
+
 def _apply_damage(target: Ship, hits: int, dice: DiceRoller,
                  game_state: GameState,
                  ignores_shields: bool = False,
@@ -1419,28 +1445,12 @@ def _apply_damage(target: Ship, hits: int, dice: DiceRoller,
     _src = game_state.get_ship_by_id(attacker_key) if (
         attacker_key and game_state is not None and not ignores_shields) else None
     ghost_light = _src is not None and "ghost_light" in (_src.special_rules or [])
-    # Necron particle whips (Xenos p.40): hits scored on a 6 bypass the shields
-    bypass = max(0, min(bypass_hits, remaining_hits))
-    remaining_hits -= bypass
-    if not ignores_shields:
-        available_shields = current_shields(target, game_state.get_blast_markers())
-        # Overloaded Shield Capacitors (Advanced Shields): after the enemy rolls
-        # to hit, a D6 per active shield; each 6 discards one hit
-        if ("overloaded_shields" in target.special_rules and rolled_to_hit
-                and available_shields > 0 and remaining_hits > 0):
-            rolls = dice.roll_d6(available_shields,
-                                 f"{target.name} Overloaded Shield Capacitors (6s discard hits)")
-            gone = min(remaining_hits, sum(1 for r in rolls if r == 6))
-            if gone:
-                remaining_hits -= gone
-                summary["capacitor_discards"] = gone
-                game_state.add_log(f"{target.name}: Overloaded Shield Capacitors discard "
-                                   f"{gone} hit(s)")
-        shield_absorb = min(remaining_hits, available_shields)
-        summary["shield_hits"] = shield_absorb
-        summary["blast_markers_placed"] = shield_absorb
-        remaining_hits -= shield_absorb
-    remaining_hits += bypass
+    remaining_hits, bypass, shield_absorb, capacitor_discards = _resolve_shield_hits(
+        target, remaining_hits, bypass_hits, dice, game_state, ignores_shields, rolled_to_hit)
+    summary["shield_hits"] = shield_absorb
+    summary["blast_markers_placed"] = shield_absorb
+    if capacitor_discards:
+        summary["capacitor_discards"] = capacitor_discards
 
     # Necron reactive hulls (Xenos p.40): a save on each hit wherever a Brace
     # save could be used, 6+ / 5+ / 4+ by hull size, 2+ when braced (replacing

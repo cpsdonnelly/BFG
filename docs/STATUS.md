@@ -1,5 +1,12 @@
 # Session status and history
 
+## 2026-12-11: To do 18 damage resolution helper
+
+- Extracted shield bypass, overloaded capacitor discards, and shield absorption from
+  `_apply_damage` into `_resolve_shield_hits`; hit counts, roll order, logs, and summary
+  fields are preserved.
+- Validation: 2,266 tests passed, source lint passed, and whitespace checks passed.
+
 ## 2026-12-11: To do 18 movement validation helper
 
 - Extracted the early Space Hulk and free-direction movement-sequence restrictions from
