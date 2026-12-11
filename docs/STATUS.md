@@ -1,5 +1,12 @@
 # Session status and history
 
+## 2026-12-11: To do 18 ordnance contact helper
+
+- Extracted the optional blast-marker / Miasma ordnance-loss pass from
+  `_resolve_ship_contacts` into `_remove_blast_contact_ordnance`; it preserves wave-level
+  rolls, removals, and log ordering.
+- Validation: 2,266 tests passed, source lint passed, and whitespace checks passed.
+
 ## 2026-12-11: To do 18 damage resolution helper
 
 - Extracted shield bypass, overloaded capacitor discards, and shield absorption from

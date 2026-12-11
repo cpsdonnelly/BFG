@@ -1976,9 +1976,11 @@ Done: To do 2, 3, 6; most of 7.
    0.35 copies (done as `ai_hazards.battery_hits` / `_gun_hits`, To do 30); `ai/weights.py` for every judgement weight; rules out
    of the UI (squadron limits already live in `squadrons.py`; campaign hull repair is now shared
    with `campaign.py`, 2026-12-11); the long functions
-   (`_resolve_ship_contacts`, `_apply_damage` now delegates shield / bypass resolution to
-   `_resolve_shield_hits`, defensive saves to `_resolve_damage_saves`, and hulk handling to
-   `_apply_hulk_damage`; ship hull hits / criticals / crippling to `_apply_ship_hull_damage`,
+   (`_resolve_ship_contacts` now delegates the optional blast-marker / Miasma loss pass to
+   `_remove_blast_contact_ordnance`, 2026-12-11; `_apply_damage` delegates shield / bypass
+   resolution to `_resolve_shield_hits`, defensive saves to `_resolve_damage_saves`, hulk
+   handling to `_apply_hulk_damage`, and ship hull hits / criticals / crippling to
+   `_apply_ship_hull_damage`;
    `validate_movement` now delegates its early special-move sequence checks to
    `_special_move_sequence_error`, 2026-12-11; `setup_scenario`).
 19. Dark Eldar and Tyranids (export 14, listed but unsupported, `UNBUILT_FACTION_RULES`).

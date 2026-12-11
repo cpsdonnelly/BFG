@@ -454,6 +454,44 @@ class OrdnanceMovementMixin:
             self._resolve_ship_contacts([ship], forced=forced)
         self.ctx.board.redraw()
 
+    def _remove_blast_contact_ordnance(self, ships, mover, skip_ids, touching):
+        """Resolve optional blast-marker and Miasma losses before ship attacks."""
+        from .optional_rules import blast_rules, in_blast_contact
+        from .ordnance import check_ordnance_vs_blast_contact
+
+        modern = blast_rules() != "standard"
+
+        def through_blast(ship, bms):
+            return "miasma" in ship.special_rules or (
+                modern and in_blast_contact(ship, bms, ships))
+
+        if not modern and not any("miasma" in ship.special_rules for ship in ships):
+            return skip_ids
+
+        bms = self.ctx.gs.get_blast_markers()
+        rolled, gone = set(), set()
+        for marker in [OrdnanceMarker.from_dict(o) for o in self.ctx.gs.ordnance]:
+            key = marker.wave_id or marker.id
+            if (marker.id in skip_ids or key in rolled or marker.cap_ship_id
+                    or (mover is not None and marker.owner_player != mover)):
+                continue
+            hit = next((ship for ship in ships if not ship.is_destroyed
+                        and ship.player != marker.owner_player
+                        and touching(marker, ship) and through_blast(ship, bms)), None)
+            if hit is None:
+                continue
+            rolled.add(key)
+            if check_ordnance_vs_blast_contact(self.ctx.dice):
+                gone.update(o["id"] for o in self.ctx.gs.ordnance
+                            if (o.get("wave_id") or o["id"]) == key)
+                why = ("Miasma of Pestilence" if "miasma" in hit.special_rules
+                       else "its blast markers")
+                self.ctx.log(f"  {marker.ordnance_type} attacking {hit.name} destroyed by "
+                             f"{why}")
+        if gone:
+            self.ctx.gs.ordnance = [o for o in self.ctx.gs.ordnance if o["id"] not in gone]
+        return (frozenset(skip_ids) | gone) if gone else skip_ids
+
     def _resolve_ship_contacts(self, ships, mover=None, skip_ids=frozenset(),
                                forced=None):
         """Ordnance touching ships attacks them (s.15): turrets fire at incoming
@@ -491,41 +529,7 @@ class OrdnanceMovementMixin:
                 return check_torpedo_contact(m, s) or contact_point(m, s) is not None
             return circle_touches_square(s.x, s.y, s.base_radius, m.x, m.y, m.heading)
 
-        # Optional Modern / Remastered blast markers (s.11): ordnance attacking a
-        # ship in contact with blast markers is treated as moving through them
-        # (destroyed on a 6); a wave rolls once. Miasma of Pestilence (Nurgle boon):
-        # all ordnance attacking the ship counts as passing through blast markers,
-        # whatever the blast marker rules
-        from .optional_rules import blast_rules, in_blast_contact
-        from .ordnance import check_ordnance_vs_blast_contact
-        modern = blast_rules() != "standard"
-
-        def through_blast(s, bms):
-            return "miasma" in s.special_rules or (modern and in_blast_contact(s, bms, ships))
-
-        if modern or any("miasma" in s.special_rules for s in ships):
-            bms = self.ctx.gs.get_blast_markers()
-            rolled, gone = set(), set()
-            for m in [OrdnanceMarker.from_dict(o) for o in self.ctx.gs.ordnance]:
-                key = m.wave_id or m.id
-                if (m.id in skip_ids or key in rolled or m.cap_ship_id
-                        or (mover is not None and m.owner_player != mover)):
-                    continue
-                hit = next((s for s in ships if not s.is_destroyed and s.player != m.owner_player
-                            and touching(m, s) and through_blast(s, bms)), None)
-                if hit is None:
-                    continue
-                rolled.add(key)
-                if check_ordnance_vs_blast_contact(self.ctx.dice):
-                    gone.update(o["id"] for o in self.ctx.gs.ordnance
-                                if (o.get("wave_id") or o["id"]) == key)
-                    why = ("Miasma of Pestilence" if "miasma" in hit.special_rules
-                           else "its blast markers")
-                    self.ctx.log(f"  {m.ordnance_type} attacking {hit.name} destroyed by "
-                                 f"{why}")
-            if gone:
-                self.ctx.gs.ordnance = [o for o in self.ctx.gs.ordnance if o["id"] not in gone]
-                skip_ids = frozenset(skip_ids) | gone
+        skip_ids = self._remove_blast_contact_ordnance(ships, mover, skip_ids, touching)
 
         # 3. Check ordnance contact with ships
         to_remove_after = set()
