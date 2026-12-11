@@ -1980,7 +1980,8 @@ Done: To do 2, 3, 6; most of 7.
    `_remove_blast_contact_ordnance`, turret defence choices to `_choose_turret_defence`,
    attack-craft waves to `_resolve_attack_craft_waves`, and torpedo contacts to
    `_resolve_torpedo_contact`, bomber attacks to `_resolve_bomber_contact`, and minefield
-   contacts to `_resolve_mine_field_contact`, 2026-12-11; `_apply_damage`
+   contacts to `_resolve_mine_field_contact` and assault boats to
+   `_resolve_assault_boat_contact`, 2026-12-11; `_apply_damage`
    delegates shield / bypass
    resolution to `_resolve_shield_hits`, defensive saves to `_resolve_damage_saves`, hulk
    handling to `_apply_hulk_damage`, and ship hull hits / criticals / crippling to

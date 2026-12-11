@@ -751,6 +751,37 @@ class OrdnanceMovementMixin:
             to_remove_after.add(marker.id)
             break
 
+    def _resolve_assault_boat_contact(self, marker, ships, to_remove_after):
+        """Resolve an assault boat's raid against its wave's assigned ship."""
+        if not self.ctx.gs.rule_hit_and_run:
+            return
+        from .hit_and_run import resolve_hit_and_run
+
+        plan = self._wave_plan.get(marker.id)
+        for ship in ships:
+            if plan is None or ship.id != plan["ship"]:
+                continue
+            if ship.is_destroyed or ship.is_disengaged:
+                continue
+            if ship.status in ("drifting_hulk", "burning_hulk", "destroyed"):
+                continue
+            if self._check_cap_intercept(marker, ship, to_remove_after):
+                break
+
+            self.ctx.log(f"  Assault boats contact {ship.name} — hit-and-run raid!")
+            brace_fn = self._raid_brace_fn(marker.strength)
+            result = resolve_hit_and_run(
+                marker, ship, self.ctx.dice, self.ctx.gs, brace_fn)
+            n_crits = len(result["crits_applied"])
+            n_repelled = result["repelled"]
+            n_failed = result["failures"]
+            self.ctx.log(
+                f"  Raid result: {n_crits} crit(s) applied, "
+                f"{n_repelled} repelled, {n_failed} failed")
+            self.ctx.check_destruction(ship)
+            to_remove_after.add(marker.id)
+            break
+
     def _resolve_ship_contacts(self, ships, mover=None, skip_ids=frozenset(),
                                forced=None):
         """Ordnance touching ships attacks them (s.15): turrets fire at incoming
@@ -838,40 +869,7 @@ class OrdnanceMovementMixin:
                     marker, ships, touching, to_remove_after)
 
             elif is_assault_boat:
-                if not self.ctx.gs.rule_hit_and_run:
-                    continue
-                # Assault boats trigger hit-and-run raids against enemy ships
-                from .hit_and_run import resolve_hit_and_run
-                plan = self._wave_plan.get(marker.id)
-                for s in ships:
-                    if plan is None or s.id != plan["ship"]:
-                        continue
-                    if s.is_destroyed or s.is_disengaged:
-                        continue
-                    if s.status in ("drifting_hulk", "burning_hulk", "destroyed"):
-                        continue
-
-                    # CAP fighters intercept before the raid
-                    if self._check_cap_intercept(marker, s, to_remove_after):
-                        break
-
-                    self.ctx.log(
-                        f"  Assault boats contact {s.name} — hit-and-run raid!")
-
-                    _brace_fn = self._raid_brace_fn(marker.strength)
-
-                    result = resolve_hit_and_run(
-                        marker, s, self.ctx.dice, self.ctx.gs, _brace_fn)
-
-                    n_crits = len(result["crits_applied"])
-                    n_repelled = result["repelled"]
-                    n_failed = result["failures"]
-                    self.ctx.log(
-                        f"  Raid result: {n_crits} crit(s) applied, "
-                        f"{n_repelled} repelled, {n_failed} failed")
-                    self.ctx.check_destruction(s)
-                    to_remove_after.add(marker.id)
-                    break
+                self._resolve_assault_boat_contact(marker, ships, to_remove_after)
 
         # Remove spent ordnance; a wave that attacked a ship is removed whole,
         # squadrons that didn't attack included (s.25)

@@ -14,6 +14,8 @@
   `_resolve_bomber_contact`.
 - Extracted minefield detonation and its first eligible ship contact into
   `_resolve_mine_field_contact`.
+- Extracted assault-boat raid resolution into `_resolve_assault_boat_contact`, preserving the
+  optional hit-and-run gate and wave target.
 - Validation: 2,266 tests passed, source lint passed, and whitespace checks passed.
 
 ## 2026-12-11: To do 18 damage resolution helper
