@@ -2,7 +2,9 @@
 alone (no AI consulted), phase by phase; a changed record is caught where it
 first differs."""
 import copy
+import gzip
 import json
+from pathlib import Path
 
 from src import game_record, recorder
 from src.dice import DiceRoller, DiceSource, set_source
@@ -42,6 +44,21 @@ def test_a_recorded_game_replays_exactly_without_the_ai(tmp_path):
     out = replay(rec, timeout=120)
     assert out["ok"], report(out)
     assert out["rolls_used"] == len(rec["rolls"])
+
+
+def test_human_seat_golden_replays_its_action_and_prompt():
+    path = Path(__file__).resolve().parents[1] / "golden" / "human_igougo.json.gz"
+    with gzip.open(path, "rt", encoding="utf-8") as fh:
+        rec = json.load(fh)
+    assert rec["start"]["ai_spectator"] is False
+    assert rec["start"]["ai_player"] == 1
+    assert any(e.get("kind") == "act_move" and e.get("player") == 2 and e.get("seat")
+               for e in rec["events"])
+    assert any(e.get("kind") == "prompt" and e.get("ask") == "yes_no"
+               and e.get("title") == "Ships Haven't Moved" and e.get("answer") is True
+               for e in rec["events"])
+    out = replay(rec, timeout=120)
+    assert out["ok"], report(out)
 
 
 def test_an_alternate_activation_game_replays_exactly(tmp_path):

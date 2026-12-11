@@ -1,5 +1,15 @@
 # Session status and history
 
+## 2026-12-11: To do 21 human-seat replay coverage
+
+- Added `golden/human_igougo.json.gz`, a scripted human-vs-AI game that records a human
+  movement action and an unanswered-movement prompt; replay preserves the recorded AI/human
+  configuration while executing each seat from its recorded events.
+- Added a regression test for the golden's human action and prompt. The focused golden replay
+  matches all four phase checkpoints and the final state exactly.
+- Validation: 2255 tests passed; `flake8 --select=E9,F` passed for changed Python files;
+  focused golden verification matched 4 phase checkpoints and 2 rolls.
+
 ## 2026-12-10 (latest) handoff for the next session: magno-tracktor beam and list-builder reserves
 
 **Start here.** Read CLAUDE.md, docs/CLAIMS.md, then this entry. Built this session (all pushed, merged to `main`):

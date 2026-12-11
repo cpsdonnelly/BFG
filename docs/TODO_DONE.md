@@ -2314,6 +2314,18 @@ Done: To do 2, 3, 6; most of 7.
    - a golden set of recorded games covering every faction, scenario, optional rule and
      both turn systems, regenerated and re-verified after each rules change;
    - a determinism test in the suite (record, replay, compare).
+   Built 2026-12-10 (docs/RECORD_FORMAT.md): the record format v1 (`src/game_record.py`,
+   `headless_runner --record`), phase check points, the verifier (`src/replay_verify.py`,
+   `tools/replay_verify.py`: no AI consulted, the first divergence with the ships and parts
+   that differ), AA replays (`replay.AAReplaySeat`), the game flow's decisions and every hook
+   recorded (`recorder.decide`, `recorded_hook`), the determinism test
+   (`tests/test_game_record.py`) and the golden games (`tools/golden.py`, `golden/`: every
+   owner fleet in both turn systems, every booklet scenario, no advanced rules, team play in
+   both turn systems). To do 21's human-seat replay follow-up completed 2026-12-11:
+   one human-vs-AI IGOUGO golden records a human move and movement-phase prompt; the replay
+   preserves the original seat configuration while executing both seats from recorded events.
+   The audit is by the golden games, so a rule they don't reach may still hold an unrecorded
+   decision.
 22. Team play (owner design): two teams, each team one side, so the engine stays two-sided
    (`player` 1 / 2 is the team) and the number of phases is unchanged. Players on a team are
    "like the same player but cut up": each ship belongs to one team member (a controller,

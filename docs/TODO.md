@@ -230,28 +230,6 @@ Done: To do 2, 3, 6; most of 7.
    ruling lands in Python first. Order inside the port: the replay reader first, then the
    engine until every golden game replays identically, then the AI. Measure with the
    headless runner (To do 16) before and after.
-21. Replay system as the comparison standard (owner: before the port, so both versions can be
-   compared). Builds on To do 17's recorder, which comes early; this finishes it once the rules
-   have settled:
-   - an audit that every decision and roll the engine makes is recorded, including the
-     rules and factions added since To do 17 (Dark Eldar, Tyranids, To do 4 / 5 units...);
-   - a versioned, language-neutral record format (JSON with a written schema: start state,
-     seed, rolls, events, snapshots), not tied to Python objects;
-   - a Python replay verifier that re-runs a record and reports the first divergence (turn,
-     phase, event, state difference);
-   - a golden set of recorded games covering every faction, scenario, optional rule and
-     both turn systems, regenerated and re-verified after each rules change;
-   - a determinism test in the suite (record, replay, compare).
-   Built 2026-12-10 (docs/RECORD_FORMAT.md): the record format v1 (`src/game_record.py`,
-   `headless_runner --record`), phase check points, the verifier (`src/replay_verify.py`,
-   `tools/replay_verify.py`: no AI consulted, the first divergence with the ships and parts
-   that differ), AA replays (`replay.AAReplaySeat`), the game flow's decisions and every hook
-   recorded (`recorder.decide`, `recorded_hook`), the determinism test
-   (`tests/test_game_record.py`) and the golden games (`tools/golden.py`, `golden/`: every
-   owner fleet in both turn systems, every booklet scenario, no advanced rules, team play in
-   both turn systems: 52 games). Not yet: a human seat in the golden set (its actions and
-   questions replay through the same recorded paths, but no headless game has a human); the audit is by the golden games, so a rule they don't reach may still hold an
-   unrecorded decision.
 22. Team play (owner design): two teams, each team one side, so the engine stays two-sided
    (`player` 1 / 2 is the team) and the number of phases is unchanged. Players on a team are
    "like the same player but cut up": each ship belongs to one team member (a controller,

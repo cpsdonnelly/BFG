@@ -404,6 +404,8 @@ class GameFlow(AAPanelMixin):
         gs = self.ctx.gs
         if gs.current_phase == "setup":
             return False
+        if getattr(self, "replay_phases", ()):
+            return True
         from .teams import is_team_game, ai_seats, human_seats
         if is_team_game(gs) and not self._aa_on():
             # team play (To do 22): the AI plays its members' ships first, then
@@ -1240,9 +1242,10 @@ class GameFlow(AAPanelMixin):
         tc = self.ctx.tc
         dice = self.ctx.dice
         phase = gs.current_phase
+        replaying = phase in getattr(self, "replay_phases", ())
 
         # In spectator mode both players are AI; use active_player as the controller
-        ai_player_num = gs.active_player if gs.ai_spectator else gs.ai_player
+        ai_player_num = gs.active_player if gs.ai_spectator or replaying else gs.ai_player
         from .teams import is_team_game, is_mixed, set_acting, ai_seats, seat_difficulty
         if is_team_game(gs):
             ai_player_num = gs.active_player
@@ -1264,7 +1267,6 @@ class GameFlow(AAPanelMixin):
             difficulty = seat_difficulty(gs, ai_player_num, ai_seats(gs, ai_player_num)[0])
         from .lookahead_ai import DEPTH_FOR
         # A replay (replay.py): this phase's actions come from the record
-        replaying = phase in getattr(self, "replay_phases", ())
         if replaying:
             from .replay import ReplaySeat
             ai = ReplaySeat(self, ai_player_num, self.replay_events)
