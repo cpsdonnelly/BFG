@@ -938,6 +938,30 @@ def deployment_order(gs) -> Optional[Tuple[str, int]]:
     return None
 
 
+def alert_units(gs, player: int, units: Dict[str, int], n: int) -> List[str]:
+    """Surprise Attack (booklet: "the defender must choose D3 ships or squadrons ...
+    to be on full alert"). A human picks each one through `gs.alert_choice_hook(
+    player, options)` (options: (unit, points) pairs, dearest first; an index, or None
+    for Auto). Auto from that point is the dearest remaining units (judgement)."""
+    order = sorted(units, key=units.get, reverse=True)      # as the Auto split always was
+    def dearest(keys):
+        return [k for k in order if k in keys]
+    picked: List[str] = []
+    hook = getattr(gs, "alert_choice_hook", None)
+    if hook is not None:
+        for _ in range(min(n, len(units))):
+            keys = dearest([k for k in units if k not in picked])
+            i = hook(player, [(k, units[k]) for k in keys])
+            if not (isinstance(i, int) and not isinstance(i, bool) and 0 <= i < len(keys)):
+                break
+            picked.append(keys[i])
+    for k in dearest([k for k in units if k not in picked]):
+        if len(picked) >= n:
+            break
+        picked.append(k)
+    return picked
+
+
 def choose_edge(gs, player: int, title: str, options, best: str) -> str:
     """A player's choice of table edge at set-up: a human through
     `gs.edge_choice_hook(player, title, options, best)` ("Auto" = `best`, the
@@ -1122,7 +1146,7 @@ def setup_scenario(gs, dice=None, layout: Optional[int] = None) -> None:
         for sd in gs.ships:
             if sd["player"] == defender(gs):
                 units[_group_key_d(sd)] = units.get(_group_key_d(sd), 0) + sd.get("points_value", 0)
-        alert = sorted(units, key=units.get, reverse=True)[:n]
+        alert = alert_units(gs, defender(gs), units, n)
         gs.scenario_state = {"standby": sorted(k for k in units if k not in alert),
                              "alerted": {}}
         gs.add_log(f"[Surprise Attack] on full alert: {alert}; the rest on standby")

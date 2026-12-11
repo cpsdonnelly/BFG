@@ -1,5 +1,22 @@
 # Session status and history
 
+## 2026-12-11 (claude/battlefleet-gothic-simulator-3sUkl, later still 3): To do 7, the set-up dialogs
+
+- Built (each a minimal prompt through a `GameFlow._..._hook` method, Auto first, recorded like
+  every hook, validated with Auto as the fallback): Destroy the Docks' asteroid fields
+  (`destroy_docks.field_spots` / `field_choice`, the attacker first); the Convoy's contact markers
+  (the attacker's, `convoy_narrative.marker_candidates` / `marker_choice`) and the defender's entry
+  point (`entry_choice`); Surprise Attack's full-alert units (`scenarios.alert_units`, the
+  defender's D3; Auto keeps the old ordering, ties in fleet order, so Auto is unchanged).
+- Readings R47 to R49 (docs/UNCONFIRMED_READINGS.md). Question Q8 (docs/OPEN_QUESTIONS.md): who
+  picks The Bait's pursued unit; the booklet doesn't say.
+- Not built, and why: attacker-placed Planetary Assault / Craftworld patrols need the deployment
+  screen to let the attacker place the defender's ships (a window change, not a set-up dialog);
+  the reinforcements' choice after turn 1 (not yet looked at); the rest of To do 7's list are
+  blocked or belong to the AI.
+- Tests: tests/test_set_up_choices.py (about 30 tests). pytest 2275 passed; 52 of 52 golden games
+  replay exactly. Not checked in a real window.
+
 ## 2026-12-11 (claude/battlefleet-gothic-simulator-3sUkl, later still 2): To do 7, Escalating starting markers
 
 - A human places the starting contact marker: one of six spread-out legal spots (30cm from

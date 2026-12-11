@@ -185,3 +185,15 @@ Earlier IDs (A2, B1 ...) are the 2026-12-03 review's numbering.
   Fortune summed, without the commanders' own options (the Rogue Trader's and Bond-Captains',
   their re-rolls, the Warrant); a tie lets him take either; checked in the fleet builder and
   when he moves at deployment.
+- **R47. Destroy the Docks' asteroid fields** ("place an asteroid field anywhere outside the
+  planet's gravity well (30cm from the marker's edge)", the attacker first). Built: a legal spot is
+  outside the well measured to the field's centre less its 7.5cm radius, on the table, and at least
+  20cm from the other field (judgement: the "30cm from the marker's edge" read as the well's edge,
+  and the fields kept apart). A human picks one of six spread-out spots; Auto keeps the old
+  automatic positions.
+- **R48. The Convoy's entry point along the defender's edge.** Built: a human picks one of six
+  heights evenly spaced from 45cm along the table to 45cm short of its other end (the booklet's "at least 45cm
+  from either long edge"); Auto is the table's middle, as before. The six heights are judgement.
+- **R49. Surprise Attack's full-alert units, after a human's pick.** Built: the defender picks each of
+  its D3 units in turn (the first pick from the whole fleet); Auto from any point takes the dearest
+  remaining units (as the Auto split always did, ties in fleet order).

@@ -127,14 +127,16 @@ Done: To do 2, 3, 6; most of 7.
    Attack's full-alert units in the set-up dialogs;
    off-table entry (The Raiders / Rearguard /
    Surprise Attack: shelved for the owner, UNCONFIRMED_READINGS R42);
-   dialogs for players' set-up choices (Escalating divisions: built 2026-12-11, a minimal
-   prompt in game_flow `_division_choice_hook`; Navigate the Storm's rifts: built 2026-12-11, a human picks each rift from six spots
-   (`GameFlow._rift_choice_hook`); Escalating starting markers: built 2026-12-11 (a human picks one of six spread-out legal
-   spots, or Auto for the dice, `GameFlow._marker_choice_hook`); Navigate the
-   Storm's rifts, Destroy the Docks' fields (the satellites: built 2026-12-11, a human picks each of the eight
-   from the three types, `GameFlow._satellite_choice_hook`), the narrative Convoy's clusters
-   and markers, a human attacker placing Planetary Assault / Craftworld patrols) and hiding
-   contact markers from a human; the biosphere choice (needs battlezones modelled: the
+   dialogs for players' set-up choices, built 2026-12-11 (minimal prompts through the game
+   flow's `_..._hook` methods, each with Auto first and recorded as a decision): Escalating
+   divisions and starting markers; Navigate the Storm's rifts; Destroy the Docks' satellites and
+   asteroid fields; the Convoy's contact markers (the attacker's) and the defender's entry
+   point; Surprise Attack's full-alert units (the defender's, D3). Still open: a human
+   attacker placing Planetary Assault / Craftworld patrols (the attacker positions them and
+   the defender faces them: a deployment-screen change, not a set-up dialog; the position
+   is still the automatic column); The Bait's pursued unit (who chooses is not in the booklet
+   text: OPEN_QUESTIONS Q8); the reinforcements' choice after turn 1; hiding contact markers
+   from a human (the hot-seat hidden mode waits for online play); the biosphere choice (needs battlezones modelled: the
    engine doesn't roll the phenomena tables); the low orbit defences (ground facilities,
    blocked: OPEN_QUESTIONS Q2); the Planet Killer's forced disengage tests and Chaos ships keeping out of its
    shot; the Imperial AI leaving once 2000 VP ahead (Macharia); the AI docking damaged

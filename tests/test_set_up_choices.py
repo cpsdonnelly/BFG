@@ -228,3 +228,158 @@ def test_the_marker_prompt_offers_auto_then_the_spots():
     assert prompt.asked == [["auto"] + list(range(len(cands)))]
     assert _flow(gs, _Prompt(["auto"]))._marker_choice_hook(1, cands) is None
     assert _flow(gs, _Prompt([]), ai={1})._marker_choice_hook(1, cands) is None
+
+
+# --- Destroy the Docks' asteroid fields (To do 7) -----------------------------
+
+def _docks_set_up():
+    """The Destroy the Docks game after its automatic set-up (the planet is placed)."""
+    from src import scenarios as sc
+    from tests.test_scenarios_booklet import _docks_gs
+    gs = _docks_gs()
+    sc.setup_scenario(gs)
+    return gs
+
+
+def test_field_spots_are_outside_the_well_and_apart():
+    from src import destroy_docks as dd
+    gs = _docks_set_up()
+    pl = dd.planet(gs)
+    spots = dd.field_spots(gs, [])
+    assert 1 <= len(spots) <= dd.FIELD_OPTIONS
+    for x, y in spots:
+        assert math.hypot(x - pl.x, y - pl.y) - 7.5 > pl.gravity_well_radius
+    spots2 = dd.field_spots(gs, [spots[0]])
+    assert all(math.hypot(x - spots[0][0], y - spots[0][1]) >= 20.0 for x, y in spots2)
+
+
+def test_a_human_places_both_fields_and_auto_keeps_the_old_positions():
+    from src import destroy_docks as dd
+    from src import scenarios as sc
+    from tests.test_scenarios_booklet import _docks_gs
+    seen = []
+    ref = _docks_set_up()
+    first_spots = dd.field_spots(ref, [])    # what the attacker is offered first
+
+    def pick(p, spots):
+        seen.append(p)
+        return 1 if p == 1 else None         # the attacker picks the second spot, the defender Auto
+    gs = _docks_gs()
+    gs.field_choice_hook = pick
+    sc.setup_scenario(gs)
+    assert seen == [1, 2]                    # the attacker places first
+    fields = {p.id: (p.x, p.y) for p in gs.get_phenomena() if p.phenomenon_type == "asteroid_field"}
+    assert fields["docks_asteroids_0"] == first_spots[1]
+    w, h = gs.table_width, gs.table_height
+    well = dd.planet(gs).gravity_well_radius
+    assert fields["docks_asteroids_1"] == (max(8.0, w / 2.0 - well - 9.0), h / 2.0)
+
+
+def test_the_field_prompt_offers_auto_and_the_spots():
+    from src import destroy_docks as dd
+    gs = _docks_set_up()
+    spots = dd.field_spots(gs, [])
+    prompt = _Prompt([0])
+    assert _flow(gs, prompt)._field_choice_hook(1, spots) == 0
+    assert prompt.asked == [["auto"] + list(range(len(spots)))]
+    assert _flow(gs, _Prompt(["auto"]))._field_choice_hook(1, spots) is None
+
+
+# --- The Convoy's contact markers and entry point (To do 7) ----------------------
+
+def _cn_set_up(hooks=None):
+    from src import scenarios as sc
+    from tests.test_scenarios_booklet import _cn_gs
+    from tests.conftest import DiceStub
+    gs = _cn_gs()
+    for k, v in (hooks or {}).items():
+        setattr(gs, k, v)
+    dice = DiceStub([2, 6, 4, 1, 5])          # the same rolls as the booklet test
+    sc.setup_scenario(gs, dice)
+    return gs, dice
+
+
+def test_convoy_marker_spots_are_legal_and_spread():
+    from src import convoy_narrative as cn
+    gs, _ = _cn_set_up()
+    spots = cn.marker_candidates(gs, [])
+    assert 1 <= len(spots) <= cn.CHOICE_OPTIONS
+    for x, y in spots:
+        assert cn.MARKER_GAP <= x <= gs.table_width - cn.MARKER_GAP
+        assert cn.MARKER_GAP <= y <= gs.table_height - cn.MARKER_GAP
+    near = cn.marker_candidates(gs, [spots[0]])
+    assert all(((x - spots[0][0]) ** 2 + (y - spots[0][1]) ** 2) ** 0.5 >= cn.MARKER_GAP
+               for x, y in near)
+
+
+def test_the_attacker_places_its_markers_and_auto_keeps_the_grid():
+    from src import convoy_narrative as cn
+    seen = []
+
+    def pick(p, spots):
+        seen.append(p)
+        return 0 if len(seen) % 2 else None      # every other marker Auto
+    gs, _ = _cn_set_up({"convoy_marker_hook": pick})
+    assert seen and all(p == gs.scenario_attacker for p in seen)
+    markers = gs.scenario_state["markers"]
+    assert len(markers) == len(seen)
+    assert (markers[0]["x"], markers[0]["y"]) == cn.marker_candidates(gs, [])[0]
+    grid = cn.marker_spots(gs, len(markers))
+    assert (markers[1]["x"], markers[1]["y"]) == grid[1]
+
+
+def test_the_defender_chooses_the_entry_point():
+    gs, _ = _cn_set_up({"convoy_entry_hook": lambda p, ys: 0})
+    h = gs.table_height
+    assert gs.scenario_state["entry_y"] == 45.0      # the first of the heights
+    gs2, _ = _cn_set_up({"convoy_entry_hook": lambda p, ys: None})
+    assert gs2.scenario_state["entry_y"] == h / 2.0
+
+
+def test_convoy_prompts_offer_auto_first():
+    from src import convoy_narrative as cn
+    gs, _ = _cn_set_up()
+    spots = cn.marker_candidates(gs, [])
+    prompt = _Prompt([0])
+    assert _flow(gs, prompt)._convoy_marker_hook(1, spots) == 0
+    assert prompt.asked == [["auto"] + list(range(len(spots)))]
+    assert _flow(gs, _Prompt(["auto"]))._convoy_entry_hook(2, [45.0, 60.0]) is None
+    assert _flow(gs, _Prompt([]), ai={2})._convoy_entry_hook(2, [45.0]) is None
+
+
+# --- Surprise Attack's full-alert units (To do 7) --------------------------------
+
+def _surprise_gs(hook=None):
+    from src import scenarios as sc
+    from tests.test_scenarios_booklet import _gs
+    from tests.conftest import make_ship, DiceStub
+    d = [make_ship(id=f"d{i}", player=2, points_value=p, leadership=7)
+         for i, p in enumerate((300, 200, 100))]
+    att = make_ship(id="a", player=1, x=5.0, y=60.0)
+    gs = _gs(d + [att], mode="surprise_attack")
+    if hook is not None:
+        gs.alert_choice_hook = hook
+    sc.setup_scenario(gs, DiceStub([3]))          # D3 = 2 units on full alert
+    return gs
+
+
+def test_surprise_attack_auto_keeps_the_dearest_units():
+    gs = _surprise_gs()
+    assert gs.scenario_state["standby"] == ["d2"]
+
+
+def test_a_human_defender_chooses_the_alert_units():
+    seen = []
+
+    def pick(p, options):
+        seen.append((p, [k for k, _v in options]))
+        return len(options) - 1 if len(seen) == 1 else None   # the cheapest first, then Auto
+    gs = _surprise_gs(pick)
+    assert seen[0] == (2, ["d0", "d1", "d2"])
+    assert gs.scenario_state["standby"] == ["d1"]           # d2 and d0 on alert; d1 standby
+
+
+def test_without_a_hook_the_two_dearest_units_are_alerted_once_each():
+    from src import scenarios as sc
+    picked = sc.alert_units(_surprise_gs(), 2, {"x": 100, "y": 300, "z": 200}, 2)
+    assert sorted(picked) == ["y", "z"] and len(picked) == 2

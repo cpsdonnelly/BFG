@@ -73,6 +73,10 @@ class GameFlow(AAPanelMixin):
         tc.gs.rift_choice_hook = self._rift_choice_hook
         tc.gs.satellite_choice_hook = self._satellite_choice_hook
         tc.gs.marker_choice_hook = self._marker_choice_hook
+        tc.gs.field_choice_hook = self._field_choice_hook
+        tc.gs.convoy_marker_hook = self._convoy_marker_hook
+        tc.gs.convoy_entry_hook = self._convoy_entry_hook
+        tc.gs.alert_choice_hook = self._alert_choice_hook
         tc.gs.flee_target_hook = self._flee_target_hook
         tc.gs.fire_ship_hook = self._fire_ship_hook
         tc.gs.hive_hook = self._hive_hook
@@ -701,6 +705,57 @@ class GameFlow(AAPanelMixin):
         label = next((lab for lab, v in options if v == best), best)
         return self.ctx.prompt.choose(title, f"Player {player}: choose the table edge.",
                                       [(f"Auto ({label})", best)] + list(options), best)
+
+    def _alert_choice_hook(self, player: int, options):
+        """Surprise Attack's full-alert unit (To do 7): an index into `options` (unit,
+        points), or None for "Auto" (the dearest remaining unit)."""
+        if self.ctx.is_ai_controlled(player) or not options:
+            return None
+        labels = [(f"Auto (dearest: {options[0][0]}, {options[0][1]} pts)", "auto")] + [
+            (f"{k} ({v} pts)", i) for i, (k, v) in enumerate(options)]
+        ans = self.ctx.prompt.choose(
+            "Surprise Attack: full alert",
+            f"Player {player}: choose a ship or squadron to go on full alert.", labels, "auto")
+        return None if ans == "auto" else ans
+
+    def _convoy_marker_hook(self, player: int, spots):
+        """The Convoy's contact marker (To do 7): an index into `spots`, or None for
+        "Auto" (the automatic grid spot)."""
+        if self.ctx.is_ai_controlled(player) or not spots:
+            return None
+        options = [("Auto (grid)", "auto")] + [
+            (f"{x:g}, {y:g}cm", i) for i, (x, y) in enumerate(spots)]
+        ans = self.ctx.prompt.choose(
+            "Convoy: contact marker",
+            f"Player {player}: place a face-down contact marker (30cm apart, not within 30cm of "
+            f"an edge).", options, "auto")
+        return None if ans == "auto" else ans
+
+    def _convoy_entry_hook(self, player: int, heights):
+        """The Convoy's entry point along the defender's rolled edge (To do 7): an index
+        into `heights`, or None for "Auto" (the middle of the edge)."""
+        if self.ctx.is_ai_controlled(player) or not heights:
+            return None
+        options = [("Auto (middle)", "auto")] + [
+            (f"{y:g}cm along the edge", i) for i, y in enumerate(heights)]
+        ans = self.ctx.prompt.choose(
+            "Convoy: entry point",
+            f"Player {player}: where does the convoy enter? (at least 45cm from either long edge)",
+            options, "auto")
+        return None if ans == "auto" else ans
+
+    def _field_choice_hook(self, player: int, spots):
+        """Destroy the Docks' asteroid field (To do 7): an index into `spots`, or None
+        for "Auto" (the module's automatic position)."""
+        if self.ctx.is_ai_controlled(player) or not spots:
+            return None
+        options = [("Auto (automatic position)", "auto")] + [
+            (f"{x:g}, {y:g}cm", i) for i, (x, y) in enumerate(spots)]
+        ans = self.ctx.prompt.choose(
+            "Destroy the Docks: asteroid field",
+            f"Player {player}: place your asteroid field outside the planet's gravity well.",
+            options, "auto")
+        return None if ans == "auto" else ans
 
     def _marker_choice_hook(self, player: int, spots):
         """Escalating Engagement's starting contact marker (To do 7): an index into

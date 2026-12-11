@@ -53,6 +53,14 @@ Built readings waiting for confirmation are listed separately, numbered R1...:
   it the same origin list, and is its Fortune rating the same? Until answered the builder
   leaves that case invalid rather than guess.
 
+- **Q8. Who chooses The Bait's pursued unit (To do 7).** The booklet's Bait set-up says only
+  that "the pursued vessel is placed in the centre of the table first, facing one of the short
+  table edges", and that the pursuers are more than 60cm away. It doesn't say which player
+  picks the pursued ship or squadron. The code keeps any pick already stored and otherwise uses
+  the defender's dearest unit within 250pts (judgement). Please confirm: (a) the defender
+  picks it? (b) the attacker picks it, or (c) the current automatic pick stays? Until answered
+  there is no human choice for it.
+
 ## Changes from the review (status)
 
 | Item | Change | Status |
