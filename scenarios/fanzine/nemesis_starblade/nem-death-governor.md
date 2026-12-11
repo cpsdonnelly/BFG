@@ -56,6 +56,15 @@ Turn 6 is the limit for the Attacker: if the Governor is alive at the end of tur
 - Attacker wins with a successful hit-and-run attack (4+ on a D6) on the Governor's palace.
 - Defender wins if the Governor is alive at the end of turn 6, or the attacking fleet is destroyed or has disengaged.
 
+## Diagram
+
+- Image: diagrams/nem-death-governor.png (PDF page 42, landscape page).
+- Orientation: as printed, square picture; no edge is named. No table size printed.
+- A black square (the playing area) sits inside a darker starfield border. At the top right, a short horizontal double-headed arrow between the right edge of the black square and the outer border is labelled "20 cm". The border therefore appears to be the 20cm margin the text excludes (reading).
+- The planet (Gehenna II, unlabelled in the picture) is at the centre of the black square, slightly left of centre.
+- Label "DEFENDER'S DEPLOYMENT AREA" in capitals, below the planet, centred in the square.
+- No other callouts, markers, legend or caption.
+
 ## Unclear text
 
 - How the "standby" Defender ships in orbit enter the table, and what the "low orbit" table does (no rules are given for it).

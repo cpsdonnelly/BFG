@@ -54,7 +54,17 @@ The source's Game Length heading reads: both sides score victory points as norma
 
 Both sides score victory points as normal; the fleet with the highest victory points total at the end of the battle wins.
 
+## Diagram
+
+- Image: diagrams/nem-ambush.png (PDF page 58, landscape page).
+- Orientation: as printed, zone A is at the top left. No table size and no long or short edge is printed. The picture is roughly square.
+- Four corner deployment zones, each labelled with a "Deployment zone" caption: "Deployment zone A" (top left), "Deployment zone B" (top right), "Deployment zone C" (bottom left), "Deployment zone D" (bottom right). Each zone is drawn as a lighter grey square block in its corner. The zones have no dimension callouts.
+- Dimension callouts: a white horizontal line along the top, between the right edge of zone A and the left edge of zone B, labelled "60cm" (below the line). A white vertical line down the left side, between the bottom of zone A and the top of zone C, labelled "60* cm" (the character between 60 and cm is a small dot or asterisk, uncertain which).
+- No planets, terrain, markers or ships are printed. No legend or caption.
+
 ## Unclear text
+
+- Earlier note said the diagram prints no zone sizes; confirmed. The 60cm lines measure the gap between neighbouring zones, not the zone sizes (reading from the line ends).
 
 - No turn limit or end condition is printed (the Game Length text repeats the victory text).
 - How the order of choosing deployment zones works with three fleets (reading: highest attack rating chooses first), and how a tie between the two Attacker fleets is resolved.

@@ -60,8 +60,18 @@ The Attackers get the first turn.
 
 Standard Victory Points (rulebook p. 66). The Defender also receives bonus Victory Points equal to half the value of any of his ships that exit the table edge opposite his deployment zone.
 
+## Diagram
+
+- Image: diagrams/inv-chart.png (PDF page 4, small inset in the Set up section).
+- Orientation: the picture is a table in landscape. The "ATTACKER" label sits in a grey band along the top edge; the "DEFENDER" label, rotated 90 degrees to read bottom to top, sits in a grey band down the left edge. Which table edges these are is not printed. No table size and no dimension callouts are printed.
+- Asteroid field: a single row of white asteroid icons runs across the top of the black area, directly under the "ATTACKER" band, from the left Defender band to beyond the right edge of the picture. It is about 1/5 of the picture height from the top edge. At its left end it meets the corner of the "DEFENDER" band.
+- Arrow: one white arrow in the middle of the black area, pointing right (away from the "DEFENDER" band, parallel to the asteroid row). It has no label.
+- Caption or legend: none.
+- Ambiguous: the picture is a schematic. The asteroid row lies along the top, not on a centreline, and there is no second side shown beyond the arrow area. The Defender band is shown on the short (left) edge only.
+
 ## Unclear text
 
+- The diagram places the asteroid row at the top of the picture, next to the "ATTACKER" band, while the rules text says the field is on the centreline of the table. Both readings are recorded; the picture is probably only schematic (uncertain).
 - The points value is not given.
 - The Defender's deployment zone is "within 20 cm of a short table edge" but the diagram shows the Defender at the left and gives no choice of edge; which short edge is not stated.
 - Whether "disengages" ends the game when only one ship disengages: the source says "a fleet is destroyed or disengages".

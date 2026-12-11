@@ -64,6 +64,15 @@ The game continues until the Solblade makes a boarding attack or the Solblade is
 
 The Solblade player must score a critical hit through a boarding action against the Hiveship, or kill the Hiveship through boarding damage only. The Tyranid player wins if the Solblade is destroyed.
 
+## Diagram
+
+- Image: diagrams/kill-the-hive.png (PDF p.17, middle column).
+- Orientation: the short table edges are at the left and right of the printed image; the long edges are at the top and bottom. No table size is printed. The background is a nebula picture with no other objects.
+- Left edge: "30cm" at the top, then the vertical text "T Y R A N I D  E N T R Y" (letters stacked, with a gap between "TYRANID" and "ENTRY").
+- Right edge: "15cm" at the top, then the vertical text "S O L B L A D E  E D G E" (letters stacked, with a gap between "SOLBLADE" and "EDGE").
+- Reading: the 30cm and 15cm are the set-up depths from each short edge (the text says 30cm and 15cm). The picture does not draw a depth line.
+- No planet, Hiveship or other marker is printed. No legend or caption is printed.
+
 ## Unclear text
 
 - Game Length says the game ends when the Solblade "makes a boarding attack", but the Victory Conditions need repeated boarding and hit and run attacks. Question: does the game end after the first boarding action, or when the Hiveship is killed or the Solblade is destroyed?

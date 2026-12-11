@@ -59,7 +59,21 @@ Until the Solblade successfully lands on the planet, or the Solblade is destroye
 - The Solblade player must reach the planet with at least one ship. Success depends on how many points of the Solblade fleet made it: 0-100 points makes a Leadership test with -1; 101-200 a Leadership test without modifier; 201-250 a Leadership test with +1.
 - The Tyranid player wins if the Solblade is destroyed.
 
+## Diagram
+
+- Image: diagrams/wr-solblade-ahbtospars-folly.png (PDF p.10). Space-art background with white and magenta overlays; no table size printed.
+- Orientation: landscape; short edges left and right, long edges top and bottom.
+- Left: a planet in a white ring, with a short arrow labelled "30cm" pointing at it from the left short edge (planet 30cm from the left short edge).
+- A magenta ring labelled "Tyranid 500pts" to the right of the planet; an arrow from the planet's ring to it is labelled "45cm".
+- A long white arrow from the planet to the right labelled "90cm", ending at the letter "B" in the corridor.
+- Near the right short edge, a vertical corridor between two magenta lines, split by short magenta marks into three parts lettered "A" (top), "B" (middle) and "C" (bottom). The vertical text "TYRANID FLEET" runs down beside it.
+- At the far right, vertical text "SOLBLADE EDGE".
+- The 5cm gas ring around the planet and its 10cm distance are not drawn or labelled.
+- No caption or legend.
+
 ## Unclear text
+
+- Diagram: the corridor's width and the sizes of A, B and C are not labelled; A and C look about equal and B about a third of the height (uncertain). The gas ring is not drawn.
 
 - The Leadership test result is not stated: reading: passing it is a success for the Solblade. What failing it means (Tyranid win, draw) is not stated.
 - "Reaches the planet" and "lands on the planet" are not defined (this scenario does not use the Master Node landing rules).

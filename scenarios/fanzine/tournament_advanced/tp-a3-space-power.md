@@ -84,6 +84,15 @@ Eight turns.
 
 Standard victory points, with destroyed ships worth double. Secondary objectives: Redemption of Honor, Pyrrhic Avoidance, Vendetta (Full and Partial as listed above).
 
+## Diagram
+
+- Image: diagrams/tp-a3-space-power.png (PDF p.6, under the Deployment text).
+- Orientation: landscape rectangle (white, black outline, about 2:1); the long edges are top and bottom of the printed image. Table size is not printed.
+- Two parallel straight diagonal lines run from upper left to lower right. The first starts on the top edge a little way in from the top-left corner and ends on the right edge about two thirds of the way down. The second starts on the left edge a little way below the top-left corner and ends on the bottom edge about 85% of the way along. Both slope down to the right.
+- One dimension callout, "45 cm": a horizontal double-headed arrow along the top edge from the top-left corner to where the first line meets the top edge, and a vertical double-headed arrow down the left edge from the top-left corner to where the second line meets the left edge. A single "45 cm" label sits beside the two arrows near the top-left corner. Whether it applies to both arrows is not printed.
+- The region between the two lines is a diagonal strip; no label says what any area is ("Deployment Zone" is not printed).
+- No objects, ships or markers are drawn. Legend or caption: none.
+
 ## Unclear text
 
 - The diagram with the diagonal lines and the "45 cm" callout is not explained in the text. Question for the owner: do the diagonal lines mark the deployment zones (diagonal strips on a corner-to-corner layout)? The text only says "High roll chooses a deployment zone".

@@ -59,6 +59,19 @@ Eight turns.
 - Space Wolves win if they capture the traitor ship, or if either or both same-class ships have not entered by turn 2.
 - Imperial Navy wins if it moves off the jump point table edge opposite its deployment zone, or destroys the Space Wolves.
 
+## Diagram
+
+- Image: diagrams/wr-space-wolf-wolf-hunt.png (PDF p.37, right side of the page).
+- Orientation: the short table edges are at the left and right of the printed image; the long edges are at the top and bottom. No table size is printed.
+- Left short edge: vertical text "Jump Point" (blue).
+- Next to it: a vertical band with the vertical text "Asteroid Field" (blue).
+- Top strip: a lighter band along the top long edge labelled "A" (centre, a little left of the middle). A vertical double-headed arrow at its left end is labelled "45 cm".
+- Bottom strip: a lighter band along the bottom long edge labelled "B" (same position). A vertical double-headed arrow at its left end is labelled "45 cm".
+- Middle: a darker band between the strips, labelled "CONVOY ZONE" (blue, centre).
+- Bottom left: a white horizontal double-headed arrow from the left table edge to the asteroid field, with "45 cm" below it.
+- No marking for the Imperial edge on the right is printed. The right edge is shown as the plain end of the picture.
+- No legend or caption is printed.
+
 ## Unclear text
 
 - Table size is not given.

@@ -58,6 +58,16 @@ Until one fleet is destroyed or disengages.
 
 Standard victory points for ships crippled, destroyed or disengaged. In addition the Orks gain bonus victory points equal to the points value of any reinforcements brought on to help the pursued Imperial ship.
 
+## Diagram
+
+- Image: diagrams/m14-parols-bait.png (BFG Magazine 14, PDF p.10, printed p.8).
+- Orientation: landscape table; short edges left and right. No table size is printed.
+- Left short edge: a lighter strip about 70 px wide (roughly one tenth of the table length, no cm printed), labelled "PURSUING SHIPS" (text rotated, reading bottom to top).
+- A white double-headed arrow labelled "60cm" runs from the inner edge of that strip to the nose of the fleeing ship, at about 60% of the table height down from the top.
+- "FLEEING SHIP": ship drawn at the centre of the table, pointing right (towards the right short edge). Its position is roughly the table centre.
+- Right short edge: labelled "REINFORCING SHIPS" (rotated, reading top to bottom), with two white arrows pointing left into the table, one near the top and one near the bottom of the edge.
+- No legend.
+
 ## Unclear text
 
 - The 60cm arrow on the diagram runs from the pursuing edge region to the fleeing ship; the text says the Orks are "at least 60cm away" from the Imperial ships. Reading: 60cm is the minimum gap between the Imperial ships and the Orks.

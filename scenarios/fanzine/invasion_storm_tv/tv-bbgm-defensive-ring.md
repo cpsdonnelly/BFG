@@ -68,6 +68,15 @@ Six turns, until the victory conditions are met, or the Attacker disengages.
 
 The Attacker must destroy the central orbital dock or space station to win.
 
+## Diagram
+
+- Image: diagrams/tv-bbgm-defensive-ring.png (PDF page 76).
+- Orientation: landscape rectangle, long edges top and bottom. No table size or table edge label is printed.
+- A regular hexagon of white lines is centred on the table, with a seventh point at the centre joined by lines to markers 1 to 6. Marker numbers printed: "1" at the left corner, "2" at the top left, "3" at the top right, "4" at the right corner, "5" at the bottom right, "6" at the bottom left.
+- Four "60CM" callouts: on the top side (2 to 3), on the left spoke (marker 1 to centre), on the right spoke (centre to marker 4) and on the bottom side (6 to 5). The other sides and spokes carry no callout but are drawn the same length.
+- The centre point is a node with no label (the rules text puts an orbital dock or space station there).
+- No other text, zones or legend are printed.
+
 ## Unclear text
 
 - The Defences table is read as two dice: the first column D6 1-3/4-6, the second column a further D6 (the page heads both columns "D6 ROLL"). Reading from the image; confirm.

@@ -126,7 +126,18 @@ Until the defending fleet is destroyed or has disengaged.
 - The attacker scores no VPs.
 - The defender needs 2,000 or more VPs at the end to win (effectively 2,000 plus the value of their own fleet). Otherwise the attacker wins. The overall winner (campaign) is the defender who got the most VPs.
 
+## Diagram
+
+- Image: diagrams/m14-cerberus-3-hold-the-line.png (PDF p.26, printed p.24), the whole table as printed.
+- Orientation: landscape table, long edges top and bottom. No table size printed.
+- "DEFENDERS DEPLOYMENT AREA" (verbatim spelling, no apostrophe): a lighter grey block, full height of the table, covering roughly the right half (about 50 to 90 per cent across). It does not touch the right short edge: a "30cm" double arrow in the dark strip to its right measures the gap between the block and the right short edge.
+- Left of the block the table is dark (the attacker's side). Text at the left, with a white arrow pointing left at the left short edge: "Each Attacking turn after the first, the Attacker's set up area extends by 10cm along both of the long edges of the table until it reaches halfway down each.."
+- Lower left: the label "Halfway down the long table edge" with a white arrow pointing right towards the block's left edge, near the bottom of the table.
+- No planet, asteroid or other objects are printed.
+
 ## Unclear text
+- Diagram: the callout beside the defender's block reads "30cm" in the picture (checked at high magnification; legible). The earlier extraction read it as "50cm". The block therefore sits 30cm in from the right short edge, not against it as the Battlezone note says; the rules text gives no depth for the area. Both readings are listed: "30cm" (picture, best reading) and "50cm" (earlier note, now doubtful).
+- Diagram: the "Halfway down the long table edge" arrow is drawn near the bottom of the table, not at the halfway point, and its arrow points right; the label's position is probably only illustrative (uncertain).
 
 - Defender's deployment area depth: "50cm" read from the diagram callout; whether it spans the full table width and which edge the callout measures from is by diagram reading only.
 - The asterisk on the Chaos table row 15+ is described as the "Roll a D6 - on a 6, Warmaster Umbros is on board" note; the Necron asterisk is "may only be generated once - subsequent Tombships have no Sepulchre". The printed footnotes sit in one block and the pairing is read from context.

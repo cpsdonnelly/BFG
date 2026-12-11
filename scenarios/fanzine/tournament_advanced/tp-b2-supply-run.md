@@ -67,6 +67,13 @@ Each player rolls a die; the highest chooses to go first or second.
 
 Standard victory points plus the gravity well bonus. Secondary objectives as listed above.
 
+## Diagram
+
+- Image: diagrams/tp-b2-supply-run.png (PDF p.11, left column under the Deployment text).
+- Orientation: landscape star-field rectangle; deployment zones are along the top and bottom (long) edges of the printed image. Table size is not printed.
+- Two dimension callouts, both "30 cm": top, a downward arrow from the top edge to a horizontal white line, labelled "30 cm" and "Deployment Zone"; bottom, an upward arrow from the bottom edge to a horizontal white line, labelled "30 cm" and "Deployment Zone".
+- The middle area is unlabelled. No other objects, ships or markers are drawn. Legend or caption: none.
+
 ## Unclear text
 
 - The 5-6 objective is headed "Disgraced Ship" but its text is the Protect the Flag objective (as in B3). Reading: Protect the Flag.

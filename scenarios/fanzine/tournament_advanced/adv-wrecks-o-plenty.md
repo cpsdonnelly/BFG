@@ -65,6 +65,15 @@ Each player rolls a die; the highest chooses to go first or second.
 
 Standard Victory Points, plus 75 VP per Wreck salvaged. Bonus Battle Points: +4 salvage at least one of the three Wrecks fully within the opponent's half of the field; +2 kill the enemy Admiral or the Admiral disengages; +2 win one or more Boarding Actions against enemy vessels.
 
+## Diagram
+
+- Image: diagrams/adv-wrecks-o-plenty.png (PDF p.11).
+- Orientation: landscape star-field rectangle; deployment zones are along the top and bottom (long) edges of the printed image. Table size is not printed.
+- Two dimension callouts, both "20 cm": top, a downward arrow from the top edge to a horizontal white line, labelled "20 cm" and "Deployment Zone"; bottom, an upward arrow from the bottom edge to a horizontal white line, labelled "20 cm" and "Deployment Zone".
+- At the centre, a planet (brown and grey sphere, unlabelled, no size printed) with seven white hexagon tokens around it: one at the top, one upper right, one upper left, one directly right of the planet, one lower left, one lower right and one at the bottom. The tokens are unlabelled (the text calls them Wreck tokens, 10 cm from the planet's edge). No token sits directly left of the planet; the left side has the upper-left and lower-left tokens.
+- A white dashed horizontal line runs across the full width of the table through the planet's centre (half way between the two deployment zones). It is unlabelled.
+- No other terrain or ships. Legend or caption: none.
+
 ## Unclear text
 
 - "Three Wrecks fully within the opponent's half": the diagram shows seven tokens around the central planet and a dashed centreline across the table. Which three tokens lie fully in each half is not stated and depends on how the ring is turned (the diagram shows a symmetrical ring). Question for the owner.

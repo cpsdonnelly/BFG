@@ -72,7 +72,21 @@ An unlimited number of turns, until one side has no forces left on the tabletop.
 
 Standard victory points. The side that scores the most wins.
 
+## Diagram
+
+- Image: diagrams/m12-numitor.png (PDF p.19, printed p.17, "Refighting the Battle"). Caption (verbatim): "The Battle of Numitor - Force Dispositions".
+- Orientation: landscape table (about 1.5 times wider than tall). No table size printed.
+- "Namub": planet, upper right of centre (about 70 per cent across, 35 per cent down). A vertical "40cm" arrow runs from the top table edge down to the planet's centre. A horizontal "60cm" arrow runs from the planet's centre to the right short edge.
+- Entry circles (dashed, each with a white arrow showing the direction of entry):
+  - "Cruiser Group Baruch enters here": top left corner, arrow pointing down and to the right (into the table).
+  - "Cruiser Group One enters here": top edge, about 45 per cent across, arrow pointing straight down.
+  - "Cruiser Group Two enters here": top edge, about 68 per cent across (just right of the planet), arrow pointing straight down.
+  - "Warmaster Bale enters here": right short edge, about 40 per cent down, arrow pointing left.
+  - "Battlegroup Sankara enters here": bottom right corner, arrow pointing up and to the left.
+- No other markers or text.
+
 ## Unclear text
+- Diagram: the 60cm arrow ends at the right edge of the table at the planet's height (arrowhead near the Warmaster Bale circle); whether it is measured to the table edge or to the circle is not shown (reading: table edge).
 
 - Whether the printed leaders (Ld and re-rolls on fleet cards) override the instruction to roll Ld at the start of the game, or apply to the admirals only.
 - Whether the Namub Orbital Dock counts as part of the Imperial forces for victory points and whether it is a defence needing a stat line; no stats given.

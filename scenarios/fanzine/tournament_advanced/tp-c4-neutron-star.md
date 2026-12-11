@@ -74,6 +74,13 @@ After all ships are deployed both players roll a D6; the higher score chooses wh
 
 Primary: standard victory conditions (the Mysterious Wreck is worth 450 VP). Secondary (Miscellaneous): First Blood 1 point; Your Auxiliary Fleet claims the Wreck 3 points.
 
+## Diagram
+
+- Image: diagrams/tp-c4-neutron-star.png (PDF p.19, left column).
+- Orientation: landscape star-field rectangle; deployment zones are along the top and bottom (long) edges of the printed image. Table size is not printed.
+- Two dimension callouts, both "20cm": top, a downward arrow from the top edge to a horizontal white line, labelled "20cm" and "Deployment Zone"; bottom, an upward arrow from the bottom edge to a horizontal white line, labelled "20cm" and "Deployment Zone".
+- The middle area is unlabelled. The neutron star, wreck and other terrain are not drawn. Legend or caption: none.
+
 ## Unclear text
 
 - The gravity pull distance is printed as "1D6" etc. without a unit; reading: centimetres (matches other pulls in the pack).

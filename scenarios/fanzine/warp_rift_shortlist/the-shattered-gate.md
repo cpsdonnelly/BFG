@@ -81,7 +81,19 @@ The battle lasts 6 turns or until one fleet disengages.
 - The Eldar player who keeps the Gate intact and free from enemy control at the end of the game claims 300 victory points.
 - The side with the most victory points wins.
 
+## Diagram
+
+- Image: diagrams/the-shattered-gate.png (PDF p.28, middle column, a plain line drawing on white).
+- Orientation: the long edges are at the top and bottom of the printed image; the short edges are at the left and right. No table size or dimension line is printed (the text says a 6x4 board).
+- Top band, above a dashed horizontal line: "30cm Deployment Zone".
+- Bottom band, below a dashed horizontal line: "30cm Deployment Zone".
+- Middle band, between the dashed lines: "15cm Zone" (label above the centre) and, at the centre, a hatched circle with a dashed circle around it, labelled "Webway Gate". The label overlaps the hatched circle.
+- Ambiguity: the "15cm Zone" label sits above the dashed circle, in the middle band. It is not clear whether it names the dashed circle (a 15cm radius around the gate) or the whole middle band. Reading: the dashed circle (the text gives 15cm for the blast and leadership effects).
+- No legend or caption is printed.
+
 ## Unclear text
+
+- Earlier note said no diagram is printed; a diagram is printed on PDF p.28.
 
 - Who takes the first turn: not stated.
 - Which "warp rift rules" are meant (this issue's or the booklet's), and what the "defender" is when no Eldar are present: "defender roll for holofields if eldar are not present".

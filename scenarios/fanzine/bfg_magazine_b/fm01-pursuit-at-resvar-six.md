@@ -54,8 +54,18 @@ Ends when all Demiurg vessels in play leave the opposite short table edge or are
 
 VPs for crippled and destroyed ships as normal, plus the renown modifiers above: Defender's Major Victory +2; Attacker's Victory +1; Attacker's Major Victory +2.
 
+## Diagram
+
+- Image: diagrams/fm01-pursuit-at-resvar-six.png (PDF p.2; no title or caption printed).
+- Orientation: landscape. The attacker's strip is at the left short edge and the defender's strip at the right short edge. No table size is printed.
+- "Attacker's Deployment Area": grey strip down the whole left edge (text runs vertically), with a "15cm" callout (double arrow across the strip's width) at the bottom left.
+- "Defender's Table Edge": grey strip down the whole right edge, no dimension printed. It is about the same width as the attacker's strip in the picture.
+- A white ship silhouette (the Demiurg ship) sits left of centre, about vertically central. It is drawn with its nose to the left. A "60cm" arrow runs horizontally from the inner edge of the attacker's strip to the ship, with the arrowhead at the ship.
+- No planets, clouds or other objects are printed.
+
 ## Unclear text
 
+- Diagram check: the 60cm arrow points from the attacker's strip towards the ship (arrowhead at the ship, pointing right), not left as the earlier Battlezone note says. It measures from the inner edge of the attacker's strip (15cm in) to the ship; whether 60cm is measured from the strip edge or the table edge is not shown. The ship's facing (silhouette nose to the left, towards the attacker) is a reading (uncertain).
 - "Demiurg vessels are placed in the centre no more than 60cm from the attacker's table, facing directly away": read as 60cm from the attacker's short table edge (diagram arrow).
 - Reinforcement roll: "On every turn after the first turn after the Tau player has declared special orders" is garbled in print; the later "5+ in Turn 3" implies rolls start Turn 2 with a 6. Kept as printed.
 - "Defender's Major Victory" conditions and the plain defender victory are not stated apart from VP comparison; no plain Defender's Victory is listed.

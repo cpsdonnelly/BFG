@@ -54,6 +54,13 @@ Until the lone warship leaves the opposite table edge or is destroyed.
 - Lone warship crippled but still escapes: Marginal victory.
 - Lone ship destroyed or immobilised: Decisive victory for the opponent, except that if the attacker has lost more than half of his original force it is only a Marginal victory.
 
+## Diagram
+
+- Image: diagrams/ws-torpedo-run.png (Warp Storm, part 2, PDF p58).
+- Landscape table. Top and bottom bands each have a vertical arrow labelled "45cm".
+- Arrow at the left short edge labelled "Lone ship must exit here"; arrow at the right short edge labelled "Lone ship starts here".
+- No other dimensions are printed.
+
 ## Unclear text
 
 - First turn and who moves first are not printed.

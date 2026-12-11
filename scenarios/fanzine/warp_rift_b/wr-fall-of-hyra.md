@@ -106,7 +106,21 @@ The game lasts 10 turns.
 - Loyalists: 1 victory point per successfully executed orbital support; 1 per destroyed Secessionist capital ship or escort squadron.
 - Which side wins on points is not stated.
 
+## Diagram
+
+- Image: diagrams/wr-fall-of-hyra.png (PDF p.40), a space-art picture with overlaid pale bands. Text says "180cm x 120cm table"; no table size is printed on the diagram.
+- Orientation: landscape; long edges top and bottom.
+- Two translucent horizontal bands run along the top and bottom long edges. The top band has a vertical arrow labelled "25cm" at its left end; the bottom band has the same "25cm" arrow. The bands start a short way in from the left short edge (unlabelled, about the same size as the right gap; uncertain).
+- Top right: a horizontal arrow labelled "10cm" between the right end of the top band and the right short table edge. The bands therefore stop 10cm short of the right edge.
+- Right side: a vertical double arrow labelled "70cm" between the inner edges of the two bands (25 + 70 + 25 = 120cm, matching the short edge).
+- Centre: planet labelled "HYRA" with a white circle around it; an arrow from the planet's edge to the circle is labelled "20cm" (the gravity well).
+- Debris fields (small groups of rocks, unlabelled): one top left (about a quarter in from the left, in the upper third), one lower left (about a quarter in, in the lower half), one just right of Hyra at the circle's top right edge (partly inside the circle), one top right (about three quarters in, in the upper third), and one lower right (about three quarters in, lower half). Positions are approximate.
+- The bands carry no names. Nothing marks which band is the Secessionists' or the Loyalists'. No "escape zone" is drawn or named.
+- No caption or legend.
+
 ## Unclear text
+
+- Diagram: no zone is named, and no "escape zone" is drawn. Left margin of the bands (not labelled) looks similar to the 10cm on the right (uncertain).
 
 - First turn and who wins (higher score, or margin) are not stated.
 - "Escape zone" is not marked on the diagram or described (reading: the opposing deployment zone, or the table edges).

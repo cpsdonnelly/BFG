@@ -51,6 +51,16 @@ Ten turns for the Tau objective ("Destroy the Tyranid fleet within ten turns"); 
 - Tyranids win if they achieve their objective (destroying a Tau carrier, with the killer disengaging).
 - If not, and the Tau destroy the Tyranid fleet within ten turns, Tau victory. Otherwise a draw.
 
+## Diagram
+
+- Image: diagrams/wr-unknown-weapons.png (PDF p.27, right column, under the Tyranids objectives text).
+- Orientation: a square table seen from above. The picture is not labelled with edge names. No table size is printed on the picture (the text recommends 200cm by 200cm).
+- "Tyranid Deployment": a green square in the middle of the table, with the label centred in it.
+- "50 cm": printed twice. One is a vertical line at the top edge, above the green square (near its top-right part), marking the gap between the top table edge and the green square. The other is a horizontal line at the left edge, to the left of the green square (a little below its middle), marking the gap between the left table edge and the green square.
+- No dimension is printed for the right or bottom gaps or for the green square. They look equal to the printed gaps. This is not printed.
+- The picture shows no Tau deployment marking. The text puts the Tau on the table edge.
+- No legend or caption is printed.
+
 ## Unclear text
 
 - The Tyranid objective: whether it needs a single carrier destroyed or more is not stated. Reading: one Tau carrier.

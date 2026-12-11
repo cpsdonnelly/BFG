@@ -76,6 +76,17 @@ The game lasts until all the transports move through the escape corridor, are de
 - If the attacker is destroyed or driven off, any transports remaining on the table count for the defender.
 - The attacker gains victory points only from destroying transport vessels.
 
+## Diagram
+
+- Image: diagrams/commerce-raiders.png (PDF p.31).
+- Orientation: a table with the long edges at the top and bottom of the printed image and the short edges at the left and right. The left short edge is the convoy edge; the right short edge is the escape edge. No table size is printed.
+- Left edge: two light blue boxes touch the left edge, side by side, vertically centred. The left one is "Convoy", the one beside it is "Convoy Leaders". Above each box is "30 cm" (its length along the table). To the right of the Convoy Leaders box is "15 cm" (written on two lines, "15" over "cm"), beside the boxes' height (uncertain which dimension it measures).
+- Top long edge: a row of strips along the edge, alternating dark red and grey. Labels above them, left to right: "Attacker Turn 6 deployment", "Attacker Turn 5 deployment", "Attacker Turn 4 deployment", "Attacker Turn 3 deployment", "Attacker Turn 2 deployment", "Attacker Turn 1 deployment". Colours left to right: red, grey, red, grey, red, grey. "30 cm" is printed under the Turn 1 strip (the strip next to the escape edge).
+- Bottom long edge: the same six strips and colours, left to right, without labels.
+- Right short edge: a thin light blue line along the edge, and a green bar centred on it labelled "Escape Corridor". "30 cm" (written vertically as "30" over "cm") is printed above the green bar and below it, on the right edge.
+- The green bar's length is not printed. It spans roughly the middle 40% of the edge height (not measured).
+- No legend or caption is printed. The red and grey colours are not explained.
+
 ## Unclear text
 
 - The table size, and the depth of the Convoy and Convoy Leaders zones: the diagram labels 30cm for the width of each box and a "15 cm" next to the Convoy Leaders box, but the page does not make clear which dimension the 15cm is. Reading: the zones are 30cm along the long edge and 15cm deep.

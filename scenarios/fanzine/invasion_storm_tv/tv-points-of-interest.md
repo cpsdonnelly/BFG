@@ -68,6 +68,18 @@ Until one Fleet is destroyed or disengages, but not more than six turns.
 
 The player who completes the most Points of Interest wins. A tie is a draw.
 
+## Diagram
+
+- Image: diagrams/tv-points-of-interest.png (PDF page 75).
+- Orientation: landscape, long edges top and bottom. No table size is printed.
+- Top band, labelled "DEFENDER'S DEPLOYMENT", along the top long edge, with a vertical callout "15CM" at its left end showing its depth. Bottom band, labelled "ATTACKER'S DEPLOYMENT", along the bottom long edge (depth not labelled; it looks the same as the top band).
+- A vertical double-headed arrow at the left, "60CM", runs from the bottom of the Defender's band down to the main row of markers at the left end.
+- Main row: a horizontal line across the middle of the table with three marker symbols (hexagons) and arrows labelled "45CM" in four steps: left table edge to first marker, first to second marker, second to the third marker (the one with the "20CM" callouts), and the third marker to the right table edge. The third marker therefore sits 45cm from the right edge.
+- Upper pair: two markers, one left of centre-left and one nearer the middle, joined by a "45CM" arrow, above the main row. Lower pair: two markers in the same horizontal positions below the main row, joined by a "45CM" arrow. A dotted line runs from the right marker of each pair to the third marker on the main row. Two vertical callouts "20CM" run from the third marker up to the upper pair's level and down to the lower pair's level.
+- Total markers drawn: three on the main row plus four in the pairs, which is seven.
+- No legend or other text is printed.
+- Ambiguity: the dimension chain (45cm x 4 along the main row) puts the third marker 135cm from the left edge (a 180cm table, if the chain spans the table, would have its centre at 90cm). The rules text says one marker is "in the middle of the table". The picture does not mark which of the three main-row markers is the table-centre marker (uncertain). The exact horizontal offset of the pair markers from the main-row markers is not dimensioned.
+
 ## Unclear text
 
 - Marker count in the diagram: the text says one marker in the middle plus 6 more, which is 7; the diagram as read shows the central marker, two further on the main row (left of it) plus the left edge arrow, and four markers in the upper and lower pairs, which makes 7 (reading) but one marker position on the main row to the right of the centre is shown only as an arrow, not a marker. Owner to confirm from the page.

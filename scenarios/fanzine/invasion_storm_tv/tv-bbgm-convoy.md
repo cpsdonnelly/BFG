@@ -86,6 +86,14 @@ Until the last Transport leaves the table or is destroyed.
 
 By the number of Transports that exit the opposite short edge: none Attackers Win; one Attackers Marginal Win; two Convoy Marginal Win; three or more Convoy Win.
 
+## Diagram
+
+- Image: diagrams/tv-bbgm-convoy.png (PDF page 77).
+- Orientation: landscape rectangle, long edges top and bottom, short edges left and right. No table size is printed.
+- A dark horizontal band across the middle, labelled "CONVOY ZONE" at its centre, with "1-3" at its left end and "4-6" at its right end.
+- Above the band, a vertical double-headed arrow labelled "45CM" from the top long edge down to the band. Below the band, a second "45CM" arrow from the band down to the bottom long edge. The band's depth is not dimensioned (by the two 45cm margins it is the remaining middle of the table).
+- No ships, markers, arrows or legend are printed.
+
 ## Unclear text
 
 - Which edge a convoy exits is "the opposite short table edge"; the diagram's "1-3"/"4-6" means a D6 of 1-3 enters from the left, 4-6 from the right (reading).

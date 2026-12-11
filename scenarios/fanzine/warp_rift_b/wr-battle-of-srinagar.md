@@ -73,7 +73,19 @@ Both roll a D6; the higher roller chooses first or second turn.
 - Defender wins if there is no planetary assault after 10 rounds, or the Attacker flagship is destroyed. Also aims to destroy as many Chaos ships as possible.
 - Attacker succeeds in assaulting but leaves with fewer than half his ships: Pyrrhic victory.
 
+## Diagram
+
+- Image: diagrams/wr-battle-of-srinagar.png (PDF p.27). Black and grey rectangle; no table size printed.
+- Orientation: drawn as a landscape rectangle (long edges top and bottom, reading by proportion; table size not printed). Labels "Sunward" on the top edge (centred, white italic) and on the left edge (rotated). Those two edges are shown as a black border band.
+- Light grey rectangle "Defender Deployment Zone" in the middle. Its left edge is marked by a horizontal double arrow labelled "30cm" (from the left table edge to the zone). Its bottom edge is marked by a vertical double arrow labelled "30cm" (from the zone down to the bottom table edge, passing through the bottom strip). The 30cm to the top and right edges is not marked (the black band there looks about the same width; reading).
+- Bottom strip along the full bottom edge, grey, labelled "Attacker Deployment Zone 1-3", with a small vertical double arrow at its right end labelled "15 cm" (strip depth).
+- Right edge strip, labelled (rotated) "Attacker Deployment Zone 4-6". Its width has no label (the 15cm label at the bottom right is the only depth figure).
+- Two black dots inside the Defender zone, near its centre: a small one up and to the left of a larger one. They have no labels (reading: the moon and the planet, or the planet and its moon; the picture does not say which is which, and the planet looks smaller than a "medium terrestrial planet (11-20 cm)").
+- No caption or legend.
+
 ## Unclear text
+
+- Diagram: the black dots are unlabelled; their sizes and positions do not clearly match "medium terrestrial planet at the centre" (the pair sits near the centre of the zone, with the larger dot lower right). The colour of the right strip (Zone 4-6) could not be read with certainty.
 
 - Special Rules text ends mid-sentence ("place it in the place of the"); presumably the Cantatum Bellum, but unconfirmed. Where the rift is placed and its size are not given.
 - Table size is not stated.

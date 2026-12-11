@@ -65,6 +65,14 @@ Attack Rating roll decides who starts.
 
 Normal victory points; the higher total wins.
 
+## Diagram
+
+- Image: diagrams/nem-recon-force.png (PDF page 54, landscape page; printed page 52).
+- Orientation: as printed, the picture is wider than tall. No table size and no edge names are printed.
+- A dark diamond (rhombus) fills the centre, its four points touching about the midpoint of each edge. The four lighter corner triangles outside the diamond are the deployment zones, captioned: "Deployment zone 1" (top left), "Deployment zone 2" (top right), "Deployment zone 3" (bottom right, printed "Deploymet zone 3", sic), "Deployment zone 4" (bottom left).
+- Two plain text labels with no arrows or lines: "90 cm" at the top left, above the top edge of zone 1, and "60 cm" at the left, below zone 1's caption. Reading: the zone is 90cm along the edge and 60cm deep, matching the text; which edge each label measures is not drawn.
+- No other markers, legend or caption.
+
 ## Unclear text
 
 - Whether the D6 is rolled only for Battlegroups still in Reserve (reading: yes; the text says "every Battlegroup").

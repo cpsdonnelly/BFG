@@ -79,6 +79,15 @@ The battle continues until the Primary Defence is destroyed or the attacking for
 
 The attacker's objective is to destroy the Primary Defence; the defender's objective is to stop him. No victory points or levels of victory are given.
 
+## Diagram
+
+- Image: diagrams/m09-siege.png (BFG Magazine 9, PDF page 25, printed p.23, top right of the page, in the right column above "Objectives"). It is a detail of the table centre only, not a whole-table map. No table edges, orientation or table size are shown.
+- A white cross at the centre labelled "Primary Defence".
+- An inner dashed circle around the cross, with a short arrow from the cross to the circle labelled "20cm"; the label "Defending ships" is printed below the cross, inside the outer circle but outside the inner one (the inner circle contains "Primary Defence").
+- An outer dashed circle with an arrow from the cross to the circle (pointing up and to the right) labelled "60cm"; "Planetary Defences" is printed at the top of the outer circle.
+- Whether "Defending ships" refers to the zone inside the inner circle or the area between the circles is not clear from the picture (the text says within 20cm of the Primary Defence).
+- No caption.
+
 ## Unclear text
 
 - The battlezone table reads "2-3: Inner Biosphere" and "3-5: Primary Biosphere": 3 is printed in both. Reading: "4-5: Primary Biosphere". Owner to confirm.

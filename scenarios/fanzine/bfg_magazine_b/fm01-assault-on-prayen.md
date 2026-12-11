@@ -56,7 +56,17 @@ Until one fleet is destroyed or disengages, or the attacker has scored 10 or mor
 
 As normal for Planetary Assaults (rulebook p.76).
 
+## Diagram
+
+- Image: diagrams/fm01-assault-on-prayen.png (PDF p.3; no title or caption printed).
+- Orientation: portrait as printed (table about 1.3 times taller than wide in the picture). The attacker's strip is on the right edge. No table size is printed.
+- "Attacker's Deployment Area": grey strip down the whole right edge (text runs vertically), no dimension printed.
+- A white rectangle (unlabelled, no dimensions) sits left of centre, about 30 per cent in from the left edge and ending well short of the attacker's strip. Inside it: a blue and green planet on the left (no label) and a white station silhouette (no label) to its right, both near the vertical middle of the rectangle.
+- "15cm": double arrow between the planet and the station.
+- Nothing else is printed.
+
 ## Unclear text
+- The meaning of the white rectangle is not stated in the picture or labelled; it is probably a boundary marker for the planet and station area, but no rule text is tied to it (uncertain). No size is printed for it.
 
 - "Characteristics shown opposite" and "the following table" for orbital platforms: only the Cluster and Station tables are printed; no platform table appears, so orbital platform stats and costs are unknown (probably from the Armada book).
 - "Tau Orbital cluster" in Forces vs "Tau Security Orbital Station" in Set-Up: Forces gives a free Cluster; the Station is only mentioned in set-up and has a printed cost of 120 points. Whether the Station is free too is not stated.

@@ -56,6 +56,17 @@ Until one fleet is destroyed or disengages, or the orbital dock is destroyed.
 
 Victory points as normal. Attackers also win if the station is destroyed; defenders also win if the attacking fleet is driven off and the station remains intact (even if crippled).
 
+## Diagram
+
+- Image: diagrams/m16-crown-belt.png (BFG Magazine 16, PDF p.23, printed p.21).
+- Orientation: landscape table; the long edges are top and bottom, the short edges left and right. No table size is printed.
+- Left short edge strip: "Attacker's Table Edge" (rotated), "15cm" arrow across its width at the bottom.
+- Right short edge strip: "Defender's Table Edge" (rotated), "15cm" arrow across its width at the bottom.
+- "Radioactive Asteroid Field": a rectangular block (label rotated) hanging from the top long edge, about two thirds of the way across the table from the left (nearer the defender's edge). Its depth and width are not given in the picture.
+- "30cm": a vertical double-headed arrow from the bottom of the asteroid field block straight down to the "Orbital Dock".
+- "Orbital Dock": a white double circle directly below the asteroid field, in the lower part of the table, labelled to its right.
+- No legend.
+
 ## Unclear text
 
 - "Any time torpedoes strike the asteroid field, attack craft markers within it are removed or ships travelling through it take hits, roll a D6" is printed as one run-on sentence; reading: whenever any of these three events happens, roll a D6, and on a 6 the 3D6cm effect applies.

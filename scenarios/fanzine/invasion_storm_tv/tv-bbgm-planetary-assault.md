@@ -120,6 +120,15 @@ Until one fleet is destroyed or disengages, or victory conditions are met.
 
 Defender wins if the Attacker's fleet is destroyed or disengaged, or if the Attacker cannot possibly score 6 AP with ships left. The Attacker wins on 6-10 AP or if the Defender's fleet is destroyed or disengaged while he can still score at least 6 AP. Result bands: 0-1 Defender's victory; 2-5 Defender's marginal win; 6-9 Attacker's marginal win; 10 Attacker's victory.
 
+## Diagram
+
+Two diagrams are printed, one on each PDF page. Table size is not printed.
+
+- Image 1: diagrams/tv-bbgm-planetary-assault-a.png (PDF page 90, the battlezone picture). Landscape rectangle; the top long edge is the planet. A strip along the top labelled "PLANET SURFACE". Below it a large region labelled "LOW ORBIT AREA" with a vertical double-headed arrow at the right labelled "60CM" (its depth). A white horizontal line separates it from the lower region labelled "HIGH ORBIT AREA", which is cut by five white vertical lines into six equal sections side by side, with a vertical arrow at the right labelled "60CM" (its depth). A horizontal double-headed arrow labelled "30CM" at the lower left spans the first section's width. The text "STELLAR PHENOMENA" is printed at the bottom centre of the high orbit region.
+- Image 2: diagrams/tv-bbgm-planetary-assault-b.png (PDF page 91, the Contact Marker picture). Same table layout: "PLANET SURFACE" strip at the top, "LOW ORBIT AREA" below it with a "60CM" vertical arrow at the right. Below that, a white horizontal line, then a dark band with a horizontal white line carrying six hexagonal points: "5" at the far left, "1" and "2" to its right, a gap, then "3", "4" and "6" at the right (the "6" is at the far right edge). Four "30CM" horizontal double-headed arrows are printed under the line: between 5 and 1, between 1 and 2, between 3 and 4, and between 4 and 6. The distance between 2 and 3 is not dimensioned. A bottom strip is labelled "TRANSPORT DEPLOYMENT" with a vertical "15CM" arrow at the right showing its depth.
+- No legend is printed.
+- Points "5" and "6" sit on the left and right ends of the line, at the table's short edges (uncertain whether on or just beyond the edge; the picture shows them at the extreme ends of the line).
+
 ## Unclear text
 
 - The page says Attacker wins on "6-10" AP but the result table gives 6-9 a marginal win and 10 a full win; both printed as is.

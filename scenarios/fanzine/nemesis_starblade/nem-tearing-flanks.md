@@ -53,6 +53,15 @@ Until one fleet disengages or is destroyed.
 
 Standard victory points for ships crippled or destroyed.
 
+## Diagram
+
+- Image: diagrams/nem-tearing-flanks.png (PDF page 55, landscape page; printed page 53).
+- Orientation: as printed, the picture is wider than tall; the two strips run along the top and bottom (long) edges. No table size printed.
+- Top strip, three sectors left to right separated by vertical white dashed lines: "A", "B", "C". Bottom strip, likewise: "A'", "B'", "C'". The sectors are roughly thirds, with no widths printed.
+- Dimension arrows: each strip has a vertical double-headed arrow at about 37% across labelled "30 cm" (strip depth), in the B sector. A longer vertical double-headed arrow between the strips, same position, labelled "60 cm".
+- A horizontal dotted double-headed arrow across the full width at the lower edge of the middle band, labelled "Both fleets are deployed parrallel to long table edge" (sic, "parrallel").
+- No other markers, legend or caption.
+
 ## Unclear text
 
 - What "direction" the die roll sets (reading: the order in which sectors are filled, or the direction ships face); the text says "randomise the direction before deploying ships".

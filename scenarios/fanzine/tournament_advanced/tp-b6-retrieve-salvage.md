@@ -55,6 +55,13 @@ After all ships are deployed both players roll a D6; the higher score chooses wh
 
 Primary: retrieve more salvage than the opponent. Secondary: standard victory points; a margin under 150 VPs is a Draw. Outcomes: Win 7 points, Draw 4 points, Loss 1 point.
 
+## Diagram
+
+- Image: diagrams/tp-b6-retrieve-salvage.png (PDF p.15, left column under the Deployment text).
+- Orientation: landscape star-field rectangle; deployment zones are along the top and bottom (long) edges of the printed image. Table size is not printed.
+- Two dimension callouts, both "20cm": top, a downward arrow from the top edge to a horizontal white line, labelled "20cm" and "Deployment Zone"; bottom, an upward arrow from the bottom edge to a horizontal white line, labelled "20cm" and "Deployment Zone".
+- The middle area is unlabelled. The salvage marker lines are not drawn. Legend or caption: none.
+
 ## Unclear text
 
 - Marker positions (spacing, distance from the edge, 5 per line?) are not stated; no diagram shows them.

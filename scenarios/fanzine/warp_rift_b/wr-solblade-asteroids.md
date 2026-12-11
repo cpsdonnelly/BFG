@@ -70,7 +70,17 @@ Until the Tyranid fleet is destroyed, or the Solblade plus defences are destroye
 
 The Tyranid goal is to hurl as many asteroids as possible past the Imperial defences in eight turns. Score of asteroids past the defences: +10 major Tyranid victory; 7-10 minor Tyranid victory; 3-7 draw; 3 or less Solblade victory.
 
+## Diagram
+
+- Image: diagrams/wr-solblade-asteroids.png (PDF p.18). Plain dark-blue star field; no table size printed.
+- Orientation: landscape; short edges left and right.
+- Left short edge: vertical (stacked-letter) text "TYRANID ENTRY" with "30cm" printed above it.
+- Right short edge: vertical (stacked-letter) text "SOLBLADE EDGE" with "15cm" printed above it.
+- Nothing else is drawn (no planets, defences, asteroid markers or arrows). No caption.
+
 ## Unclear text
+
+- Diagram: the "30cm" and "15cm" labels are placed above the edge texts with no arrows or lines, so what they measure is read from the rules text (Tyranids up to 30cm from their edge; defences up to 15cm from the Solblade edge).
 
 - The victory table overlaps at 7 and 3 (and +10 versus 7-10): 7 and 3 each fall in two bands, and 10 falls in two. Reading: "+10" means 11 or more (or the 10 band is the major victory); the owner should rule.
 - "Past the Imperial defences" is not defined: whether an asteroid counts when it leaves the Solblade table edge, or when it passes the defences' line, is not stated.

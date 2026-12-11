@@ -67,6 +67,15 @@ Until one ship is destroyed or has left the table edge.
 - Tau: Kor'vre L'ikei escapes from the Tau table edge, or the Daedalus is destroyed.
 - Novamarines: the Daedalus makes at least one successful Hit & Run or boarding action against the Tau vessel, or the Mantis is destroyed.
 
+## Diagram
+
+- Image: diagrams/dd-hunter-prey.png (PDF p.19, the map at the lower right of the page).
+- Orientation: square map as printed, 120cm x 120cm (table size not printed on the map). The Tau Escape Zone is at the top right, so the top of the image is the edge the zone touches; the map has no edge labels.
+- "Tau Escape Zone": a green line along the top edge and down the right edge at the top right corner, with callouts "20 cm" (above the top-edge line) and "20 cm" (beside the right-edge line). It is a 20cm x 20cm corner.
+- "Tau Mantis": cyan dot, about one third across from the left (x about 34%) and about 70% of the way down. A line runs from the left table edge to it labelled "40 cm", and a line runs down from it to the bottom table edge labelled "40 cm".
+- "Novamarines Daedalus": cyan dot, about two thirds across from the left (x about 67%) and about 80% of the way down. A line runs from it to the right table edge labelled "40 cm", and a line runs down from it to the bottom table edge labelled "20 cm".
+- The background is a nebula picture. No gas/dust clouds, grid or quadrant lines are drawn.
+
 ## Unclear text
 
 - The Mantis's "special stealth rules" are not part of this scenario text, so the Mantis profile is needed from elsewhere in the document (ship stats not transcribed here).

@@ -74,6 +74,13 @@ Each player rolls 1d6; the highest chooses whether to go first or second.
 
 Standard victory points. Secondary objectives as listed above.
 
+## Diagram
+
+- Image: diagrams/tp-b3-unexpected-encounter.png (PDF p.12, left column under the Deployment text).
+- Orientation: landscape star-field rectangle divided by white lines into a grid of 3 columns by 2 rows, six equal squares (3 wide along the long edge, 2 deep). Table size is not printed.
+- Only dimension callouts: "2'" printed twice, once above the top-left square near its top edge (horizontal side) and once on the left edge beside the top-left square (vertical side), marking a 2 foot square. No other square is labelled and the squares are not numbered.
+- No "Deployment Zone" labels, no objects, ships or markers. Legend or caption: none.
+
 ## Unclear text
 
 - Six 2x2 foot squares total 6x4 feet in a 3x2 layout, which implies a 180x120cm table; the table size is not stated.

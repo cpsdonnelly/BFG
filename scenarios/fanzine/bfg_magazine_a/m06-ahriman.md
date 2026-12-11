@@ -107,6 +107,15 @@ Not stated (follows Escalating Engagement).
 
 Imperial forces get 75% of the Victory points for crippling Chaos vessels, rather than the normal 25%. Chaos forces get no points for holding the field.
 
+## Diagram
+
+- Image: diagrams/m06-ahriman.png (BFG Magazine 6, PDF page 22, printed p.20, top of the page).
+- Orientation: landscape rectangle, long edges at top and bottom. Table size not printed.
+- A darker shaded rectangle fills the centre, with a margin of lighter table around it on all four sides. Its text: "ENEMY MARKERS MAY NOT BE PLACED WITHIN 60CM OF EACH OTHER".
+- Dimension callout: one vertical double arrow labelled "30cm" at the lower left, measuring the gap between the shaded rectangle's bottom edge and the table's bottom long edge. No other callouts. The side margins and top margin are drawn but carry no value.
+- Edge labels (inside the border): "1" at the left edge, middle; "6" at the right edge, middle; "2-3" at the top edge, near the centre; "4-5" at the bottom edge, near the centre.
+- No ships, planets or other objects. No caption.
+
 ## Unclear text
 
 - Game length is not stated; it relies on Escalating Engagement in the BFG rulebook.

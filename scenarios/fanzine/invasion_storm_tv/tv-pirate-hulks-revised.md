@@ -60,6 +60,14 @@ Eight turns, or until one fleet disengages.
 
 The main aim is to destroy the opposing hulk. Boarding the enemy hulk is an optional alternative (assault boat counters, hit and run attacks modified into some kind of boarding action).
 
+## Diagram
+
+- Image: diagrams/tv-pirate-hulks-revised.png (PDF page 260).
+- Orientation: a plain starfield panel, wider than tall; no table edges, no zones and no table size are printed.
+- Two identical pirate base symbols, one at the upper left and one at the upper right of the panel, each labelled "PIRATE BASE AND FLEET".
+- A horizontal double-headed arrow between the two symbols labelled "60CM".
+- No other labels or legend.
+
 ## Unclear text
 
 - The author's fighter and bomber rules from Warp Rift 27 are required but not reproduced; without them, "ordinary fighters ... hit on 4+" has no basis in the standard rules.

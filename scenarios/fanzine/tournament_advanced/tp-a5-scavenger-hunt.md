@@ -70,6 +70,14 @@ Not stated on this page.
 
 Standard victory points plus token values. Secondary objectives as listed above.
 
+## Diagram
+
+- Image: diagrams/tp-a5-scavenger-hunt.png (PDF p.8, left column under the Deployment text).
+- Orientation: landscape star-field rectangle; deployment zones are along the top and bottom (long) edges of the printed image. Table size is not printed.
+- Two dimension callouts, both "30 cm": top, a downward arrow from the top edge to a horizontal white line, labelled "30 cm" and "Deployment Zone"; bottom, an upward arrow from the bottom edge to a horizontal white line, labelled "30 cm" and "Deployment Zone".
+- The middle area is unlabelled. The 8 tokens per player (20 cm apart and from edges) are not drawn.
+- No other objects, ships or markers. Legend or caption: none.
+
 ## Unclear text
 
 - Game length and first turn are not given on this page.

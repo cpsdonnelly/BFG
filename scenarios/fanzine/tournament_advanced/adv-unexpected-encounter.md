@@ -67,6 +67,14 @@ Each player rolls a die; the highest chooses to go first or second.
 
 Standard Victory Points. Bonus Battle Points: +4 one or more Footholds at game end; +2 Admiral alive and his ship not disengaged; +2 draws First Blood.
 
+## Diagram
+
+- Image: diagrams/adv-unexpected-encounter.png (PDF p.7).
+- Orientation: landscape. On the left, a star-field table drawn as a 3 by 2 grid of six equal squares separated by white lines; the long edge runs left to right (3 squares), the short edge has 2 squares. Table size is not printed.
+- Labels (white, bold numeral with small caps below): top row, left to right, "1 PLAYER A", "2 PLAYER A", "3 PLAYER A"; bottom row, left to right, "1 PLAYER B", "2 PLAYER B", "3 PLAYER B". No dimensions are printed.
+- On the right, a separate smaller square star-field tile with a light grey fade at its edges, headed "EXAMPLE" in the middle. Ship silhouettes with circular marks are drawn along the tile's top edge (a pair of small ships and one larger ship, pointing downwards into the tile) and along its left edge (one larger and two smaller ships pointing right into the tile). The silhouettes are small and grey, so ship types are not identifiable.
+- The example tile has no labels or dimensions. Legend or caption: none.
+
 ## Unclear text
 
 - The tiles are "tied to a specific player" and labelled 1-3 per player. Whether a player may deploy only in their own tiles or any tile is not stated (the First Contact rule says "a random map tile"). Question for the owner.

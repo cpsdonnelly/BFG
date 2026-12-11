@@ -64,6 +64,15 @@ Until a fleet is destroyed or has disengaged, or all transports have moved off t
 - Tau: eliminate all enemy forces before any freighter leaves the area (objective given at 45cm).
 - Imperial Navy: escape freighters from the long table edge. 5-6 escaped = Major Imperial Victory; 3-4 = Draw; 1-2 = Major Tau Victory.
 
+## Diagram
+
+- Image: diagrams/dd-light-and-darkness.png (PDF p.20, the map at the upper right of the page).
+- Orientation: landscape as printed, the long edge running left to right (the table is given in the text as 120cm x 180cm; no size is printed on the map). Right-hand edge is a short edge. No edge labels.
+- "Imperial Navy Escape Zone": a full-height green strip along the right-hand short edge (its width is not printed).
+- "Imperial Fleet deployment": a green block, about one fifth of the way across from the left and about halfway down, labelled "30 cm" below it (its width) and "20 cm" to its right (its depth). A line runs from the left table edge to the block labelled "60 cm", and a line runs from the top table edge down to the block labelled "60 cm". The two lines meet at about the block's centre.
+- "Kor'O Ry'zon Tau Entry Zone": a cyan semicircle on the bottom table edge, a little to the right of centre (about 50% across), with a line along the bottom edge from the left corner labelled "90 cm".
+- The background is a galaxy picture; no celestial phenomena are drawn.
+
 ## Unclear text
 
 - The text says the escape edge is the "long table edge", but the map as drawn puts the Escape Zone on the right-hand edge of a landscape picture, which is a short edge. Which is meant?

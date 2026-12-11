@@ -49,6 +49,19 @@ Not stated.
 
 Victory is achieved by the Imperials with the destruction of the Hulk.
 
+## Diagram
+
+- Image: diagrams/wr-who-goes-there.png (PDF p.29, right side; a hand-drawn graphic).
+- Title text on the graphic: "who goes there ? a scenario".
+- Orientation: the long edges are at the top and bottom of the printed image; the short edges are at the left and right. Printed table size: "180cm" (arrow along the bottom, full length) and "120cm" (vertical arrow along the right side).
+- Left short edge: the vertical text "Imperial deployment on baseline".
+- "large planet": a cyan disc in the left half, vertically centred slightly above the middle.
+- "small planet": a red disc to the right of the large planet, at about the same height.
+- "asteroid fields": the label is above the top right corner of the table. The asteroid clusters are drawn at the right (rear) end: a group at the top right, a larger group in the middle right and a group at the bottom right. A further small group of three or four asteroids sits at the bottom, about two thirds along the length.
+- Top dimension line: "80 cm" from the left table edge to a tick (an "x" mark) that lies above the small planet, then "60 cm" from the tick to a point above the left side of the right-hand asteroid groups.
+- The picture is not to scale. The printed 80cm and 60cm (140cm in all) do not add up to the 180cm table length, and the right end of the 60cm arrow lies short of the right table edge. Reading: the 60cm runs from the small planet's orbit to the rear asteroid clusters, which matches the text.
+- No legend or caption is printed.
+
 ## Unclear text
 
 - First turn, game length, and the Ork player's force composition are not given.

@@ -53,6 +53,19 @@ Until one fleet disengages or is destroyed.
 
 Both fleets score victory points as normal; the higher total wins.
 
+## Diagram
+
+Two small diagrams are printed one above the other in the right column.
+
+- Image 1: diagrams/wr-minor-engagement-a.png (PDF p.29, upper diagram). A grey square table with a thick border. No table size is printed.
+  - "A": a light grey square in the top right corner. "30cm" is printed to the left of it (its width) and "30cm" below it (its depth).
+  - "B": a light grey square in the bottom left corner. "30cm" is printed above it (its width) and "30cm" to the right of it (its depth).
+- Image 2: diagrams/wr-minor-engagement-b.png (PDF p.29, lower diagram). A grey table, taller than wide, shown with its left and right borders. The top and bottom edges of the table are the short edges.
+  - "A": a light grey box against the top edge, centred or near centred. "45cm" is printed below it (its width) and "15cm" to its right (its depth).
+  - "B": a light grey box against the bottom edge, in line with A. "45cm" is printed above it (its width) and "15cm" to its right (its depth).
+  - The lower diagram is cropped tight; its table edges beyond the boxes are not printed with dimensions.
+- No legend or caption is printed on either image. The words "two deployment zones below" are in the body text.
+
 ## Unclear text
 
 - Two diagrams are printed ("the two deployment zones below") but the text says the first player "picks one of the two deployment zones": it is not stated whether the two diagrams are alternatives (reading: yes, two deployment layouts, each with an A and B zone; the first player picks A or B within one layout) or a single pair. Owner to decide.

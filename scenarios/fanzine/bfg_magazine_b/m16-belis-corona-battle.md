@@ -62,6 +62,15 @@ Until one fleet is destroyed or disengages, or the attacker has scored 10 or mor
 
 As normal for planetary assaults (rulebook p.76). Plus: Star Fort destroyed +1 to the attacker, or +2 if boarded (only a Space Hulk may board it). Space Hulk destroyed: defender +1 renown, or +2 renown for winning a boarding action against it (including if it loses a boarding action against the star fort).
 
+## Diagram
+
+- Image: diagrams/m16-belis-corona-battle.png (BFG Magazine 16, PDF p.31, printed p.29).
+- Orientation: landscape table; the long edges are top and bottom. The defender's zone is at the top, the attacker's strip at the bottom. No table size is printed.
+- "Defender's Deployment Area": a rectangle at the top, 30cm deep ("30cm", vertical arrow on its left side) and 60cm wide ("60cm", horizontal arrow under it). It is placed left of centre (its left side about a fifth of the table width from the left edge; the picture shows no distance for this). Label in its upper left.
+- Planet: white circle (no label) inside the rectangle, right of its centre, touching the top edge.
+- "Attacker's Deployment Area": a strip along the whole bottom long edge, depth "15cm" (vertical arrow at its left end).
+- No legend.
+
 ## Unclear text
 
 - Attacker's transports are "per 500 points on the defender's fleet list" here, but "attacker's fleet list" in Battles #2 and #3. Possibly a printing slip; kept as printed.

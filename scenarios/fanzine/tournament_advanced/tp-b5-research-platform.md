@@ -73,6 +73,13 @@ After all ships are deployed both players roll a D6; the higher score chooses wh
 
 Standard victory conditions. Capturing the platform gives the capturing player 400 VP. Secondary objective, pirate frigates destroyed: more than your opponent 5 points, same 3 points, less 1 point.
 
+## Diagram
+
+- Image: diagrams/tp-b5-research-platform.png (PDF p.14, left column under the Deployment text).
+- Orientation: landscape star-field rectangle; deployment zones are along the top and bottom (long) edges of the printed image. Table size is not printed.
+- Two dimension callouts, both "20cm": top, a downward arrow from the top edge to a horizontal white line, labelled "20cm" and "Deployment Zone"; bottom, an upward arrow from the bottom edge to a horizontal white line, labelled "20cm" and "Deployment Zone".
+- The middle area is unlabelled. The platform, terrain and pirates are not drawn. Legend or caption: none.
+
 ## Unclear text
 
 - Where the platform stands is not stated (centre of the table is implied by the plus formation but not printed).

@@ -79,6 +79,15 @@ The Chaos player has the first turn. In the first turn no ship may use special o
 
 Add the points listed under Verbatim text and compare with the table: 0 or less Imperial major victory; 1 Imperial minor victory; 2 Draw; 3 Chaos minor victory; 4 or more Chaos major victory.
 
+## Diagram
+
+- Image: diagrams/nem-kravertus.png (PDF page 49; printed page 47).
+- Orientation: as printed, the planet is at the top and the Arbitrum at the bottom edge. The picture is wider than tall. No table size printed.
+- "Kravertus II": a planet at the top left, with its label to the right.
+- A vertical line from the planet down to the "Arbitrum" ship icon (at the bottom left corner of the picture, pointing up towards the planet), labelled "60cm".
+- A horizontal line along the bottom edge from the Arbitrum to the right, labelled "120 cm" (above the line, right of centre), ending at a darker vertical band at the right edge labelled "Chaos escape edge".
+- No orbital station, Event Horizon or other markers are drawn. No legend or caption.
+
 ## Unclear text
 
 - "Event Horizon escapes" scores +3: reading is that it leaves by the assigned (Chaos escape) edge.

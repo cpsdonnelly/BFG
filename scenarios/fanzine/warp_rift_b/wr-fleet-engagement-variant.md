@@ -87,6 +87,17 @@ Until one fleet is fully disengaged or totally destroyed.
 
 Both fleets score victory points as normal. A player must score more than 10% of the game size in points more than the opponent to win (e.g. over 150 more in a 1,500 point game).
 
+## Diagram
+
+- Image: diagrams/wr-fleet-engagement-variant.png (PDF p.11). Blue-grey table with two light grey zones; the cropped image includes the printed caption tab at its bottom right.
+- Orientation: the player's own table edge is at the bottom; the opponent's table half is at the top. Table size is not printed; only the player's half-width is drawn.
+- Top: dark area labelled "YOUR OPPONENT'S TABLE HALF".
+- Light band across the full width labelled "ESCORT AND STRIKE CRAFT DEPLOYMENT ZONE"; vertical double arrow at its left labelled "15cm" (depth).
+- Dark gap below it; a vertical double arrow in the centre labelled "15cm" (gap between the escort zone and the cruiser zone).
+- Light rectangle at the bottom centre labelled "CRUISER AND BATTLESHIP DEPLOYMENT ZONE", running to the bottom table edge; horizontal double arrows at the left and right, each labelled "30cm" (margins from the side edges to the zone). Its depth is not labelled.
+- Caption (verbatim): "PICKET DEPLOYMENT TABLE SET UP".
+- No other deployment diagrams (stealth, convoy, guard down) are printed. The text says "Table diagram is on the following page".
+
 ## Unclear text
 
 - The text layer reads "In revealed by the enemy, revealed ships/squadrons must take a leadership test" (the page image prints the same). Reading: "If a token is revealed by the enemy ..." but the printed wording is damaged. The test applies when the enemy reveals, which implies it does not apply when the owner reveals at the start of its own turn.

@@ -51,6 +51,15 @@ Eight turns, or until one fleet is destroyed or disengages.
 
 Normal Victory Points for destroying and crippling; the Attacker also scores half the points value of any ship he moves off the blockading player's table edge (a quarter for a crippled one; these count as disengaged for the Defender's Victory Points). Most Victory Points wins.
 
+## Diagram
+
+- Image: diagrams/tv-bbgm-blockade-run.png (PDF page 81).
+- Orientation: landscape rectangle. The bottom long edge is the Attacker's table edge; the top long edge is the far edge. No table size is printed.
+- The upper part is divided by two white vertical lines into three equal sections, labelled "1-2" (left), "3-4" (middle) and "5-6" (right). These are the thirds, running from the top edge down to the 60cm band.
+- Below the thirds is a dark band with a vertical double-headed arrow labelled "60CM" at its left, spanning from the bottom of the thirds down to the top of the Attacker's strip. A white line separates the thirds from this band.
+- Along the bottom, a lighter strip labelled "ATTACKER'S TABLE EDGE", with a vertical double-headed arrow labelled "15CM" at its right end showing its depth.
+- No ships, markers or legend are printed.
+
 ## Unclear text
 
 - "Divide the table lengthways into thirds": the diagram shows three thirds side by side along the long edge, with the Attacker's table edge at the bottom; whether the thirds are divided by long-edge lines (strips across the table) is read from the picture.

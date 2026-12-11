@@ -22,6 +22,18 @@ Not given. The scenario text is in BFG magazine #8 (Reconnaissance Run). The art
 
 None printed in this article.
 
+## Diagram
+
+This is a campaign sector map, not a tabletop deployment diagram. No table layout is printed for this battle.
+
+- Image: diagrams/m18-elaysion-battle-1-reconnaissance.png (BFG Magazine 18, PDF p.6, printed p.4).
+- Title on the map: "ELAYSION SECTOR", "PRATH VEIL SUBSECTOR", "RECON OF ANTIOC".
+- Numbered systems, with the letter in brackets as printed: 1 "ANTIOC (F)" (labelled "CHAOS"), 2 "GUIDUS PRIME (H)" (labelled "IMPERIAL"), 3 "KASNEON (C)", 4 "VON SAARK (C)", 5 "AQUADON (A)", 6 "NUBT (A)", 7 "RA (H)", 8 "MONOBITH (M)" (labelled "IMPERIAL"), 9 "CENTRIS (H)", 10 "GATEUX (M)" (labelled "IMPERIAL"), 11 "DUMLINS (A)", 12 "N268-011/4 (P)".
+- Other labels: "PRATH NEBULA" (top centre), "ADEN LAYA SUBSECTOR" (top left, at the end of a line leaving Kasneon), "KAABRINA SUBSECTOR" (left, at the end of a line leaving Von Saark).
+- Lanes drawn: Nubt, Ra and Monobith joined in a chain; Ra to Kasneon; Kasneon to Aden Laya; Kasneon to Guidus Prime to Von Saark; Kasneon to Centris; Von Saark to Centris; Von Saark to Kaabrina; Von Saark to Aquadon; Guidus Prime to Antioc; Centris to Gateux to Dumlins to N268-011/4.
+- One arrow from Guidus Prime towards Antioc.
+- The meaning of the letters in brackets is not given on this page.
+
 ## Unclear text
 
 - All scenario rules come from BFG#8 "Recon of Antioc" and are not reprinted. Extract that scenario from BFG Magazine 8 if wanted.

@@ -61,6 +61,13 @@ After all ships are deployed both players roll a D6; the higher score chooses wh
 
 Primary: standard victory conditions. Secondary (Auxiliary Fleet): survives the game 1 point; caused First Blood 1 point.
 
+## Diagram
+
+- Image: diagrams/tp-c2-brace-for-impact.png (PDF p.17, left column).
+- Orientation: landscape star-field rectangle; deployment zones are along the top and bottom (long) edges of the printed image. Table size is not printed.
+- Two dimension callouts, both "20cm": top, a downward arrow from the top edge to a horizontal white line, labelled "20cm" and "Deployment Zone"; bottom, an upward arrow from the bottom edge to a horizontal white line, labelled "20cm" and "Deployment Zone".
+- The middle area is unlabelled. The asteroid origin points, terrain and any left or right side are not drawn, so the diagram does not settle which side is "the left side". Legend or caption: none.
+
 ## Unclear text
 
 - "Auxiliary Fleet" is not defined on this page or in the pack's rules page. Question for the owner: what is the Auxiliary Fleet (a fleet sub-group, the transports of C1, or something else)?

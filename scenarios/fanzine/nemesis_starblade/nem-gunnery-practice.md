@@ -57,7 +57,18 @@ Six complete turns, or until the cruiser is destroyed.
 
 Win if the cruiser is on the table and undamaged at the end of turn 6 and at least one asteroid has been destroyed.
 
+## Diagram
+
+- Image: diagrams/nem-gunnery-practice.png (PDF page 59, landscape page; printed page 57).
+- Orientation: as printed, the asteroids' entry edge is at the top. The picture is square. No table size printed.
+- Label at the top centre: "Asteroids' Entry Egde (divide it into 10 equal parts)" (sic, "Egde"). The 10 divisions are not drawn.
+- A vertical white dashed arrow near the right (about 75% across), pointing down, with the rotated label "Asteroids' moving direction".
+- "Your ship": a small ship icon with the label beneath, at the centre of the square. The icon appears to point right (uncertain).
+- Black background with faint stars. No other callouts, legend or caption.
+
 ## Unclear text
+
+- Earlier note read the ship as pointing left; the icon looks to point right (uncertain). The text sets the facing by scatter dice, so the picture's facing is illustrative only.
 
 - 10 entry zones: whether a D10 result of 10 or 0 is zone 10; not stated.
 - Where an asteroid that has 0 hits left is removed; what "number of asteroid's hits" does when an asteroid passes a ship (reading: hits it would deal in the asteroid field test).

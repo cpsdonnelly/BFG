@@ -56,7 +56,17 @@ Until one fleet disengages or is destroyed.
 
 Capture the booty by boarding the Hulk with a capital ship and disengaging with that ship. Extra 500VP for escaping with the booty; the side that destroys the booty loses 400VP. Standard victory points also count.
 
+## Diagram
+
+- Image: diagrams/nem-capture-hulk.png (PDF page 57, landscape page).
+- Orientation: as printed, long edge horizontal (the picture is wider than tall). No table size and no edge names are printed.
+- Two lighter grey bands run the full width along the top edge and the bottom edge. Each has a vertical double-headed arrow at the left labelled "15 cm" (band depth).
+- "The Hulk": a ship-shaped icon with the label to its right, at the centre of the table (about the middle of the width and height).
+- No other terrain, markers, legend or caption. The bands are not labelled as deployment zones.
+
 ## Unclear text
+
+- Earlier note said no diagram; a diagram is printed on PDF p.57. It shows two 15cm bands at the top and bottom edges, which the text does not mention. Reading: these are the two deployment zones.
 
 - Deployment zone size, position, and table size are not printed.
 - "Retreat from the battlezone... then you must disengage": whether the board and disengage can be the same turn is not stated.

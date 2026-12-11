@@ -59,6 +59,15 @@ Until one fleet disengages or is destroyed.
 
 Normal Victory Points; highest total at the end wins.
 
+## Diagram
+
+- Image: diagrams/tv-bbgm-escalating-engagement.png (PDF page 85).
+- Orientation: landscape rectangle, long edges top and bottom. No table size is printed.
+- Edge labels printed in the dark margin outside the grey area: "1" at the left, "2-3" at the top, "4-5" at the bottom, "6" at the right.
+- A lighter grey rectangle, labelled "STARTING FORCES PLACEMENT", in the middle, inset from all four edges.
+- One dimension callout: a vertical double-headed arrow labelled "30CM" at the lower left, from the bottom table edge up to the bottom of the grey rectangle. The other insets have no callout (the left and right insets are judged by eye as larger than the bottom, about 60cm if the bottom is 30cm; uncertain).
+- No ships, markers or legend are printed.
+
 ## Unclear text
 
 - No points value is given.

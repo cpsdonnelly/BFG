@@ -65,6 +65,13 @@ Each player rolls a die; the highest chooses to go first or second.
 
 Standard Victory Points. Bonus Battle Points: +4 none of your ships fell into the Black Hole by game end; +2 a capital ship or escort in the opponent's deployment zone at game end; +2 win one or more Boarding Actions against enemy vessels.
 
+## Diagram
+
+- Image: diagrams/adv-black-hole.png (PDF p.10).
+- Orientation: landscape star-field rectangle; deployment zones are along the top and bottom (long) edges of the printed image. Table size is not printed.
+- Two dimension callouts, both "30 cm": top, a downward arrow from the top edge to a horizontal white line, labelled "30 cm" and "Deployment Zone"; bottom, an upward arrow from the bottom edge to a horizontal white line, labelled "30 cm" and "Deployment Zone".
+- The middle area is empty: no Black Hole, no marked short edge, no other objects. Legend or caption: none.
+
 ## Unclear text
 
 - Whether a ship destroyed by the Black Hole gives VP to the opponent is not stated (A6: half its cost).

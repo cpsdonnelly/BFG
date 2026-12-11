@@ -71,6 +71,17 @@ Until one fleet disengages or is destroyed.
 
 Normal Victory Points; highest total wins.
 
+## Diagram
+
+- Image: diagrams/tv-bbgm-fleet-engagement.png (PDF page 89; four maps stacked, lettered "A", "B", "C", "D"). The set-up matrix on PDF page 88 refers to these maps by letter. The same four maps are printed in Chance Encounter (see tv-bbgm-chance-encounter, which has the full description). Table size is not printed.
+- Orientation: each map is landscape, long edges top and bottom. Lighter grey areas are zones, arrows show approach direction.
+- Map A: top zone "60CM" wide with two arrows down, "30CM" gaps at each end, a "60CM" open area below, a lower zone "30CM" deep with arrows up; full-height side strips with diagonal arrows pointing up and inwards.
+- Map B: top zone in three sections with arrows right, "45CM" across the middle section; "60CM" open area; lower zone in three sections with arrows left, "45CM" across the middle section.
+- Map C: side strips each "30CM" wide with arrows up, "30CM" dark gaps beside the top zone, top zone "45CM" deep with arrows down.
+- Map D: top zone "30CM" deep with arrows down and "45CM" margins each side; "60CM" open area; lower zone in three sections with arrows up and "60CM" across the middle section.
+- Text under the maps (page 89): "Approach Angle. The set-up maps have arrows indicating the approach angle for the opposing Fleets. As Ships are deployed, they must be orientated so that they are travelling in the same direction as the arrows in their division."
+- Uncertain: the maps do not label which zone is "(d.grey)" or "(white)" in the matrix.
+
 ## Unclear text
 
 - The matrix cell for Wedge against Wedge reads "D (d.grey)/D (white)": the shading terms (d.grey, white) are not explained in the text; which player takes which shade on each map is not stated.

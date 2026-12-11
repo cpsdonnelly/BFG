@@ -67,6 +67,16 @@ Until all transports have moved off the table edge or the Tau have found the sto
 - Tau: board the transports with the Castellans; victory on finding the correct one.
 - Rogue Trader: escape with the stolen goods.
 
+## Diagram
+
+- Image: diagrams/dd-stolen-goods.png (PDF p.21, the map at the top right of the page).
+- Orientation: nearly square as printed (table size not printed). The "Rogue Traders Escape Zone" is at the top, so the top of the image is that edge. No edge labels.
+- "Rogue Traders Escape Zone": a full-width green strip along the top edge (depth not printed).
+- "Rogue Traders": green dot, about 46% across from the left and about two thirds of the way down.
+- "Tau Orbital City": cyan dot directly below "Rogue Traders", near the bottom. A vertical line runs from "Rogue Traders" down to the city labelled "20 cm", and a line continues from the city down to the bottom edge labelled "20 cm".
+- "Kor'Vre Sheva's entry point": marked on the bottom edge at the foot of that vertical line, with a pointer from the label. A horizontal line along the bottom edge from that point to the right-hand edge is labelled "60 cm".
+- The background is a star-field picture. No celestial phenomena are drawn.
+
 ## Unclear text
 
 - Table size is not stated, and the map shows no celestial phenomena despite the text.

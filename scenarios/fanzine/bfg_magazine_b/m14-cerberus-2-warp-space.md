@@ -94,7 +94,16 @@ After each player has taken eight turns the game ends, both sides forced to dise
 
 Victory points, except that no points are gained for Holding The Field. The winner gains an advantage in the next scenario.
 
+## Diagram
+
+- Image: diagrams/m14-cerberus-2-warp-space.png (PDF p.24, printed p.22).
+- Orientation: landscape table; the long edges are at the top and bottom. No table size printed.
+- "Fleet A": grey strip along the top long edge, labelled "Fleet A" at its centre. It does not reach the short edges: it is inset by "15cm" at each end (two "15cm" horizontal arrows at the top left and top right corners). A vertical "15cm" arrow at its right end gives its depth.
+- "Fleet B": the same on the bottom long edge, labelled "Fleet B", with "15cm" arrows at the bottom left and bottom right corners and a vertical "15cm" arrow at its left end for depth.
+- The rest of the table is empty star field. No other objects or labels.
+
 ## Unclear text
+- Diagram: both strips are inset 15cm from the short table edges (printed 15cm callouts at both ends of each strip). The earlier note read these only as "callouts at the strip corners"; check the rules text for whether the set-up area is meant to exclude the corners.
 
 - Fleet strip depth is read as 15cm from the diagram; no other dimensions or table size are printed.
 - "Roll of 10 for Eldar" on the "relevant Critical Damage table": which Eldar table and entry is not defined here.

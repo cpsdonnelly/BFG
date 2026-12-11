@@ -104,6 +104,17 @@ Until the victory conditions have been fulfilled or one fleet disengages or is d
 
 At the end of each End Phase, compare assault points. If one player's score is eight points or more above the other's, that player has won.
 
+## Diagram
+
+- Image: diagrams/m14-cerberus-4-apotheosis.png (BFG Magazine 14, PDF p.32, printed p.30).
+- Orientation: landscape table. The long edge with the two set-up triangles is at the top of the image. No table size is printed.
+- "Fleet A": triangular set-up zone in the top-left corner (right angle at the corner, hypotenuse running from the top edge down to the left edge).
+- "Fleet B": the same in the top-right corner, mirrored.
+- Medium planet: at the top centre, touching the top edge area. Caption: "Medium planet's centre is placed halfway down the long table edge and 20cm from the table edge."
+- "Alurmen Craftworld (small planet). Centre is 90cm from far table edge": small planet at the bottom centre of the image, just above the bottom edge.
+- Four arrows labelled "100cm" run from Alurmen to the zone edges: two to Fleet A's triangle (one to its top end on the top edge, one to its lower end on the left edge) and two to Fleet B's triangle (the same, mirrored). The arrowheads touch the triangle's two outer ends, so the 100cm is measured from Alurmen to those two corners of each zone.
+- Printed dimensions: 100cm (four times), 20cm, 90cm. No dimensions are printed for the triangle sides.
+
 ## Unclear text
 
 - Venturer cost 255 pts is the printed figure here as in scenario 1 (the Hawking data sheet in Magazine 13 says 245 + 75 = 320).

@@ -69,7 +69,17 @@ The game continues until the Solblade makes a successful landing or has been des
 - Solblade wins if the drop is a success; a major victory if the Tyranid fleet failed to reach the feeding threshold.
 - Tyranid wins if the Solblade is destroyed; a major victory if it fed at least 50% of its total fleet value.
 
+## Diagram
+
+- Image: diagrams/wr-solblade-master-node.png (PDF p.15). Star-field background; no table size printed.
+- Orientation: landscape; short edges left and right.
+- Left and right short edges: vertical stacked-letter text "SOLBLADE ENTRY" on each.
+- Centre: a planet with two concentric white rings around it. A horizontal arrow from the planet's left side to the inner ring is labelled "30cm"; on the right, an arrow between the inner and outer rings is labelled "15cm". A callout line from the outer ring at the top right points to the text "Tyranid deployment zone" (the band between the rings).
+- No other objects (asteroid fields, gas clouds, sunward edge) are drawn. No caption.
+
 ## Unclear text
+
+- Diagram: the "30cm" arrow starts at the planet's body, not clearly at its edge, so the inner ring is 30cm from the planet's edge (text) or from its centre (picture, uncertain). The outer ring (30 + 15 = 45cm) matches the text "between 30 cm and 45 cm". The sunward long edge is not marked.
 
 - "Feeding threshold" is not defined; the only figure is the 50% of the total fleet value for the Tyranid major victory (reading: the same 50%).
 - The text does not say how a Solblade landing that fails (roll below 4+) is treated: whether the attack craft are lost and may try again.

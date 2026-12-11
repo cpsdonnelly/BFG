@@ -79,6 +79,13 @@ The battle continues until one fleet disengages or is destroyed.
 
 Normal victory points and sub-plot special rules.
 
+## Diagram
+
+- Image: diagrams/ws-callavell.png (Warp Storm part 1, PDF p15), a perspective picture of the table with a green grid.
+- Labels: "317/74/MB - Callavell" (planet, top left); "Gas cloud" (top right); "317/74/MB Sat Moon" (left); "Asteroid field" (lower right, with a small asteroid group above it in the middle); "Gas cloud" (lower left).
+- Grid reference numbers 001 to 010 are printed along the edges (OCR-small, uncertain).
+- No measurements or table size are printed.
+
 ## Unclear text
 
 - The map shows the table as a perspective picture with no measurements or table size; the planet's, cloud's and asteroid fields' sizes are not given.

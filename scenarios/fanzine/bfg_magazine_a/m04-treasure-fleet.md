@@ -91,6 +91,14 @@ The game continues until one side disengages or is destroyed.
 - Transports that disengage by Ld test are claimed by the player in possession of the table.
 - Other fleets: Orks or Eldar can be the attackers with no changes; the defending fleet could be Chaos; or reverse the forces.
 
+## Diagram
+
+- Image: diagrams/m04-treasure-fleet.png (BFG Magazine 4, PDF page 9, printed p.7, top of the left column area, above "Victory Conditions"). No caption or legend printed.
+- Orientation: landscape rectangle, long edges at top and bottom, short edges left and right. Table size not printed.
+- A white circle labelled "Gravity Well" and "20cm" (printed inside the circle, right of the planet) is centred on the table, with a planet picture at its centre. No arrow shows the 20cm; the label gives the circle's size (radius or diameter not stated).
+- Edge labels (D6 results), printed inside the border: "6" at the left edge, middle; "1" at the right edge, middle; "+5" at the top edge, centre (printed as "+5"; probably a typo for "4-5", uncertain); "2-3" at the bottom edge, centre.
+- No other objects, zones or dimensions printed.
+
 ## Unclear text
 
 - Table size is not stated.

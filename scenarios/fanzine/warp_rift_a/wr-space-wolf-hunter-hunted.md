@@ -55,6 +55,17 @@ Eight turns.
 
 Space Wolves win automatically if the captured cruiser leaves by the table edge opposite its deployment zone. Otherwise the side with the most Victory Points wins; VPs for destroying or crippling ships as normal.
 
+## Diagram
+
+- Image: diagrams/wr-space-wolf-hunter-hunted.png (PDF p.39, lower left).
+- Orientation: the short table edges are at the left and right of the printed image; the long edges are at the top and bottom. No table size is printed.
+- Left margin (vertical text): "Imperial Navy Deployment". Right margin (vertical text): "Space Wolves Deployment".
+- Left zone: a strip along the left short edge, split by a white horizontal line into an upper half labelled "1-3" and a lower half labelled "4-6". A double-headed arrow along the bottom of the strip is labelled "20 cm".
+- Right zone: a lighter strip along the right short edge. A double-headed arrow along its bottom is labelled "10 cm".
+- Middle: a white ship silhouette pointing left, a little left of centre and above the middle line. Below it a white arrow pointing left is labelled "Direction of Captured Ship".
+- No asteroid field or minefield is drawn, although the text places an asteroid field in the middle of the table.
+- No legend or caption is printed.
+
 ## Unclear text
 
 - Table size is not given.

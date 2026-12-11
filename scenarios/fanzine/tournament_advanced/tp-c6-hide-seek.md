@@ -61,6 +61,13 @@ After all ships are deployed both players roll a D6; the higher score chooses wh
 
 Primary: standard victory conditions. Secondary (Auxiliary Fleet): survives the game 1 point; caused First Blood 1 point; command ship does not lose any Leadership during the game 1 point.
 
+## Diagram
+
+- Image: diagrams/tp-c6-hide-seek.png (PDF p.21, left column).
+- Orientation: landscape star-field rectangle; deployment zones are along the top and bottom (long) edges of the printed image. Table size is not printed.
+- Two dimension callouts, both "20cm": top, a downward arrow from the top edge to a horizontal white line, labelled "20cm" and "Deployment Zone"; bottom, an upward arrow from the bottom edge to a horizontal white line, labelled "20cm" and "Deployment Zone".
+- The middle area is unlabelled. The Anomaly is not drawn. Legend or caption: none.
+
 ## Unclear text
 
 - Whether the Leadership penalty is temporary (applies only during that player's shooting and following activity) or cumulative for the rest of the game is not stated. The third secondary condition ("does not lose any Leadership during the game") suggests the effect may last; question for the owner.

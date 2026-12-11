@@ -51,6 +51,15 @@ The game continues until the Chaos Space Hulk is destroyed, disengages or enters
 
 If the Chaos Space Hulk enters low orbit, the Attacker wins. Otherwise the Defenders win.
 
+## Diagram
+
+- Image: diagrams/nem-line-gehenna.png (PDF page 45, landscape page; printed page 43).
+- Orientation: as printed, the defence lines are on the left and the Attacker on the right; the bands run top to bottom. No table size printed.
+- Bands, left to right: a lighter band at the left edge with the planet "Gehenna II" in it, captioned at the top "2nd Defender's fleet deployment"; a darker gap; a lighter narrow band captioned at the top "1st Defenders fleet deployment" (sic); a long dark gap; a lighter band at the right edge captioned "Attacker's fleet deployment".
+- Dimension arrows: "20 cm" at the bottom from the right edge of the 2nd Defender band to the left edge of the 1st Defenders band; "15 cm" next to it across the 1st Defenders band; "65 cm" in the middle, a long horizontal arrow from the right edge of the 2nd Defender band to the left edge of the Attacker's band.
+- The arrows are not drawn to one scale (the 65cm arrow is under five times the length of the 20cm arrow). The 65cm arrow starts at the 2nd Defender band, not at the planet.
+- No legend or caption.
+
 ## Unclear text
 
 - Which defender fleet (500 or 1000) goes in the first and second line (the text says one fleet at each).

@@ -68,6 +68,13 @@ Each player rolls a die; the highest chooses to go first or second.
 
 Standard victory points, with the Bismark worth double VP if destroyed by the opposing player. Secondary objectives as listed above.
 
+## Diagram
+
+- Image: diagrams/tp-b1-sink-bismark.png (PDF p.10, left column under the Deployment text).
+- Orientation: landscape star-field rectangle; deployment zones are along the top and bottom (long) edges of the printed image. Table size is not printed.
+- Two dimension callouts, both "30 cm": top, a downward arrow from the top edge to a horizontal white line, labelled "30 cm" and "Deployment Zone"; bottom, an upward arrow from the bottom edge to a horizontal white line, labelled "30 cm" and "Deployment Zone".
+- The middle area is unlabelled. No Bismark, objects, ships or markers are drawn. Legend or caption: none.
+
 ## Unclear text
 
 - "Both players roll their attack rating, the player with the highest roll chooses whether to deploy first or second" but the Bismark "must be the first ship deployed": whether each player's Bismark is placed in the first two placements, or only the first player's, is not stated.

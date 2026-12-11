@@ -61,9 +61,19 @@ Six turns, or until one of the Fleets is destroyed or disengages, whichever come
 
 Both fleets score Victory Points as normal; the highest total wins. A destroyed enemy quadrant is worth 200 Victory Points, a crippled quadrant 100.
 
+## Diagram
+
+Two diagrams are printed on PDF page 84, one for each deployment option. Table size is not printed.
+
+- Image 1: diagrams/tv-star-fort-assault-deployment-a.png (PDF page 84, lower left), labelled "DEPLOYMENT A" at the bottom, near the bottom edge. Landscape rectangle, long edges top and bottom. A star fort symbol sits near the middle of the table. Two grey rectangles on the left short edge: "DEPLOYMENT ZONE 1" at the top left, "DEPLOYMENT ZONE 2" at the bottom left, each with a white arrow pointing right. A vertical double-headed arrow "30CM" beside each zone (to its right) gives its depth. A horizontal double-headed arrow "60CM" sits under Zone 1, spanning the zone's width.
+- Image 2: diagrams/tv-star-fort-assault-deployment-b.png (PDF page 84, right of the "Set-up" text), labelled "DEPLOYMENT B" at the bottom. Same layout mirrored: the star fort symbol near the middle, "DEPLOYMENT ZONE 1" at the top right, "DEPLOYMENT ZONE 2" at the bottom right, each with a white arrow pointing left. "30CM" vertical arrows to the left of each zone, and a "60CM" horizontal arrow under Zone 1 spanning the zone's width.
+- The "60CM" arrow lies under Zone 1 and is drawn the width of the zone, so it measures the zone width, not the gap between zones (the earlier note read it as the gap between the zones; uncertain which is meant, the picture shows the arrow beside the zone's lower edge).
+- No legend is printed.
+
 ## Unclear text
 
-- Diagram orientation (reading): zones are at the left of the table for A and the right for B; the short-edge position of the zones was read from the 100 dpi page image and not checked at higher resolution.
+- Diagram orientation: the zones are at the left of the table for Deployment A and the right for Deployment B (confirmed on the page crop).
+- The "60CM" arrow is drawn directly under Deployment Zone 1 and spans the zone's width (uncertain whether it labels the zone width or a distance between zones; the rules text should be checked).
 - "A Flagship in parallel to the long table edge facing the Ramilies": whether the long edge is the table's edge the zone lies against is unclear (reading: yes).
 - Whether the Basilica is controlled by the player who controls the most hits remaining in both of his quadrants, and who controls it if the totals are equal, is not stated.
 - Whether a quadrant's owner scores a quadrant's Victory Points for the enemy only (reading: yes) and whether the quadrants' own victory points under "Victory Points as normal" count the Ramilies's cost split four ways is not stated.

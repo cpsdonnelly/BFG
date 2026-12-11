@@ -60,7 +60,21 @@ The Attacker has the first turn.
 
 The Attacker must make a successful boarding action on the Orbital Command Center and disengage at least one of his ships.
 
+## Diagram
+
+- Image: diagrams/nem-shadow-comet.png (PDF page 44, landscape page; printed page 42).
+- Orientation: as printed, the planet side is the left edge and the Attacker's area is the bottom edge. The picture is roughly square. No table size printed.
+- A black square (the table area) with a large planet partly visible outside its left edge, and two small round bodies (the moons) inside the left part, one above the other (about 40% and 60% down). The planet and moons are not labelled.
+- "DEFENDER'S DEPLOYMENT AREA" in capitals, upper left of the square, near the moons.
+- A white dashed vertical line at about 65% across, full height, labelled "Comet path" at the top right of it.
+- A horizontal double-headed arrow from the lower moon to the dashed line, labelled "45 cm". It is horizontal, so the 45cm is measured sideways from the second moon.
+- "ATTACKER'S DEPLOYMENT AREA (10 cm to comet)" along the bottom edge, below the square, with a small lighter patch under the comet path.
+- No other callouts, legend or caption.
+
 ## Unclear text
+
+- The earlier set-up note describes the 45cm dimension as vertical; in the picture it is horizontal, with the comet path running vertically.
+- Which moon the arrow starts from: it starts at the lower of the two moons (read as the second moon).
 
 - How the comet moves (speed, direction, whether it is a terrain piece or a ship) is not given; only "the path of the comet, which starts from a random table edge".
 - Whether the comet's path passes the point 45cm from the second moon (reading: the path runs at 45cm distance from the moon).

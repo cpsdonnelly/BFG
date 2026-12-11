@@ -60,6 +60,13 @@ After all ships are deployed both players roll a D6; the higher score chooses wh
 
 Primary: standard victory conditions (each salvaged wreck is worth 200 VP). Secondary: each wreck claimed, to a maximum of +3 points, 1 point; your Auxiliary Fleet claimed a wreck, 1 point.
 
+## Diagram
+
+- Image: diagrams/tp-c3-wrecks.png (PDF p.18, left column).
+- Orientation: landscape star-field rectangle; deployment zones are along the top and bottom (long) edges of the printed image. Table size is not printed.
+- Two dimension callouts, both "20cm": top, a downward arrow from the top edge to a horizontal white line, labelled "20cm" and "Deployment Zone"; bottom, an upward arrow from the bottom edge to a horizontal white line, labelled "20cm" and "Deployment Zone".
+- The middle area is unlabelled. The ringed gas giant, wrecks and other terrain are not drawn. Legend or caption: none.
+
 ## Unclear text
 
 - The Deployment section mentions 11 markers 2-12 for asteroid origins, but this scenario has no hurtling asteroids. Probable copy from C2 (reading); asteroid origin markers have no use here.

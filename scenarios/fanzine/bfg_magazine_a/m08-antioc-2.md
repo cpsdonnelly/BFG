@@ -63,6 +63,14 @@ Not stated.
 
 Both sides gain Victory points for crippling or destroying enemy ships as normal. The experimental ship must escape via the table edge opposite the asteroid field. The source gives no explicit statement of how the scenario is won.
 
+## Diagram
+
+- Image: diagrams/m08-antioc-2.png (BFG Magazine 8, PDF page 8, printed p.6, top of the page, above the right column). The caption-free map spans the width of the page.
+- Orientation: landscape rectangle, long edges at top and bottom, short edges left and right. Table size not printed.
+- A dashed horizontal line runs across the full width, about a third of the way down from the top edge. Above it: "Asteroid Field" (centred, near the top). A vertical double arrow at the upper left, spanning from the top edge to the dashed line, is labelled "1/3rd Board width".
+- At the bottom long edge: "Force A enters via this corner" with a white arrow pointing up and to the right at the bottom-left corner; "Force B enters via this corner" with a white arrow pointing up and to the left at the bottom-right corner. The arrow heads point into the table from the corners.
+- No planets or other objects. No further dimensions.
+
 ## Unclear text
 
 - Game length and the winning condition are not stated. Reading: the side that boards and escorts the experimental ship off the table wins, with VPs also counted. Question for the owner.

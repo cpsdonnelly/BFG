@@ -54,6 +54,16 @@ The game lasts until the Attacker destroys Naravona, or the Attacker's fleet is 
 
 The Attacker must destroy Naravona. By implication the Defender wins if the Attacker's fleet is destroyed or disengages.
 
+## Diagram
+
+- Image: diagrams/nem-guns-naravona.png (PDF page 43, landscape page; printed page 41).
+- Orientation: as printed, the Defender's zone is the top edge and the Attacker's zone is the bottom edge. The picture is wider than tall, so the zones run along the long edges. No table size printed.
+- Top band (darker grey, full width): "Defender's Deployment Zone (place the battlestation in the middle)".
+- Bottom band (darker grey, full width): "Attacker's Deployment Zone".
+- Between them, a vertical double-headed white arrow about two thirds of the way across, from the top band to the bottom band, labelled "80 cm". Centre label "Naravona Passage" left of the arrow, about the middle of the picture.
+- Asteroid icons (not labelled): two columns of asteroid groups along the left side and two columns along the right side, spanning the full height, including parts of both deployment bands. The central stretch is empty.
+- No legend or caption.
+
 ## Unclear text
 
 - Whether the 4+ roll to let the Attacker deploy a Defender ship is rolled once, or for each ship or squadron.

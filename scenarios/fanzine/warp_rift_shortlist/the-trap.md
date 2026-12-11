@@ -75,6 +75,15 @@ The game continues until one fleet disengages or is destroyed.
 
 Standard victory points for ships and orbital defences crippled or destroyed.
 
+## Diagram
+
+- Image: diagrams/the-trap.png (PDF p.38, middle column, on a space-art background).
+- Orientation: the picture shows the table length horizontally, so the short edges are at the left and right. No table size is printed (the text gives 180cm by 120cm).
+- One white horizontal double-headed line runs across the full width of the picture, with "Station" and a white disc at its centre. The left half is labelled "90cm" and the right half is labelled "90cm" (each below the line).
+- The station sits on the line at the centre of the length. Its position across the width is not dimensioned.
+- Background art includes a teal planet near the upper left; this is art and not a labelled object.
+- No deployment zones, arrows, legend or caption are printed.
+
 ## Unclear text
 
 - Where the defender's non-station defences go: the text says "the defending space station and its defences are placed in the centre of the table", with no spacing.

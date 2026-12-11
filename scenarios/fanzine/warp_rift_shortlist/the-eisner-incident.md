@@ -90,7 +90,18 @@ When one fleet is destroyed or has completely disengaged, the other fleet gets D
 
 The player with the most Event Horizon points wins. If the points are tied, the usual victory points decide.
 
+## Diagram
+
+- Image: diagrams/the-eisner-incident.png (PDF p.57, middle column).
+- Orientation: no edge is named. The picture is a rectangle on a nebula background with the longer side horizontal; reading: the long edges are at the top and bottom. No table size or distance is printed.
+- Top left and top right corners: a white double-headed diagonal arrow in each corner, each with the word "deployment" beside it (top left: "deployment" under the arrow; top right: "deployment" to its left). Reading: the two deployment areas are the top corners.
+- Near the bottom, just left of the horizontal centre: a white disc (reading: the large planet) with two thin orange concentric circles around it (reading: the two gas/dust rings; the inner ring is close to the disc and the outer ring is wider). A small yellow dot sits just above the disc inside the inner ring, with a callout "Event Horizon" pointing to it. Reading: the yellow dot is the Event Horizon marker.
+- The rings are drawn as thin lines, not as 5cm and 7cm bands, and the picture is not to scale.
+- No asteroid fields are drawn. No legend or caption is printed.
+
 ## Unclear text
+
+- Earlier note said the map marked "the Event Horizon beside a planet near the bottom centre". The text says to place the Event Horizon "in the centre of the table"; the map draws it near the bottom centre, not the middle. Both readings are given; which applies is not stated.
 
 - Whether the Event Horizon is spectral or materialised in this scenario: the Horrors of the Warp rules apply "only when the ship is materialised" (regular-games box), but Mirrors, Warp bound and Horrors of the Warp are listed in the scenario's own Notes. Question for the owner: do the Horrors of the Warp roll every end phase in this scenario?
 - The "daemonship" rules referred to ("all basic rules for capital ships and being a daemonship") are not in this issue.

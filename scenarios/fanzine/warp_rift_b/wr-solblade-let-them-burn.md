@@ -65,7 +65,17 @@ Until the Tyranid fleet has been destroyed or has escaped.
 - Tyranid wins if it escapes the shockwave with at least 50% of its fleet value.
 - Solblade wins if it prevents this.
 
+## Diagram
+
+- Image: diagrams/wr-solblade-let-them-burn.png (PDF p.16). Space-art background (nebula); no table size printed.
+- Orientation: landscape; short edges left and right, long edges top and bottom.
+- Top long edge, centred: "SOLBLADE ENTRY". Bottom long edge, centred: "SOLBLADE ENTRY".
+- Left short edge, about the vertical middle: a short arrow from the edge labelled "30cm", with the text "Tyranid deployment zone" beneath it.
+- No other labels, markers or caption.
+
 ## Unclear text
+
+- Diagram: the "30cm" arrow points inwards from the left short edge only; the zone's outline is not drawn.
 
 - "Escaped" is not defined: reading: leaves the table (by the long edges, or the far short edge) ahead of the shockwave. Which table edges the Tyranids may leave by is not stated.
 - Shockwave: "enters from turn two on (Tyranid player)" is read as entering at the start of the Tyranid turn 2 movement; whether the shockwave moves in both players' movement phases (15cm each phase, so 30cm per turn) is not stated clearly ("the start of each subsequent movement phase (both players)").

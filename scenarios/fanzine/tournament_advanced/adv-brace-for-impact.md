@@ -67,6 +67,15 @@ Each player rolls a die; the highest chooses to go first or second.
 
 Standard Victory Points. Bonus Battle Points: +4 if none of your ships suffered hull damage from contact with a Hurtling Asteroid; +2 Admiral alive and his ship not disengaged; +2 a ship or squadron in the opponent's deployment zone at the end of the game.
 
+## Diagram
+
+- Image: diagrams/adv-brace-for-impact.png (PDF p.8).
+- Orientation: landscape star-field rectangle; deployment zones are along the top and bottom (long) edges. The right-hand edge of the printed image is a short edge. Table size is not printed.
+- Dimension callouts: top, a downward arrow from the top edge to a horizontal white line, labelled "20 cm" and "Deployment Zone"; bottom, an upward arrow from the bottom edge to a horizontal white line, labelled "20 cm" and "Deployment Zone".
+- Down the right-hand edge, outside the table, a column of left-pointing arrow icons numbered "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12" from top to bottom (the entrance points). The "2" is level with the top deployment zone and the "12" is level with the bottom deployment zone.
+- Three white asteroid symbols (outlined rock icons), each with a dashed arrow pointing left from the numbered arrow beside it: from "5" to an asteroid about two thirds of the way across, in the upper half; from "7" to an asteroid near the left edge, level with "7", a little above half way down; from "11" to an asteroid about 80% of the way across, sitting on the line that bounds the bottom deployment zone. The dashed arrows are different lengths (they show example flight paths; no distance is printed).
+- Legend or caption: none.
+
 ## Unclear text
 
 - The effect of contact with a Hurtling Asteroid on a ship is stated only as "count as [asteroid fields] for all purposes": the C2 LD test and D6 hits are not repeated. Question for the owner: do the asteroid field rules of the BFG rulebook apply as written (the +4 objective speaks of "hull damage")?

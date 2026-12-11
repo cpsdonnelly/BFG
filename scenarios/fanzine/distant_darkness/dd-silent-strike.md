@@ -65,6 +65,15 @@ Eight turns.
 - Tau: destroy at least 3 depots; also try to destroy as many Imperial Navy vessels as possible. If the Tau have any hulks on the table at the end of turn 8, Distant Darkness is uncovered. Surviving ships at the end of turn 6 are imagined to leave before the Kor'vattra arrive in turn 9.
 - Imperial Navy: wins by protecting the depots.
 
+## Diagram
+
+- Image: diagrams/dd-silent-strike.png (PDF p.25, the map at the bottom right of the page).
+- Orientation: landscape as printed, the long edge running left to right (180cm x 120cm per the text; no size printed on the map). Left and right edges are the short edges. No edge labels.
+- "Imperial Navy": a green strip against the left short edge, from about 20% to 70% of the way down, callout "20 cm" at its foot (its width, uncertain which dimension).
+- "Imperial Navy Patrol": a green block about 35% across from the left and level with the top third, callout "30 cm" below it. A line runs from the left table edge to it labelled "80 cm", and a line runs from the top table edge down to it labelled "60 cm".
+- "Tau Strike Fleet": a green strip against the right short edge, from about 20% to 70% of the way down, callout "20 cm" at its foot.
+- The background picture shows a dust or asteroid band and rocks in the lower part. The asteroid field is not outlined or labelled, and no depots or Kor'vattra entry are marked.
+
 ## Unclear text
 
 - "Imagine surviving ships at the end of turn 6 to leave": does that mean the battle effectively ends at turn 6 for Tau ships, or turns 7 and 8 are still played? Game length says eight turns.

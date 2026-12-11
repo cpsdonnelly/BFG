@@ -75,6 +75,16 @@ Six turns or until one fleet disengages or is destroyed.
 
 Most Sub-plots completed wins; equal is a draw. A Sub-plot that requires winning the game counts as completed for the player with more Victory Points.
 
+## Diagram
+
+- Image: diagrams/tv-bbgm-chance-encounter.png (PDF page 80; four maps stacked, lettered "A", "B", "C", "D" at the bottom left of each). The same four maps are printed again in Fleet Engagement (see tv-bbgm-fleet-engagement). Table size is not printed.
+- Orientation: each map is a landscape rectangle, long edges top and bottom. Lighter grey areas are the deployment zones; dark areas are open space. Black or white arrows inside the zones show the approach direction. White vertical lines in A and C mark the boundaries of the side strips. Printed text below the maps (page 80 bottom): "Approach Angle. The set-up maps have arrows indicating the approach angle for the opposing Fleets. As Ships are deployed, they must be orientated so that they are travelling in the same direction as the arrows in their division."
+- Map A: a top zone with a "60CM" arrow across its full width, two black arrows pointing down, and "30CM" callouts at each end of the top edge (the dark gaps between the top zone and the side strips). A left strip and a right strip run the full height, each with a white arrow pointing diagonally up and inwards (left strip arrow points up-right, right strip arrow points up-left). Below the top zone is a dark open area with a vertical "60CM" arrow. Below it is a lower zone with a vertical "30CM" arrow and two white arrows pointing up. The strips' own width is not dimensioned.
+- Map B: three horizontal sections in the top zone (left, middle, right), separated by white lines, with a "45CM" arrow across the middle section and black arrows pointing right in each section. A dark open area between, with a vertical "60CM" arrow. A lower zone, three sections likewise, "45CM" across the middle section, white arrows pointing left in each section.
+- Map C: a left strip and a right strip, each marked "30CM" wide along the top edge (outer callouts) with a white arrow pointing up. Between each strip and the top zone is a dark gap marked "30CM". The top zone has a vertical "45CM" arrow (its depth) and two black arrows pointing down. No lower zone.
+- Map D: a top zone with a vertical "30CM" arrow (its depth), two black arrows pointing down, and "45CM" arrows at each side (the dark margins left and right of the top zone). A dark open area below with a vertical "60CM" arrow. A lower zone in three sections (left, middle, right, separated by white lines) with a "60CM" arrow across the middle section and white arrows pointing up in each section.
+- Uncertain: which of the two players uses the lighter or darker zone is not labelled on the maps (the set-up matrix uses "(d.grey)" and "(white)"; the picture shows zones in light grey, mid grey and dark). The earlier note on map dimensions was a rough reading; the values above are read from the page at higher resolution.
+
 ## Unclear text
 
 - The matrix cell for Wedge against Wedge reads "D (d.grey)/D (white)" (the OCR read it differently): both "d.grey" and "white" refer to the shading of the zones on the maps; the shading cannot be read from the 100 dpi image and "white"/"d.grey" meaning is not explained in the text. Check against the page.

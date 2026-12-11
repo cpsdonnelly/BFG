@@ -76,6 +76,14 @@ Until the last defending vessel leaves the table or is destroyed, or the attacke
 
 Not normal VPs. Attacker earns each destroyed transport's cargo cost; defender earns each transport's cost for leaving via the opposite short table edge. No VPs for destroying other vessels. Highest total wins. Defending ships that disengage count as destroyed.
 
+## Diagram
+
+- Image: diagrams/privateer-s1-wolf-packs.png (Fanatic Magazine 7 Privateer PDF, PDF p.3, printed p.84).
+- Orientation: landscape table; the long edges are the top and bottom of the image. The picture is drawn about 4:3, so it is not to scale for a 6'x4' table. No table size is printed.
+- Top band along the top long edge, labelled "Wolf Pack Deployment zone" (lower-case "zone" as printed). Depth callout "45cm" (vertical double-headed arrow at the left end of the band; the arrow is drawn spanning the band depth).
+- Bottom band along the bottom long edge, labelled "Wolf Pack Deployment Zone" (the word "Wolf" is partly hidden by a bright star in the image). Depth callout "45cm" (vertical arrow at the left end).
+- The central strip between the bands is unlabelled. No ships, planets or entry markers are drawn.
+
 ## Unclear text
 
 - "Out of Action" 1-3: the vessel is "destroyed, or if not suffers such great damage..." and then replaced by a Blast marker. Kept as printed.

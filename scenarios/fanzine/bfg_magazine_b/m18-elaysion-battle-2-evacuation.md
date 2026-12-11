@@ -59,6 +59,16 @@ Imperial defenders 875 points including convoy P-481; Chaos attackers 1485 point
 
 Not printed here; they are in the BFG#4 Evacuation scenario ("as described in the scenario").
 
+## Diagram
+
+This is a campaign sector map, not a tabletop deployment diagram. No table layout is printed for this battle.
+
+- Image: diagrams/m18-elaysion-battle-2-evacuation.png (BFG Magazine 18, PDF p.8, printed p.6).
+- Title on the map: "ELAYSION SECTOR", "PRATH VEIL SUBSECTOR", "EVACUATION OF GUIDUS PRIMUS" (as printed on the map).
+- Same system layout as the Reconnaissance map: 1 "ANTIOC (F)", 2 "GUIDUS PRIME (H)", 3 "KASNEON (C)", 4 "VON SAARK (C)", 5 "AQUADON (A)", 6 "NUBT (A)", 7 "RA (H)", 8 "MONOBITH (M)", 9 "CENTRIS (H)", 10 "GATEUX (M)", 11 "DUMLINS (A)", 12 "N268-011/4 (P)"; "PRATH NEBULA", "ADEN LAYA SUBSECTOR", "KAABRINA SUBSECTOR".
+- Control labels: "IMPERIAL" at Kasneon, Guidus Prime and Von Saark; "CHAOS" at Antioc and Centris. Monobith, Gateux and the others carry no control label.
+- Arrows: a curved arrow from Monobith down to Kasneon; two arrows from Antioc towards Guidus Prime; an arrow from the Kaabrina subsector towards Von Saark; a white arrow joining Von Saark and Centris with a head at each end; a white curved arrow from Centris looping below and pointing at Von Saark. The direction of the Von Saark to Centris lines is uncertain.
+
 ## Unclear text
 
 - Scenario rules are in BFG Magazine 4 (not in this bundle). Extract from there if wanted.

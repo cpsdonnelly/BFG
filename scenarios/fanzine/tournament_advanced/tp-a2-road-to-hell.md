@@ -67,6 +67,15 @@ Eight turns.
 
 Standard victory points plus the rift bonus. Secondary objective results as listed above.
 
+## Diagram
+
+- Image: diagrams/tp-a2-road-to-hell.png (PDF p.5, under the Deployment text).
+- Orientation: landscape rectangle; the two grey bands run along the long edges, one at the top and one at the bottom of the printed image. Table size is not printed.
+- A plain grey and white schematic, not a star field. Two grey bands (top and bottom, each roughly a fifth of the height) with a white middle area.
+- One dimension callout: a vertical double-headed arrow in the bottom band labelled "30 cm". There is no callout on the top band and no "Deployment Zone" label; the bands are unlabelled.
+- No warp rift, celestial phenomena or ships are drawn (the rift at the table centre and the 50 cm limit from it are not shown).
+- Legend or caption: none.
+
 ## Unclear text
 
 - The "Protect the Planet" objective refers to a planet, but the scenario places no planet (only a warp rift is named). Question for the owner: is a planet meant to be placed among the celestial phenomena?

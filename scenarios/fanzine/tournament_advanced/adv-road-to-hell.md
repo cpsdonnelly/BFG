@@ -62,6 +62,14 @@ Each player rolls a die; the highest chooses to go first or second.
 
 Standard Victory Points. Bonus Battle Points: +4 for deploying one or more Rift Stabilizers; +2 for completely destroying a capital ship or escort squadron; +2 for killing the enemy Admiral or the enemy Admiral disengaging.
 
+## Diagram
+
+- Image: diagrams/adv-road-to-hell.png (PDF p.6).
+- Orientation: landscape star-field rectangle; deployment zones are along the top and bottom (long) edges of the printed image. Table size is not printed.
+- Two dimension callouts "30 cm" at the zones: top, a downward arrow from the top edge to a horizontal white line, labelled "30 cm" and "Deployment Zone"; bottom, an upward arrow from the bottom edge to a horizontal white line, labelled "30 cm" and "Deployment Zone".
+- Two identical warp rift symbols (white swirling ellipses with a dark centre), one left of centre and one right of centre, on the horizontal midline of the image (half way between the two deployment zones). Between them a small dot marks the centre point. A dashed double-ended arrow labelled "30 cm" runs from each rift to the centre dot (two "30 cm" labels, one on each side of the dot). The picture is not to scale: the printed gaps are much shorter than 30 cm would be on a table.
+- No asteroid fields, gas clouds or ships are drawn. Legend or caption: none.
+
 ## Unclear text
 
 - Whether both rifts can be stabilised by the same player, and what a stabilized rift does afterwards (still navigable?), is not stated.

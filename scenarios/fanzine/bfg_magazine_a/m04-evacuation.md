@@ -93,6 +93,15 @@ The game ends when the last transport leaves the table or is destroyed.
 
 Victory points as normal for crippled or destroyed ships. In addition, the points value of each transport that leaves by the opposite table edge is added to the defender's tally.
 
+## Diagram
+
+- Image: diagrams/m04-evacuation.png (BFG Magazine 4, PDF page 11, printed p.9, right column of the top of the page). The crop includes a few words of neighbouring text at the left edge.
+- Orientation: landscape rectangle, long edges at top and bottom, short edges left and right. Table size not printed.
+- "Convoy entry on this edge" is printed vertically along the left short edge.
+- At the right end: two horizontal double arrows labelled "60 cms", one near the top long edge and one near the bottom long edge, each running from about the middle of the table's right portion to the right short edge. Two vertical double arrows labelled "45 cms" at the same positions, one at the top (measured from the top long edge downward) and one at the bottom (from the bottom long edge upward), just left of the horizontal arrows' start.
+- No planets, ships or other markers are drawn.
+- No caption printed.
+
 ## Unclear text
 
 - Table size is not stated.

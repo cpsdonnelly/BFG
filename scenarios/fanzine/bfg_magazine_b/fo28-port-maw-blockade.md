@@ -57,7 +57,20 @@ Six turns.
 
 By the table above; only mines launched in the "Area to be mined" count.
 
+## Diagram
+
+- Image: diagrams/fo28-port-maw-blockade.png (PDF p.1; no caption printed).
+- Orientation: portrait as printed; the attacker's edge is the top edge and the planet is at the bottom. Table size and width are not printed. The top and bottom edges are short edges in the picture's proportions (reading).
+- "Attacker deployment": strip along the top edge, full width, with a "15cm" callout at its left (depth), bounded below by a white line.
+- "60cm": vertical arrow from the white line under the attacker strip down to the top white line of the mined strip.
+- "Area to be mined": strip full width, bounded by two white lines with a dashed line down its middle. A "15cm" callout at its left gives its depth. The label sits on the dashed line at the right.
+- "75cm": vertical arrow from the dashed middle line (arrow runs from the mined strip) down to the white circle around the planet (top of the circle).
+- Planet: blue circle near the bottom, slightly right of the middle of the white circle (unlabelled). A white circle surrounds it, labelled "Defender deployment". A "30cm" arrow runs from the planet's edge to the white circle at lower left.
+- "15cm": vertical arrow at the bottom right between the bottom of the white circle and the bottom table edge.
+- Nothing else is printed.
+
 ## Unclear text
+- Diagram: the 75cm arrow starts from the mined strip, but the picture does not show whether it is measured from the strip's far edge or its dashed centre line (reading: centre line; uncertain). The 30cm arrow runs from the planet's edge, not its centre (reading).
 
 - Table: "0-14 mine launched and all minelayers destroyed" (Defender's Major) overlaps "0-14 mines launched and some minelayers destroyed" (Defender's Minor), and "15+ mines but all minelayers destroyed" is a Draw; the printed rows overlap for 0-14 mines with all destroyed (Major vs Minor: "all" is stricter, reading Major). Image reading used. The 10-14 mines with some minelayers destroyed is covered by the Defender's Minor row.
 - The source says "consult the table above"; the table is printed below on the next page (PDF p.2).

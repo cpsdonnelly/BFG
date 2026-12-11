@@ -68,7 +68,17 @@ Until the Fynd'yon leaves the table or is destroyed.
 - Fynd'yon leaves by the opposite edge crippled: Eldar marginal victory.
 - Fynd'yon destroyed: Eldar total victory.
 
+## Diagram
+
+- Image: diagrams/nem-longest-travel.png (PDF page 52, landscape page; printed page 50).
+- Orientation: as printed, the picture is wider than tall, so the bands at the top and bottom run along the long edges. No table size printed.
+- Two lighter grey bands, one along the top edge and one along the bottom edge, each with a vertical double-headed arrow at the left (about 20% across) labelled "45 cm".
+- The black area between them is labelled "EXPEDITION PASSAGE" in capitals, at the centre.
+- No markers, ships, entry edge, legend or caption. The short table edges are not labelled.
+
 ## Unclear text
+
+- Earlier note said no diagram; a diagram is printed on PDF p.52. It shows the two 45cm bands (the area where Tau ships may not enter, as in the text) and the "EXPEDITION PASSAGE" label only.
 
 - "Deploy the attacking forces for any activated counters as follows" is followed by no placement rule; the text moves straight on to voluntary activation. Where the activated force is placed is not stated.
 - What a dummy marker reveals (reading: nothing).

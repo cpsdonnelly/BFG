@@ -73,6 +73,13 @@ Each player rolls a die; the highest chooses to go first or second.
 
 Standard victory points, except that a ship destroyed by being sucked into the black hole gives half its cost in VP to the opposing player. Secondary objectives as listed above.
 
+## Diagram
+
+- Image: diagrams/tp-a6-black-hole.png (PDF p.9, left column under the Deployment text).
+- Orientation: landscape star-field rectangle; deployment zones are along the top and bottom (long) edges of the printed image. Table size is not printed.
+- Two dimension callouts, both "30 cm": top, a downward arrow from the top edge to a horizontal white line, labelled "30 cm" and "Deployment Zone"; bottom, an upward arrow from the bottom edge to a horizontal white line, labelled "30 cm" and "Deployment Zone".
+- The Black Hole is not drawn and no short edge is marked as the Black Hole edge (the organiser declares it). No other objects, ships or markers. Legend or caption: none.
+
 ## Unclear text
 
 - "Roll 1d6 for each Full Turn that has happened": whether one d6 per turn is summed (like xD6 in the Advanced version) or rolled one at a time is not made clear; the roll count equals the turn number.

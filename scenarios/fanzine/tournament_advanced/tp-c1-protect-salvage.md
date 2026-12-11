@@ -57,6 +57,13 @@ After all ships are deployed both players roll a D6; the higher score chooses wh
 
 Primary: standard victory conditions, flagship worth double VP. Secondary: transports still alive, more than the opponent 5 points, same 3 points, less 1 point.
 
+## Diagram
+
+- Image: diagrams/tp-c1-protect-salvage.png (PDF p.16, left column).
+- Orientation: landscape star-field rectangle; deployment zones are along the top and bottom (long) edges of the printed image. Table size is not printed.
+- Two dimension callouts, both "20cm": top, a downward arrow from the top edge to a horizontal white line, labelled "20cm" and "Deployment Zone"; bottom, an upward arrow from the bottom edge to a horizontal white line, labelled "20cm" and "Deployment Zone".
+- The middle area is unlabelled. No objects, ships or markers are drawn. Legend or caption: none.
+
 ## Unclear text
 
 - The number and type of transports, and when they are deployed, are not stated.

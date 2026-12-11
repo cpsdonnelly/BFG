@@ -52,6 +52,13 @@ Until one fleet disengages or is destroyed.
 
 Standard victory points for ships crippled or destroyed (plus the optional 200VP above).
 
+## Diagram
+
+- Image: diagrams/nem-titan-clash.png (PDF page 56, landscape page; printed page 54).
+- Orientation: as printed, the picture is wider than tall; the bands run along the top and bottom (long) edges. No table size printed.
+- Three horizontal bands: a lighter grey top band with a vertical double-headed arrow at the left (about 18% across) labelled "30 cm"; a black middle band with the arrow labelled "60 cm"; a lighter grey bottom band with the arrow labelled "30 cm".
+- No zone names, letters, markers, legend or caption. A table length of 120cm is not printed in the picture (the three arrows add up to 120cm).
+
 ## Unclear text
 
 - The diagram is not labelled as the deployment zones; reading: the two 30cm bands are the zones.

@@ -68,6 +68,15 @@ Six turns, or until one fleet is destroyed or disengages.
 
 The fleet in possession of the artefact at the end wins; if neither, a draw.
 
+## Diagram
+
+- Image: diagrams/tv-bbgm-retrieval.png (PDF page 82). The crop shows the top of the table only (the picture is cut off by the page layout, so the bottom and side edges of the table are not fully visible in the crop; the crop contains the whole printed diagram as far as the page shows it).
+- Orientation: landscape, top long edge at the top. No table size is printed.
+- One lighter grey rectangle, labelled "DERELICTS PLACEMENT", in the middle of the table. It is inset from the left and right edges by roughly equal amounts (judged by eye) and sits below the top edge.
+- One dimension callout: a vertical double-headed arrow labelled "30CM" from the top table edge down to the top of the rectangle.
+- The side and bottom insets have no callout (judged by eye, uncertain).
+- No other labels.
+
 ## Unclear text
 
 - The "D5" search die: the text says "roll a D5 (you can take a D10 or roll a D6 and reroll any sixes)": a D10 as D5 is not explained (reading: halve it).

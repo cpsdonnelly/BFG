@@ -61,6 +61,19 @@ Until either fleet has disengaged or been destroyed.
 
 Percentage of surviving transport capacity points: 0% annihilated (attacker complete victory); 30% attackers victorious, not fully; 60% convoy reaches destination with most supplies; 90% critical attacker defeat.
 
+## Diagram
+
+- Image: diagrams/wr-convoy-battle.png (PDF p.29, bottom right of the page, under the Battlezone text).
+- Orientation: the short table edges are at the left and right of the printed image; the long edges are at the top and bottom. No table size is printed.
+- The map is divided into five vertical bands from left to right: a light grey zone, a dark band, a light grey zone, a dark band, a light grey zone.
+- Left light grey zone: "Attacker Group A", with a white arrow pointing right. A double-headed arrow labelled "30 cm" runs across this zone near the top edge.
+- Left dark band: a double-headed arrow labelled "30 cm" across it near the bottom edge.
+- Centre light grey zone: "Defender Convoy", with a white arrow pointing left. No dimension is printed on this zone.
+- Right dark band: a double-headed arrow labelled "30 cm" across it near the bottom edge.
+- Right light grey zone: "Attacker Group B", with a white arrow pointing left. A double-headed arrow labelled "30 cm" runs across this zone near the top edge.
+- The dark bands carry no name. Reading: they are the 30cm gaps between the attacker zones and the convoy (the text says the convoy may not deploy within 30cm of the enemy).
+- No legend or caption is printed. The band widths in the image are not all equal, so the picture is not exactly to scale (the 30cm arrows are the only dimensions).
+
 ## Unclear text
 
 - Victory bands: only four values (0%, 30%, 60%, 90%) are printed; what applies at values between them (e.g. 45%) is not stated.

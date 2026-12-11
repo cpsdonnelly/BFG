@@ -73,6 +73,13 @@ Each player rolls 1d6; the highest chooses whether to go first or second.
 
 Standard victory points. Each Defense Satellite destroyed is worth 200 VP to the destroyer. Secondary objectives as listed above.
 
+## Diagram
+
+- Image: diagrams/tp-b4-derelict-base.png (PDF p.13, right column under the Deployment text).
+- Orientation: landscape star-field rectangle; deployment zones are along the top and bottom (long) edges of the printed image. Table size is not printed.
+- Two dimension callouts, both "30 cm": top, a downward arrow from the top edge to a horizontal white line, labelled "30 cm" and "Deployment Zone"; bottom, an upward arrow from the bottom edge to a horizontal white line, labelled "30 cm" and "Deployment Zone".
+- The middle area is unlabelled. The satellites and other objects are not drawn. Legend or caption: none.
+
 ## Unclear text
 
 - "The 1/3 and 2/3 point on the centerline": which centreline (the long axis, the line parallel to the long edges) is not stated. Reading: the centre line running the length of the table.

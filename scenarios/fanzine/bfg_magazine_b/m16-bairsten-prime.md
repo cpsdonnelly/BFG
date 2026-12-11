@@ -58,6 +58,18 @@ Until one fleet is destroyed or disengages, or the attacker has scored 10 or mor
 
 As normal for planetary assaults (rulebook p.76).
 
+## Diagram
+
+- Image: diagrams/m16-bairsten-prime.png (BFG Magazine 16, PDF p.25, printed p.23).
+- Orientation: landscape table; short edges left and right. No table size is printed.
+- Left short edge strip, labelled "Attacker's Table Edge" (rotated), with a "15cm" arrow across its width at the top.
+- Right short edge strip, labelled "Defender's Reserve Edge" (rotated), with a "15cm" arrow across its width at the bottom.
+- "Defender's Deployment Area": a rectangular block in the right part of the table, its right side about 30cm (as printed) in from the Defender's Reserve Edge strip, its top about 30cm from the top edge. Label inside the block, lower left. The planet (white circle, no label) sits in its upper right part.
+- Callout "30cm" (vertical double-headed arrow) on the right, from the top edge down to the top of the deployment block.
+- Callout "30cm" (horizontal double-headed arrow) from the right side of the deployment block to the left edge of the Defender's Reserve Edge strip. The arrow's left end lines up with the block's right edge, so it appears to measure the gap between the block and the reserve edge strip.
+- "150cm": a horizontal double-headed arrow along the bottom, from the inner edge of the Attacker's Table Edge strip to a point under the left part of the deployment block (its right end stops short of the block, about two thirds of the way across the table).
+- Uncertain: what the 150cm arrow ends at on the right (the picture shows it ending under the left half of the deployment block, not at the planet or reserve strip). Whether the 30cm gap on the right is to the reserve strip or to the table edge is also unclear because the strip is 15cm wide.
+
 ## Unclear text
 
 - At least four Contact markers are required; no maximum is printed.

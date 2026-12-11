@@ -90,6 +90,21 @@ The first player to reach their objectives wins. No turn limit is given.
 - Chaos: destroy all 4 Imperial cruisers.
 - Imperial: either destroy both forts, or destroy a Chaos capital ship and 1 fort and be able to trace an unbroken line between three Imperial capital ships (light cruiser or above) from either end of the board through the Mobeel narrows with no Chaos vessel within 10cm either side of the line.
 
+## Diagram
+
+- Image: diagrams/wr-mobeel-narrows.png (PDF p.28, a full-width graphic).
+- Orientation: the "Imperial fleet" band is along the bottom of the printed image, so the bottom is the Imperial table edge. The Chaos zone is at the top. No table size is printed.
+- Title text on the map: "Damn the torpedoes! Full speed ahead!" / "Forcing the Mobeel Narrows,147.M41." / "Terrain set up map for scenario".
+- Upper left: a grey cloud shape labelled "Asteroid field - IMPASSABLE TO SHIPS", running diagonally from the top left corner towards the centre. "Fort Gaines" (a teal pentagon) is at the lower right end of this field, with a callout line.
+- Right of centre: a second grey cloud shape labelled "Asteroid field - IMPASSABLE TO SHIPS", running diagonally from the right edge towards the centre. "Fort Morgan" (a teal pentagon) is at the left end of this field, with a callout line.
+- Between the forts: a double-headed arrow with the text "Distance between forts must be at least 60cm".
+- Below the arrow, centred between the forts: a dotted oval labelled "3 # minefields here".
+- Top centre: a small teal oval with an arrow, labelled "Orbital platform".
+- Top right corner: an oval labelled "Chaos fleet initial deployment / reinforcement deployment zone".
+- Bottom: a full-width band labelled "Imperial fleet initial deployment / Reinforcement deployment zone", with a vertical double-headed arrow at its right end labelled "15cm".
+- The only printed dimensions are 60cm and 15cm. The distances from the minefields to the Imperial start line (20cm in the text), and from the platform to the minefields, are not drawn.
+- The "#" in "3 # minefields here" is as printed.
+
 ## Unclear text
 
 - Table size, who goes first, game length, and which edge is which are not given.

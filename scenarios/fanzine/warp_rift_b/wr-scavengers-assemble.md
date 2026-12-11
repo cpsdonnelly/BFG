@@ -63,7 +63,18 @@ Until one fleet disengages or is destroyed. No turn limit.
 
 Highest total victory points wins. VPs are scored as normal, plus the token VPs.
 
+## Diagram
+
+- Image: diagrams/wr-scavengers-assemble.png (PDF p.38). Grey rectangle with two dark grey zones and a light grey middle band separated by dash-dot lines.
+- Orientation: long edges at the top and bottom of the printed image (the text sets up a 180cm x 120cm table; the diagram shows the 120cm side as vertical).
+- Top: "Deployment Zone 1"; a vertical label (rotated) "30cm" at its left edge (zone depth).
+- Middle light band: rotated label "60cm" at the left (gap between the zones).
+- Bottom: "Deployment Zone 2". A rotated "30cm" label appears at the right edge, level with the lower part of the middle band and the top of Zone 2 (uncertain whether it belongs to Zone 2's depth; Zone 2 has no label at its left).
+- No planets, markers, tokens or arrows are drawn. No caption.
+
 ## Unclear text
+
+- Diagram: the right-hand "30cm" label sits beside the lower end of the middle band rather than beside Zone 2, and Zone 2 has no label on the left; read as Zone 2's depth (30 + 60 + 30 = 120cm).
 
 - "Attacker" is not defined (see First turn).
 - Where the 4D6 Blast Markers are placed (a 180 x 120 table with zones 30cm deep leaves 60cm in the middle; the diagram labels 60cm between the zones) and their arrangement are not stated.

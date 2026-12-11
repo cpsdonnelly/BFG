@@ -63,6 +63,14 @@ Not stated on this page.
 
 Standard victory points with no additions. Secondary objectives as listed above (Navigate the warp rift, Deplete the enemy's escort screen, Break the line).
 
+## Diagram
+
+- Image: diagrams/tp-a4-edge-of-warp.png (PDF p.7, left column under the Deployment text).
+- Orientation: landscape star-field rectangle; deployment zones are along the top and bottom (long) edges of the printed image. Table size is not printed.
+- Two dimension callouts, both "30 cm": top, a downward arrow from the top edge to a horizontal white line, labelled "30 cm" and "Deployment Zone"; bottom, an upward arrow from the bottom edge to a horizontal white line, labelled "30 cm" and "Deployment Zone".
+- The middle area between the two lines is unlabelled.
+- No celestial phenomena, objectives, ships or markers are drawn. Legend or caption: none.
+
 ## Unclear text
 
 - Game length and who goes first are not given on this page. Question for the owner: do the A1-A3 rules (eight turns, d6 for first turn) apply?

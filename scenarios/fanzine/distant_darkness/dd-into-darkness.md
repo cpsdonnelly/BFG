@@ -62,7 +62,18 @@ Not stated.
 - Dark Eldar Victory: both Tau ships destroyed or disengaged and at least one Dark Eldar escort in play.
 - Tau Defeat: one Tau ship destroyed, or the city destroyed.
 
+## Diagram
+
+- Image: diagrams/dd-into-darkness.png (PDF p.29, the map at the right of the page below the Victory Points text). The crop starts at the map's top edge line.
+- Orientation: landscape as printed, long edge running left to right (180cm x 120cm per the text; no size printed on the map). No edge labels.
+- Medium planet: large, at the left edge, unlabelled.
+- "Dark Eldar Corsair": a green ellipse just right of the planet. A vertical line from the top edge down to it is labelled "40 cm", and a horizontal line from the left edge across the planet to it is labelled "60 cm".
+- "Kor'vre Nua'ta": cyan dot at about 70% across and about 70% down. A vertical line from the top edge down to it is labelled "60 cm", and a horizontal line from the left edge to it is labelled "100 cm".
+- A small crescent-like dark body sits immediately left of "Kor'vre Nua'ta". It is unlabelled and may be the moon.
+- No L'ikei marker is drawn.
+
 ## Unclear text
+- The map shows the moon only as an unlabelled small body next to "Kor'vre Nua'ta" (uncertain); the planet's size and the moon's position are not given in numbers.
 
 - Game length is not stated.
 - Map measurements: the drawing shows 60cm, 40cm, 60cm and 100cm callouts; the scale is not consistent with the numbers, so my reading of which edge each measures from (left edge and top edge) is not certain.

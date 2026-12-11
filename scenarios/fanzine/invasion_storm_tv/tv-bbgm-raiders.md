@@ -77,6 +77,15 @@ Eight turns or until one fleet disengages.
 
 Attacker wins by destroying Transports whose Real Capacity is more than half the Target Capacity; if Real Capacity is too low for that, he must destroy every Transport.
 
+## Diagram
+
+- Image: diagrams/tv-bbgm-raiders.png (PDF page 73).
+- Orientation: landscape rectangle, long edges top and bottom, short edges left and right. No table edge is labelled and no table size is printed.
+- One grey rectangle, labelled "DEFENDER'S DEPLOYMENT AREA", in the centre of the table. It is inset from all four table edges by roughly equal amounts; measured on the picture the side and bottom insets are about the same as the top inset that carries the "30CM" callout.
+- One dimension callout: a vertical double-headed arrow at the top, centre-left, from the top table edge down to the top of the grey rectangle, labelled "30CM". No other dimensions are printed. The side and bottom insets have no callout.
+- No ships, markers, arrows or other labels are printed.
+- Ambiguity: only the top inset carries a "30CM" callout. The rules text says "at least 30cm from any table edge"; the picture is consistent with that, but the side and bottom insets are judged by eye (uncertain).
+
 ## Unclear text
 
 - The attacking table edge is not stated (the diagram shows the Defender's area only).

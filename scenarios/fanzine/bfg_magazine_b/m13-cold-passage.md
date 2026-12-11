@@ -56,7 +56,19 @@ Not stated.
 
 Not stated.
 
+## Diagram
+
+- Image: diagrams/m13-cold-passage.png (PDF p.15, printed p.13). Caption (verbatim): "The Battle of the Cold Passage - Deployment".
+- Orientation: landscape table (about 1.5 times wider than tall). No table size printed.
+- Only one dimension is printed: "50cm", a horizontal arrow between the "Faithful" and the "Chaos Flotilla" circles, arrowhead pointing left at the Chaos Flotilla.
+- "Warp Gate": dashed circle centred on the left short edge, about halfway down (half outside the table). No size printed on the diagram.
+- "Imperial Battleships": dashed circle on the top long edge, about 33 per cent across from the left. A white arrow points down and to the left (towards the warp gate side), about 45 degrees.
+- "Chaos Flotilla": solid circle on the right side, about 85 per cent across and 55 per cent down, inside the table.
+- "Faithful": solid circle on the right short edge, level with the Chaos Flotilla, to its right. A white arrow runs left from it to the Chaos Flotilla (the "50cm" arrow).
+- Imperial ships are drawn on the table edge; no distances such as "5cm" are printed on the picture.
+
 ## Unclear text
+- Diagram: the 50cm arrow is drawn between the Faithful and the Chaos Flotilla circles, while the rules text says the Chaos flotilla is placed within 50cm of the table edge. Reading: the Faithful circle marks the table edge (it straddles the right edge, uncertain), so 50cm is measured from the edge.
 
 - First turn, game length and victory conditions are not given. Most likely standard rules apply, but the source does not say.
 - Which table edge is the Imperial edge, and the precise bearings and where on the edge the groups enter: read from the diagram only (reading as above).

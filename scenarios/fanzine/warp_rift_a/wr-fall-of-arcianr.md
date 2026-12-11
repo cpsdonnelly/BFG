@@ -112,6 +112,17 @@ Until the Tau player has achieved two objectives or cannot achieve any more. The
 
 Tau must achieve two of three objectives to win; one is a draw; otherwise he loses. Objectives: lose no Tau capital ship until all Tyranid ships are destroyed or disengaged (if Forces 1 and 2 are destroyed before Force 3 arrives, count it as completed until Force 3 arrives); deliver at least 10 assault points to the planet (ground bases only count once the game has ended through other means); let no Tyranid capital ship from Forces 1 and 2 escape.
 
+## Diagram
+
+- Image: diagrams/wr-fall-of-arcianr.png (PDF p.26, bottom of the middle column, under the Special rules text).
+- Orientation: the short table edges are at the left and right of the printed image; the long edges are at the top and bottom. No table size or width is printed.
+- "Planet": a tan disc at the left end, vertically centred, with a green ring around it. Labels: "Tyranid Force 1" (above, pointing to the ring) and "20cm" (below, pointing to the ring). Reading: the 20cm is the width of the ring around the planet.
+- "120cm": a white line from the planet to the green strip at the right edge, drawn through the vertical centre of the table.
+- Right edge: a green full-height strip (width not printed). Two callout lines point to it. The first is labelled "Tau Fleet and Convoy deployment zone" (from the top). The second is labelled "Tyranid Escape Edge" (from the bottom).
+- The planet touches or nearly touches the left table edge in the picture. This is not stated as a rule.
+- The 120cm line ends at the left side of the green strip. With the 30cm deployment depth in the text, this agrees with the text's 150cm table length (120cm + 30cm). The picture does not print a 30cm callout or 150cm.
+- Forces 2 and 3 are not drawn.
+
 ## Unclear text
 
 - "Place the planet in the centre of one short table edge 150 cm from the other short edge": reading: table length 150cm; table width not given.

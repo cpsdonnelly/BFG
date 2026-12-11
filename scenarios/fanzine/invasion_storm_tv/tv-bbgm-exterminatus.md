@@ -72,6 +72,15 @@ Until one fleet disengages, all Exterminators are destroyed, or an Exterminator 
 
 A disengaging fleet loses; all Exterminators destroyed means the Defender wins; planet destroyed means the Attacker wins.
 
+## Diagram
+
+- Image: diagrams/tv-bbgm-exterminatus.png (PDF page 86).
+- Orientation: landscape rectangle, short edges left and right. No table size is printed.
+- Left short edge: a vertical strip labelled "PLANET SURFACE" (reading upwards). Beside it, a region labelled "LOW ORBIT AREA", separated from the rest of the table by a white vertical line. A horizontal double-headed arrow labelled "60CM" runs across the top of the Low Orbit area (planet edge to the white line).
+- Centre: a lighter grey rectangle labelled "DEFENDER DEPLOYMENT", beginning just right of the white line and ending short of the right strip. A vertical double-headed arrow labelled "30CM" at the lower right runs from the bottom table edge up to the bottom of this rectangle. The top, left and right insets are not dimensioned (the top and left gaps look smaller than 30cm on the picture, uncertain).
+- Right short edge: a narrow vertical strip labelled "ATTACKER DEPLOYMENT" (reading upwards), with a small double-headed arrow labelled "15CM" above it, showing the strip's width.
+- No legend is printed.
+
 ## Unclear text
 
 - The 60cm x 60cm "four zones" count and the table size are not stated.

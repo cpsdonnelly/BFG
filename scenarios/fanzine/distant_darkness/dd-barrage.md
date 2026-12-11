@@ -73,7 +73,20 @@ Until the Reliquary has been destroyed or one fleet has been destroyed.
 - Tau: Reliquary Structure destroyed (from low orbit) and at least one capital ship survives to salvage destroyed Tau vessels. If no cruiser remains it is a draw.
 - Chaos: Reliquary Structure survives.
 
+## Diagram
+
+- Image: diagrams/dd-barrage.png (PDF p.22 of Project Distant Darkness Main, landscape page, bottom right of the page, under the Victory Conditions text). It is a deep-space picture with white callout lines and two green zones.
+- Orientation: no table edge is named on the map. The long edge runs left to right (landscape picture). No table size is printed.
+- Green circle, top left corner, labelled "Chaos Deployment Zone" (label in cyan, inside and just below the circle's left side). The circle is centred roughly at the left end of the two white lines, about one fifth of the way along the top edge and a little way down from it. A pale planet is drawn inside the circle. The circle is not stated in cm; the nearby callout "10 cm" is at the top of the circle, to the right of its centre (what it measures is not clear).
+- White horizontal line from the circle's centre running right to the right-hand edge, labelled "150 cm" above its middle.
+- White vertical line from the same point running down to the bottom edge, labelled "120 cm" beside its middle.
+- Green vertical strip along the whole right-hand edge, labelled "20 cm" at its top, with the text "Kor'vre Nua'ta Tau Entry Zone" to its left.
+- No other objects, ships or markers are labelled. No legend or caption. The bottom edge and left edge have no labels.
+
 ## Unclear text
+
+- Diagram note: the 150cm line is drawn from the circle's centre to the right edge and the 120cm line from the same point down to the bottom edge, so both appear to measure from the circle's centre (reading, uncertain). If so the table is at least 150cm by 120cm plus the offset of the centre from the top and left edges. This conflicts with 180cm x 120cm only if the lines are meant to be table dimensions. Table size remains unprinted.
+- Diagram note: the 20cm strip is drawn narrower than 20cm would be at the 150cm line's scale (about 52 pixels against about 550 pixels for 150cm). The printed value "20 cm" is used.
 
 - Table size is not stated. The callouts (10cm, 150cm, 120cm, 20cm) suggest 180cm x 120cm. Reading only.
 - What the 10cm, 120cm and 150cm lines measure from is not clear from the drawing (the planet centre or the Chaos zone edge).

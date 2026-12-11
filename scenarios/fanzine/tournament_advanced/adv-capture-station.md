@@ -70,6 +70,13 @@ Each player rolls a die; the highest chooses to go first or second.
 
 Standard Victory Points, plus 50 VP per data-core. Bonus Battle Points: +4 destroy at least one enemy ship in base contact with the station; +2 kill the enemy Admiral or the Admiral disengages; +2 retrieve at least one data-core.
 
+## Diagram
+
+- Image: diagrams/adv-capture-station.png (PDF p.9).
+- Orientation: landscape star-field rectangle; deployment zones are along the top and bottom (long) edges of the printed image. Table size is not printed.
+- Two dimension callouts, both "20 cm": top, a downward arrow from the top edge to a horizontal white line, labelled "20 cm" and "Deployment Zone"; bottom, an upward arrow from the bottom edge to a horizontal white line, labelled "20 cm" and "Deployment Zone".
+- One white line drawing of a station (a spired, castle-like structure on a flat disc) at the centre of the table. It has no label and no size is printed. No other objects. Legend or caption: none.
+
 ## Unclear text
 
 - The armament box column headings are not printed. Reading: range 30cm, then 10 (weapons battery) or 4 (lance battery) as the firepower, then the arc "All around".

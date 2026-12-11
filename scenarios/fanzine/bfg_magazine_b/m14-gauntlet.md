@@ -62,6 +62,16 @@ Until one fleet is destroyed or disengages, or the Imperial fleet exits from the
 
 The Imperial player must exit at least three Transport ships from the opposite short table edge to claim a victory; any less is an Ork victory. In Running Battles, the Imperial player claims victory if at least three Transports are still on the table after ten turns.
 
+## Diagram
+
+- Image: diagrams/m14-gauntlet.png (BFG Magazine 14, PDF p.9, printed p.7).
+- Orientation: landscape table; the long edges are the top and bottom of the image, the short edges left and right. No table size is printed.
+- Two lighter bands run along the full length of the top and bottom long edges, each labelled "ORK ENTRY POINT" (centred in the band). The band depth is not given in cm; each band is about a quarter of the table height (estimate from the picture).
+- The darker central strip holds the convoy: "IMPERIAL CONVOY" (label below a drawn Cruiser with four small ships around it) at the vertical middle, right of centre.
+- A white arrow pointing left from the convoy's left side (the convoy's facing, towards the left short edge).
+- A white arrow running from the convoy's right side to the right short edge, labelled "45cm".
+- No other labels or legend.
+
 ## Unclear text
 
 - "For every two convoy ships taken ... 100 points worth of ships": whether the 100 points counts the convoy ships themselves or is an addition to them is not stated. Reading: a points allowance of 100 per two convoy ships for each side.

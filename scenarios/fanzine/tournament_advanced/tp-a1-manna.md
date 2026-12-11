@@ -67,6 +67,15 @@ Eight turns.
 
 Standard victory points plus the gravity well bonus. Secondary objective results (Full or Partial) are as listed above; the points they award are not stated on this page (see the pack's BP table, PDF p.2).
 
+## Diagram
+
+- Image: diagrams/tp-a1-manna.png (PDF p.4, under the Deployment text).
+- Orientation: landscape rectangle; the two grey bands run along the long edges, one at the top and one at the bottom of the printed image. Table size is not printed.
+- A plain grey and white schematic, not a star field. Two grey bands (top and bottom, each roughly a fifth of the height) with a white middle area.
+- One dimension callout: a vertical double-headed arrow in the bottom band labelled "30 cm". There is no callout on the top band and no "Deployment Zone" label; the bands are unlabelled.
+- No planet, celestial phenomena, objectives or ships are drawn (the planet at the table centre and the 50 cm limit from it are not shown).
+- Legend or caption: none.
+
 ## Unclear text
 
 - Table size is not given.

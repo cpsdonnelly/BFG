@@ -65,7 +65,17 @@ Until the Tyranid fleet is destroyed, or the Solblade plus defences are destroye
 
 The Solblade player should last as long as possible. For each 100 points of Tyranids reaching the planet, a planetary assault point is scored (for the Tyranid player). Tyranid score 0-7: evacuation a success. 8-14: only part of the evacuation succeeded. 15-20: the planet is overrun and the Solblades utterly failed.
 
+## Diagram
+
+- Image: diagrams/wr-solblade-do-not-falter.png (PDF p.11). Space-art background; no table size printed.
+- Orientation: landscape; the Tyranid edge is the top long edge, the planet is near the bottom long edge.
+- Top left: a downward arrow labelled "15cm" with the text "TYRANID FLEET" beside it (deployment depth from the top edge).
+- Bottom centre: a planet in a white ring, close to the bottom long edge, horizontally about the middle of the table. The ring's distance from the edge is not labelled (the text says 15cm to the planet).
+- No other labels, no gas ring drawn, no caption.
+
 ## Unclear text
+
+- Diagram: the planet's 15cm distance from the long edge and the 5cm gas ring are not labelled or drawn on the picture.
 
 - The third wave's third roll sequence ("Again, starting with the needed 4+") is not stated to use the 3+ fallback; reading: the same 4+ then 3+ pattern.
 - The size of the third wave (reading: the remaining 500 points) is not stated; 750 + 750 leaves 500 points.

@@ -80,6 +80,15 @@ Until Kor'el Tas'ka is detected by the Tau ECF or escapes unnoticed.
 - Tau ECF: destroys the Ork fleet.
 - Ork: destroys the Tau ECF fleet.
 
+## Diagram
+
+- Image: diagrams/dd-crossfire.png (PDF p.24, the map at the lower right of the page).
+- Orientation: landscape as printed, the long edge running left to right (180cm x 120cm per the text; no size printed on the map). The "Tau Entry Zone" is on the right-hand short edge. No edge labels.
+- "Tau Entry Zone": a full-height green strip along the right-hand short edge, with the callout "10 cm" at its top (its width, uncertain which dimension the callout measures).
+- Medium planet: at the left edge, about 15% across, a little above the middle (no label).
+- "Kor'el Tas'ka": cyan dot at the left, about 10% across and about 75% of the way down, just below the planet. A line runs from it to the Tau Entry Zone labelled "150 cm".
+- "Ork deployment zone": a green rectangle left of centre (about 45% across, a little below the middle). Callouts: "30 cm" to its left, "40 cm" below it, "60 cm" on a line running from the top table edge down to it, and "90 cm" on a line running from its right side to the Tau Entry Zone. The "30 cm" and "40 cm" callouts are its width and depth in some order; the picture does not show which.
+
 ## Unclear text
 
 - Where the Tau ECF deploys is not stated (the map marks only the Tau Entry Zone strip on the right edge, which is also where Tas'ka must escape).

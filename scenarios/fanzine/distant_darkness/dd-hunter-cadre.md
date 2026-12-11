@@ -63,6 +63,14 @@ Until either fleet is destroyed or has disengaged.
 
 Standard Victory Point rules.
 
+## Diagram
+
+- Image: diagrams/dd-hunter-cadre.png (PDF p.26, the map at the lower right of the page).
+- Orientation: square map as printed (120cm x 120cm per the text; no size printed). No edge labels.
+- Caption at the top of the map: "Tau ships may enter from any board edge."
+- "Pirate fleet (all ships facing same direction)": a green square just left of centre (its left side at about 25% across, its right side at about 63% across, its top about 28% down and its bottom about 70% down). A line from the left table edge to the square's left side is labelled "40 cm", and a line from the square's bottom side down to the bottom table edge is labelled "40 cm". The square's own size is not printed.
+- Unlabelled small moon-like object at the left edge, about 30% down.
+
 ## Unclear text
 
 - Size of the Pirate deployment square is not printed, only the two 40cm distances to the table edges. If both edges are measured to the square, a 120cm table leaves a 40cm-wide square; reading: 40cm x 40cm square, 40cm in from the left and bottom edges.

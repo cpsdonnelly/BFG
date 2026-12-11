@@ -120,6 +120,15 @@ The game lasts until all the Imperial transports have left the board or have bee
 
 By the table above, cross-referencing the number of transports that escape with the state of Belatis and the Planet Killer.
 
+## Diagram
+
+- Image: diagrams/m08-execution-hour.png (BFG Magazine 8, PDF page 24, printed p.22, lower right of the page). No caption or legend printed.
+- Orientation: landscape rectangle (a little taller than the other maps in this bundle), long edges at top and bottom. "Imperial Table Edge" is printed rotated along the left short edge; "Chaos Table Edge" is printed rotated along the right short edge. Table size not printed.
+- "Belatis": a planet picture, label above it, left of centre horizontally (about 55% of the width from the left, about 40% down from the top edge).
+- Dimension callout: horizontal double arrow labelled "75cm" running from the planet's right side to the Chaos (right) table edge.
+- A dashed vertical line near the right edge (about 81% of the width from the left, running the full height). To its right: a horizontal double arrow labelled "45cm" near the top, with "Achilles and Pegasus" (the ship names in italics) under it. The arrow runs from the dashed line to the Chaos table edge.
+- No other objects.
+
 ## Unclear text
 
 - Table size is not stated.

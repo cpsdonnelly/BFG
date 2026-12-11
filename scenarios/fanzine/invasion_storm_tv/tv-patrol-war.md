@@ -55,6 +55,14 @@ Until one Fleet disengages or is destroyed.
 
 Both fleets score Victory Points as normal; the highest total at the end of the battle wins.
 
+## Diagram
+
+Two pictures are printed on PDF page 92. Table size is not printed.
+
+- Image 1: diagrams/tv-patrol-war-b.png (lower left, the deployment picture). Landscape rectangle with a large white-outlined diamond whose four points touch the middle of the left, top, right and bottom table edges. Letters in the four corners outside the diamond: "A" (top left), "B" (top right), "C" (bottom left), "D" (bottom right). A horizontal double-headed arrow labelled "90CM" runs from the left point of the diamond to the table centre; a vertical double-headed arrow labelled "60CM" runs from the table centre up to the top point of the diamond. The corner triangles outside the diamond are the zones A to D; the diamond interior is dark with no label.
+- Image 2: diagrams/tv-patrol-war-a.png (right of the Set-up text, the random-edge picture). Landscape rectangle with edge numbers printed at the edges: "1" at the left, "2-3" at the top, "4-5" at the bottom, "6" at the right, and "D6 ROLL" in the centre. No other markings.
+- No legend is printed.
+
 ## Unclear text
 
 - The deployment diagram: the labels A, B, C, D and the dimensions 90cm and 60cm were read from a 100 dpi view; the shape is a diamond with corner zones and it is unclear whether the 90cm and 60cm figures give the zone depth or the diamond's overall size. Check against the page.

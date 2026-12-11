@@ -76,7 +76,17 @@ Not stated.
 - Tau: Ly'tan and Sheva's must survive.
 - Eldar: destroy all Tau vessels.
 
+## Diagram
+
+- Image: diagrams/dd-another-day.png (PDF p.27 of Project Distant Darkness Main, landscape page, top right of the page, above the Explorer "Ly'tan" class stat block). It is a nebula picture with a white callout line.
+- Orientation: no table edge is named. The long edge runs left to right (landscape picture). No table size is printed on the map.
+- Left edge, halfway down: a short white line from the edge and a diagonal white leader line up to the label "Corsair Eldar entry zone" (cyan, upper left). The zone is shown only as the left table edge at its mid-point; no width or depth is drawn.
+- White horizontal line with an arrowhead from the left edge to a teal circle at about 36% of the way across the table, halfway down. It is labelled "60 cm" (above the line). The teal circle is labelled "Fio'O Ly'tan" (cyan, above and right of the circle).
+- No other objects, markers or zones. No legend or caption. Sheva's rescue fleet entry is not shown.
+
 ## Unclear text
+
+- Diagram note: the picture agrees with the rules text that Ly'tan's ship is 60cm from the left edge. The arrow points at the ship, so the 60cm is read from the left edge to the ship's centre (uncertain: the line's start is at the Corsair Eldar entry point on the edge).
 
 - Game length is not stated.
 - "The bait scenario from the rulebook" is not identified (which rulebook) and its rules are needed for rescue-fleet arrival.

@@ -111,7 +111,20 @@ Not stated.
 - The Imperial fleet scores victory points as normal. Chaos transports count as 50 points each. A disengaged Grand Cruiser counts as survived.
 - Imperial victory points below 230 with the Grand Cruiser destroyed: Major Chaos Victory; below 230 with it survived: Marginal Chaos Victory; above 230 with it destroyed: Marginal Imperial Victory; above 230 with it survived: Major Imperial Victory.
 
+## Diagram
+
+- Image: diagrams/wr-engagement-at-norduun.png (PDF p.17). White table outline with thin grey zone lines on a pale eagle watermark; no table size printed.
+- Orientation: landscape; long edges top and bottom, short edges left and right. The Warp Gate is on the right short edge.
+- Top left: "Convoy" zone against the top edge, starting at "30cm" from the top left corner (label at top, left of the zone); zone width "30cm" (label below it); arrow beside the word "Convoy" points right. Zone depth not labelled.
+- Top right: "Chaos Force B" zone in the top right corner, width "60cm" (label below its bottom edge), depth "15cm" (label at its left, level with the top edge); arrow beside the name points down and left. "Warp Gate" is printed at the top right corner, drawn as a half circle bulging into the table from the right short edge.
+- Bottom left: "Chaos Force A" zone in the bottom left corner, width "30cm" (label above its top edge), depth "45cm" (label at its right side); arrow points up and right.
+- Bottom right: "Imperial Forces" zone in the bottom right corner, width "60cm" (label above its top edge), depth "45cm" (label at its left side); arrow points up and left.
+- The "15cm" label is placed beside the Force B zone's left edge, so it is read as that zone's depth; it could also be read as the depth of the whole top row (uncertain). Convoy zone depth is not labelled and appears equal to the Force B zone's depth.
+- No caption or legend.
+
 ## Unclear text
+
+- Diagram: the Convoy zone's depth is not labelled (it is drawn the same depth as the Chaos Force B zone, which is labelled 15cm). The overall table size is not printed.
 
 - First turn, game length and table size are not stated.
 - Exactly 230 points is not covered by the table (below 230 / above 230).

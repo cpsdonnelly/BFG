@@ -83,6 +83,16 @@ The game ends when all the Chaos ships are destroyed, or all remaining Chaos shi
 - 25-49%: Imperial minor victory.
 - 0-24%: Imperial major victory.
 
+## Diagram
+
+- Image: diagrams/m05-cadian-line.png (BFG Magazine 5, PDF page 17, printed p.15, top of the page). Labels are printed rotated 90 degrees (reading bottom to top), as the table is drawn sideways.
+- Orientation: landscape rectangle. "Chaos Board edge" is the left short edge; "Imperial Board edge" is the right short edge. Table size not printed.
+- Dashed vertical lines, left to right: "Patrol Route 1" (line at about 32% of the table width from the left), "Patrol Route 2" (about 51%), "Patrol Route 3" (about 71%). The area right of Patrol Route 3 to the right edge is the "Fortress Zone".
+- Dimension callouts: "30cm" double arrow between Patrol Route 1 and Patrol Route 2 lines; "30cm" double arrow between Patrol Route 2 and Patrol Route 3 lines; "Fortress Zone" double arrow spanning from the Patrol Route 3 line to the right edge (no value printed).
+- Chaos side: the area from the left edge to the Patrol Route 1 line has no label other than "Chaos Board edge" and no dimension.
+- Route labels sit on the line itself (to its left side) in rotated text; whether each route is the line or a strip is not stated.
+- No planets or other objects drawn. No caption.
+
 ## Unclear text
 
 - Table size and first turn are not stated.

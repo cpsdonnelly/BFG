@@ -63,6 +63,14 @@ No game length is printed. The game ends when the Space Hulk leaves the opposite
 - If the Space Hulk has taken over 15 points of damage, the ambushers win.
 - The Imperial fleet also wins if it destroys or chases away the enemy fleet.
 
+## Diagram
+
+- Image: diagrams/pk-space-hulk-convoy.png (Planet Killer, PDF p50).
+- Landscape table. Top and bottom bands labelled "Enemy Deployment zone", each marked "45cm".
+- Clear strip between them marked "30cm".
+- Left short edge: zone labelled "1-3 Imperial Deployment zone", marked "20cm" wide. Right short edge: zone labelled "4-6 Imperial Deployment zone", marked "20cm" wide.
+- The "1-3" and "4-6" labels are read as the D6 result (uncertain).
+
 ## Unclear text
 
 - Table size is not given (reading: the diagram shows a table with a 30cm gap and 45cm bands, so its width is 120cm if 45+30+45).

@@ -70,6 +70,16 @@ Not stated.
 
 If all the Tyranid ships are dead at the end of the last turn, the Imperial player wins; otherwise a Tyranid victory. If the Imperial fleet wins, Rath's Last Stand (BFG Mag 7) may follow using only the survivors of the reinforcing fleet.
 
+## Diagram
+
+- Image: diagrams/m10-macragge.png (BFG Magazine 10, PDF page 10, printed p.8, top of the page). No caption printed.
+- Orientation: landscape rectangle, long edges at top and bottom. Table size not printed.
+- A white-outlined box attached to the top long edge, horizontally centred (spanning roughly 31% to 69% of the table width), labelled "Ultramarine deployment zone". A vertical double arrow beside it is labelled "30 cm" (the box's depth from the top edge).
+- Horizontal double arrows labelled "45 cm" at the top, one at the left (from near the left edge to the box) and one at the right (from the box to near the right edge), printed at about the vertical middle of the Ultramarine box, running along the top edge region (left arrow from the left table edge to the box's left side; right arrow from the box's right side to the right table edge).
+- A vertical double arrow labelled "60 cm" running from the bottom of the Ultramarine box to a white horizontal line near the bottom of the table.
+- Below that line, a shaded band along the bottom long edge labelled "Tyranid Deployment Zone". Its depth is not printed.
+- No planets or other objects.
+
 ## Unclear text
 
 - First turn and who deploys first are not stated.

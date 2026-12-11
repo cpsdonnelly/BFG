@@ -58,6 +58,16 @@ Until one fleet is destroyed or disengages, but not more than 8 turns.
 
 Standard Victory Points for ships crippled or destroyed (plus the reinforcement bonus); the diagram's "Fleeing Ship" and "Pursuing Ships" labels show the setting.
 
+## Diagram
+
+- Image: diagrams/tv-bbgm-the-bait.png (PDF page 83).
+- Orientation: landscape rectangle, short edges left and right. No table size is printed.
+- Left short edge: a lighter vertical strip with the text "PURSUING SHIPS" reading upwards. Right short edge: a lighter vertical strip with the text "REINFORCING SHIPS" reading downwards. The strip widths are not dimensioned.
+- Middle of the table, slightly right of centre: a circular marker labelled "FLEEING SHIP".
+- A horizontal double-headed arrow labelled "60CM" runs from the inner edge of the "Pursuing Ships" strip to the Fleeing Ship marker (the arrowhead ends beside the marker, about 60cm in from the left strip).
+- Two white arrows pointing left, near the top right and the bottom right of the table, just inside the "Reinforcing Ships" strip.
+- No legend is printed.
+
 ## Unclear text
 
 - No explicit winning rule is given beyond "standard Victory Points" (reading: the higher total wins).
