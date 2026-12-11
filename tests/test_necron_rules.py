@@ -11,6 +11,7 @@ def test_reactive_hulls_and_brace():
     assert necrons.armour_when_braced(6, True) == 4 and necrons.armour_when_braced(6, False) == 6
     assert not necrons.order_allowed("reload_ordnance")
     assert necrons.order_allowed("reload_ordnance", tomb_complex=True)
+    assert necrons.order_allowed("lock_on")
 
 
 def test_alert_levels_and_awakening():

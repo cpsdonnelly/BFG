@@ -28,8 +28,14 @@ to do next, so no two sessions start the same work. Task numbers are the To do I
 | --- | --- | --- | --- | --- |
 | 7 | Set-up dialogs (minimal Tk): built 2026-12-11 for Escalating, Navigate the Storm's rifts, Destroy the Docks, the Convoy, Surprise Attack's alert units, the Planetary / Craftworld patrols' spot and facing, and The Bait's reinforcement spot after turn 1; still open: The Bait's pursued unit (OPEN_QUESTIONS Q8), and the blocked items in docs/TODO.md 7 | active | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-11 |
 | 9 | Leftovers shelved for the owner and set-up dialogs | next | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-09 |
+| Audit | Independent general code audit and findings report | done | copilot/independent-project-audit | 2026-12-10 |
 | 4, 5 | Leftovers waiting on the owner (docs/OPEN_QUESTIONS.md Q2-Q5) and the radical Ordo Xenos's reserve | next | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-03 |
 | 33 | The remaining guessed AI values | next | claude/battlefleet-gothic-simulator-3sUkl | 2026-11-26 |
+| 18 | Remaining code-structure follow-ups | active | copilot/independent-project-audit | 2026-12-11 |
+| 19 (AI leftover) | Tyranid next-turn instinctive-behaviour move valuation | done | copilot/independent-project-audit | 2026-12-11 |
+| 21 | Human-seat golden replay coverage and decision audit | done | copilot/independent-project-audit | 2026-12-11 |
+| 37 | Cowardly AI: prevent fleets and ships leaving the table too readily | done | copilot/independent-project-audit | 2026-12-10 |
+| 34 | Strategy planner follow-ups: easy AI, squadron plans, strategy horizon, VP move scoring, carried plans | done | copilot/independent-project-audit | 2026-12-10 |
 
 ## Scenario bundles (fan-zine scenarios: extract -> build -> AI)
 
@@ -76,7 +82,7 @@ conflicts) before building it.
 | R4 map redraw (BFG-Scenarios, extracted/redrawn/) | Book of Nemesis, Starblade, Tournament Mission Pack, Advanced Scenarios maps not in R1 | redrawn PNGs and review items | redraw | active | claude/blissful-meitner-4kdr30 | 2026-12-11 |
 | R5 map redraw (BFG-Scenarios, extracted/redrawn/) | Warp Rift maps (warp_rift_a and warp_rift_b) not in R1 | redrawn PNGs and review items | redraw | next | claude/blissful-meitner-4kdr30 | 2026-12-11 |
 
-Unclaimed, in the agreed order: 35 (machine-independent AI thinking, owner 2026-12-02: parts a-c, see docs/TODO.md), 34 (strategy planner follow-ups), 18's leftovers, 21 (the replay standard).
+Unclaimed, in the agreed order: none (18's leftovers are active on this branch).
 Fixed by the owner, not to be claimed early: 20 (Rust port), 23 (online play), 12 and 1
 (ML-trained AI; on hold).
 
@@ -90,6 +96,27 @@ Fixed by the owner, not to be claimed early: 20 (Rust port), 23 (online play), 1
 
 - 2026-12-10, claude/battlefleet-gothic-simulator-3sUkl: To do 24's Warrant of Trade on
   the Rogue Trader lists' commander (the Wolf-Pack gap above is open).
+
+- 2026-12-11, copilot/independent-project-audit: To do 19's Tyranid next-turn instinctive-
+  behaviour AI leftover; `_move_score` discounts the candidate-end free-move gain over
+  Instinctive Behaviour, in exact move-score units. Other To do 19 gaps remain.
+
+- 2026-12-10, copilot/independent-project-audit: Independent code audit and report
+  (`docs/INDEPENDENT_CODE_AUDIT_2026-12-10.md`); phase undo now restores the seeded
+  non-dice RNG cursor.
+
+- 2026-12-10, copilot/independent-project-audit: To do 35 parts a-c; search budgets count
+  deterministic work units, clock cutoffs and AI set-order ties removed. Shared AI/cosmetic
+  RNG stream replay coupling documented and deferred per owner choice.
+
+- 2026-12-10, copilot/independent-project-audit: To do 34; exact VP-per-firepower movement
+  scoring completed, including easy candidates, shared/carried plans and strategy horizons.
+
+- 2026-12-10, copilot/independent-project-audit: To do 37; cowardly AI disengagement follow-ups
+  hardened, including state-pure escort-squadron off-table caching.
+
+- 2026-12-11, copilot/independent-project-audit: To do 21's human-seat replay follow-up; added
+  an IGOUGO human-vs-AI golden and preserved the original seat configuration during replay.
 
 - 2026-12-10, claude/battlefleet-gothic-simulator-3sUkl: To do 32's Ork magno-tracktor beam
   and To do 24's reserves (leftovers in docs/TODO.md 24 and 32, unclaimed).

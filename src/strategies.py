@@ -25,7 +25,8 @@ import math
 from dataclasses import dataclass
 from typing import List, Optional, Tuple
 
-PLAN_TURNS = 2          # game turns a strategy is followed in the search (judgement)
+PLAN_TURNS = 2          # default game turns a strategy is followed
+MAX_PLAN_TURNS = 3      # longest strategy horizon (judgement)
 
 
 @dataclass
@@ -89,7 +90,8 @@ def strategies_for(ai, ship, enemy) -> List[Strategy]:
     behind = band if band else (min(reach * 0.75, 25.0) if reach else 15.0)
     behind = max(10.0, min(30.0, behind))
     for side, sign in (("flank_left", 1.0), ("flank_right", -1.0)):
-        out.append(Strategy(side, "rel_heading", enemy.id, 180.0 + sign * 45.0, behind))
+        out.append(Strategy(side, "rel_heading", enemy.id, 180.0 + sign * 45.0, behind,
+                            turns=MAX_PLAN_TURNS))
     if band:
         out.append(Strategy("hold_band", "rel_bearing", enemy.id, dist=band))
     try:
@@ -99,7 +101,8 @@ def strategies_for(ai, ship, enemy) -> List[Strategy]:
     if edge:
         e_reach = _gun_reach(enemy) + (enemy.speed or 0)
         if reach > e_reach:
-            out.append(Strategy("kite", "rel_bearing", enemy.id, dist=(e_reach + reach) / 2.0))
+            out.append(Strategy("kite", "rel_bearing", enemy.id,
+                                dist=(e_reach + reach) / 2.0, turns=MAX_PLAN_TURNS))
     gs = ai.gs
     if (getattr(gs, "rule_boarding", False) or getattr(gs, "rule_ramming", False)
             or (band is not None and band < 15.0)):

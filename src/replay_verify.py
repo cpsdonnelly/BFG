@@ -32,7 +32,8 @@ def replay(record: Dict, timeout: float = 600.0) -> Dict:
     gs = GameState()
     gs.restore_snapshot(record["start"])
     tc = TurnController(gs, DiceRoller(mode="auto"), save_dir=tempfile.mkdtemp())
-    game = HeadlessGame(tc, replay_events=record["events"], replay_phases=PHASES)
+    game = HeadlessGame(tc, replay_events=record["events"], replay_phases=PHASES,
+                        preserve_seats=True)
     game.replay_strict = True          # an error in a replayed phase is the divergence
     if any(e.get("kind") == "prompt" for e in record["events"]):
         game.ctx.prompt = ReplayPrompter(record["events"])

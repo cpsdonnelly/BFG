@@ -125,7 +125,10 @@ CRITICAL_HITS = {
     6:  {"name": "Engine Room Damaged", "extra_damage": 1, "crit_type": "engine_room", "repairable": True},
     7:  {"name": "Fire!", "extra_damage": 0, "crit_type": "fire", "repairable": True},
     8:  {"name": "Thrusters Damaged", "extra_damage": 1, "crit_type": "thrusters_damaged", "repairable": True},
-    9:  {"name": "Bridge Smashed", "extra_damage": 0, "crit_type": "bridge_smashed", "repairable": False},
+    9:  {"name": "Bridge Smashed", "extra_damage": 0, "crit_type": "bridge_smashed",
+         "repairable": False, "commander_slain": True, "ld_loss": 3,
+         "ld_loss_unless_special_rule": "demiurg_commerce",
+         "conditional_extra_damage": {"special_rule": "demiurg_commerce", "amount": 1}},
     10: {"name": "Shields Collapse", "extra_damage": 0, "crit_type": "shields_collapse", "repairable": False},
     11: {"name": "Hull Breach", "extra_damage": "D3", "crit_type": "hull_breach", "repairable": False},
     12: {"name": "Bulkhead Collapse", "extra_damage": "D6", "crit_type": "bulkhead_collapse", "repairable": False},
@@ -134,15 +137,18 @@ CRITICAL_HITS = {
 # Eldar Critical Hits Table (Appendix 3; update 62: XR's, Xenos p.17, in place of
 # MMS p.5): all Corsair and Craftworld Eldar vessels
 ELDAR_CRITICAL_HITS = {
-    2:  {"name": "Infinity Circuit Damaged", "extra_damage": 0, "crit_type": "infinity_circuit", "repairable": True},
+    2:  {"name": "Infinity Circuit Damaged", "extra_damage": 0, "crit_type": "infinity_circuit", "repairable": True,
+         "ld_loss": 1},
     3:  {"name": "Keel Armament Damaged", "extra_damage": 0, "crit_type": "keel_armament", "repairable": True},
     4:  {"name": "Prow Armament Damaged", "extra_damage": 0, "crit_type": "prow_armament", "repairable": True},
     5:  {"name": "Mast Lines Severed", "extra_damage": 0, "crit_type": "mast_lines", "repairable": True},
     6:  {"name": "Mainsail Scarred", "extra_damage": 0, "crit_type": "mainsail_scarred", "repairable": True},
     7:  {"name": "Superstructure Damaged", "extra_damage": 1, "crit_type": "eldar_superstructure", "repairable": True},
     8:  {"name": "Mainsail Shredded", "extra_damage": 0, "crit_type": "mainsail_shredded", "repairable": True},
-    9:  {"name": "Infinity Circuit Smashed", "extra_damage": 1, "crit_type": "infinity_circuit_smashed", "repairable": False, "ld_loss": 3},
-    10: {"name": "Field Generators Destroyed", "extra_damage": 0, "crit_type": "field_generators", "repairable": False},
+    9:  {"name": "Infinity Circuit Smashed", "extra_damage": 1, "crit_type": "infinity_circuit_smashed",
+         "repairable": False, "ld_loss": 3, "commander_slain": True},
+    10: {"name": "Field Generators Destroyed", "extra_damage": 0, "crit_type": "field_generators",
+         "repairable": False, "remove_special_rule": "holofield"},
     11: {"name": "Hull Breach", "extra_damage": "D3", "crit_type": "hull_breach", "repairable": False},
     12: {"name": "Bulkhead Collapse", "extra_damage": "D6", "crit_type": "bulkhead_collapse", "repairable": False},
 }
@@ -152,15 +158,18 @@ ELDAR_CRITICAL_HITS = {
 # Commanders Slain (never repaired); Control Circuit's -1 is given back when
 # repaired ("ld_repairable")
 DARK_ELDAR_CRITICAL_HITS = {
-    2:  {"name": "Control Circuit Damaged", "extra_damage": 0, "crit_type": "control_circuit", "repairable": True},
+    2:  {"name": "Control Circuit Damaged", "extra_damage": 0, "crit_type": "control_circuit", "repairable": True,
+         "ld_loss": 1},
     3:  {"name": "Keel Armament Damaged", "extra_damage": 0, "crit_type": "keel_armament", "repairable": True},
     4:  {"name": "Prow Armament Damaged", "extra_damage": 0, "crit_type": "prow_armament", "repairable": True},
     5:  {"name": "Graviton Harness Severed", "extra_damage": 0, "crit_type": "graviton_harness", "repairable": True},
     6:  {"name": "Bladevanes Scarred", "extra_damage": 0, "crit_type": "bladevanes", "repairable": True},
     7:  {"name": "Superstructure Damaged", "extra_damage": 0, "crit_type": "de_superstructure", "repairable": True},
     8:  {"name": "Thrusters Damaged", "extra_damage": 1, "crit_type": "thrusters_damaged", "repairable": True},
-    9:  {"name": "Commanders Slain", "extra_damage": 0, "crit_type": "commanders_slain", "repairable": False, "ld_loss": 1},
-    10: {"name": "Shadowfield Generators Destroyed", "extra_damage": 0, "crit_type": "shadowfield_destroyed", "repairable": False},
+    9:  {"name": "Commanders Slain", "extra_damage": 0, "crit_type": "commanders_slain",
+         "repairable": False, "ld_loss": 1, "commander_slain": True},
+    10: {"name": "Shadowfield Generators Destroyed", "extra_damage": 0, "crit_type": "shadowfield_destroyed",
+         "repairable": False, "remove_special_rule": "shadowfield"},
     11: {"name": "Hull Breach", "extra_damage": "D3", "crit_type": "hull_breach", "repairable": False},
     12: {"name": "Bulkhead Collapse", "extra_damage": "D6", "crit_type": "bulkhead_collapse", "repairable": False},
 }
@@ -176,7 +185,8 @@ NECRON_CRITICAL_HITS = {
     6:  {"name": "Main Drive Damaged", "extra_damage": 0, "crit_type": "main_drive", "repairable": True, "ld_loss": 1},
     7:  {"name": "Impulse Power Disrupted", "extra_damage": 0, "crit_type": "impulse_power", "repairable": True, "ld_loss": 1},
     8:  {"name": "Inertialess Drive Damaged", "extra_damage": 0, "crit_type": "inertialess_drive", "repairable": True, "ld_loss": 1},
-    9:  {"name": "Monument Damaged", "extra_damage": 0, "crit_type": "monument", "repairable": True, "ld_loss": 2},
+    9:  {"name": "Monument Damaged", "extra_damage": 0, "crit_type": "monument",
+         "repairable": True, "ld_loss": 2, "commander_slain": True},
     10: {"name": "Command Core Damaged", "extra_damage": 0, "crit_type": "command_core", "repairable": True, "ld_loss": 3},
     11: {"name": "Power Surge", "extra_damage": "D3", "crit_type": "power_surge", "repairable": False, "ld_loss": 2},
     12: {"name": "Power Core Ruptured", "extra_damage": "D6", "crit_type": "power_core", "repairable": False, "ld_loss": 2},
@@ -228,15 +238,20 @@ STATION_QUADRANT_CRITICAL_HITS = {
 # Superstructure and Polarization Field Offline act at the start of its turns
 # (dark_eldar.tormentor_turn_start)
 TORMENTOR_CRITICAL_HITS = {
-    2:  {"name": "Control Circuit Damaged", "extra_damage": 0, "crit_type": "control_circuit", "repairable": True},
+    2:  {"name": "Control Circuit Damaged", "extra_damage": 0, "crit_type": "control_circuit", "repairable": True,
+         "ld_loss": 1},
     3:  {"name": "Weapon Batteries Damaged", "extra_damage": 0, "crit_type": "station_batteries", "repairable": True},
     4:  {"name": "Phantom Lances Damaged", "extra_damage": 0, "crit_type": "station_lances", "repairable": True},
     5:  {"name": "Ordnance Bays Damaged", "extra_damage": 0, "crit_type": "station_bays", "repairable": True},
     6:  {"name": "Solar Collector Scarred", "extra_damage": 0, "crit_type": "solar_collector", "repairable": True},
     7:  {"name": "Superstructure Damaged", "extra_damage": 1, "crit_type": "tormentor_superstructure", "repairable": True},
     8:  {"name": "Polarization Field Offline", "extra_damage": 0, "crit_type": "polarization_offline", "repairable": True},
-    9:  {"name": "Bridge Smashed", "extra_damage": 1, "crit_type": "bridge_smashed", "repairable": False},
-    10: {"name": "Shadowfield Generators Destroyed", "extra_damage": 0, "crit_type": "shadowfield_destroyed", "repairable": False},
+    9:  {"name": "Bridge Smashed", "extra_damage": 1, "crit_type": "bridge_smashed",
+         "repairable": False, "commander_slain": True, "ld_loss": 3,
+         "ld_loss_unless_special_rule": "demiurg_commerce",
+         "conditional_extra_damage": {"special_rule": "demiurg_commerce", "amount": 1}},
+    10: {"name": "Shadowfield Generators Destroyed", "extra_damage": 0, "crit_type": "shadowfield_destroyed",
+         "repairable": False, "remove_special_rule": "shadowfield"},
     11: {"name": "Hull Breach", "extra_damage": "D3", "crit_type": "hull_breach", "repairable": False},
     12: {"name": "Bulkhead Collapse", "extra_damage": "D6", "crit_type": "bulkhead_collapse", "repairable": False},
 }
@@ -253,29 +268,31 @@ TYRANID_CRITICAL_HITS = {
     6:  {"name": "Thorax Armament Wounded", "extra_damage": 1, "crit_type": "thorax_armament", "repairable": True},
     7:  {"name": "Deep Wound!", "extra_damage": 0, "crit_type": "fire", "repairable": True},
     8:  {"name": "Discharge Vents Wounded", "extra_damage": 1, "crit_type": "discharge_vents", "repairable": True},
-    9:  {"name": "Synapse Link Severed", "extra_damage": 0, "crit_type": "synapse_severed", "repairable": True},
+    9:  {"name": "Synapse Link Severed", "extra_damage": 0, "crit_type": "synapse_severed",
+         "repairable": True, "commander_slain": True},
     10: {"name": "Spore Cysts Ruptured", "extra_damage": 0, "crit_type": "spores_ruptured", "repairable": False},
     11: {"name": "Severe Wound", "extra_damage": "D3", "crit_type": "severe_wound", "repairable": False},
     12: {"name": "Massive Haemorrhage", "extra_damage": "D6", "crit_type": "massive_haemorrhage", "repairable": False},
 }
 
 
+_CRIT_TABLE_RULES = (
+    ("tormentor_crits", TORMENTOR_CRITICAL_HITS),
+    ("station_quadrant_crits", STATION_QUADRANT_CRITICAL_HITS),
+    ("space_station_crits", SPACE_STATION_CRITICAL_HITS),
+    ("eldar_mms", ELDAR_CRITICAL_HITS),
+    ("necron", NECRON_CRITICAL_HITS),
+    ("dark_eldar", DARK_ELDAR_CRITICAL_HITS),
+    ("tyranid", TYRANID_CRITICAL_HITS),
+)
+
+
 def crit_table_for(ship) -> dict:
     """The critical hits table a ship rolls on (Appendix 3 / 5)."""
-    if "tormentor_crits" in (getattr(ship, "special_rules", None) or []):
-        return TORMENTOR_CRITICAL_HITS
-    if "station_quadrant_crits" in (getattr(ship, "special_rules", None) or []):
-        return STATION_QUADRANT_CRITICAL_HITS
-    if "space_station_crits" in (getattr(ship, "special_rules", None) or []):
-        return SPACE_STATION_CRITICAL_HITS
-    if "eldar_mms" in (getattr(ship, "special_rules", None) or []):
-        return ELDAR_CRITICAL_HITS
-    if "necron" in (getattr(ship, "special_rules", None) or []):
-        return NECRON_CRITICAL_HITS
-    if "dark_eldar" in (getattr(ship, "special_rules", None) or []):
-        return DARK_ELDAR_CRITICAL_HITS
-    if "tyranid" in (getattr(ship, "special_rules", None) or []):
-        return TYRANID_CRITICAL_HITS
+    rules = getattr(ship, "special_rules", None) or []
+    for tag, table in _CRIT_TABLE_RULES:
+        if tag in rules:
+            return table
     return CRITICAL_HITS
 
 

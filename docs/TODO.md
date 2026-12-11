@@ -239,28 +239,6 @@ Done: To do 2, 3, 6; most of 7.
    ruling lands in Python first. Order inside the port: the replay reader first, then the
    engine until every golden game replays identically, then the AI. Measure with the
    headless runner (To do 16) before and after.
-21. Replay system as the comparison standard (owner: before the port, so both versions can be
-   compared). Builds on To do 17's recorder, which comes early; this finishes it once the rules
-   have settled:
-   - an audit that every decision and roll the engine makes is recorded, including the
-     rules and factions added since To do 17 (Dark Eldar, Tyranids, To do 4 / 5 units...);
-   - a versioned, language-neutral record format (JSON with a written schema: start state,
-     seed, rolls, events, snapshots), not tied to Python objects;
-   - a Python replay verifier that re-runs a record and reports the first divergence (turn,
-     phase, event, state difference);
-   - a golden set of recorded games covering every faction, scenario, optional rule and
-     both turn systems, regenerated and re-verified after each rules change;
-   - a determinism test in the suite (record, replay, compare).
-   Built 2026-12-10 (docs/RECORD_FORMAT.md): the record format v1 (`src/game_record.py`,
-   `headless_runner --record`), phase check points, the verifier (`src/replay_verify.py`,
-   `tools/replay_verify.py`: no AI consulted, the first divergence with the ships and parts
-   that differ), AA replays (`replay.AAReplaySeat`), the game flow's decisions and every hook
-   recorded (`recorder.decide`, `recorded_hook`), the determinism test
-   (`tests/test_game_record.py`) and the golden games (`tools/golden.py`, `golden/`: every
-   owner fleet in both turn systems, every booklet scenario, no advanced rules, team play in
-   both turn systems: 52 games). Not yet: a human seat in the golden set (its actions and
-   questions replay through the same recorded paths, but no headless game has a human); the audit is by the golden games, so a rule they don't reach may still hold an
-   unrecorded decision.
 22. Team play (owner design): two teams, each team one side, so the engine stays two-sided
    (`player` 1 / 2 is the team) and the number of phases is unchanged. Players on a team are
    "like the same player but cut up": each ship belongs to one team member (a controller,
@@ -426,50 +404,5 @@ Done: To do 2, 3, 6; most of 7.
    the raid table after the cascade; a Haemonculi ship's crit a Fire; Pain Frenzy's re-roll
    of a weaker result), used for all four crits in `ai_hazards.boarding_vp`. (Built so far:
    TODO_DONE.md 33.)
-
-34. Strategy candidates for every ship. Not yet: the easy AI (no search: it never tries
-   them), squadrons planning one heading, strategies longer than 2 turns, the move score's
-   firepower units in VP (its `max(1.0, value_per_hit)` floors), a strategy carried over
-   between turns (each turn re-plans from scratch). (Built so far: TODO_DONE.md 34.)
-
-37. Cowardly AI (owner, 2026-12-09): look into unwanted cowardly behaviour (ships, and whole
-   fleets, leaving the table too readily) and code it so that it happens less. Found in To do
-   13's runs: the Eldar fleet sailed off the table in turns 3-9 against Orks, IGOUGO and AA
-   alike, handing the Orks the game. Fixed so far (2026-12-09): the risk of staying is the
-   enemy's fire after the ship's best withdrawing move, not where it stands
-   (`ai_hazards.retreat_incoming_hits`); and the main cause found (2026-12-09): squadron
-   coherency held the first member to move to where its mates stood, so every long Eldar move
-   paid the coherency penalty while a move off the table paid none and won; a mate still to
-   move now counts as able to close up by its own reach (`AIPlayer._coherency_term`,
-   `_move_reach`); and a failed forced disengage test (a radiation burst taking Ld to 1 or less)
-   had sent ships fleeing for the rest of the game, though the rule lasts only while they are
-   forced (`disengage.refresh_must_flee`); and the two real causes of the Eldar leaving: each
-   Eldar move was scored a further d1 + d2 on from where it ends (`_eldar_moves`), and the
-   exposure penalty was uncapped (a 1-hit escort under 8 expected hits priced at 8 times its
-   value, so every spot on the table looked worse than leaving): now `damage_vp`, never more
-   than the ship. Still to look at: each ship decides alone, so a fleet
-   can leave ship by ship with nothing weighing the battle as a whole (the field, the game's
-   result); one-turn horizon (its guns over the turns left against one turn of risk); an
-   escort leaving drags its squadron into disengage tests; the off-table move's score against
-   the move candidates' (`_off_table_score`).
-   Also (owner, 2026-12-09, with this item): the Space Marines' AA tilt against the Orks (16-18 wins of 20 under every system, 8 under IGOUGO; delayed damage doesn't change it, docs/measurements/aa_order_systems_2026-12-09.md). First suspect: the faster side passing about 25 times a game to move after the Orks have committed.
-
-35. Machine-independent AI thinking (owner, 2026-12-02): the AI must decide the same on any
-   hardware or load, so games and replays match everywhere (and online play, To do 23,
-   needs it). Today the search is cut by a deterministic node budget
-   (`lookahead_ai.NODE_BUDGET_FOR`: sim turns a decision, i.e. a count of calculations, not
-   time); a wall-clock time guard (`TIME_BUDGET_FOR`) remains as a last resort, raised on
-   2026-12-02 to 30 / 30 / 60 / 150s after it caused a replay divergence on a slow machine
-   (decisions took 2.0-2.2s against its old 2s; stats kept in
-   `docs/measurements/search_stats_2026-12-02.txt`: depth, deepest line, lines, cuts,
-   nodes, strategy and time per decision). Owner (2026-12-02): do (a), (b) and (c); not (d);
-   keep a time limit, but only to detect a search that is stuck, never to change a
-   decision. (a) Decisions never depend on the clock: the time limit only reports a stuck
-   search (log / error), or is replaced by a second count-based cap. (b) Whether the node
-   count is a fair measure of work at every difficulty (one node = one sim turn of both
-   sides; positions with more ships cost more per node), or a finer count (move
-   evaluations) is better. (c) Audit the AI and engine for any other time- or
-   call-order-dependent choice (only save-file timestamps use the clock today).
-
 
 36. Scenario fleets: done 2026-12-10 (TODO_DONE.md 36).

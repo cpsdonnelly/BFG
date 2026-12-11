@@ -111,9 +111,6 @@ class _FireDialog:
 
             ast_range_cap = (10 if self.in_asteroid_field
                              and wtype != "nova_cannon" else None)
-            if self.in_asteroid_field and wtype in ("battery", "lance"):
-                avail_str = max(1, (avail_str + 1) // 2)
-
             heavy = weapon.get("strength_close") is not None
             rolled = weapon.get("strength_dice")
             unfired = idx_key not in attacker.weapons_remaining

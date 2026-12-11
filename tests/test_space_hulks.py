@@ -27,8 +27,11 @@ def test_moves_ten_straight_and_turns_only_at_the_end():
     assert get_effective_speed(h, "all_ahead_full", 7) == (10, 10)          # Chaos: no speed
     assert get_effective_speed(_hulk("orks", "Ork Space Hulk"), "all_ahead_full", 7) == (17, 17)
     assert validate_movement(h, [MoveCommand("forward", 10), MoveCommand("turn_left", 45)], "").valid
-    assert not validate_movement(h, [MoveCommand("forward", 5), MoveCommand("turn_left", 30),
-                                     MoveCommand("forward", 5)], "").valid
+    middle_turn = validate_movement(
+        h, [MoveCommand("forward", 5), MoveCommand("turn_left", 30),
+            MoveCommand("forward", 5)], "")
+    assert not middle_turn.valid
+    assert middle_turn.errors == ["A space hulk may turn only at the end of its move"]
     assert not validate_movement(h, [MoveCommand("forward", 10), MoveCommand("turn_left", 60)], "").valid
 
 

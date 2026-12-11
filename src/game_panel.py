@@ -797,10 +797,13 @@ class GamePanel(GameFlow):
     def _campaign_repair_dialog(self, player_name: str, fleet_path: str,
                                  budget: int, campaign_dir: str, cs):
         """Let a player spend their repair budget on crits and hull points."""
-        from .campaign import apply_repairs, save_campaign
+        from .campaign import (CampaignState, apply_repairs, hull_repair_possible,
+                               save_campaign)
         import json as _json
         with open(fleet_path) as f:
             fleet_data = _json.load(f)
+        crit_cost = CampaignState.CRIT_REPAIR_COST
+        hull_cost = CampaignState.HULL_REPAIR_COST
 
         dialog = tk.Toplevel(self.root)
         dialog.title(f"{player_name} — Repair ({budget} pts available)")
@@ -809,7 +812,8 @@ class GamePanel(GameFlow):
 
         tk.Label(dialog, text=f"{player_name} Repair Bay",
                  font=("Consolas", 11, "bold")).pack(pady=6)
-        tk.Label(dialog, text=f"Budget: {budget} pts  |  Crit repair: 25 pts  |  Hull +1HP: 10 pts",
+        tk.Label(dialog, text=f"Budget: {budget} pts  |  Crit repair: {crit_cost} pts  |  "
+                              f"Hull +1HP: {hull_cost} pts",
                  font=("Consolas", 8), fg="#888888").pack()
 
         orders_var: list = []
@@ -834,33 +838,33 @@ class GamePanel(GameFlow):
         for ship in fleet_data.get("ships", []):
             sid = ship["id"]
             name = ship.get("name", sid)
-            hits = ship.get("hits_remaining", 0)
             hits_max = ship.get("hits_max", 8)
+            hits = ship.get("hits_remaining", 0)
             crits = ship.get("critical_damage", [])
             frame = tk.LabelFrame(inner, text=f"{name}  HP {hits}/{hits_max}",
                                   font=("Consolas", 8), padx=4, pady=2, bg="#1a1a2e",
                                   fg="#aaaacc")
             frame.pack(fill=tk.X, padx=4, pady=2)
             # Hull repair button
-            if hits < hits_max // 2:
+            if hull_repair_possible(ship):
                 def _hull(s=sid, f=frame):
-                    cost = 10
+                    cost = hull_cost
                     if budget_var.get() >= cost:
                         orders_var.append({"ship_id": s, "action": "hull"})
                         budget_var.set(budget_var.get() - cost)
                         refresh_budget()
-                tk.Button(frame, text="+1 HP (10 pts)", command=_hull,
+                tk.Button(frame, text=f"+1 HP ({hull_cost} pts)", command=_hull,
                           font=("Consolas", 7), bg="#2a3a2a", fg="#aaccaa").pack(anchor=tk.W)
             # Crit repair buttons
             for idx, crit in enumerate(crits):
                 crit_name = crit.get("crit_type", "unknown") if isinstance(crit, dict) else str(crit)
                 def _crit(s=sid, i=idx):
-                    cost = 25
+                    cost = crit_cost
                     if budget_var.get() >= cost:
                         orders_var.append({"ship_id": s, "action": "crit", "crit_index": i})
                         budget_var.set(budget_var.get() - cost)
                         refresh_budget()
-                tk.Button(frame, text=f"Repair: {crit_name} (25 pts)", command=_crit,
+                tk.Button(frame, text=f"Repair: {crit_name} ({crit_cost} pts)", command=_crit,
                           font=("Consolas", 7), bg="#3a2a2a", fg="#ccaaaa").pack(anchor=tk.W)
 
         def on_apply():

@@ -411,6 +411,28 @@ def _dc_replace_ship(ship: Ship, **changes) -> Ship:
     return dataclasses.replace(ship, **changes)
 
 
+def _special_move_sequence_error(ship: Ship, commands: List[MoveCommand],
+                                 distance_already_moved: float) -> Optional[str]:
+    if "space_hulk" in (ship.special_rules or []):
+        seen_turn = False
+        for command in commands:
+            if command.action in ("turn_left", "turn_right") and command.value:
+                seen_turn = True
+            elif command.action == "forward" and command.value > 0 and seen_turn:
+                return "A space hulk may turn only at the end of its move"
+
+    from .roks import turns_before_moving
+    if turns_before_moving(ship):
+        moved = distance_already_moved > 1e-9
+        for command in commands:
+            if command.action == "forward" and command.value > 0:
+                moved = True
+            elif command.action in ("turn_left", "turn_right") and command.value and moved:
+                return (f"{ship.name} chooses its direction before it moves, "
+                        "then moves straight")
+    return None
+
+
 def _validate_movement(ship: Ship, commands: List[MoveCommand],
                        special_order: str, aaf_bonus: int = 0,
                        blast_markers: List[BlastMarker] = None,
@@ -434,26 +456,11 @@ def _validate_movement(ship: Ship, commands: List[MoveCommand],
     if "eldar_mms" in (ship.special_rules or []):
         return _validate_eldar(ship, commands, special_order, aaf_bonus, result,
                                table_width, table_height, blast_markers)
-    if "space_hulk" in (ship.special_rules or []):
-        # Space hulks turn "only at the end of the move" (src/space_hulks.py)
-        seen_turn = False
-        for c in commands:
-            if c.action in ("turn_left", "turn_right") and c.value:
-                seen_turn = True
-            elif c.action == "forward" and c.value > 0 and seen_turn:
-                result.add_error("A space hulk may turn only at the end of its move")
-                return result
-    from .roks import turns_before_moving
-    if turns_before_moving(ship):
-        # the Caravan's / Blackstone's direction is chosen before it moves (src/roks.py)
-        moved = distance_already_moved > 1e-9
-        for c in commands:
-            if c.action == "forward" and c.value > 0:
-                moved = True
-            elif c.action in ("turn_left", "turn_right") and c.value and moved:
-                result.add_error(f"{ship.name} chooses its direction before it moves, "
-                                 "then moves straight")
-                return result
+    sequence_error = _special_move_sequence_error(
+        ship, commands, distance_already_moved)
+    if sequence_error:
+        result.add_error(sequence_error)
+        return result
 
     # Current position tracking
     cx, cy = ship.x, ship.y
@@ -495,12 +502,8 @@ def _validate_movement(ship: Ship, commands: List[MoveCommand],
 
             # If we were in a turn, finalize it
             if in_a_turn:
-                if abs(net_turn_degrees) > turn_cap + 0.1:
-                    result.add_error(
-                        f"Net turn of {abs(net_turn_degrees):.0f}° "
-                        f"exceeds maximum {turn_cap}°")
-                elif abs(net_turn_degrees) > 0.1:  # non-zero net turn
-                    turns_made += 1
+                turns_made = _finalize_turn(result, net_turn_degrees, turn_cap,
+                                            turns_made)
                 # else: turns cancelled out, no turn consumed
                 in_a_turn = False
                 net_turn_degrees = 0.0
@@ -544,36 +547,11 @@ def _validate_movement(ship: Ship, commands: List[MoveCommand],
             signed = turn_degrees if cmd.action == "turn_left" else -turn_degrees
 
             if not in_a_turn:
-                # Starting a new turn action (account for turns used in prior staged moves)
-                if turns_made + turns_already_used >= max_turns:
-                    if max_turns == 0:
-                        # Determine why turns are blocked
-                        has_engine_crit = any(
-                            c.get("crit_type") == "engine_room"
-                            for c in ship.critical_damage)
-                        if has_engine_crit:
-                            reason = "Engine Room Damaged (no turns until repaired)"
-                        elif "ponderous" in ship.special_rules and special_order == SpecialOrder.COME_TO_NEW_HEADING.value:
-                            reason = "Ponderous (cannot use Come to New Heading)"
-                        elif special_order in (SpecialOrder.ALL_AHEAD_FULL.value, SpecialOrder.LOCK_ON.value):
-                            reason = f"on {special_order} (no turns allowed)"
-                        else:
-                            reason = special_order
-                        result.add_error(f"No turns allowed: {reason}")
-                    else:
-                        total_used = turns_made + turns_already_used
-                        result.add_error(
-                            f"Already used {total_used}/{max_turns} turns")
-                    continue
-
-                # Minimum straight-ahead distance before every turn (s.10; Come to
-                # New Heading must still move the minimum before each turn)
-                if distance_since_last_turn < min_turn_dist:
-                    after = " since its last turn" if (turns_made or turns_already_used) else ""
-                    result.add_error(
-                        f"Must move {min_turn_dist}cm before turning "
-                        f"(only moved {distance_since_last_turn:.1f}cm{after}). "
-                        f"{ship.ship_type}s need {min_turn_dist}cm minimum.")
+                error = _turn_start_error(
+                    ship, special_order, max_turns, turns_made, turns_already_used,
+                    distance_since_last_turn, min_turn_dist)
+                if error:
+                    result.add_error(error)
                     continue
 
                 in_a_turn = True
@@ -590,12 +568,7 @@ def _validate_movement(ship: Ship, commands: List[MoveCommand],
 
     # Finalize any pending turn
     if in_a_turn:
-        if abs(net_turn_degrees) > turn_cap + 0.1:
-            result.add_error(
-                f"Net turn of {abs(net_turn_degrees):.0f}° "
-                f"exceeds maximum {turn_cap}°")
-        elif abs(net_turn_degrees) > 0.1:
-            turns_made += 1
+        turns_made = _finalize_turn(result, net_turn_degrees, turn_cap, turns_made)
 
     # Speed limits for the whole phase. Blast markers (owner ruling on s.11): the
     # 5cm reduction applies at the point of first contact; a ship with no
@@ -624,10 +597,61 @@ def _validate_movement(ship: Ship, commands: List[MoveCommand],
     result.crossed_blast_markers = crossed_any_blast
     result.distance_since_last_turn = 0.0 if in_a_turn else distance_since_last_turn
 
+    _validate_movement_distance(result, ship, special_order, min_spd, max_spd,
+                                phase_distance, stop_at_contact)
+
+    return result
+
+
+def _turn_start_error(ship: Ship, special_order: str, max_turns: int,
+                      turns_made: int, turns_already_used: int,
+                      distance_since_last_turn: float,
+                      min_turn_dist: float) -> Optional[str]:
+    if turns_made + turns_already_used >= max_turns:
+        if max_turns == 0:
+            has_engine_crit = any(
+                c.get("crit_type") == "engine_room" for c in ship.critical_damage)
+            if has_engine_crit:
+                reason = "Engine Room Damaged (no turns until repaired)"
+            elif ("ponderous" in ship.special_rules
+                  and special_order == SpecialOrder.COME_TO_NEW_HEADING.value):
+                reason = "Ponderous (cannot use Come to New Heading)"
+            elif special_order in (SpecialOrder.ALL_AHEAD_FULL.value, SpecialOrder.LOCK_ON.value):
+                reason = f"on {special_order} (no turns allowed)"
+            else:
+                reason = special_order
+            return f"No turns allowed: {reason}"
+        total_used = turns_made + turns_already_used
+        return f"Already used {total_used}/{max_turns} turns"
+
+    if distance_since_last_turn < min_turn_dist:
+        after = " since its last turn" if (turns_made or turns_already_used) else ""
+        return (f"Must move {min_turn_dist}cm before turning "
+                f"(only moved {distance_since_last_turn:.1f}cm{after}). "
+                f"{ship.ship_type}s need {min_turn_dist}cm minimum.")
+    return None
+
+
+def _finalize_turn(result: MovementResult, net_turn_degrees: float,
+                   turn_cap: float, turns_made: int) -> int:
+    if abs(net_turn_degrees) > turn_cap + 0.1:
+        result.add_error(
+            f"Net turn of {abs(net_turn_degrees):.0f}° "
+            f"exceeds maximum {turn_cap}°")
+    elif abs(net_turn_degrees) > 0.1:
+        turns_made += 1
+    return turns_made
+
+
+def _validate_movement_distance(result: MovementResult, ship: Ship,
+                                special_order: str, min_spd: float,
+                                max_spd: float, phase_distance: float,
+                                stop_at_contact: bool) -> None:
     # Check distance constraints
     blast_note = (f" (stops where it touched a blast marker at {max_spd:.1f}cm)"
                   if stop_at_contact else
-                  " (-5cm: moved through blast markers)" if crossed_any_blast else "")
+                  " (-5cm: moved through blast markers)"
+                  if result.crossed_blast_markers else "")
     if special_order == SpecialOrder.BURN_RETROS.value:
         if phase_distance > max_spd + 0.05:
             result.add_error(
@@ -654,8 +678,6 @@ def _validate_movement(ship: Ship, commands: List[MoveCommand],
             result.add_error("Ships must move unless on Burn Retros or in high orbit")
         elif phase_distance > 0:
             result.add_warning("Moved <5cm: counts as Defences on Gunnery table")
-
-    return result
 
 
 def record_staged_move(gs: GameState, ship_id: str, result: MovementResult,

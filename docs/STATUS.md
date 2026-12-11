@@ -135,6 +135,168 @@
   trial's commander and Warrant picks are never logged (To do 31). Pre-existing for the commander.
 - Tests: pytest 2245 passed; flake8 E9,F clean. No golden run (no rules change to games).
 
+## 2026-12-11: To do 18 movement-distance validation helper
+
+- Extracted the final speed, minimum-movement, and under-5cm defense checks from
+  `_validate_movement` into `_validate_movement_distance`, preserving existing messages and
+  exact distance thresholds.
+- Consolidated the two turn-completion checks in `_finalize_turn`, preserving angle tolerance,
+  error text and turn counts.
+- Extracted the turn-start checks into `_turn_start_error`, preserving the precedence of turn
+  limits, order restrictions and minimum-distance errors.
+- Validation: 2,267 tests passed, source lint passed, and whitespace checks passed.
+
+## 2026-12-11: To do 18 produced special-rule coverage
+
+- Added the reverse check to `tests/test_special_rule_tags.py`: every special-rule tag
+  exposed by the ship catalog or its upgrades must have an engine-code reference, including
+  parser and prefix-based readers. Ten current upgrade tags have no reader and are explicitly
+  tracked rather than given guessed behavior.
+- Validation: 2,267 tests passed, source lint passed, and whitespace checks passed.
+
+## 2026-12-11: To do 18 ordnance contact helpers
+
+- Extracted the optional blast-marker / Miasma ordnance-loss pass from
+  `_resolve_ship_contacts` into `_remove_blast_contact_ordnance`; it preserves wave-level
+  rolls, removals, and log ordering.
+- Extracted the s.28 turret-defence choice and ship refresh into `_choose_turret_defence`.
+- Extracted CAP and turret resolution against incoming attack-craft waves into
+  `_resolve_attack_craft_waves`, preserving wave plans and spent-marker handling.
+- Extracted per-salvo torpedo contact resolution into `_resolve_torpedo_contact`, retaining
+  first-contact ordering, attack state, and carry-through behavior.
+- Extracted bomber attacks against their wave's assigned ship into
+  `_resolve_bomber_contact`.
+- Extracted minefield detonation and its first eligible ship contact into
+  `_resolve_mine_field_contact`.
+- Extracted assault-boat raid resolution into `_resolve_assault_boat_contact`, preserving the
+  optional hit-and-run gate and wave target.
+- Validation: 2,266 tests passed, source lint passed, and whitespace checks passed.
+
+## 2026-12-11: To do 18 damage resolution helper
+
+- Extracted shield bypass, overloaded capacitor discards, and shield absorption from
+  `_apply_damage` into `_resolve_shield_hits`; hit counts, roll order, logs, and summary
+  fields are preserved.
+- Extracted reactive hull, bonded exo-plating, Foresight, and Brace saves into
+  `_resolve_damage_saves`, preserving their order and the reported save count.
+- Extracted hulks' catastrophic-damage re-resolution into `_apply_hulk_damage`, preserving
+  the hulk branch's handling of zero and positive hull damage.
+- Extracted ship hull hit application, critical effects, destruction, and crippling into
+  `_apply_ship_hull_damage`.
+- Validation: 2,266 tests passed, source lint passed, and whitespace checks passed.
+
+## 2026-12-11: To do 18 movement validation helper
+
+- Extracted the early Space Hulk and free-direction movement-sequence restrictions from
+  `validate_movement` into `_special_move_sequence_error`; validation order and messages
+  are preserved.
+- Validation: 2,266 tests passed, source lint passed, and whitespace checks passed.
+
+## 2026-12-11: To do 19 Tyranid next-turn instinct valuation
+
+- `_move_score` now discounts an uncontrolled Tyranid ship's next-turn free-move versus
+  Instinctive Behaviour gain at the candidate end position. Synapse creatures and controlled
+  units add no term; the calculation reuses existing exact candidate scoring and phase
+  discounts.
+- Validation: 2,266 tests passed, source lint passed, and the seeded replay matched exactly
+  (284 rolls).
+
+## 2026-12-11: To do 18 move-score helper module
+
+- Moved the firepower-unit conversion helpers into `ai_move_score.py`; `ai_player` continues
+  to expose the same helper names for existing callers.
+- Validation: 2,265 tests passed, source lint passed, and the seeded replay matched (284 rolls).
+
+## 2026-12-11: To do 18 move score terms
+
+- `_move_score` now records its contributions in order and accumulates them without changing
+  their evaluation or addition order.
+- Validation: 2,265 tests passed; source lint passed; seeded game and replay matched (284 rolls).
+
+## 2026-12-11: To do 18 critical-entry conditional effect
+
+- Bridge Smashed entries now carry the normal Leadership loss and Demiurg damage alternative.
+- Validation: 2,265 tests passed; source lint passed.
+
+## 2026-12-11: To do 18 critical-entry commander effect
+
+- Critical-table entries that kill the commander now carry `commander_slain`; the shared
+  effect handler applies the entry metadata.
+- Validation: 2,264 tests passed; source lint passed.
+
+## 2026-12-11: To do 18 critical-entry rule removal
+
+- Eldar Field Generators and Dark Eldar / Tormentor Shadowfield entries now carry the
+  special rule removed by the critical effect.
+- Validation: 2,263 tests passed; source lint passed.
+
+## 2026-12-11: To do 18 scenario end-check dispatch
+
+- `scenario.check_scenario_end`'s mode ladder is now the table `SCENARIO_END_CHECKS` (one function per mode); bodies moved unchanged. First step of the `ScenarioDef` registry; the ladders in `game_panel`, `board_view`, `end_phase_panel`, `disengage` and `ai_player` remain.
+- Validation: 2261 tests passed.
+
+## 2026-12-11: To do 18 critical-entry leadership effects
+
+- Eldar Infinity Circuit and Dark Eldar Control Circuit entries now carry their Leadership
+  loss in `ld_loss`; the shared critical-effect handler applies that table data.
+- Validation: 2,262 tests passed and source lint passed. `tools/refactor_check.sh` completed,
+  but its hashes are not reproducible because the runner leaves AI choices unseeded.
+
+## 2026-12-11: To do 18 special-rule tag test
+
+- `tests/test_special_rule_tags.py`: every tag tested with `"tag" in ship.special_rules` must appear elsewhere in `src/` or the data (so something produces it). Only `gate_reserve` (set through `scenario_state` for now) is allowed. The reverse direction (produced, never checked) is not tested: the tags are also read by the AI and the UI by other patterns.
+- Validation: 2259 tests passed.
+
+## 2026-12-11: To do 18 critical table dispatch
+
+- Replaced the critical-table tag if-chain with an ordered dispatch table, preserving the
+  existing precedence when multiple tags are present.
+- Validation: 2,260 tests passed and source lint passed. The refactor-check output was
+  inconclusive because repeated runs of the same source produce different hashes with
+  unseeded AI choices.
+
+## 2026-12-11: To do 18 campaign hull repair rules
+
+- Moved the campaign hull-repair eligibility check into `campaign.hull_repair_possible`, shared
+  by the repair action and UI; repair costs now display and apply from `CampaignState`.
+- Validation: 2259 tests passed; `flake8 --select=E9,F src/` passed; the real repair dialog
+  under Xvfb repaired 3/8 HP to the 4/8 cripple threshold and spent 10 points.
+
+## 2026-12-11: To do 18 asteroid-field fire strength
+
+- Removed UI-side asteroid-field halving before combat resolution. The combat engine already
+  applies the rule per weapon, so the duplicate halving made strength 6 resolve as 2 instead
+  of 3; launch dialogs still label the half-strength restriction.
+- Added an action-level regression test for firing at a squadron inside the field.
+- Validation: 2258 tests passed; `flake8 --select=E9,F src/` passed; the real fire dialog under
+  Xvfb resolved an FP6 battery at FP3.
+
+## 2026-12-11: To do 18 ordnance launch previews
+
+- Ordnance launch previews and combined strength now use the engine's torpedo, mine, and
+  bay launch calculations, including the shared armament-halved rule.
+- Validation: 2257 tests passed; `flake8 --select=E9,F src/` passed.
+
+## 2026-12-11: To do 21 human-seat replay coverage
+
+- Added `golden/human_igougo.json.gz`, a scripted human-vs-AI game that records a human
+  movement action and an unanswered-movement prompt; replay preserves the recorded AI/human
+  configuration while executing each seat from its recorded events.
+- Added a regression test for the golden's human action and prompt. The focused golden replay
+  matches all four phase checkpoints and the final state exactly.
+- Validation: 2255 tests passed; `flake8 --select=E9,F` passed for changed Python files;
+  focused golden verification matched 4 phase checkpoints and 2 rolls.
+
+## 2026-12-11: To do 18 special-order rule dispatch
+
+- Centralized the existing Eldar MMS and Necron special-order restrictions in
+  `src/order_rules.py`; the controller and faction helpers now share the same eligibility
+  logic and error reasons.
+- Added focused coverage for both controller rejection paths and the Necron Tomb Complex
+  exception.
+- Validation: 2256 tests passed; `flake8 --select=E9,F` passed; all 16 refactor-check game
+  hashes matched the baseline at `5799bcf`.
+
 ## 2026-12-10 (latest) handoff for the next session: magno-tracktor beam and list-builder reserves
 
 **Start here.** Read CLAUDE.md, docs/CLAIMS.md, then this entry. Built this session (all pushed, merged to `main`):
@@ -147,6 +309,45 @@
 ## 2026-12-10 (claude/battlefleet-gothic-simulator-3sUkl): Ork magno-tracktor beam
 
 Option in `booklet_options.ork_profile_options`; `orks.magno_stop` (called from `actions.apply_move`) cuts a validated move at the first enemy base the path touches and `declare_boarding` follows. Default choice: expected VP of the boarding less the fire given up, above 0 (`ai_hazards.boarding_gain`; no dice, so replays stay exact). A human is asked whether to stop (`GameContext.magno_choice`); the decision is kept in the move's record. Full pytest passes (2242); golden games not rerun (no fleet uses the option yet).
+
+## 2026-12-10: strategy planner easy-AI follow-up
+
+- Claimed To do 34 and added strategy first moves to the easy AI's greedy candidate set.
+  Very easy remains unchanged. Added a focused strategy test.
+- Added real-turn strategy carry-over and shared simulated plans for squadron mates.
+- Added three-turn horizons for flank and kite strategies; closer strategies remain at two.
+- Validation: 2249 tests passed; `git diff --check` passed; one seeded AI game and replay
+  matched exactly (219 rolls).
+
+## 2026-12-10: To do 34 exact VP move scoring
+
+- Removed the one-VP-per-hit floor from VP-to-firepower movement terms. The move score now
+  converts with exact `FP_HITS * value_per_hit`; zero-value hits contribute zero rather than
+  inventing a firepower unit.
+- Validation: 2253 tests passed; `flake8 --select=E9,F src/` passed; seeded seed-1
+  replay matched exactly (284 rolls).
+
+## 2026-12-10: To do 37 cowardly AI hardening
+
+- Claimed and completed the remaining cowardly-AI follow-up: off-table squadron values now
+  use a full game-state cache stamp, preventing stale results after mate damage.
+- Added a focused regression test for mate-damage cache invalidation.
+- Validation: 2254 tests passed; `flake8 --select=E9,F src/` passed; seeded seed-1 replay
+  matched exactly (284 rolls).
+
+
+## 2026-12-10: independent code audit and To do 35
+
+- Read all repository Markdown before reviewing the implementation. The independent audit
+  report is `docs/INDEPENDENT_CODE_AUDIT_2026-12-10.md`; phase undo now restores the
+  game-scoped non-dice RNG cursor.
+- To do 35 (owner-approved parts a-c): removed wall-clock minimax cutoffs, replaced turn
+  nodes with deterministic work units, and fixed AI tie/iteration choices that depended on
+  hash-set order. Updated `docs/AI_DESIGN.md` and `docs/AI_DECIDES.md`.
+- Validation: 2243 tests passed; the seeded AI game and replay check matched exactly (310
+  rolls); `flake8 --select=E9,F src/` passed.
+- Per owner choice, the shared AI/cosmetic RNG stream replay compatibility issue is documented
+  but deferred. Current next work remains Claude's claimed To do 7/9/32/24 items.
 
 
 

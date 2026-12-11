@@ -152,10 +152,14 @@ def test_escort_screens_the_flagship_against_incoming_ordnance():
     from src.turn_controller import TurnController
     from tests.conftest import make_marker
     flag = make_ship(id="f", player=1, x=0.0, y=0.0, is_flagship=True, points_value=250,
-                     rerolls_remaining=1)
+                     rerolls_remaining=1, weapons=[{"name": "Battery",
+                     "weapon_type": "battery", "range_cm": 30, "strength": 6,
+                     "arcs": ["front", "left", "right"]}])
     esc = make_ship(id="e", player=1, x=0.0, y=-20.0, ship_type="escort", hits_max=1,
                     turrets=1, points_value=40)
-    foe = make_ship(id="x", player=2, x=60.0, y=0.0)
+    foe = make_ship(id="x", player=2, x=25.0, y=0.0, points_value=250,
+                    weapons=[{"name": "Battery", "weapon_type": "battery", "range_cm": 30,
+                              "strength": 6, "arcs": ["front", "left", "right"]}])
     gs = make_gs([flag, esc, foe])
     ai = AIPlayer(1, TurnController(gs, DiceStub([])), gs, DiceStub([]))
     ai.difficulty = "normal"

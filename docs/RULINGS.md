@@ -220,9 +220,10 @@ Moved out of CLAUDE.md (owner: keep CLAUDE.md small, it is read every session). 
   Craft Orders"; the AI re-targets its craft each ordnance phase.
 
 - **AI difficulty (owner):** very easy and easy look 0 turns ahead (no search), normal 1
-  (now 2 along one line: every root line is judged over the strategies' `PLAN_TURNS` 2, To
+  (now 2-3 along one line: every root line is judged over the longest selected strategy, To
   do 34), hard 3, expert 5, master 10 or to the end of the game, whichever is shorter. Easy plays for
-  the most expected VP like normal (every value and planner), only without the lookahead;
+  the most expected VP like normal (every value and planner), adds every strategy's first move
+  to the greedy candidates (To do 34), and only without the lookahead;
   very easy makes the simplifications (the closest valid target, owner, Lock On whenever an enemy is in
   arc now, moves scored on guns and hazards only and picked by softmax, simple ordnance, no
   squadron volleys / hulk or ordnance shots / disengaging / boarding / ramming / teleports;
@@ -233,14 +234,12 @@ Moved out of CLAUDE.md (owner: keep CLAUDE.md small, it is read every session). 
   sim for movement, one level a full turn of both sides' moves and fire; the rest of their
   play is the normal AI's), `_depth_now` (capped by the turns left), run off the Tk thread
   (`GameFlow`). Each level keeps the best few lines (`BEAM_FOR`: normal 4; hard 4, 3; expert
-  4, 3, 2; master 4, 3, 2, 1 then one line on to the tenth turn; judgement) within a time
-  budget per ship (`TIME_BUDGET_FOR` 2 / 2 / 4 / 10s; judgement), now only a guard: the
-  search is cut by a deterministic node budget (`NODE_BUDGET_FOR` sim turns a decision,
-  normal 450, hard 550, expert 1100, master 2800), so seeded games replay at every level.
-  Measured before the planner
-  (`BFG_SEARCH_STATS=1` prints each decision's depth, lines, cuts and time): normal and hard
-  reach their depth on every line; expert its 5 turns with a few lines cut by time; master
-  its 10 turns on every line in 5-7s a ship (a wider master beam didn't fit the budget).
+  4, 3, 2; master 4, 3, 2, 1 then one line on to the tenth turn; judgement), cut by a
+  deterministic work budget (`WORK_BUDGET_FOR`: normal 54000, hard 66000, expert 132000,
+  master 336000). Work counts scored candidate ship moves and ships advanced in simulated
+  turns, so positions with more ships consume more of the budget. No wall-clock cutoff
+  changes a decision; elapsed time is optional diagnostics only. `BFG_SEARCH_STATS=1`
+  prints each decision's depth, lines, cuts, work units and elapsed time.
   Games: normal ~136s since the planner (~70s before it, ~25s before it searched), hard
   ~60-90s before the planner, master several minutes; seeded games repeat exactly.
   Search depth is not the value horizon (owner question, explained): the depth counts turns

@@ -1,6 +1,5 @@
-"""The golden games (To do 21): a fixed set of short recorded games covering
-every owner fleet in both turn systems and every booklet scenario, kept as
-records (src/game_record.py) and replayed after each rules change. The Rust
+"""The golden games (To do 21): short records covering every owner fleet in
+both turn systems, every booklet scenario, and a scripted human seat. The Rust
 port must replay every one identically.
 
     python tools/golden.py generate [--only NAME ...] [--procs N]  # (re)record, then verify
@@ -30,8 +29,7 @@ FLEETS = ["gothic_1000", "chaos_1000", "eldar_1000", "dark_eldar_1000", "orks_98
 
 
 def specs():
-    """[(name, runner args)]: every fleet once a side in each turn system (short
-    games), then every booklet scenario with the runner's own fleets."""
+    """[(name, runner args)]: fleet and scenario games, team games, and a human-seat game."""
     out = []
     n = len(FLEETS)
     for system, turns, shift in (("igougo", 6, 1), ("aa", 3, 2)):
@@ -51,13 +49,17 @@ def specs():
                     ["--fleet1", F.format("gothic_1000") + "," + F.format("space_marines_1000"),
                      "--fleet2", F.format("chaos_1000") + "," + F.format("orks_980"),
                      "--system", system, "--turns", str(turns), "--seed", "11"]))
+    out.append(("human_igougo", []))
     return out
 
 
 def _generate(name, args):
     d = tempfile.mkdtemp()
-    cmd = [sys.executable, os.path.join(ROOT, "tools", "headless_runner.py"), "--no-display",
-           "--games", "1", "--procs", "1", "--record", d] + args
+    if name == "human_igougo":
+        cmd = [sys.executable, os.path.join(ROOT, "tools", "human_golden.py"), d]
+    else:
+        cmd = [sys.executable, os.path.join(ROOT, "tools", "headless_runner.py"), "--no-display",
+               "--games", "1", "--procs", "1", "--record", d] + args
     r = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT, timeout=1800)
     files = [f for f in os.listdir(d) if f.endswith(".json")]
     if not files:

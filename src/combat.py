@@ -1376,6 +1376,186 @@ def _report_damage(gs, target: Ship, hits: int, summary: dict):
                  else f" ({left}/{target.hits_max} hits left)"))
 
 
+def _resolve_shield_hits(target: Ship, remaining_hits: int, bypass_hits: int,
+                         dice: DiceRoller, game_state: GameState,
+                         ignores_shields: bool, rolled_to_hit: bool
+                         ) -> Tuple[int, int, int, int]:
+    """Resolve shield-bypassing hits, capacitor discards, and shield absorption."""
+    bypass = max(0, min(bypass_hits, remaining_hits))
+    remaining_hits -= bypass
+    shield_absorb = 0
+    capacitor_discards = 0
+    if not ignores_shields:
+        available_shields = current_shields(target, game_state.get_blast_markers())
+        if ("overloaded_shields" in target.special_rules and rolled_to_hit
+                and available_shields > 0 and remaining_hits > 0):
+            rolls = dice.roll_d6(available_shields,
+                                 f"{target.name} Overloaded Shield Capacitors (6s discard hits)")
+            capacitor_discards = min(remaining_hits, sum(1 for r in rolls if r == 6))
+            if capacitor_discards:
+                remaining_hits -= capacitor_discards
+                game_state.add_log(f"{target.name}: Overloaded Shield Capacitors discard "
+                                   f"{capacitor_discards} hit(s)")
+        shield_absorb = min(remaining_hits, available_shields)
+        remaining_hits -= shield_absorb
+    remaining_hits += bypass
+    return remaining_hits, bypass, shield_absorb, capacitor_discards
+
+
+def _resolve_damage_saves(target: Ship, remaining_hits: int, hits: int,
+                          dice: DiceRoller, game_state: GameState,
+                          target_braced: bool, rolled_to_hit: bool,
+                          attacker_key: str, bypass: int
+                          ) -> Tuple[int, bool, bool, int]:
+    """Apply special defence saves, Foresight, and Brace in their original order."""
+    brace_saves = 0
+    # Activated Blackstone warp cannons: no reactive hull or exo-plating save
+    # ("any other special defences"); Brace is still allowed.
+    shooter = game_state.get_ship_by_id(attacker_key) if (
+        bypass > 0 and game_state is not None and attacker_key) else None
+    warp = (shooter is not None and "warp_cannons" in (shooter.special_rules or [])) or \
+        bool(game_state is not None and game_state.__dict__.get("_ignore_defences"))
+    # Necron reactive hulls: a save on each hit wherever a Brace save could be
+    # used, 6+ / 5+ / 4+ by hull size, 2+ when braced (replacing Brace's usual 4+).
+    rh = None if warp else next((int(r.split(":", 1)[1]) for r in target.special_rules
+                                 if r.startswith("reactive_hull:")), None)
+    if rh is not None and remaining_hits > 0:
+        from .necrons import hull_save
+        need = hull_save(rh, target_braced)
+        rolls = dice.roll_d6(remaining_hits, f"{target.name} reactive hull save ({need}+)")
+        saves = sum(1 for r in rolls if r >= need)
+        brace_saves = saves
+        remaining_hits -= saves
+        target_braced = False             # its save replaces Brace's
+
+    # Tyranid bonded exo-plating (Kraken, Carnivore; Xenos p.114): a 4+ save
+    # wherever a Brace save could be used, and unaffected by Brace.
+    if "bonded_exo_plating" in target.special_rules and remaining_hits > 0 and not warp:
+        rolls = dice.roll_d6(remaining_hits, f"{target.name} bonded exo-plating save (4+)")
+        saves = sum(1 for r in rolls if r >= 4)
+        brace_saves = saves
+        remaining_hits -= saves
+        target_braced = False
+
+    # Eldar Seer Council: Foresight braces the commander's ship after the hits
+    # are rolled, once a battle.
+    foresight = False
+    if not target_braced and remaining_hits > 0 and rolled_to_hit:
+        from .eldar import use_foresight
+        foresight = use_foresight(game_state, target, hits)
+        if foresight:
+            target_braced = True
+
+    # Brace saves (4+ per hull hit only, not shield hits).
+    if target_braced and remaining_hits > 0:
+        saves = 0
+        for _ in range(remaining_hits):
+            save_roll = dice.roll_d6(1, f"{target.name} Brace save (4+)")
+            if save_roll[0] >= 4:
+                saves += 1
+        # Heed the Machine Spirit: a braced capital ship may test on Ld 7
+        # (ignoring modifiers); if passed, one failed save succeeds. Once per
+        # attacker per turn.
+        failed = remaining_hits - saves
+        from .chapter_tactics import machine_spirit_ship
+        key = attacker_key or "?"
+        from .movement import sirens_summon
+        if (failed > 0 and machine_spirit_ship(target)
+                and key not in (target.machine_spirit_used_vs or [])
+                and not sirens_summon(target, game_state)):
+            target.machine_spirit_used_vs = list(target.machine_spirit_used_vs or []) + [key]
+            ld_roll = dice.roll_2d6(f"{target.name} Heed the Machine Spirit (Ld 7)")
+            if ld_roll <= 7:
+                saves += 1
+                game_state.add_log(f"  {target.name}: Heed the Machine Spirit passed "
+                                   f"({ld_roll}) — one failed save succeeds")
+            else:
+                game_state.add_log(f"  {target.name}: Heed the Machine Spirit failed ({ld_roll})")
+        brace_saves = saves
+        remaining_hits -= saves
+
+    return remaining_hits, target_braced, foresight, brace_saves
+
+
+def _apply_hulk_damage(target: Ship, summary: Dict, dice: DiceRoller,
+                       game_state: GameState) -> bool:
+    """Resolve the catastrophic result for a hulk hit, if this target is a hulk."""
+    if target.status not in ("drifting_hulk", "burning_hulk"):
+        return False
+    if summary["hull_hits"] > 0:
+        target.hits_remaining = 0
+        game_state.report(f"{target.name} (hulk) takes {summary['hull_hits']} "
+                          f"damage: rolls on the Catastrophic Damage table again")
+        summary["catastrophic"] = resolve_catastrophic(target, dice, game_state)
+        summary["destroyed"] = target.status == "destroyed"
+    return True
+
+
+def _apply_ship_hull_damage(target: Ship, summary: Dict, dice: DiceRoller,
+                            game_state: GameState, crit_on: int, auto_crit: bool,
+                            no_crits: bool, ghost_light: bool, foresight: bool,
+                            origin: Optional[Tuple[float, float]], attacker_key: str,
+                            gunnery: bool) -> None:
+    """Apply hull hits, critical effects, destruction, and crippling to a ship."""
+    was_crippled = target.is_crippled
+    hull_hits_applied = 0
+    for _ in range(summary["hull_hits"]):
+        hull_hits_applied += 1
+        target.hits_remaining -= 1
+
+        if target.hits_remaining <= 0:
+            summary["destroyed"] = True
+            break
+
+        if no_crits or ghost_light:
+            continue                   # Tyranid feeder tendrils / Stryxis Ghost-Light: no crits
+        # Critical hit check: D6 per hull hit, 6 = crit (crit_on 4 for
+        # bombardment cannons and killkannons).
+        if auto_crit:
+            is_crit = True             # vortex torpedoes: every hit is a critical hit
+        else:
+            crit_roll = dice.roll_d6(1, f"Crit check for hit on {target.name}"
+                                     + (f" ({crit_on}+)" if crit_on != 6 else ""))
+            is_crit = crit_roll[0] >= crit_on
+            if is_crit and foresight:
+                # Foresight's "re-roll criticals" (owner ruling 2026-12-03):
+                # a critical check die that scores a critical is re-rolled.
+                crit_roll = dice.roll_d6(1, f"Foresight: crit check re-rolled on {target.name}")
+                is_crit = crit_roll[0] >= crit_on
+        if is_crit and not uses_crit_table(target):
+            # Small escorts/defenses take +1 damage instead of a critical.
+            target.hits_remaining -= 1
+            game_state.report(f"  Critical on {target.name}: +1 damage")
+            if target.hits_remaining <= 0:
+                summary["destroyed"] = True
+                break
+        elif is_crit:
+            fires = sum(1 for c in target.critical_damage if c.get("crit_type") == "fire")
+            if roll_critical_hit(target, dice, game_state, summary, origin=origin):
+                summary["destroyed"] = True
+                break
+            new = sum(1 for c in target.critical_damage
+                      if c.get("crit_type") == "fire") - fires
+            if new > 0:
+                from .inquisition import purgator_fires
+                if purgator_fires(game_state, attacker_key, target):
+                    # A Purgator vessel's Fire critical causes two Fires; the
+                    # bonus Fire causes no more.
+                    add_fire_crits(target, new, game_state, write=False)
+                    summary.setdefault("crits", []).append("Fire! (Purgator)")
+            if gunnery and _pyro_acid_attacker(game_state, attacker_key):
+                # Pyro-acid batteries (Xenos p.107) add a Fire to each critical.
+                add_fire_crits(target, 1, game_state, write=False)
+                summary.setdefault("crits", []).append("Fire! (pyro-acid)")
+
+    if summary["destroyed"]:
+        summary["unused_hits"] = summary["hull_hits"] - hull_hits_applied
+
+    if not was_crippled and target.is_crippled and not summary["destroyed"]:
+        summary["crippled"] = True
+        game_state.report(f"  {target.name} is now CRIPPLED")
+
+
 def _apply_damage(target: Ship, hits: int, dice: DiceRoller,
                  game_state: GameState,
                  ignores_shields: bool = False,
@@ -1419,94 +1599,17 @@ def _apply_damage(target: Ship, hits: int, dice: DiceRoller,
     _src = game_state.get_ship_by_id(attacker_key) if (
         attacker_key and game_state is not None and not ignores_shields) else None
     ghost_light = _src is not None and "ghost_light" in (_src.special_rules or [])
-    # Necron particle whips (Xenos p.40): hits scored on a 6 bypass the shields
-    bypass = max(0, min(bypass_hits, remaining_hits))
-    remaining_hits -= bypass
-    if not ignores_shields:
-        available_shields = current_shields(target, game_state.get_blast_markers())
-        # Overloaded Shield Capacitors (Advanced Shields): after the enemy rolls
-        # to hit, a D6 per active shield; each 6 discards one hit
-        if ("overloaded_shields" in target.special_rules and rolled_to_hit
-                and available_shields > 0 and remaining_hits > 0):
-            rolls = dice.roll_d6(available_shields,
-                                 f"{target.name} Overloaded Shield Capacitors (6s discard hits)")
-            gone = min(remaining_hits, sum(1 for r in rolls if r == 6))
-            if gone:
-                remaining_hits -= gone
-                summary["capacitor_discards"] = gone
-                game_state.add_log(f"{target.name}: Overloaded Shield Capacitors discard "
-                                   f"{gone} hit(s)")
-        shield_absorb = min(remaining_hits, available_shields)
-        summary["shield_hits"] = shield_absorb
-        summary["blast_markers_placed"] = shield_absorb
-        remaining_hits -= shield_absorb
-    remaining_hits += bypass
+    remaining_hits, bypass, shield_absorb, capacitor_discards = _resolve_shield_hits(
+        target, remaining_hits, bypass_hits, dice, game_state, ignores_shields, rolled_to_hit)
+    summary["shield_hits"] = shield_absorb
+    summary["blast_markers_placed"] = shield_absorb
+    if capacitor_discards:
+        summary["capacitor_discards"] = capacitor_discards
 
-    # Necron reactive hulls (Xenos p.40): a save on each hit wherever a Brace
-    # save could be used, 6+ / 5+ / 4+ by hull size, 2+ when braced (replacing
-    # Brace's usual 4+)
-    # Activated Blackstone warp cannons (all its hits bypass the shields):
-    # no reactive hull or exo-plating save ("any other special defences")
-    shooter = game_state.get_ship_by_id(attacker_key) if (
-        bypass > 0 and game_state is not None and attacker_key) else None
-    warp = (shooter is not None and "warp_cannons" in (shooter.special_rules or [])) or \
-        bool(game_state is not None and game_state.__dict__.get("_ignore_defences"))
-    rh = None if warp else next((int(r.split(":", 1)[1]) for r in target.special_rules
-                                 if r.startswith("reactive_hull:")), None)
-    if rh is not None and remaining_hits > 0:
-        from .necrons import hull_save
-        need = hull_save(rh, target_braced)
-        rolls = dice.roll_d6(remaining_hits, f"{target.name} reactive hull save ({need}+)")
-        saves = sum(1 for r in rolls if r >= need)
-        summary["brace_saves"] = saves
-        remaining_hits -= saves
-        target_braced = False             # its save replaces Brace's
-
-    # Tyranid bonded exo-plating (Kraken, Carnivore; Xenos p.114): a 4+ save
-    # wherever a Brace save could be used, and unaffected by Brace
-    if "bonded_exo_plating" in target.special_rules and remaining_hits > 0 and not warp:
-        rolls = dice.roll_d6(remaining_hits, f"{target.name} bonded exo-plating save (4+)")
-        saves = sum(1 for r in rolls if r >= 4)
-        summary["brace_saves"] = saves
-        remaining_hits -= saves
-        target_braced = False
-
-    # Eldar Seer Council (MMS p.15): Foresight braces the commander's ship
-    # after the hits are rolled, once a battle (eldar.use_foresight)
-    foresight = False
-    if not target_braced and remaining_hits > 0 and rolled_to_hit:
-        from .eldar import use_foresight
-        foresight = use_foresight(game_state, target, hits)
-        if foresight:
-            target_braced = True
-
-    # Brace saves (4+ per HULL hit only, not shield hits)
-    if target_braced and remaining_hits > 0:
-        saves = 0
-        for _ in range(remaining_hits):
-            save_roll = dice.roll_d6(1, f"{target.name} Brace save (4+)")
-            if save_roll[0] >= 4:
-                saves += 1
-        # Heed the Machine Spirit: a braced capital ship may test on Ld 7
-        # (ignoring modifiers); if passed, one failed save succeeds. Once per
-        # attacker per turn.
-        failed = remaining_hits - saves
-        from .chapter_tactics import machine_spirit_ship
-        key = attacker_key or "?"
-        from .movement import sirens_summon
-        if (failed > 0 and machine_spirit_ship(target)
-                and key not in (target.machine_spirit_used_vs or [])
-                and not sirens_summon(target, game_state)):
-            target.machine_spirit_used_vs = list(target.machine_spirit_used_vs or []) + [key]
-            ld_roll = dice.roll_2d6(f"{target.name} Heed the Machine Spirit (Ld 7)")
-            if ld_roll <= 7:
-                saves += 1
-                game_state.add_log(f"  {target.name}: Heed the Machine Spirit passed "
-                                   f"({ld_roll}) — one failed save succeeds")
-            else:
-                game_state.add_log(f"  {target.name}: Heed the Machine Spirit failed ({ld_roll})")
-        summary["brace_saves"] = saves
-        remaining_hits -= saves
+    remaining_hits, target_braced, foresight, brace_saves = _resolve_damage_saves(
+        target, remaining_hits, hits, dice, game_state, target_braced,
+        rolled_to_hit, attacker_key, bypass)
+    summary["brace_saves"] = brace_saves
 
     # Apply hull damage
     summary["hull_hits"] = max(0, remaining_hits)
@@ -1518,74 +1621,10 @@ def _apply_damage(target: Ship, hits: int, dice: DiceRoller,
         raise_alert(game_state, target.player, remaining_hits)       # reading: each hit
 
     # Owner ruling: a hulk that takes at least one point of damage rolls on
-    # the Catastrophic Damage table again (no critical hits on a hulk)
-    if target.status in ("drifting_hulk", "burning_hulk"):
-        if summary["hull_hits"] > 0:
-            target.hits_remaining = 0
-            game_state.report(f"{target.name} (hulk) takes {summary['hull_hits']} "
-                               f"damage: rolls on the Catastrophic Damage table again")
-            summary["catastrophic"] = resolve_catastrophic(target, dice, game_state)
-            summary["destroyed"] = target.status == "destroyed"
-    else:
-        was_crippled = target.is_crippled
-
-        hull_hits_applied = 0
-        for i in range(summary["hull_hits"]):
-            hull_hits_applied += 1
-            target.hits_remaining -= 1
-
-            if target.hits_remaining <= 0:
-                summary["destroyed"] = True
-                break
-
-            if no_crits or ghost_light:
-                continue                   # Tyranid feeder tendrils / Stryxis Ghost-Light: no crits
-            # Critical hit check: D6 per hull hit, 6 = crit (crit_on 4 for
-            # bombardment cannons and killkannons)
-            if auto_crit:
-                is_crit = True             # vortex torpedoes: every hit is a critical hit
-            else:
-                crit_roll = dice.roll_d6(1, f"Crit check for hit on {target.name}"
-                                         + (f" ({crit_on}+)" if crit_on != 6 else ""))
-                is_crit = crit_roll[0] >= crit_on
-                if is_crit and foresight:
-                    # Foresight's "re-roll criticals" (owner ruling 2026-12-03):
-                    # a critical check die that scores a critical is re-rolled
-                    crit_roll = dice.roll_d6(1, f"Foresight: crit check re-rolled on {target.name}")
-                    is_crit = crit_roll[0] >= crit_on
-            if is_crit and not uses_crit_table(target):
-                # Small escorts/defenses take +1 damage instead of a critical
-                target.hits_remaining -= 1
-                game_state.report(f"  Critical on {target.name}: +1 damage")
-                if target.hits_remaining <= 0:
-                    summary["destroyed"] = True
-                    break
-            elif is_crit:
-                fires = sum(1 for c in target.critical_damage if c.get("crit_type") == "fire")
-                if roll_critical_hit(target, dice, game_state, summary, origin=origin):
-                    summary["destroyed"] = True
-                    break
-                new = sum(1 for c in target.critical_damage
-                          if c.get("crit_type") == "fire") - fires
-                if new > 0:
-                    from .inquisition import purgator_fires
-                    if purgator_fires(game_state, attacker_key, target):
-                        # a Purgator vessel's Fire critical causes two Fires
-                        # (the bonus Fire causes no more): radical Hereticus
-                        add_fire_crits(target, new, game_state, write=False)
-                        summary.setdefault("crits", []).append("Fire! (Purgator)")
-                if gunnery and _pyro_acid_attacker(game_state, attacker_key):
-                    # Pyro-acid batteries (Xenos p.107): a critical hit they
-                    # cause comes with an extra Fire
-                    add_fire_crits(target, 1, game_state, write=False)
-                    summary.setdefault("crits", []).append("Fire! (pyro-acid)")
-
-        if summary["destroyed"]:
-            summary["unused_hits"] = summary["hull_hits"] - hull_hits_applied
-
-        if not was_crippled and target.is_crippled and not summary["destroyed"]:
-            summary["crippled"] = True
-            game_state.report(f"  {target.name} is now CRIPPLED")
+    # the Catastrophic Damage table again (no critical hits on a hulk).
+    if not _apply_hulk_damage(target, summary, dice, game_state):
+        _apply_ship_hull_damage(target, summary, dice, game_state, crit_on, auto_crit,
+                                no_crits, ghost_light, foresight, origin, attacker_key, gunnery)
 
     _report_damage(game_state, target, hits, summary)
 
@@ -1730,37 +1769,34 @@ def haemorrhage_spray(source: Ship, dice: DiceRoller, game_state: GameState) -> 
 def apply_crit_effects(target: Ship, crit_data: Dict, game_state: GameState) -> bool:
     """A critical hit's effects beyond its record and extra damage, shared by
     gunnery / ordnance crits (`roll_critical_hit`) and hit-and-run raids:
-    Leadership losses (Necron `ld_loss`, Eldar Infinity Circuit, Bridge
-    Smashed -3 or the Demiurg's extra damage instead) and lost rules (Eldar
-    Holofield destroyed). Changes target in place. True if the ship is
-    reduced to 0."""
-    if crit_data.get("ld_loss"):
-        # Necron crits: a Leadership penalty each time, never removed in the game
-        target.leadership = max(1, target.leadership - crit_data["ld_loss"])
-    if crit_data["crit_type"] == "infinity_circuit":
-        target.leadership = max(1, target.leadership - 1)     # Eldar: -1 Ld per hit
-    if crit_data["crit_type"] in ("holofield_destroyed", "field_generators"):
-        # Eldar Field Generators Destroyed (XR, update 62): no holofields nor shields
-        target.special_rules = [r for r in target.special_rules if r != "holofield"]
-    from .models import COMMAND_CRITS
-    if crit_data["crit_type"] in COMMAND_CRITS and "commander_slain" not in target.special_rules:
+    Leadership losses (`ld_loss`; Bridge Smashed -3 or the Demiurg's extra
+    damage instead) and lost rules (Eldar Holofield destroyed). Changes target
+    in place. True if the ship is reduced to 0."""
+    ld_loss = crit_data.get("ld_loss", 0)
+    if crit_data.get("ld_loss_unless_special_rule") in target.special_rules:
+        ld_loss = 0
+    if ld_loss:
+        # Table entries encode the loss; repair handling remains type-specific.
+        target.leadership = max(1, target.leadership - ld_loss)
+    remove_rule = crit_data.get("remove_special_rule")
+    if remove_rule is None and crit_data["crit_type"] == "holofield_destroyed":
+        remove_rule = "holofield"
+    if remove_rule:
+        target.special_rules = [r for r in target.special_rules if r != remove_rule]
+    if crit_data.get("commander_slain") and "commander_slain" not in target.special_rules:
         # Bridge Smashed and the alien tables' result 9 (update 62): the commander
         # aboard is killed for scoring and its re-rolls are lost for the rest of
         # the battle, even if the crit is later repaired
         target.special_rules = list(target.special_rules) + ["commander_slain"]
-    if crit_data["crit_type"] == "control_circuit":
-        target.leadership = max(1, target.leadership - 1)     # given back when repaired
-    if crit_data["crit_type"] == "shadowfield_destroyed":
-        target.special_rules = [r for r in target.special_rules if r != "shadowfield"]
-    if crit_data["crit_type"] == "bridge_smashed":
-        if "demiurg_commerce" in target.special_rules:
-            # Demiurg: one extra point of damage instead of -3 Ld
-            target.hits_remaining = max(0, target.hits_remaining - 1)
-            game_state.add_log(f"  {target.name} (Demiurg): Bridge Smashed deals 1 extra damage")
-            if target.hits_remaining <= 0:
-                return True
-        else:
-            target.leadership = max(1, target.leadership - 3)
+    conditional_damage = crit_data.get("conditional_extra_damage")
+    if (conditional_damage
+            and conditional_damage["special_rule"] in target.special_rules):
+        damage = conditional_damage["amount"]
+        target.hits_remaining = max(0, target.hits_remaining - damage)
+        game_state.add_log(f"  {target.name} (Demiurg): Bridge Smashed deals "
+                           f"{damage} extra damage")
+        if target.hits_remaining <= 0:
+            return True
     return False
 
 

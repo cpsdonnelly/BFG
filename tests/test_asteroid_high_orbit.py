@@ -3,6 +3,8 @@ s.41 high orbit needs no move; s.39 asteroid fields test only ships moving
 through or into them, block direct fire from outside, let ships inside fire
 at each other within 10cm at half firepower (no close range shift, never
 crippled or braced), and attack craft moving out of one roll the 6."""
+from types import SimpleNamespace
+
 from tests.conftest import make_ship, make_gs, make_marker, DiceStub
 from src.models import Phenomenon
 from src.movement import validate_movement, execute_movement, MoveCommand
@@ -69,6 +71,45 @@ def test_long_range_fire_blocked_close_fire_inside_at_half():
     assert "10cm" in check_los_clear(far_from, far_in, phen)["blocked_by"]
     inside.hits_remaining = 1                              # crippled: may not fire at all
     assert not check_los_clear(inside, c, phen)["clear"]
+
+
+def test_firing_dialog_action_halves_battery_firepower_only_once():
+    from src import actions
+    from src.combat import (get_gunnery_column, gunnery_target_type,
+                            lookup_gunnery_dice)
+
+    attacker = _carrier()
+    target = make_ship(id="target", player=2, x=66.0, y=75.0, heading=180.0,
+                       weapons=[BATTERY])
+    gs = _game(attacker, target)
+    attacker = gs.get_ship_by_id("c")
+    target = gs.get_ship_by_id("target")
+    rolls = lookup_gunnery_dice(
+        3, get_gunnery_column(gunnery_target_type(target), "abeam"), 0)
+    dice = DiceStub([1] * rolls)
+    messages = []
+    ctx = SimpleNamespace(gs=gs, dice=dice, log=messages.append)
+
+    class Panel:
+        def __init__(self):
+            self.ctx = ctx
+
+        def _brace_before_attack(self, *args, **kwargs):
+            return False
+
+        def _apply_hits_to_target(self, *args, **kwargs):
+            return 0, False
+
+        @staticmethod
+        def _weapon_disabled_by_crit(*args, **kwargs):
+            return False
+
+    result = actions.fire_at_squadron_ships(
+        Panel(), attacker.id, [target.id], "target squadron", "abeam", 0)
+
+    assert result == {"hits": 0}
+    assert any("FP3" in message for message in messages), messages
+    assert dice._idx == len(dice._results)
 
 
 def test_bombers_leaving_the_field_roll_the_six():

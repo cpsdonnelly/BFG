@@ -68,49 +68,65 @@ def check_game_over(gs: GameState) -> Optional[dict]:
     return check_scenario_end(gs)
 
 
+def _end_kill_admiral(gs: GameState) -> Optional[dict]:
+    from .teams import is_admiral
+    for ship in gs.get_ships():
+        if not is_admiral(gs, ship):
+            continue                # a team: only the leader's admiral (owner)
+        if ship.is_flagship and ship.is_destroyed:
+            return {"winner": 3 - ship.player,
+                    "reason": "admiral_killed", "detail": ship.name}
+        # Owner ruling: a flagship that disengages counts as the admiral lost
+        if ship.is_flagship and ship.status == "disengaged":
+            return {"winner": 3 - ship.player, "reason": "admiral_killed",
+                    "detail": f"{ship.name} (disengaged)"}
+        # Owner rulings: a Bridge Smashed (or Dark Eldar Commanders Slain)
+        # critical hit kills the admiral too
+        from .scenarios import admiral_killed_by_crit
+        if ship.is_flagship and admiral_killed_by_crit(ship):
+            return {"winner": 3 - ship.player, "reason": "admiral_killed",
+                    "detail": f"{ship.name} (command crew killed)"}
+    return None
+
+
+def _end_objective_ship(gs: GameState) -> Optional[dict]:
+    if gs.objective_ship_id:
+        target = gs.get_ship_by_id(gs.objective_ship_id)
+        if target and target.is_destroyed:
+            return {"winner": gs.scenario_attacker,
+                    "reason": "objective_destroyed", "detail": target.name}
+    return None
+
+
+def _end_capture_artefact(gs: GameState) -> Optional[dict]:
+    if gs.artefact_carrier_id:
+        carrier = gs.get_ship_by_id(gs.artefact_carrier_id)
+        if carrier:
+            if carrier.is_disengaged and gs.artefact_owner == gs.scenario_attacker:
+                return {"winner": gs.scenario_attacker,
+                        "reason": "artefact_escaped", "detail": ""}
+            if carrier.is_destroyed:
+                return {"winner": 3 - gs.scenario_attacker,
+                        "reason": "artefact_lost", "detail": ""}
+    return None
+
+
+# scenario_mode -> its win-condition check (same return contract as check_game_over)
+SCENARIO_END_CHECKS = {
+    "kill_admiral": _end_kill_admiral,
+    "destroy_ship": _end_objective_ship,
+    "protect_ship": _end_objective_ship,
+    "capture_artefact": _end_capture_artefact,
+}
+
+
 def check_scenario_end(gs: GameState) -> Optional[dict]:
     """Scenario-specific win conditions. Same return contract as check_game_over."""
     from .scenarios import is_booklet_scenario, check_end
     if is_booklet_scenario(gs):
         return check_end(gs)
-    if gs.scenario_mode == "kill_admiral":
-        from .teams import is_admiral
-        for ship in gs.get_ships():
-            if not is_admiral(gs, ship):
-                continue                # a team: only the leader's admiral (owner)
-            if ship.is_flagship and ship.is_destroyed:
-                return {"winner": 3 - ship.player,
-                        "reason": "admiral_killed", "detail": ship.name}
-            # Owner ruling: a flagship that disengages counts as the admiral lost
-            if ship.is_flagship and ship.status == "disengaged":
-                return {"winner": 3 - ship.player, "reason": "admiral_killed",
-                        "detail": f"{ship.name} (disengaged)"}
-            # Owner rulings: a Bridge Smashed (or Dark Eldar Commanders Slain)
-            # critical hit kills the admiral too
-            from .scenarios import admiral_killed_by_crit
-            if ship.is_flagship and admiral_killed_by_crit(ship):
-                return {"winner": 3 - ship.player, "reason": "admiral_killed",
-                        "detail": f"{ship.name} (command crew killed)"}
-
-    elif gs.scenario_mode in ("destroy_ship", "protect_ship"):
-        if gs.objective_ship_id:
-            target = gs.get_ship_by_id(gs.objective_ship_id)
-            if target and target.is_destroyed:
-                return {"winner": gs.scenario_attacker,
-                        "reason": "objective_destroyed", "detail": target.name}
-
-    elif gs.scenario_mode == "capture_artefact":
-        if gs.artefact_carrier_id:
-            carrier = gs.get_ship_by_id(gs.artefact_carrier_id)
-            if carrier:
-                if carrier.is_disengaged and gs.artefact_owner == gs.scenario_attacker:
-                    return {"winner": gs.scenario_attacker,
-                            "reason": "artefact_escaped", "detail": ""}
-                if carrier.is_destroyed:
-                    return {"winner": 3 - gs.scenario_attacker,
-                            "reason": "artefact_lost", "detail": ""}
-
-    return None
+    check = SCENARIO_END_CHECKS.get(gs.scenario_mode)
+    return check(gs) if check else None
 
 
 def check_artefact_pickup(gs: GameState) -> Optional[Ship]:

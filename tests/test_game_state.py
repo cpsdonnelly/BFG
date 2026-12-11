@@ -55,6 +55,22 @@ def test_undo_after_load_does_not_return_to_pre_load_game(tmp_path):
     assert [s.id for s in gs.get_ships()] == ["saved_ship"]
 
 
+def test_phase_undo_restores_non_dice_random_stream(tmp_path):
+    from src.rng import game_random
+
+    gs = make_gs([])
+    gs.game_seed = 17
+    tc = TurnController(gs, DiceStub([]), save_dir=str(tmp_path / "run"))
+    tc.begin_phase("movement")
+
+    first_draw = game_random(gs).random()
+    assert gs.rng_counter == 1
+    assert tc.undo_to_phase_start()
+
+    assert gs.rng_counter == 0
+    assert game_random(gs).random() == first_draw
+
+
 def test_starting_leadership_rolled_per_ship_and_once_per_escort_squadron():
     from src.fleet_loader import roll_starting_leadership
     gs = make_gs([

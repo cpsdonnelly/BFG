@@ -7,6 +7,7 @@ import math
 
 from . import actions
 from .ai_hazards import craft_turret_p, lance_p, BATTERY_HITS_PER_FP as FP_HITS
+from .ai_move_score import _move_fp_unit, _move_vp_to_fp
 # The move score counts guns in firepower points: a battery point is FP_HITS
 # expected hits (the Gunnery table's average, To do 30), a lance lance_p / FP_HITS
 # points, a torpedo TORPEDO_FP_EQUIV (0.35 hits a torpedo against 5+ after
@@ -401,6 +402,9 @@ class AIPlayer:
         # game flow (the window's own resolver, as for a human's moves); None:
         # left for the flow to resolve after the phase
         self.contacts_fn = None
+        # Carried across AI instances (the game flow can replace its player AI
+        # each movement phase).
+        self._strategy_plans = gs.__dict__.setdefault("_strategy_plans", {})
 
     # ── Movement phase ───────────────────────────────────────────────────────
 
@@ -1081,8 +1085,22 @@ class AIPlayer:
         best_score = float("-inf")
         best_src = None
         scored = []
-        for cand in list(self._move_candidates(ship, enemy, order, aaf_bonus)) \
-                + self._orbit_candidates(ship, order, aaf_bonus):
+        candidates = list(self._move_candidates(ship, enemy, order, aaf_bonus)) \
+            + self._orbit_candidates(ship, order, aaf_bonus)
+        if self.difficulty == "easy":
+            # Easy has no minimax, but it still tries each strategy's first
+            # move and lets the existing move score compare it with the normal
+            # candidates (To do 34).
+            for cand, strategy in self._strategy_moves(ship, enemy, order, aaf_bonus):
+                turn_deg, dist, turn_at, src = cand
+                candidates.append((turn_deg, dist, turn_at,
+                                   src if src else "strategy:" + strategy.name))
+        if self.difficulty in ("easy", "normal", "hard", "expert", "master"):
+            for cand, strategy in self._carried_strategy_move(
+                    ship, enemy, order, aaf_bonus):
+                candidates.append((cand[0], cand[1], cand[2],
+                                   "strategy:" + strategy.name))
+        for cand in candidates:
             turn_deg, dist, turn_at, src = cand
             score = self._move_score(ship, enemy, order, turn_deg, dist, turn_at)
             if src == "hulk orbit":
@@ -1119,6 +1137,15 @@ class AIPlayer:
         if self.difficulty != "very_easy":
             best_cmds = self._with_orbit_turns(ship, enemy, order, aaf_bonus, best_cmds,
                                                best_score)
+        if best_src and "strategy:" in str(best_src):
+            name = str(best_src).split("strategy:", 1)[1].strip()
+            name = name.split(")", 1)[0].strip()
+            for candidate, strategy in (self._strategy_moves(ship, enemy, order, aaf_bonus)
+                                        + self._carried_strategy_move(
+                                            ship, enemy, order, aaf_bonus)):
+                if strategy.name == name:
+                    self._remember_strategy(ship, strategy)
+                    break
         return best_cmds
 
     def _orbit_turn_cmd(self, x: float, y: float, heading: float, ship_id: str):
@@ -1232,8 +1259,81 @@ class AIPlayer:
         later = self._move_score(moved, enemy, order, 0.0, 0.0, None)
         return max(0.0, later - now) * phase_weight(2)
 
+    def _tyranid_instinct_next_turn(self, ship: Ship, x: float, y: float,
+                                    heading: float, enemy: Ship) -> float:
+        """Value the move's effect on next turn's Tyranid instinct chart.
+
+        The gain is the next-turn best free move minus the move prescribed by
+        Instinctive Behaviour, computed in the move-score's FP units and
+        discounted as a next-turn hit. Synapse creatures and controlled units
+        have no instinct move, so they add no term.
+        """
+        from .ai_hazards import _state_stamp, phase_weight
+        from .movement import aaf_bonus_dice
+        from .tyranids import (instinct, instinct_commands, instinct_of,
+                               is_synapse_creature)
+
+        if "tyranid" not in ship.special_rules or is_synapse_creature(ship):
+            return 0.0
+        if instinct_of(self.gs, ship) is None:
+            return 0.0
+
+        key = (_state_stamp(self.gs), ship.id, round(x, 1), round(y, 1),
+               round(heading, 1), enemy.id)
+        cache = self.__dict__.setdefault("_tyranid_instinct_next_cache", {})
+        if key in cache:
+            return cache[key]
+        if len(cache) > 500:
+            cache.clear()
+
+        future = _dc_replace(ship, x=x, y=y, heading=heading)
+        future_enemy = self._nearest_enemy(future)
+        if future_enemy is None:
+            cache[key] = 0.0
+            return 0.0
+
+        free = max((self._move_score(
+            future, future_enemy, "", *candidate[:3],
+            _ignore_tyranid_next=True)
+            for candidate in self._move_candidates(future, future_enemy, "", 0)),
+            default=0.0)
+
+        act = instinct(self.gs, future)
+        order = act.get("order") or ""
+        aaf = (int(round(3.5 * aaf_bonus_dice(future)))
+               if order == "all_ahead_full" else 0)
+        forced_commands = instinct_commands(
+            self.gs, future, order, aaf, act=act)
+        if forced_commands:
+            turn = sum(c.value for c in forced_commands
+                       if c.action == "turn_left") - sum(
+                           c.value for c in forced_commands
+                           if c.action == "turn_right")
+            dist = sum(c.value for c in forced_commands
+                       if c.action == "forward")
+            first = (forced_commands[0].value
+                     if (forced_commands and
+                         forced_commands[0].action == "forward" and
+                         len(forced_commands) > 1)
+                     else 0.0)
+            forced = self._move_score(
+                future, future_enemy, order, turn, dist, first,
+                _ignore_tyranid_next=True)
+        else:
+            forced = max((self._move_score(
+                future, future_enemy, order, *candidate[:3],
+                _ignore_tyranid_next=True)
+                for candidate in self._move_candidates(
+                    future, future_enemy, order, aaf)),
+                default=free)
+
+        gain = max(0.0, free - forced) * phase_weight(2)
+        cache[key] = gain
+        return gain
+
     def _move_score(self, ship: Ship, enemy: Ship, order: str, turn_deg: float,
-                    dist: float, turn_at: Optional[float], end=None, path=None) -> float:
+                    dist: float, turn_at: Optional[float], end=None, path=None,
+                    _ignore_tyranid_next: bool = False) -> float:
         """The move score of one candidate: guns that bear on the target (0.3
         of those on the nearest enemy), minus hazards and flagship danger on
         the way, exposure, carrier exposure, plus screening and explosions.
@@ -1253,34 +1353,42 @@ class AIPlayer:
         if path is None:
             path = self._simulate_path(ship, turn_deg, dist, turn_at)
         trap = self._edge_trap_penalty(ship, fx, fy, fh, enemy)
-        score = (-trap + self._arc_score(ship, fx, fy, fh, enemy)
-                 - self._position_penalty(fx, fy, ship, path, order, enemy))
+        terms = [-trap + self._arc_score(ship, fx, fy, fh, enemy)
+                 - self._position_penalty(fx, fy, ship, path, order, enemy)]
         near = getattr(self, "_move_nearest", None)
         if near is not None and near.id != enemy.id:
-            score += 0.3 * self._arc_score(ship, fx, fy, fh, near)
-        score += self.COVERAGE_WEIGHT * self._mount_coverage(ship, fx, fy, fh, enemy)
-        score += self._kite_bonus(ship, fx, fy, fh, enemy)
-        score -= self._exposure_penalty(ship, fx, fy, fh, enemy)
-        score -= self._carrier_exposure(ship, fx, fy, enemy)
-        score -= self._teleport_exposure(ship, fx, fy, enemy)
-        score += self._teleport_reach(ship, fx, fy, enemy, order)
-        score += self._boarding_reach(ship, fx, fy, enemy)
-        score += self._screen_bonus(ship, fx, fy, fh, enemy)
-        score += self._explosion_term(ship, fx, fy, enemy)
-        score += self._fire_ship_term(ship, fx, fy, enemy)
-        score += self._disengage_spot(ship, fx, fy, fh, enemy)
-        score += self._objective_term(ship, fx, fy, enemy)
-        score += self._rescue_escape(ship, fx, fy, enemy)
-        score += self._breakthrough(ship, fx, fy, enemy)
-        score += self._convoy_run(ship, fx, fy, enemy)
-        score += self._bombard_approach(ship, fx, fy, enemy)
-        score += self._planet_term(ship, fx, fy, enemy, fh)
-        score += self._macharia_approach(ship, fx, fy, fh, enemy)
-        score += self._coherency_term(ship, fx, fy, enemy)
-        score += self._massed_turret_term(ship, fx, fy, enemy)
-        score += self._buff_term(ship, fx, fy, enemy)
-        score += self._dock_term(ship, fx, fy, enemy)
-        score -= self._minefield_term(ship, fx, fy, enemy)
+            terms.append(0.3 * self._arc_score(ship, fx, fy, fh, near))
+        terms.extend((
+            self.COVERAGE_WEIGHT * self._mount_coverage(ship, fx, fy, fh, enemy),
+            self._kite_bonus(ship, fx, fy, fh, enemy),
+            -self._exposure_penalty(ship, fx, fy, fh, enemy),
+            -self._carrier_exposure(ship, fx, fy, enemy),
+            -self._teleport_exposure(ship, fx, fy, enemy),
+            self._teleport_reach(ship, fx, fy, enemy, order),
+            self._boarding_reach(ship, fx, fy, enemy),
+            self._screen_bonus(ship, fx, fy, fh, enemy),
+            self._explosion_term(ship, fx, fy, enemy),
+            self._fire_ship_term(ship, fx, fy, enemy),
+            self._disengage_spot(ship, fx, fy, fh, enemy),
+            self._objective_term(ship, fx, fy, enemy),
+            self._rescue_escape(ship, fx, fy, enemy),
+            self._breakthrough(ship, fx, fy, enemy),
+            self._convoy_run(ship, fx, fy, enemy),
+            self._bombard_approach(ship, fx, fy, enemy),
+            self._planet_term(ship, fx, fy, enemy, fh),
+            self._macharia_approach(ship, fx, fy, fh, enemy),
+            self._coherency_term(ship, fx, fy, enemy),
+            self._massed_turret_term(ship, fx, fy, enemy),
+            self._buff_term(ship, fx, fy, enemy),
+            self._dock_term(ship, fx, fy, enemy),
+            -self._minefield_term(ship, fx, fy, enemy),
+        ))
+        if not _ignore_tyranid_next:
+            terms.append(self._tyranid_instinct_next_turn(
+                ship, fx, fy, fh, enemy))
+        score = terms[0]
+        for term in terms[1:]:
+            score += term
         return score
 
     def _fire_ship_term(self, ship: Ship, x: float, y: float, target: Ship) -> float:
@@ -1290,7 +1398,6 @@ class AIPlayer:
         if "fire_ship" not in ship.special_rules or self.difficulty == "very_easy":
             return 0.0
         from .fire_ships import detonation_vp, can_detonate
-        from .ai_hazards import value_per_hit
         if not can_detonate(ship):
             return 0.0
         vp = max(0.0, detonation_vp(self.gs, ship, x, y))
@@ -1316,7 +1423,7 @@ class AIPlayer:
             d0 = math.hypot(ship.x - at[0], ship.y - at[1])
             d1 = math.hypot(x - at[0], y - at[1])
             vp = max(vp, best_v * max(0.0, d0 - d1) / max(1.0, d0))
-        return vp / (FP_HITS * max(1.0, value_per_hit(target, self.gs)))
+        return _move_vp_to_fp(vp, target, self.gs)
 
     def _minefield_term(self, ship: Ship, x: float, y: float, target: Ship) -> float:
         """Enemy minefields (Rulebook p.67): the expected VP their detection
@@ -1324,11 +1431,11 @@ class AIPlayer:
         in the planner's firepower units (as `_explosion_term`)."""
         if self.difficulty == "very_easy":
             return 0.0
-        from .ai_hazards import minefield_risk_vp, value_per_hit
+        from .ai_hazards import minefield_risk_vp
         vp = minefield_risk_vp(ship, x, y, self.gs)
         if vp <= 0:
             return 0.0
-        return vp / (FP_HITS * max(1.0, value_per_hit(target, self.gs)))
+        return _move_vp_to_fp(vp, target, self.gs)
 
     def _dock_term(self, ship: Ship, x: float, y: float, target: Ship) -> float:
         """Tormentor docking (Xenos p.12): ending in base contact with a
@@ -1357,8 +1464,8 @@ class AIPlayer:
         net = memo[key]
         if net <= 0:
             return 0.0
-        from .ai_hazards import value_per_hit
-        return net / (FP_HITS * max(1.0, value_per_hit(target, self.gs)))
+
+        return _move_vp_to_fp(net, target, self.gs)
 
     def _buff_term(self, ship: Ship, x: float, y: float, enemy: Ship) -> float:
         """Owner: ships that help friends in range (Tyranid synapse, Tau
@@ -1376,9 +1483,8 @@ class AIPlayer:
         vp = buff_value(ship, x, y, self.gs.player_ships(self.player))
         if not vp:
             return 0.0
-        from .ai_hazards import value_per_hit
-        unit = FP_HITS * max(1.0, value_per_hit(enemy, self.gs)) if enemy is not None else 1.0
-        return vp / unit
+
+        return _move_vp_to_fp(vp, enemy, self.gs) if enemy is not None else vp
 
     MACHARIA_WEIGHT = 0.5    # judgement: the share of the points on the table the winning shot is worth
 
@@ -1396,9 +1502,11 @@ class AIPlayer:
         pk, pl = planet_killer(gs), macharia(gs)
         if pk is None or pl is None or ship.id != pk.id:
             return 0.0
-        from .ai_hazards import value_per_hit
+
         win = self.MACHARIA_WEIGHT * sum(s.points_value for s in gs.get_ships())
-        unit = FP_HITS * max(1.0, value_per_hit(enemy, gs)) if enemy is not None else 1.0
+        unit = _move_fp_unit(enemy, gs) if enemy is not None else 1.0
+        if unit <= 0:
+            return 0.0
         rad = math.radians(h)
         dx, dy = pl.x - x, pl.y - y
         along = dx * math.cos(rad) + dy * math.sin(rad) - ship.base_radius
@@ -1443,8 +1551,10 @@ class AIPlayer:
         gs = self.gs
         if not _pa(gs) or self.difficulty == "very_easy":
             return 0.0
-        from .ai_hazards import value_per_hit, ship_value
-        units = FP_HITS * max(1.0, value_per_hit(enemy, gs))
+        from .ai_hazards import ship_value
+        units = _move_fp_unit(enemy, gs)
+        if units <= 0:
+            return 0.0
         goal = self._planet_objective_vp(ship)
         if lo.in_low_orbit(ship):
             pl = lo.planet(gs)
@@ -1497,9 +1607,11 @@ class AIPlayer:
         that turn), returning to high orbit, or for a capital ship stopping
         at the planet edge (it falls off next turn). In move-score units."""
         from . import low_orbit as lo
-        from .ai_hazards import value_per_hit, ship_value
+        from .ai_hazards import ship_value
         gs = self.gs
-        units = FP_HITS * max(1.0, value_per_hit(enemy, gs))
+        units = _move_fp_unit(enemy, gs)
+        if units <= 0:
+            return 0.0
         goal = self._planet_objective_vp(ship)
         if y + ship.base_radius > lo.planet_edge_y():
             if lo.lands(ship):
@@ -1556,16 +1668,19 @@ class AIPlayer:
         flagship off any other edge is destroyed. Before this, the move score
         priced an off-table end as if the ship were still there. In
         move-score units."""
-        from .ai_hazards import disengage_gain, value_per_hit, ship_value
+        from .ai_hazards import disengage_gain, ship_value
         from .ai_rerolls import firepower_outcomes
         from .scenarios import off_table_destroyed
         gs = self.gs
-        units = FP_HITS * max(1.0, value_per_hit(enemy, gs))
+        units = _move_fp_unit(enemy, gs)
+        if units <= 0:
+            return 0.0
         moved = _dc_replace(ship, x=x, y=y)
         if off_table_destroyed(gs, moved):
             return -2.0 * ship_value(ship, gs) / units
         cache = self.__dict__.setdefault("_leave_cache", {})
-        key = (ship.id, gs.turn_number, ship.hits_remaining)
+        from .ai_hazards import _state_stamp
+        key = (_state_stamp(gs), ship.id, ship.hits_remaining)
         if key not in cache:
             if "immobile" in ship.special_rules:
                 cache[key] = -1e6
@@ -1643,13 +1758,13 @@ class AIPlayer:
         pl = strike_planet(gs)
         if pl is None:
             return 0.0
-        from .ai_hazards import value_per_hit
+
         reach = pl.radius + ship.base_radius + 0.2
         d0 = max(0.0, math.hypot(ship.x - pl.x, ship.y - pl.y) - reach)
         d1 = max(0.0, math.hypot(x - pl.x, y - pl.y) - reach)
         full = 0.5 * bombardment_points(gs, ship) * self.bombard_point_vp()
         progress = 1.0 if d1 <= 0 else max(0.0, d0 - d1) / max(1.0, d0)
-        return full * progress / (FP_HITS * max(1.0, value_per_hit(enemy, gs)))
+        return _move_vp_to_fp(full * progress, enemy, gs)
 
     CONVOY_RUN_WEIGHT = 0.5      # judgement: the share of its points a convoy ship saves by escaping
 
@@ -1687,12 +1802,11 @@ class AIPlayer:
         g = self._exit_value(ship)
         if g <= 0:
             return 0.0
-        from .ai_hazards import value_per_hit
+
         if gs.scenario_mode == "navigate_storm":
             # Navigate the Storm: the exit point on the right edge
             from .navigate_storm import exit_progress
-            return g * exit_progress(gs, ship, x, y) / (
-                FP_HITS * max(1.0, value_per_hit(enemy, gs)))
+            return _move_vp_to_fp(g * exit_progress(gs, ship, x, y), enemy, gs)
         if gs.scenario_mode in ("convoy_narrative", "gauntlet", "gauntlet_running"):
             # the short edge opposite the entry point
             from .convoy_narrative import exit_edge_for
@@ -1703,13 +1817,13 @@ class AIPlayer:
             else:
                 progress = 1.0 if x - ship.base_radius < 0 else \
                     max(0.0, ship.x - x) / max(1.0, ship.x)
-            return g * progress / (FP_HITS * max(1.0, value_per_hit(enemy, gs)))
+            return _move_vp_to_fp(g * progress, enemy, gs)
         h = gs.table_height
         if y + ship.base_radius > h:
             progress = 1.0
         else:
             progress = max(0.0, y - ship.y) / max(1.0, h - ship.y)
-        return g * progress / (FP_HITS * max(1.0, value_per_hit(enemy, gs)))
+        return _move_vp_to_fp(g * progress, enemy, gs)
 
     BREAKTHROUGH_WEIGHT = 0.5    # judgement: winning Line Breaker ~ half the points on the table
 
@@ -1734,7 +1848,6 @@ class AIPlayer:
         elif any(not s.is_destroyed for s in gs.get_ships()
                  if s.player == defender(gs) and is_platform(s)):
             return 0.0
-        from .ai_hazards import value_per_hit
         win = self.BREAKTHROUGH_WEIGHT * sum(s.points_value for s in gs.get_ships())
         from .scenarios import defender_edge
         if gs.scenario_mode == "line_breaker" and defender_edge(gs) == "top":
@@ -1744,7 +1857,7 @@ class AIPlayer:
         else:
             progress = 1.0 if y - ship.base_radius < 0 else \
                 max(0.0, ship.y - y) / max(1.0, ship.y)
-        return win * progress / (FP_HITS * max(1.0, value_per_hit(enemy, gs)))
+        return _move_vp_to_fp(win * progress, enemy, gs)
 
     def _rescue_escape(self, ship: Ship, x: float, y: float, enemy: Ship) -> float:
         """Rescue (To do 7): the sabotaged flagship can only disengage by
@@ -1756,7 +1869,7 @@ class AIPlayer:
         if (gs.scenario_mode != "rescue" or self.difficulty == "very_easy"
                 or ship.id != (gs.scenario_state or {}).get("flagship")):
             return 0.0
-        from .ai_hazards import disengage_gain, value_per_hit
+        from .ai_hazards import disengage_gain
         from .ai_rerolls import firepower_outcomes
         cache = self.__dict__.setdefault("_rescue_cache", {})
         key = (ship.id, gs.turn_number, ship.hits_remaining)
@@ -1772,7 +1885,7 @@ class AIPlayer:
             progress = max(0.0, x - ship.x) / max(1.0, W - ship.x)
         else:
             progress = max(0.0, ship.x - x) / max(1.0, ship.x)
-        return g * progress / (FP_HITS * max(1.0, value_per_hit(enemy, gs)))
+        return _move_vp_to_fp(g * progress, enemy, gs)
 
     from .scenarios import OBJECTIVE_POINT_WEIGHT  # noqa: E402 (judgement, shared)
     OBJECTIVE_DENIAL = 0.5         # judgement: contesting an enemy-held marker
@@ -1866,7 +1979,7 @@ class AIPlayer:
         ships out of reach a direction. In move-score units (VP / FP_HITS x the
         target's value a hit)."""
         from .scenarios import objectives, controller, CONTROL_RANGE
-        from .ai_hazards import value_per_hit
+
         objs = objectives(self.gs)
         if not objs or self.gs.scenario_mode != "domination":
             return 0.0
@@ -1887,7 +2000,7 @@ class AIPlayer:
                 if CONTROL_RANGE < d < reach:
                     pull = max(pull, 0.25 * (1.0 - (d - CONTROL_RANGE) / reach))
         vp = (gain + pull) * self.objective_point_vp()
-        return vp / (FP_HITS * max(1.0, value_per_hit(enemy, self.gs)))
+        return _move_vp_to_fp(vp, enemy, self.gs)
 
     def _disengage_spot(self, ship: Ship, x: float, y: float, h: float, enemy: Ship) -> float:
         """To do 11 a goal 3 / 11 c (disengaging): the test is taken at the end
@@ -1900,7 +2013,7 @@ class AIPlayer:
         gain by trying from somewhere (checked at the current position with
         the best modifier, +3), and not escorts in a squadron (they test
         together) or ships already made to flee."""
-        from .ai_hazards import disengage_gain, value_per_hit
+        from .ai_hazards import disengage_gain
         from .ai_rerolls import firepower_outcomes
         from .disengage import get_disengage_ld_modifiers, _ftl_blocked
         if self.difficulty == "very_easy" or ship.must_flee or ship.status != "active":
@@ -1927,7 +2040,7 @@ class AIPlayer:
         g = disengage_gain(moved, gs, ld, ev, outs)
         if g <= 0:
             return 0.0
-        return g / (FP_HITS * max(1.0, value_per_hit(enemy, gs)))
+        return _move_vp_to_fp(g, enemy, gs)
 
     COVERAGE_WEIGHT = 0.5    # judgement: a mount busy on another enemy vs the target
     COHERENCY_WEIGHT = 3.0   # judgement: out of formation (s.8) loses squadron orders,
@@ -1982,7 +2095,7 @@ class AIPlayer:
         # same ordnance combines (owner: torpedoes with torpedoes, Impalers with
         # Impalers)
         from .formations import kinds_of, load, marginal_gain
-        from .ai_hazards import value_per_hit
+
         best = 0.0
         for kind in kinds_of(ship):
             pool = [m for m in mates if load(m, kind)]
@@ -2005,7 +2118,7 @@ class AIPlayer:
             best = max(best, marginal_gain(ship, kind, joined, enemy, self.gs)
                        * (1.0 if loaded else 0.5))
         if best:
-            term += best / (FP_HITS * max(1.0, value_per_hit(enemy, self.gs)))
+            term += _move_vp_to_fp(best, enemy, self.gs)
         return term
 
     def _massed_turret_term(self, ship: Ship, fx: float, fy: float,
@@ -2021,7 +2134,7 @@ class AIPlayer:
         from .formations import turret_value, attacking_ordnance_near
         if not attacking_ordnance_near(fx, fy, self.player, self.gs):
             return 0.0
-        from .ai_hazards import value_per_hit
+
         friends = [s for s in self.gs.player_ships(self.player)
                    if s.id != ship.id and not s.is_destroyed and not s.is_disengaged
                    and s.status == "active"]
@@ -2032,7 +2145,7 @@ class AIPlayer:
         vp = min(3, sum(1 for f in touch if not f.is_crippled)) * turret_value(ship, fx, fy, self.gs)
         if not ship.is_crippled:
             vp += sum(turret_value(f, f.x, f.y, self.gs) for f in touch if not f.is_flagship)
-        return vp / (FP_HITS * max(1.0, value_per_hit(enemy, self.gs)))
+        return _move_vp_to_fp(vp, enemy, self.gs)
 
     EASY_TEMPERATURE = 2.0   # judgement: Very easy's softmax temperature (move-score units)
     KITE_WEIGHT = 0.5        # judgement: the band bonus, a share of the guns that bear
@@ -2133,6 +2246,64 @@ class AIPlayer:
             return True
         return valid
 
+    def _strategy_key(self, ship: Ship) -> str:
+        """A strategy belongs to a squadron as a unit, or to one ship."""
+        return "squadron:" + ship.squadron_id if ship.squadron_id else "ship:" + ship.id
+
+    def _remember_strategy(self, ship: Ship, strategy) -> None:
+        if strategy is None:
+            return
+        turns = max(1, getattr(strategy, "turns", 1))
+        self.gs.__dict__.setdefault("_strategy_plans", {})[self._strategy_key(ship)] = (
+            strategy, self.gs.turn_number + turns - 1)
+
+    def _carried_strategy(self, ship: Ship):
+        entry = self.gs.__dict__.setdefault("_strategy_plans", {}).get(self._strategy_key(ship))
+        if not entry:
+            return None
+        strategy, expires = entry
+        if self.gs.turn_number > expires:
+            self.gs.__dict__.setdefault("_strategy_plans", {}).pop(self._strategy_key(ship), None)
+            return None
+        return strategy
+
+    def _carried_strategy_move(self, ship: Ship, enemy: Ship, order: str,
+                               aaf_bonus: int):
+        """One candidate for a strategy already carried into this turn."""
+        from .movement import turn_distance
+        strategy = self._carried_strategy(ship)
+        if strategy is None:
+            return []
+        from .strategies import plan_waypoint
+        wp = plan_waypoint(strategy, ship, self.gs.get_ships())
+        if wp is None:
+            return []
+        valid = self._candidate_validator(ship, order, aaf_bonus)
+        min_spd, max_spd = get_effective_speed(ship, order, aaf_bonus)
+        ta = ship.turn_angle if get_max_turns(order, ship) > 0 else 0
+        if not ta:
+            return []
+        min_td = turn_distance(ship, order)
+        points = {min_td, max(min_td, min_spd)}
+        if min_td == 0:
+            points.add(0.0)
+        found = []
+
+        def add(turn_deg, dist, turn_at, src):
+            if abs(turn_deg) <= 0.5:
+                turn_deg, turn_at = 0.0, None
+            if valid(turn_deg, dist, turn_at):
+                found.append((turn_deg, dist, turn_at, src))
+
+        self._head_for(ship, wp[0], wp[1], points, min_spd, max_spd, ta, add,
+                       "strategy:" + strategy.name)
+        if not found:
+            return []
+        best = min(found, key=lambda c: math.hypot(
+            *(lambda p: (p[0] - wp[0], p[1] - wp[1]))(
+                self._simulate_final_pos(ship, c[0], c[1], c[2]))))
+        return [(best, strategy)]
+
     def _strategy_moves(self, ship: Ship, enemy: Ship, order: str, aaf_bonus: int):
         """[((turn_deg, dist, turn_at, source), Strategy)] (To do 34, owner):
         this turn's first move towards each strategy's waypoint
@@ -2142,6 +2313,12 @@ class AIPlayer:
         Eldar MMS ships (their two-leg moves) or a ship that can't turn."""
         from .strategies import strategies_for, plan_waypoint
         from .movement import turn_distance
+        if ship.squadron_id:
+            mates = [s for s in self.gs.get_ships()
+                     if s.squadron_id == ship.squadron_id and s.player == ship.player
+                     and not s.is_destroyed and not s.is_disengaged]
+            if mates and mates[0].id != ship.id:
+                return []
         if "eldar_mms" in ship.special_rules:
             return []
         min_spd, max_spd = get_effective_speed(ship, order, aaf_bonus)
@@ -2496,11 +2673,10 @@ class AIPlayer:
         ending next to enemy ships rather than its own (owner)."""
         if self.difficulty == "very_easy" or getattr(self, "_enemy_plan", None) is None:
             return 0.0
-        from .ai_hazards import explosion_position_vp, value_per_hit
+        from .ai_hazards import explosion_position_vp
         vp = explosion_position_vp(ship, x, y, self.gs, getattr(self, "_enemy_plan", {}),
                                    getattr(self, "_our_hits", {}))
-        per_fp = FP_HITS * max(1.0, value_per_hit(target, self.gs))
-        return vp / per_fp
+        return _move_vp_to_fp(vp, target, self.gs)
 
     def _screen_bonus(self, ship: Ship, x: float, y: float, h: float, target: Ship) -> float:
         """Escorts guard the commander's ship (CLAUDE.md To do 1): ending in base
@@ -2547,9 +2723,12 @@ class AIPlayer:
         if not threats:
             return 0.0
         saved_hits = 0.5 * p_hit(flag.lowest_armor_value) * min(threats, 3)
-        per_fp = FP_HITS * max(1.0, value_per_hit(target, gs))
+        per_fp = _move_fp_unit(target, gs)
+        if per_fp <= 0:
+            return 0.0
         # value_per_hit already counts the commander's ship double while it has re-rolls
-        return saved_hits * max(1.0, value_per_hit(flag, gs)) / per_fp
+        flag_vph = value_per_hit(flag, gs)
+        return saved_hits * flag_vph / per_fp if flag_vph > 0 else 0.0
 
     def _exposure_penalty(self, ship: Ship, x: float, y: float, h: float,
                           target: Ship) -> float:
@@ -2560,9 +2739,11 @@ class AIPlayer:
         thins it first."""
         if self.difficulty == "very_easy":
             return 0.0
-        from .ai_hazards import position_exposure_hits, value_per_hit, damage_vp
+        from .ai_hazards import position_exposure_hits, damage_vp
         hits = position_exposure_hits(ship, x, y, h, self.gs)
-        per_fp = FP_HITS * max(1.0, value_per_hit(target, self.gs))
+        per_fp = _move_fp_unit(target, self.gs)
+        if per_fp <= 0:
+            return 0.0
         from .scenarios import admiral_bonus_vp, admiral_crit_vp
         # The expected hits by what they cost (`damage_vp`: the thresholds they
         # cross, never more than the ship is worth). It was hits x value a hit,
@@ -2576,7 +2757,7 @@ class AIPlayer:
         if admiral:
             loss += hits * (admiral / max(1, ship.hits_remaining)
                             + admiral_crit_vp(self.gs, ship) / 6.0)
-        return 0.5 * loss / max(1.0, per_fp)
+        return 0.5 * loss / per_fp
 
     def _simulate_final_pos(self, ship: Ship, turn_deg: float,
                             total_dist: float, turn_at: Optional[float] = None):
@@ -2705,14 +2886,13 @@ class AIPlayer:
         clouds, blast markers), converted at what one point of in-arc
         firepower is worth against the enemy (about FP_HITS expected hits)."""
         if ship is not None:
-            from .ai_hazards import move_hazard_vp, value_per_hit
+            from .ai_hazards import move_hazard_vp
             risk = move_hazard_vp(ship, (final_x, final_y), path or [(ship.x, ship.y),
                                   (final_x, final_y)], self.gs, order)["vp"]
             if ship.is_flagship:
                 risk += self._flagship_exposure_vp(ship, final_x, final_y)
             target = enemy or self._nearest_enemy(ship)
-            per_fp = 0.35 * (value_per_hit(target, self.gs) if target else 20.0)
-            return risk / max(1.0, per_fp)
+            return _move_vp_to_fp(risk, target, self.gs) if target else risk
         gs = self.gs
         penalty = 0.0
 
@@ -3140,8 +3320,7 @@ class AIPlayer:
             return 0.0
         ram = self._ram_candidate(ship)
         if ram is not None:
-            from .ai_hazards import value_per_hit
-            fast += ram[0] / (FP_HITS * max(1.0, value_per_hit(enemy, self.gs)))
+            fast += _move_vp_to_fp(ram[0], enemy, self.gs)
         cache[key] = self._weighted_gain(ship, aaf_o, fast - free)
         return cache[key]
 
@@ -4292,7 +4471,7 @@ class AIPlayer:
                     if len({o["launched_by"] for o in group}) < 2:
                         continue
                     targets = [o.get("craft_target_id") for o in group if o.get("craft_target_id")]
-                    target = max(set(targets), key=targets.count) if targets else None
+                    target = max(targets, key=targets.count) if targets else None
                     ids_m = [o["id"] for o in group]
                     actions.form_craft_wave(gs, ids_m, "close")
                     if target:
@@ -4793,7 +4972,7 @@ class AIPlayer:
         from .ordnance import craft_roles, craft_stats
         if count < 1 or not enemies:
             return None
-        cts = set(craft_types)
+        cts = tuple(dict.fromkeys(craft_types))
         bays = [w for w in ship.weapons if w.get("weapon_type") == "launch_bay"]
         stats = {ct: craft_stats(ct, bays) for ct in cts}
         if any(len(craft_roles(st[0])) > 1 for st in stats.values()):
@@ -5027,7 +5206,7 @@ class AIPlayer:
         when the bays have no plain fighter type (multi-role craft)."""
         from .ordnance import craft_roles, craft_stats
         bays = [w for w in ship.weapons if w.get("weapon_type") == "launch_bay"]
-        stats = {ct: craft_stats(ct, bays) for ct in set(craft_types)}
+        stats = {ct: craft_stats(ct, bays) for ct in dict.fromkeys(craft_types)}
         if any(len(craft_roles(st[0])) > 1 for st in stats.values()):
             return None
         fighter = next((ct for ct, st in stats.items()
@@ -5175,7 +5354,7 @@ class AIPlayer:
             return 0.0
         from .hit_and_run import teleport_range
         from .waves import raid_squadron_value
-        from .ai_hazards import blast_markers_at, value_per_hit
+        from .ai_hazards import blast_markers_at
         from .geometry import current_shields
         vp = 0.0
         for e in self._live_enemies():
@@ -5192,7 +5371,7 @@ class AIPlayer:
                                              assault_boat=False, teleport=True)
         if vp <= 0:
             return 0.0
-        return vp / (FP_HITS * max(1.0, value_per_hit(target, gs)))
+        return _move_vp_to_fp(vp, target, gs)
 
     def _boarding_reach(self, ship: Ship, x: float, y: float, target: Ship) -> float:
         """To do 8 h: an end position in base contact with an enemy gains the
@@ -5201,7 +5380,7 @@ class AIPlayer:
         if self.difficulty == "very_easy" or not getattr(self.gs, "rule_boarding", False):
             return 0.0
         from .geometry import BASE_CONTACT_MARGIN_CM
-        from .ai_hazards import value_per_hit
+
         at = _dc_replace(ship, x=x, y=y)
         best = 0.0
         for e in self._live_enemies():
@@ -5209,7 +5388,7 @@ class AIPlayer:
                 best = max(best, self._boarding_gain(at, e))
         if best <= 0:
             return 0.0
-        return best / (FP_HITS * max(1.0, value_per_hit(target, self.gs)))
+        return _move_vp_to_fp(best, target, self.gs)
 
     def _teleport_reach(self, ship: Ship, x: float, y: float, target: Ship,
                         order: str = "") -> float:
@@ -5232,7 +5411,7 @@ class AIPlayer:
             return 0.0
         from .hit_and_run import teleport_range
         from .waves import raid_squadron_value
-        from .ai_hazards import value_per_hit
+
         from .geometry import current_shields
         ours = getattr(self, "_our_hits", {}) or {}
         best = 0.0
@@ -5249,7 +5428,7 @@ class AIPlayer:
                                                      assault_boat=False, teleport=True))
         if best <= 0:
             return 0.0
-        return best / (FP_HITS * max(1.0, value_per_hit(target, gs)))
+        return _move_vp_to_fp(best, target, gs)
 
     def _carrier_exposure(self, ship: Ship, x: float, y: float, target: Ship) -> float:
         """Owner: when the enemy has more launch capacity, protect our carriers.
@@ -5262,7 +5441,7 @@ class AIPlayer:
         the planner's firepower units."""
         if self.difficulty == "very_easy":
             return 0.0
-        from .ai_hazards import air_balance, value_per_hit, _bays
+        from .ai_hazards import air_balance, _bays
         from .ordnance import craft_roles, craft_stats, bay_launch_capacity
         from .waves import bomber_squadron_value, bombers_reroll
         mine = _bays(ship)
@@ -5297,8 +5476,7 @@ class AIPlayer:
             vp += n * bomber_squadron_value(moved, self.gs,
                                             reroll=bombers_reroll(e.special_rules)) / (1 + others)
         vp *= self._anticipated_weight() * (1 + share) * doctrine
-        per_fp = FP_HITS * max(1.0, value_per_hit(target, self.gs))
-        return vp / per_fp
+        return _move_vp_to_fp(vp, target, self.gs)
 
     def _anticipated_strike_slots(self, friends, cap_left=None):
         """CAP against enemy strikes not launched yet (To do 1): fighters on CAP
@@ -5388,7 +5566,7 @@ class AIPlayer:
             cts = [ct for w in bays for ct in w.get("craft_types", [])]
             if not cts:
                 continue
-            stats = {ct: craft_stats(ct, bays) for ct in set(cts)}
+            stats = {ct: craft_stats(ct, bays) for ct in dict.fromkeys(cts)}
             if any(len(craft_roles(st[0])) > 1 for st in stats.values()):
                 continue
             fighter = next((ct for ct, st in stats.items()
@@ -5971,7 +6149,7 @@ def synapse_control_gain(gs, unit) -> float:
     through its target's value a hit (`FP_HITS * value_per_hit`, as the move
     score's other VP terms are converted). Never negative per ship."""
     from .tyranids import instinct, instinct_commands
-    from .ai_hazards import value_per_hit
+
     from .movement import aaf_bonus_dice
     if not unit:
         return 0.0
@@ -6013,7 +6191,7 @@ def synapse_control_gain(gs, unit) -> float:
                           for c in ai._move_candidates(ship, enemy, order, aaf)), default=free)
         gain = free - forced
         if gain > 0:
-            total += gain * FP_HITS * max(1.0, value_per_hit(enemy, gs))
+            total += gain * _move_fp_unit(enemy, gs)
     return total
 
 

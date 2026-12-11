@@ -6,9 +6,10 @@ runs, with
   so the flow's steps run exactly as the window would run them;
 - HeadlessGame.play(): from the first turn to game over.
 
-Every seat is played by the AI (gs.ai_spectator); a human seat needs a
-window. Used by tools/headless_runner.py --no-display; the window and this
-give the same game from the same seed (the runner's --replay-check / hashes)."""
+Every seat is played by the AI (gs.ai_spectator), except replayed seats, which
+use their recorded actions. Used by tools/headless_runner.py --no-display; the
+window and this give the same game from the same seed (the runner's
+--replay-check / hashes)."""
 import heapq
 import itertools
 import time
@@ -88,12 +89,14 @@ class HeadlessContext(GameContext):
 
 
 class HeadlessGame(GameFlow):
-    """GameFlow with no window: every seat is the AI's."""
+    """GameFlow with no window, using AI seats unless preserving a replay."""
 
-    def __init__(self, tc, replay_events=None, replay_phases=()):
+    def __init__(self, tc, replay_events=None, replay_phases=(), preserve_seats=False):
         """replay_events / replay_phases: play those phases from a recorded
-        game's actions (replay.ReplaySeat) instead of deciding them."""
-        tc.gs.ai_spectator = True
+        game's actions (replay.ReplaySeat) instead of deciding them. Preserve
+        the start state's AI/human settings when verifying a full game record."""
+        if not preserve_seats:
+            tc.gs.ai_spectator = True
         self.parent = None
         self._init_flow(HeadlessContext(tc, tc.gs, tc.dice), QueueRoot())
         self.game_result = None
