@@ -20,8 +20,8 @@
   changed with the detachment branch, and the Emperor build is unchanged without one.
 - Not done: detachments in the window (the demo's builder button, To do 26); the Wolf-Pack
   Warrant gap for a Space Marine pirate captain (entry below; still a design call).
-- No golden run: builder and validator only (the validator change only affects fleets with an
-  RT detachment and no own commander).
+- Golden games run 2026-12-11 (`tools/golden.py verify`): 52 of 52 replay exactly, after the
+  validator change (fleets with a Rogue Trader detachment and no own commander).
 
 ## 2026-12-10 (claude/battlefleet-gothic-simulator-3sUkl, later): To do 24, Rogue Trader lists build
 
