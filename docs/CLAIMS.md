@@ -31,8 +31,8 @@ to do next, so no two sessions start the same work. Task numbers are the To do I
 | 7, 9 | Leftovers shelved for the owner (UNCONFIRMED_READINGS, OPEN_QUESTIONS) and set-up dialogs | next | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-09 |
 | 4, 5 | Leftovers waiting on the owner (docs/OPEN_QUESTIONS.md Q2-Q5) and the radical Ordo Xenos's reserve | next | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-03 |
 | 33 | The remaining guessed AI values | next | claude/battlefleet-gothic-simulator-3sUkl | 2026-11-26 |
-| 18 | Remaining code-structure follow-ups | done | copilot/independent-project-audit | 2026-12-11 |
-| 19 | Tyranid next-turn instinctive-behaviour move valuation | done | copilot/independent-project-audit | 2026-12-11 |
+| 18 | Remaining code-structure follow-ups | active | copilot/independent-project-audit | 2026-12-11 |
+| 19 (AI leftover) | Tyranid next-turn instinctive-behaviour move valuation | done | copilot/independent-project-audit | 2026-12-11 |
 | 21 | Human-seat golden replay coverage and decision audit | done | copilot/independent-project-audit | 2026-12-11 |
 | 37 | Cowardly AI: prevent fleets and ships leaving the table too readily | done | copilot/independent-project-audit | 2026-12-10 |
 | 34 | Strategy planner follow-ups: easy AI, squadron plans, strategy horizon, VP move scoring, carried plans | done | copilot/independent-project-audit | 2026-12-10 |
@@ -62,9 +62,9 @@ Fixed by the owner, not to be claimed early: 20 (Rust port), 23 (online play), 1
 
 ## Done
 
-- 2026-12-11, copilot/independent-project-audit: To do 19 Tyranid next-turn instinctive-
-  behaviour move valuation; `_move_score` discounts the candidate-end free-move gain over
-  Instinctive Behaviour, in exact move-score units.
+- 2026-12-11, copilot/independent-project-audit: To do 19's Tyranid next-turn instinctive-
+  behaviour AI leftover; `_move_score` discounts the candidate-end free-move gain over
+  Instinctive Behaviour, in exact move-score units. Other To do 19 gaps remain.
 
 - 2026-12-10, copilot/independent-project-audit: Independent code audit and report
   (`docs/INDEPENDENT_CODE_AUDIT_2026-12-10.md`); phase undo now restores the seeded
