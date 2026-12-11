@@ -1968,7 +1968,8 @@ Done: To do 2, 3, 6; most of 7.
    ladders; `ai_player.py` split (movement, scenario terms, orders, shooting, ordnance, AA)
    with `_move_score` as a list of terms; one `mount_expected_hits` helper replacing the
    0.35 copies (done as `ai_hazards.battery_hits` / `_gun_hits`, To do 30); `ai/weights.py` for every judgement weight; rules out
-   of the UI (squadron limits in fleet_builder, hull repair in game_panel); the long functions
+   of the UI (squadron limits already live in `squadrons.py`; campaign hull repair is now shared
+   with `campaign.py`, 2026-12-11); the long functions
    (`_resolve_ship_contacts`, `_apply_damage`, `validate_movement`, `setup_scenario`).
 19. Dark Eldar and Tyranids (export 14, listed but unsupported, `UNBUILT_FACTION_RULES`).
    Dark Eldar (`bfgxr/rules/08_dark-eldar.md`): +1 Ld (the Eldar column), no minimum speed or

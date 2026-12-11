@@ -1,5 +1,12 @@
 # Session status and history
 
+## 2026-12-11: To do 18 campaign hull repair rules
+
+- Moved the campaign hull-repair eligibility check into `campaign.hull_repair_possible`, shared
+  by the repair action and UI; repair costs now display and apply from `CampaignState`.
+- Validation: 2259 tests passed; `flake8 --select=E9,F src/` passed; the real repair dialog
+  under Xvfb repaired 3/8 HP to the 4/8 cripple threshold and spent 10 points.
+
 ## 2026-12-11: To do 18 asteroid-field fire strength
 
 - Removed UI-side asteroid-field halving before combat resolution. The combat engine already
