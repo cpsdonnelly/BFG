@@ -35,8 +35,12 @@ def test_caravan_moves_exactly_ten_in_any_direction():
                           "lock_on")
     assert r.valid and round(r.final_x, 6) == 50.0
     # a turn after it has moved is not its direction: straight only
-    assert not validate_movement(c, [MoveCommand("forward", 5), MoveCommand("turn_left", 30),
-                                     MoveCommand("forward", 5)], "").valid
+    after_move_turn = validate_movement(
+        c, [MoveCommand("forward", 5), MoveCommand("turn_left", 30),
+            MoveCommand("forward", 5)], "")
+    assert not after_move_turn.valid
+    assert after_move_turn.errors == [
+        "c chooses its direction before it moves, then moves straight"]
 
 
 def test_caravan_order_limits():

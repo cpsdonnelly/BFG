@@ -411,6 +411,28 @@ def _dc_replace_ship(ship: Ship, **changes) -> Ship:
     return dataclasses.replace(ship, **changes)
 
 
+def _special_move_sequence_error(ship: Ship, commands: List[MoveCommand],
+                                 distance_already_moved: float) -> Optional[str]:
+    if "space_hulk" in (ship.special_rules or []):
+        seen_turn = False
+        for command in commands:
+            if command.action in ("turn_left", "turn_right") and command.value:
+                seen_turn = True
+            elif command.action == "forward" and command.value > 0 and seen_turn:
+                return "A space hulk may turn only at the end of its move"
+
+    from .roks import turns_before_moving
+    if turns_before_moving(ship):
+        moved = distance_already_moved > 1e-9
+        for command in commands:
+            if command.action == "forward" and command.value > 0:
+                moved = True
+            elif command.action in ("turn_left", "turn_right") and command.value and moved:
+                return (f"{ship.name} chooses its direction before it moves, "
+                        "then moves straight")
+    return None
+
+
 def _validate_movement(ship: Ship, commands: List[MoveCommand],
                        special_order: str, aaf_bonus: int = 0,
                        blast_markers: List[BlastMarker] = None,
@@ -434,26 +456,11 @@ def _validate_movement(ship: Ship, commands: List[MoveCommand],
     if "eldar_mms" in (ship.special_rules or []):
         return _validate_eldar(ship, commands, special_order, aaf_bonus, result,
                                table_width, table_height, blast_markers)
-    if "space_hulk" in (ship.special_rules or []):
-        # Space hulks turn "only at the end of the move" (src/space_hulks.py)
-        seen_turn = False
-        for c in commands:
-            if c.action in ("turn_left", "turn_right") and c.value:
-                seen_turn = True
-            elif c.action == "forward" and c.value > 0 and seen_turn:
-                result.add_error("A space hulk may turn only at the end of its move")
-                return result
-    from .roks import turns_before_moving
-    if turns_before_moving(ship):
-        # the Caravan's / Blackstone's direction is chosen before it moves (src/roks.py)
-        moved = distance_already_moved > 1e-9
-        for c in commands:
-            if c.action == "forward" and c.value > 0:
-                moved = True
-            elif c.action in ("turn_left", "turn_right") and c.value and moved:
-                result.add_error(f"{ship.name} chooses its direction before it moves, "
-                                 "then moves straight")
-                return result
+    sequence_error = _special_move_sequence_error(
+        ship, commands, distance_already_moved)
+    if sequence_error:
+        result.add_error(sequence_error)
+        return result
 
     # Current position tracking
     cx, cy = ship.x, ship.y

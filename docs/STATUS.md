@@ -1,5 +1,12 @@
 # Session status and history
 
+## 2026-12-11: To do 18 movement validation helper
+
+- Extracted the early Space Hulk and free-direction movement-sequence restrictions from
+  `validate_movement` into `_special_move_sequence_error`; validation order and messages
+  are preserved.
+- Validation: 2,266 tests passed, source lint passed, and whitespace checks passed.
+
 ## 2026-12-11: To do 19 Tyranid next-turn instinct valuation
 
 - `_move_score` now discounts an uncontrolled Tyranid ship's next-turn free-move versus
