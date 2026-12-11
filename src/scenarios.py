@@ -938,6 +938,18 @@ def deployment_order(gs) -> Optional[Tuple[str, int]]:
     return None
 
 
+def group_facing(gs, group) -> Optional[float]:
+    """The facing a deployment group must take, chosen by the defender at set-up
+    (booklet: a patrol faces "a direction of the defender's choice, regardless of who
+    placed" it), or None: the placement's usual facing."""
+    if not group or getattr(gs, "scenario_mode", "") not in ("planetary_assault",
+                                                              "craftworld_assault"):
+        return None
+    s0 = group[0]
+    key = s0.squadron_id if (s0.ship_type == "escort" and s0.squadron_id) else s0.id
+    return ((gs.scenario_state or {}).get("patrol_facing") or {}).get(key)
+
+
 def alert_units(gs, player: int, units: Dict[str, int], n: int) -> List[str]:
     """Surprise Attack (booklet: "the defender must choose D3 ships or squadrons ...
     to be on full alert"). A human picks each one through `gs.alert_choice_hook(

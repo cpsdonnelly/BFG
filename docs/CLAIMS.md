@@ -26,7 +26,7 @@ to do next, so no two sessions start the same work. Task numbers are the To do I
 
 | Task | What | Status | Branch | Since |
 | --- | --- | --- | --- | --- |
-| 7 | Set-up dialogs (minimal Tk): built 2026-12-11 for Escalating, Navigate the Storm's rifts, Destroy the Docks (satellites, fields), the Convoy, Surprise Attack's alert units, and the attacker's spot for each Planetary Assault / Craftworld patrol; still open: the defender's facing of patrols (needs the group key in deployment.group_headings), The Bait's pursued unit (OPEN_QUESTIONS Q8), the reinforcements' choice after turn 1, and the blocked items in docs/TODO.md 7 | active | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-11 |
+| 7 | Set-up dialogs (minimal Tk): built 2026-12-11 for Escalating, Navigate the Storm's rifts, Destroy the Docks (satellites, fields), the Convoy, Surprise Attack's alert units, and the attacker's spot and the defender's facing for each Planetary / Craftworld patrol; still open: The Bait's pursued unit (OPEN_QUESTIONS Q8), the reinforcements' choice after turn 1, and the blocked items in docs/TODO.md 7 | active | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-11 |
 | 9 | Leftovers shelved for the owner and set-up dialogs | next | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-09 |
 | 4, 5 | Leftovers waiting on the owner (docs/OPEN_QUESTIONS.md Q2-Q5) and the radical Ordo Xenos's reserve | next | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-03 |
 | 33 | The remaining guessed AI values | next | claude/battlefleet-gothic-simulator-3sUkl | 2026-11-26 |

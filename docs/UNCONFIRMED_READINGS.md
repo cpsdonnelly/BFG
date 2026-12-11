@@ -203,3 +203,9 @@ Earlier IDs (A2, B1 ...) are the 2026-12-03 review's numbering.
   edge (booklet) and out of every phenomenon's area (a round phenomenon's radius, a rectangle's
   footprint: judgement, the booklet says "not within an area of celestial phenomena"); spots are 20cm
   apart (judgement). Six spread-out spots are offered; Auto keeps the automatic column.
+- **R51. A patrol's facing (Planetary Assault and Craftworld Assault).** The booklet: a patrol faces "a
+  direction of the defender's choice (regardless of who placed them)". Built: the defender picks one of
+  eight facings (0, 45 ... 315 degrees, 0 = +x) for each patrol group at set-up; Auto keeps the usual
+  facing (towards the enemy). The facing is applied when the group is placed, so the window's rotation
+  control has no effect on a patrol (a limitation of the minimal window).
+

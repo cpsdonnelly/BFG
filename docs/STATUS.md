@@ -1,5 +1,15 @@
 # Session status and history
 
+## 2026-12-11 (claude/battlefleet-gothic-simulator-3sUkl, later still 5): To do 7, the patrols' facing
+
+- The defender picks the facing (eight headings, Auto = towards the enemy) of every Planetary /
+  Craftworld patrol group at set-up (`planet_scenarios.choose_patrol_facings`; Craftworld too).
+  `scenarios.group_facing` looks it up by the group's key and `DeploymentState.place_group` applies it,
+  so every placement path takes it (window, Auto-Place, AI). Reading R51: the window's rotation has no
+  effect on a set patrol.
+- Tests: tests/test_set_up_choices.py (35). pytest 2283 passed; 52 of 52 golden games replay exactly.
+  Not checked in a real window.
+
 ## 2026-12-11 (claude/battlefleet-gothic-simulator-3sUkl, later still 4): To do 7, the attacker's patrol spots
 
 - Planetary Assault and Craftworld Assault: the attacker picks a spot for each patrol group it

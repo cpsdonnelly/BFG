@@ -120,6 +120,26 @@ def choose_patrol_anchors(gs, keys) -> Dict[str, List[float]]:
     return anchors
 
 
+PATROL_FACINGS = tuple(float(d) for d in range(0, 360, 45))   # eight facings (0 = +x)
+
+
+def choose_patrol_facings(gs, keys) -> Dict[str, float]:
+    """The defender's facing for each patrol group (booklet, set-up): a human picks
+    through `gs.patrol_facing_hook(defender, headings)`; Auto, the AI or a bad answer
+    leaves the usual facing (the enemy's zone)."""
+    from .scenarios import defender
+    hook = getattr(gs, "patrol_facing_hook", None)
+    out: Dict[str, float] = {}
+    if hook is None:
+        return out
+    dfn = defender(gs)
+    for k in keys:
+        i = hook(dfn, list(PATROL_FACINGS))
+        if isinstance(i, int) and not isinstance(i, bool) and 0 <= i < len(PATROL_FACINGS):
+            out[k] = PATROL_FACINGS[i]
+    return out
+
+
 def setup(gs, dice) -> None:
     from .scenarios import _to_reserve, defender
     place_planet(gs, dice)
@@ -159,6 +179,7 @@ def setup(gs, dice) -> None:
             k for k in sorted(units) if k not in alert
             and dice.roll_d6(1, f"Planetary Assault: patrol {k} (1-3 placed by the attacker)")[0] <= 3]
         st["patrol_anchor"] = choose_patrol_anchors(gs, st["patrol_by_attacker"])
+        st["patrol_facing"] = choose_patrol_facings(gs, [k for k in sorted(units) if k not in alert])
         st["assault_points"] = 0.0
         st["assaulted"] = {}
         gs.add_log(f"[Planetary Assault] on alert in the gravity well: {alert}; patrols placed "

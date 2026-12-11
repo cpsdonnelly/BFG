@@ -122,10 +122,12 @@ def setup(gs, dice) -> None:
             else sd["id"]
         if sd["player"] == dfn and k in reserves:
             _to_reserve(sd)
-    from .planet_scenarios import choose_patrol_anchors
+    from .planet_scenarios import choose_patrol_anchors, choose_patrol_facings
     gs.scenario_state = {"low_orbit_planet": PLANET_ID, "assault_points": 0.0, "assaulted": {},
                          "alert": alert, "patrol_by_attacker": by_attacker,
                          "patrol_anchor": choose_patrol_anchors(gs, by_attacker),
+                         "patrol_facing": choose_patrol_facings(
+                             gs, [k for k in sorted(units) if k not in alert]),
                          "gate_reserves": sorted(reserves), "fortress_damage": 0,
                          "spear_damage": 0, "spear_loaded": True, "eldar_turns": 0}
     gs.add_log(f"[Craftworld Assault] on alert in the gravity well: {alert}; patrols placed "

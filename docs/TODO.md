@@ -134,10 +134,9 @@ Done: To do 2, 3, 6; most of 7.
    point; Surprise Attack's full-alert units (the defender's, D3). Still open: a human
    attacker's choice of each Planetary Assault / Craftworld patrol's spot: built 2026-12-11
    (the group's middle, from six legal spots, `planet_scenarios.choose_patrol_anchors`, the
-   `_patrol_anchor_hook`). Still open: the defender's facing of every patrol ("facing a direction
-   of the defender's choice, regardless of who placed them"): the deployment headings come from
-   `deployment.group_headings`, which knows only the group's centre, so a per-group facing needs
-   the group's key there; The Bait's pursued unit (who chooses is not in the booklet
+   `_patrol_anchor_hook`). The defender's facing of every patrol built 2026-12-11 (`scenarios.group_facing`,
+   `planet_scenarios.choose_patrol_facings`, applied in `DeploymentState.place_group`; reading R51).
+   The Bait's pursued unit (who chooses is not in the booklet
    text: OPEN_QUESTIONS Q8); the reinforcements' choice after turn 1; hiding contact markers
    from a human (the hot-seat hidden mode waits for online play); the biosphere choice (needs battlezones modelled: the
    engine doesn't roll the phenomena tables); the low orbit defences (ground facilities,

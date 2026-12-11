@@ -460,3 +460,52 @@ def test_craftworld_patrols_use_the_attacker_chosen_spot():
     e0 = [s for s in gs.get_ships() if s.id == "e0"][0]
     pos = cw.auto_positions(gs, [e0], [])
     assert pos[0] == tuple(anchors["e0"])
+
+
+# --- The defender's facing of patrols (To do 7) ---------------------------------
+
+def test_the_defender_faces_each_patrol_and_the_facing_is_kept():
+    from src import planet_scenarios as ps
+    from src import scenarios as sc
+    from tests.test_low_orbit import _gs
+    from tests.conftest import make_ship, DiceStub
+    seen = []
+    gs = _gs([make_ship(id="a", player=1, points_value=300),
+              make_ship(id="d1", player=2, points_value=300),
+              make_ship(id="d2", player=2, points_value=100),
+              make_ship(id="d3", player=2, points_value=90)], mode="planetary_assault")
+    gs.patrol_facing_hook = lambda p, headings: seen.append((p, len(headings))) or 2
+    sc.setup_scenario(gs, DiceStub([2, 3, 4]))
+    facing = gs.scenario_state["patrol_facing"]
+    assert set(facing) == {"d2", "d3"}       # d1 is on alert; the patrols face a direction
+    assert all(v == 90.0 for v in facing.values())
+    assert seen == [(2, len(ps.PATROL_FACINGS))] * 2
+
+
+def test_a_placed_patrol_takes_its_set_up_facing():
+    from src import deployment as dep
+    from src import scenarios as sc
+    from tests.conftest import make_ship
+    d2 = make_ship(id="d2", player=2, points_value=100, speed=20)
+    gs = _pa_set_up()
+    gs.scenario_state["patrol_facing"] = {"d2": 90.0}
+    zones = dep.get_default_zones(gs.table_width, gs.table_height)
+    state = dep.DeploymentState([], [d2], zones, mode="sequential")
+    state.active_player = 2
+    state.facing_of = lambda g: sc.group_facing(gs, g)
+    z = {zz.player: zz for zz in zones}[2]
+    ok, errors = state.place_group([((z.x_min + z.x_max) / 2.0, (z.y_min + z.y_max) / 2.0)], [0.0])
+    assert ok, errors
+    assert state.placed_ships[0].heading == 90.0      # not the 0 the caller passed
+
+
+def test_without_a_facing_the_caller_heading_stands():
+    from src import deployment as dep
+    from tests.conftest import make_ship
+    d2 = make_ship(id="d2", player=2, points_value=100, speed=20)
+    zones = dep.get_default_zones(180.0, 120.0)
+    state = dep.DeploymentState([], [d2], zones, mode="sequential")
+    state.active_player = 2
+    z = {zz.player: zz for zz in zones}[2]
+    ok, _ = state.place_group([((z.x_min + z.x_max) / 2.0, (z.y_min + z.y_max) / 2.0)], [45.0])
+    assert ok and state.placed_ships[0].heading == 45.0

@@ -78,6 +78,7 @@ class GameFlow(AAPanelMixin):
         tc.gs.convoy_entry_hook = self._convoy_entry_hook
         tc.gs.alert_choice_hook = self._alert_choice_hook
         tc.gs.patrol_anchor_hook = self._patrol_anchor_hook
+        tc.gs.patrol_facing_hook = self._patrol_facing_hook
         tc.gs.flee_target_hook = self._flee_target_hook
         tc.gs.fire_ship_hook = self._fire_ship_hook
         tc.gs.hive_hook = self._hive_hook
@@ -706,6 +707,19 @@ class GameFlow(AAPanelMixin):
         label = next((lab for lab, v in options if v == best), best)
         return self.ctx.prompt.choose(title, f"Player {player}: choose the table edge.",
                                       [(f"Auto ({label})", best)] + list(options), best)
+
+    def _patrol_facing_hook(self, player: int, headings):
+        """The defender's facing for a patrol group (booklet: "a direction of the
+        defender's choice"): an index into `headings` (degrees; 0 = +x), or None for
+        "Auto" (the usual facing, towards the enemy)."""
+        if self.ctx.is_ai_controlled(player):
+            return None
+        options = [("Auto (towards the enemy)", "auto")] + [
+            (f"{h:g} degrees", i) for i, h in enumerate(headings)]
+        ans = self.ctx.prompt.choose(
+            "Patrol: facing",
+            f"Player {player}: which way does this patrol face?", options, "auto")
+        return None if ans == "auto" else ans
 
     def _patrol_anchor_hook(self, player: int, spots):
         """Planetary Assault: the attacker places a defender patrol group (To do 7): an
