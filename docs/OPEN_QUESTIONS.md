@@ -61,6 +61,30 @@ Built readings waiting for confirmation are listed separately, numbered R1...:
   picks it? (b) the attacker picks it, or (c) the current automatic pick stays? Until answered
   there is no human choice for it.
 
+- **Q9. S-WR1 (Warp Rift shortlist): The Trap, table and set-up (scenarios/fanzine/warp_rift_shortlist/the-trap.md).**
+  Where the defender's non-station defences go (the text says "placed in the centre" with no spacing); whether
+  the attacker's turn-1 entry has a depth limit; whether the Tau Kor Caste Orbital City's cost counts inside the
+  250pts of initial defences (no cost printed); the table size (the file assumes 180 x 120cm).
+- **Q10. S-WR1: Commerce Raiders (commerce-raiders.md).** The Convoy and Convoy Leaders zones' depths (the
+  diagram's "15 cm"; reading kept: 30cm along the long edge, 15cm deep); the escape corridor's width (the
+  diagram shows a bar between two 30cm gaps; is it the full width less 30cm at each end?); whether an upgraded
+  transport scores 100 points plus the upgrade cost per vessel or per original transport; and whether the
+  attacker may enter in turn 1 from the escape corridor edge, as the text says.
+- **Q11. S-WR1: Kill the Hive (kill-the-hive.md).** Does the game end after the Solblade's first boarding
+  attack, or when the Hiveship dies or the Solblade is destroyed (Game Length and Victory Conditions disagree);
+  may the other 700+pts of the Tyranid fleet be any Tyranid ships; does "lances fail to damage" also stop other
+  gunnery; is the Solblade one ship or a squadron; and its fleet list is not in the booklet.
+- **Q12. S-WR1: The Eisner Incident (the-eisner-incident.md).** The Event Horizon's place: "in the centre" in the
+  text, near the bottom centre on the map; whether the Horrors of the Warp roll every end phase (the booklet's rule
+  says only when materialised); the "daemonship" rules it cites are not in the issue; the table size and where the
+  planet and rings sit; who takes the first turn; how the 3D6 leadership test succeeds; and the shields' value
+  ("Special", undescribed).
+- **Q13. S-WR1: The Shattered Gate (the-shattered-gate.md).** Who takes the first turn; which warp rift rules apply
+  (this issue's or the booklet's) and who "the defender" is when no Eldar are present (for holofields); how control
+  of the Gate is measured (10cm to the Gate, then from the capital ship, to the edge or centre?); the Gate's size
+  ("large terrain piece", no dimensions); whether non-Eldar fleets can bring reinforcements through it; and whether
+  a game with more than two fleets is intended (the page names four parties).
+
 ## Changes from the review (status)
 
 | Item | Change | Status |
