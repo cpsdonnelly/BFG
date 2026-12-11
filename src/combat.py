@@ -1730,15 +1730,12 @@ def haemorrhage_spray(source: Ship, dice: DiceRoller, game_state: GameState) -> 
 def apply_crit_effects(target: Ship, crit_data: Dict, game_state: GameState) -> bool:
     """A critical hit's effects beyond its record and extra damage, shared by
     gunnery / ordnance crits (`roll_critical_hit`) and hit-and-run raids:
-    Leadership losses (Necron `ld_loss`, Eldar Infinity Circuit, Bridge
-    Smashed -3 or the Demiurg's extra damage instead) and lost rules (Eldar
-    Holofield destroyed). Changes target in place. True if the ship is
-    reduced to 0."""
+    Leadership losses (`ld_loss`; Bridge Smashed -3 or the Demiurg's extra
+    damage instead) and lost rules (Eldar Holofield destroyed). Changes target
+    in place. True if the ship is reduced to 0."""
     if crit_data.get("ld_loss"):
-        # Necron crits: a Leadership penalty each time, never removed in the game
+        # Table entries encode the loss; repair handling remains type-specific.
         target.leadership = max(1, target.leadership - crit_data["ld_loss"])
-    if crit_data["crit_type"] == "infinity_circuit":
-        target.leadership = max(1, target.leadership - 1)     # Eldar: -1 Ld per hit
     if crit_data["crit_type"] in ("holofield_destroyed", "field_generators"):
         # Eldar Field Generators Destroyed (XR, update 62): no holofields nor shields
         target.special_rules = [r for r in target.special_rules if r != "holofield"]
@@ -1748,8 +1745,6 @@ def apply_crit_effects(target: Ship, crit_data: Dict, game_state: GameState) -> 
         # aboard is killed for scoring and its re-rolls are lost for the rest of
         # the battle, even if the crit is later repaired
         target.special_rules = list(target.special_rules) + ["commander_slain"]
-    if crit_data["crit_type"] == "control_circuit":
-        target.leadership = max(1, target.leadership - 1)     # given back when repaired
     if crit_data["crit_type"] == "shadowfield_destroyed":
         target.special_rules = [r for r in target.special_rules if r != "shadowfield"]
     if crit_data["crit_type"] == "bridge_smashed":

@@ -5,6 +5,13 @@
 - `scenario.check_scenario_end`'s mode ladder is now the table `SCENARIO_END_CHECKS` (one function per mode); bodies moved unchanged. First step of the `ScenarioDef` registry; the ladders in `game_panel`, `board_view`, `end_phase_panel`, `disengage` and `ai_player` remain.
 - Validation: 2261 tests passed.
 
+## 2026-12-11: To do 18 critical-entry leadership effects
+
+- Eldar Infinity Circuit and Dark Eldar Control Circuit entries now carry their Leadership
+  loss in `ld_loss`; the shared critical-effect handler applies that table data.
+- Validation: 2,262 tests passed and source lint passed. `tools/refactor_check.sh` completed,
+  but its hashes are not reproducible because the runner leaves AI choices unseeded.
+
 ## 2026-12-11: To do 18 special-rule tag test
 
 - `tests/test_special_rule_tags.py`: every tag tested with `"tag" in ship.special_rules` must appear elsewhere in `src/` or the data (so something produces it). Only `gate_reserve` (set through `scenario_state` for now) is allowed. The reverse direction (produced, never checked) is not tested: the tags are also read by the AI and the UI by other patterns.

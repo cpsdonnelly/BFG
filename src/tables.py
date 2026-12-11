@@ -134,7 +134,8 @@ CRITICAL_HITS = {
 # Eldar Critical Hits Table (Appendix 3; update 62: XR's, Xenos p.17, in place of
 # MMS p.5): all Corsair and Craftworld Eldar vessels
 ELDAR_CRITICAL_HITS = {
-    2:  {"name": "Infinity Circuit Damaged", "extra_damage": 0, "crit_type": "infinity_circuit", "repairable": True},
+    2:  {"name": "Infinity Circuit Damaged", "extra_damage": 0, "crit_type": "infinity_circuit", "repairable": True,
+         "ld_loss": 1},
     3:  {"name": "Keel Armament Damaged", "extra_damage": 0, "crit_type": "keel_armament", "repairable": True},
     4:  {"name": "Prow Armament Damaged", "extra_damage": 0, "crit_type": "prow_armament", "repairable": True},
     5:  {"name": "Mast Lines Severed", "extra_damage": 0, "crit_type": "mast_lines", "repairable": True},
@@ -152,7 +153,8 @@ ELDAR_CRITICAL_HITS = {
 # Commanders Slain (never repaired); Control Circuit's -1 is given back when
 # repaired ("ld_repairable")
 DARK_ELDAR_CRITICAL_HITS = {
-    2:  {"name": "Control Circuit Damaged", "extra_damage": 0, "crit_type": "control_circuit", "repairable": True},
+    2:  {"name": "Control Circuit Damaged", "extra_damage": 0, "crit_type": "control_circuit", "repairable": True,
+         "ld_loss": 1},
     3:  {"name": "Keel Armament Damaged", "extra_damage": 0, "crit_type": "keel_armament", "repairable": True},
     4:  {"name": "Prow Armament Damaged", "extra_damage": 0, "crit_type": "prow_armament", "repairable": True},
     5:  {"name": "Graviton Harness Severed", "extra_damage": 0, "crit_type": "graviton_harness", "repairable": True},
@@ -228,7 +230,8 @@ STATION_QUADRANT_CRITICAL_HITS = {
 # Superstructure and Polarization Field Offline act at the start of its turns
 # (dark_eldar.tormentor_turn_start)
 TORMENTOR_CRITICAL_HITS = {
-    2:  {"name": "Control Circuit Damaged", "extra_damage": 0, "crit_type": "control_circuit", "repairable": True},
+    2:  {"name": "Control Circuit Damaged", "extra_damage": 0, "crit_type": "control_circuit", "repairable": True,
+         "ld_loss": 1},
     3:  {"name": "Weapon Batteries Damaged", "extra_damage": 0, "crit_type": "station_batteries", "repairable": True},
     4:  {"name": "Phantom Lances Damaged", "extra_damage": 0, "crit_type": "station_lances", "repairable": True},
     5:  {"name": "Ordnance Bays Damaged", "extra_damage": 0, "crit_type": "station_bays", "repairable": True},

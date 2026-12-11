@@ -104,3 +104,16 @@ def test_crit_table_dispatch_keeps_special_table_priority():
     from src.tables import TORMENTOR_CRITICAL_HITS, crit_table_for
     ship = make_ship(special_rules=["station_quadrant_crits", "tormentor_crits"])
     assert crit_table_for(ship) is TORMENTOR_CRITICAL_HITS
+
+
+def test_critical_tables_carry_leadership_loss_effects():
+    from src.combat import apply_crit_effects
+    from src.tables import (DARK_ELDAR_CRITICAL_HITS, ELDAR_CRITICAL_HITS,
+                            TORMENTOR_CRITICAL_HITS)
+    from tests.conftest import make_gs
+
+    for table in (ELDAR_CRITICAL_HITS, DARK_ELDAR_CRITICAL_HITS, TORMENTOR_CRITICAL_HITS):
+        ship = make_ship(leadership=8)
+        apply_crit_effects(ship, table[2], make_gs([ship]))
+        assert table[2]["ld_loss"] == 1
+        assert ship.leadership == 7

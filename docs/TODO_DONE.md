@@ -1960,7 +1960,9 @@ Done: To do 2, 3, 6; most of 7.
    Plan items:
    special-rule tag constants and a test that every tag checked is produced (done one way,
    `tests/test_special_rule_tags.py`; the constants and the produced-but-unchecked direction
-   remain); crit entries carrying their effects; `crit_table_for` now uses an ordered
+   remain); crit entries carrying their effects (Eldar Infinity Circuit and Dark Eldar Control
+   Circuit Leadership losses now live in their table entries, 2026-12-11);
+   `crit_table_for` now uses an ordered
    tag-to-table dispatch and retains its prior tag precedence (2026-12-11); one `order_allowed`
    (Eldar MMS and Necron restrictions
    now share `src/order_rules.py`; controller errors retain their prior text, 2026-12-11);
