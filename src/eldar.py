@@ -9,6 +9,8 @@ import math
 import re
 from typing import List, Optional, Tuple
 
+from .order_rules import ELDAR_ALLOWED_ORDERS, order_allowed as _order_allowed
+
 SUN, AWAY, ABEAM = "sun", "away", "abeam"
 
 # The battle's sunward edge (GameState.sunward_edge; set by the TurnController),
@@ -61,13 +63,12 @@ def speed_for(speeds: Tuple[int, int, int], heading: float, sunward_edge: str = 
     return dict(zip((SUN, AWAY, ABEAM), speeds))[sun_aspect(heading, sunward_edge)]
 
 
-ALLOWED_ORDERS = ("all_ahead_full", "come_to_new_heading", "lock_on", "reload_ordnance",
-                  "brace_for_impact", "none", "")
+ALLOWED_ORDERS = ELDAR_ALLOWED_ORDERS
 
 
 def order_allowed(order: str) -> bool:
     """Eldar may not use Burn Retros (MMS p.3)."""
-    return order in ALLOWED_ORDERS
+    return _order_allowed(order, ("eldar_mms",))
 
 
 def validate_mms_move(speeds: Tuple[int, int, int], start_heading: float, turn_limit: float,

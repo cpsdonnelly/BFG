@@ -588,16 +588,14 @@ class TurnController:
                 c.get("crit_type") == "inertialess_drive" for c in ship.critical_damage)):
             result["error"] = "Inertialess Drive Damaged: no All Ahead Full until repaired"
             return result
-        if order == SpecialOrder.RELOAD_ORDNANCE.value and "necron" in ship.special_rules \
-                and "tomb_complex" not in ship.special_rules:
-            result["error"] = "Necron ships may not use Reload Ordnance (Xenos p.39)"
+        from .order_rules import order_error
+        why = order_error(order, ship.special_rules)
+        if why:
+            result["error"] = why
             return result
         from .eldar import dying_race_disabled
         if order != SpecialOrder.BRACE_FOR_IMPACT.value and dying_race_disabled(self.gs, ship):
             result["error"] = "Disabled (Dying Race): only Brace for Impact"
-            return result
-        if order == SpecialOrder.BURN_RETROS.value and "eldar_mms" in ship.special_rules:
-            result["error"] = "Eldar may not use Burn Retros (MMS p.3)"
             return result
         from .campaign_scenarios import order_forbidden as _campaign_order
         why = _campaign_order(self.gs, ship, order)

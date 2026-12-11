@@ -10,6 +10,16 @@
 - Validation: 2255 tests passed; `flake8 --select=E9,F` passed for changed Python files;
   focused golden verification matched 4 phase checkpoints and 2 rolls.
 
+## 2026-12-11: To do 18 special-order rule dispatch
+
+- Centralized the existing Eldar MMS and Necron special-order restrictions in
+  `src/order_rules.py`; the controller and faction helpers now share the same eligibility
+  logic and error reasons.
+- Added focused coverage for both controller rejection paths and the Necron Tomb Complex
+  exception.
+- Validation: 2256 tests passed; `flake8 --select=E9,F` passed; all 16 refactor-check game
+  hashes matched the baseline at `5799bcf`.
+
 ## 2026-12-10 (latest) handoff for the next session: magno-tracktor beam and list-builder reserves
 
 **Start here.** Read CLAUDE.md, docs/CLAIMS.md, then this entry. Built this session (all pushed, merged to `main`):

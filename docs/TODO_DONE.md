@@ -1833,10 +1833,9 @@ Done: To do 2, 3, 6; most of 7.
    start at any turn; older snapshot files load as before. Checks (`tests/test_recording.py`):
    the same events from one seed and from the replayed record; a snapshot brings back
    scenario, sub-plot and counter state; seeded games unchanged by recording (same hashes).
-   Still to do: replaying games with human players (the recorded human decisions fed back
-   in place of the dialogs: needs To do 18's game flow out of the Tk panels, so it waits for
-   it), the viewer stepping through a game (snapshots + events + the text log),
-   `map_maker`'s terrain randomness (part of the start state for now).
+   Still to do: the viewer stepping through a game (snapshots + events + the text log),
+   `map_maker`'s terrain randomness (part of the start state for now). Human-seat replay was
+   added to the golden set under To do 21 (2026-12-11).
 18. Code structure (plan section 4; pure refactors, no behaviour change, tests unchanged;
    checked by `tools/refactor_check.sh`: 16 seeded AI-vs-AI games, Navy v Tau in both turn
    systems and Space Marines v Orks, whose final-state hashes a refactor must not change).
@@ -1956,11 +1955,13 @@ Done: To do 2, 3, 6; most of 7.
    rams, every phase replayed from the record, the same game (`tests/test_headless_game.py`,
    repairs, a teleport and its brace among the decisions); a recorded repair choice the AI
    wouldn't make replays (`tests/test_end_phase_replay.py`). Next: alternate activation's
-   per-unit phases; then games with human players replay in full (the replay setting each
-   seat's human / AI as recorded).
+   per-unit phases; a human-vs-AI game now replays in full with each seat's recorded AI /
+   human configuration (To do 21, 2026-12-11).
    Plan items:
    special-rule tag constants and a test that every tag checked is produced and vice versa;
-   crit entries carrying their effects; one `order_allowed`; one effective launch strength /
+   crit entries carrying their effects; one `order_allowed` (Eldar MMS and Necron restrictions
+   now share `src/order_rules.py`; controller errors retain their prior text, 2026-12-11);
+   one effective launch strength /
    fire pool (UI halving inline today); a `ScenarioDef` registry replacing the scenario-mode
    ladders; `ai_player.py` split (movement, scenario terms, orders, shooting, ordnance, AA)
    with `_move_score` as a list of terms; one `mount_expected_hits` helper replacing the
