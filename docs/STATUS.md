@@ -5,6 +5,12 @@
 - `tests/test_special_rule_tags.py`: every tag tested with `"tag" in ship.special_rules` must appear elsewhere in `src/` or the data (so something produces it). Only `gate_reserve` (set through `scenario_state` for now) is allowed. The reverse direction (produced, never checked) is not tested: the tags are also read by the AI and the UI by other patterns.
 - Validation: 2259 tests passed.
 
+## 2026-12-11: To do 18 critical table dispatch
+
+- Replaced the critical-table tag if-chain with an ordered dispatch table, preserving the
+  existing precedence when multiple tags are present.
+- Validation: 2,260 tests passed, source lint passed, and `tools/refactor_check.sh` passed.
+
 ## 2026-12-11: To do 18 campaign hull repair rules
 
 - Moved the campaign hull-repair eligibility check into `campaign.hull_repair_possible`, shared

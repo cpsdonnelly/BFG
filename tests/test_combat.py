@@ -98,3 +98,9 @@ def test_range_measured_from_ship_position():
     weapon = {"range_cm": 30}
     assert check_weapon_in_range(s, weapon, 80, 50)
     assert not check_weapon_in_range(s, weapon, 81, 50)
+
+
+def test_crit_table_dispatch_keeps_special_table_priority():
+    from src.tables import TORMENTOR_CRITICAL_HITS, crit_table_for
+    ship = make_ship(special_rules=["station_quadrant_crits", "tormentor_crits"])
+    assert crit_table_for(ship) is TORMENTOR_CRITICAL_HITS

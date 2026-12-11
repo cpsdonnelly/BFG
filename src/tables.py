@@ -260,22 +260,23 @@ TYRANID_CRITICAL_HITS = {
 }
 
 
+_CRIT_TABLE_RULES = (
+    ("tormentor_crits", TORMENTOR_CRITICAL_HITS),
+    ("station_quadrant_crits", STATION_QUADRANT_CRITICAL_HITS),
+    ("space_station_crits", SPACE_STATION_CRITICAL_HITS),
+    ("eldar_mms", ELDAR_CRITICAL_HITS),
+    ("necron", NECRON_CRITICAL_HITS),
+    ("dark_eldar", DARK_ELDAR_CRITICAL_HITS),
+    ("tyranid", TYRANID_CRITICAL_HITS),
+)
+
+
 def crit_table_for(ship) -> dict:
     """The critical hits table a ship rolls on (Appendix 3 / 5)."""
-    if "tormentor_crits" in (getattr(ship, "special_rules", None) or []):
-        return TORMENTOR_CRITICAL_HITS
-    if "station_quadrant_crits" in (getattr(ship, "special_rules", None) or []):
-        return STATION_QUADRANT_CRITICAL_HITS
-    if "space_station_crits" in (getattr(ship, "special_rules", None) or []):
-        return SPACE_STATION_CRITICAL_HITS
-    if "eldar_mms" in (getattr(ship, "special_rules", None) or []):
-        return ELDAR_CRITICAL_HITS
-    if "necron" in (getattr(ship, "special_rules", None) or []):
-        return NECRON_CRITICAL_HITS
-    if "dark_eldar" in (getattr(ship, "special_rules", None) or []):
-        return DARK_ELDAR_CRITICAL_HITS
-    if "tyranid" in (getattr(ship, "special_rules", None) or []):
-        return TYRANID_CRITICAL_HITS
+    rules = getattr(ship, "special_rules", None) or []
+    for tag, table in _CRIT_TABLE_RULES:
+        if tag in rules:
+            return table
     return CRITICAL_HITS
 
 
