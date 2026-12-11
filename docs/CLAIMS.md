@@ -31,6 +31,7 @@ to do next, so no two sessions start the same work. Task numbers are the To do I
 | 7, 9 | Leftovers shelved for the owner (UNCONFIRMED_READINGS, OPEN_QUESTIONS) and set-up dialogs | next | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-09 |
 | 4, 5 | Leftovers waiting on the owner (docs/OPEN_QUESTIONS.md Q2-Q5) and the radical Ordo Xenos's reserve | next | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-03 |
 | 33 | The remaining guessed AI values | next | claude/battlefleet-gothic-simulator-3sUkl | 2026-11-26 |
+| 18 | Remaining code-structure follow-ups | active | copilot/independent-project-audit | 2026-12-11 |
 | 21 | Human-seat golden replay coverage and decision audit | done | copilot/independent-project-audit | 2026-12-11 |
 | 37 | Cowardly AI: prevent fleets and ships leaving the table too readily | done | copilot/independent-project-audit | 2026-12-10 |
 | 34 | Strategy planner follow-ups: easy AI, squadron plans, strategy horizon, VP move scoring, carried plans | done | copilot/independent-project-audit | 2026-12-10 |
@@ -54,7 +55,7 @@ conflicts) before building it.
 | Bundle | Source | Scenarios | Stage | Status | Branch | Since |
 | --- | --- | --- | --- | --- | --- | --- |
 
-Unclaimed, in the agreed order: 18's leftovers.
+Unclaimed, in the agreed order: none (18's leftovers are active on this branch).
 Fixed by the owner, not to be claimed early: 20 (Rust port), 23 (online play), 12 and 1
 (ML-trained AI; on hold).
 
