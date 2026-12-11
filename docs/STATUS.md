@@ -7,6 +7,8 @@
   fields are preserved.
 - Extracted reactive hull, bonded exo-plating, Foresight, and Brace saves into
   `_resolve_damage_saves`, preserving their order and the reported save count.
+- Extracted hulks' catastrophic-damage re-resolution into `_apply_hulk_damage`, preserving
+  the hulk branch's handling of zero and positive hull damage.
 - Validation: 2,266 tests passed, source lint passed, and whitespace checks passed.
 
 ## 2026-12-11: To do 18 movement validation helper

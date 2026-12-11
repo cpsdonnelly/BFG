@@ -1477,6 +1477,20 @@ def _resolve_damage_saves(target: Ship, remaining_hits: int, hits: int,
     return remaining_hits, target_braced, foresight, brace_saves
 
 
+def _apply_hulk_damage(target: Ship, summary: Dict, dice: DiceRoller,
+                       game_state: GameState) -> bool:
+    """Resolve the catastrophic result for a hulk hit, if this target is a hulk."""
+    if target.status not in ("drifting_hulk", "burning_hulk"):
+        return False
+    if summary["hull_hits"] > 0:
+        target.hits_remaining = 0
+        game_state.report(f"{target.name} (hulk) takes {summary['hull_hits']} "
+                          f"damage: rolls on the Catastrophic Damage table again")
+        summary["catastrophic"] = resolve_catastrophic(target, dice, game_state)
+        summary["destroyed"] = target.status == "destroyed"
+    return True
+
+
 def _apply_damage(target: Ship, hits: int, dice: DiceRoller,
                  game_state: GameState,
                  ignores_shields: bool = False,
@@ -1542,15 +1556,8 @@ def _apply_damage(target: Ship, hits: int, dice: DiceRoller,
         raise_alert(game_state, target.player, remaining_hits)       # reading: each hit
 
     # Owner ruling: a hulk that takes at least one point of damage rolls on
-    # the Catastrophic Damage table again (no critical hits on a hulk)
-    if target.status in ("drifting_hulk", "burning_hulk"):
-        if summary["hull_hits"] > 0:
-            target.hits_remaining = 0
-            game_state.report(f"{target.name} (hulk) takes {summary['hull_hits']} "
-                               f"damage: rolls on the Catastrophic Damage table again")
-            summary["catastrophic"] = resolve_catastrophic(target, dice, game_state)
-            summary["destroyed"] = target.status == "destroyed"
-    else:
+    # the Catastrophic Damage table again (no critical hits on a hulk).
+    if not _apply_hulk_damage(target, summary, dice, game_state):
         was_crippled = target.is_crippled
 
         hull_hits_applied = 0
