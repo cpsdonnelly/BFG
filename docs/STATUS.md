@@ -1,5 +1,20 @@
 # Session status and history
 
+## 2026-12-11 (integration to main): the bots' branches merged, checked
+
+- Merged into `main`: `copilot/independent-project-audit` (the refactors to 18, 19, 21, 34, 37; the
+  human-seat golden), `copilot/scenario-audit` (the extracted fan-zine bundles under scenarios/fanzine/)
+  and `claude/blissful-meitner-4kdr30` (claims only; already contained). The two claims tables and the
+  status file had conflicts; both sides were kept, and the stale "7, 9, 24" rows dropped.
+- Brief check on the merged code: `pytest -q` 2310 passed; `tools/golden.py verify` 53 of 53 replay
+  exactly; one seeded AI game with `--replay-check` replays the same (284 rolls); flake8 (E9,F) clean on
+  src/; every relative import in src/ resolves (under /usr/bin/python3.12: only the browser-only `js`
+  module in web_api.py, which is on hold); no function removed by the refactor is still referenced
+  (`_NodeCount` was the only one, private); all 59 tools/gui_checks scripts run under xvfb (the two
+  spectators need a difficulty argument: `normal`).
+- Not checked: the real windows by hand; the refactor was not compared game-by-game beyond the golden set
+  (tools/refactor_check.sh, 16 games, was not run).
+
 ## 2026-12-11 (claude/battlefleet-gothic-simulator-3sUkl, later still 6): To do 7, The Bait's reinforcements
 
 - After turn 1 the Bait's reinforcing groups can enter on a long edge, 0, half or the full reach from
