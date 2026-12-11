@@ -1,5 +1,14 @@
 # Session status and history
 
+## 2026-12-11: To do 19 Tyranid next-turn instinct valuation
+
+- `_move_score` now discounts an uncontrolled Tyranid ship's next-turn free-move versus
+  Instinctive Behaviour gain at the candidate end position. Synapse creatures and controlled
+  units add no term; the calculation reuses existing exact candidate scoring and phase
+  discounts.
+- Validation: 2,266 tests passed, source lint passed, and the seeded replay matched exactly
+  (284 rolls).
+
 ## 2026-12-11: To do 18 move-score helper module
 
 - Moved the firepower-unit conversion helpers into `ai_move_score.py`; `ai_player` continues

@@ -1259,8 +1259,81 @@ class AIPlayer:
         later = self._move_score(moved, enemy, order, 0.0, 0.0, None)
         return max(0.0, later - now) * phase_weight(2)
 
+    def _tyranid_instinct_next_turn(self, ship: Ship, x: float, y: float,
+                                    heading: float, enemy: Ship) -> float:
+        """Value the move's effect on next turn's Tyranid instinct chart.
+
+        The gain is the next-turn best free move minus the move prescribed by
+        Instinctive Behaviour, computed in the move-score's FP units and
+        discounted as a next-turn hit. Synapse creatures and controlled units
+        have no instinct move, so they add no term.
+        """
+        from .ai_hazards import _state_stamp, phase_weight
+        from .movement import aaf_bonus_dice
+        from .tyranids import (instinct, instinct_commands, instinct_of,
+                               is_synapse_creature)
+
+        if "tyranid" not in ship.special_rules or is_synapse_creature(ship):
+            return 0.0
+        if instinct_of(self.gs, ship) is None:
+            return 0.0
+
+        key = (_state_stamp(self.gs), ship.id, round(x, 1), round(y, 1),
+               round(heading, 1), enemy.id)
+        cache = self.__dict__.setdefault("_tyranid_instinct_next_cache", {})
+        if key in cache:
+            return cache[key]
+        if len(cache) > 500:
+            cache.clear()
+
+        future = _dc_replace(ship, x=x, y=y, heading=heading)
+        future_enemy = self._nearest_enemy(future)
+        if future_enemy is None:
+            cache[key] = 0.0
+            return 0.0
+
+        free = max((self._move_score(
+            future, future_enemy, "", *candidate[:3],
+            _ignore_tyranid_next=True)
+            for candidate in self._move_candidates(future, future_enemy, "", 0)),
+            default=0.0)
+
+        act = instinct(self.gs, future)
+        order = act.get("order") or ""
+        aaf = (int(round(3.5 * aaf_bonus_dice(future)))
+               if order == "all_ahead_full" else 0)
+        forced_commands = instinct_commands(
+            self.gs, future, order, aaf, act=act)
+        if forced_commands:
+            turn = sum(c.value for c in forced_commands
+                       if c.action == "turn_left") - sum(
+                           c.value for c in forced_commands
+                           if c.action == "turn_right")
+            dist = sum(c.value for c in forced_commands
+                       if c.action == "forward")
+            first = (forced_commands[0].value
+                     if (forced_commands and
+                         forced_commands[0].action == "forward" and
+                         len(forced_commands) > 1)
+                     else 0.0)
+            forced = self._move_score(
+                future, future_enemy, order, turn, dist, first,
+                _ignore_tyranid_next=True)
+        else:
+            forced = max((self._move_score(
+                future, future_enemy, order, *candidate[:3],
+                _ignore_tyranid_next=True)
+                for candidate in self._move_candidates(
+                    future, future_enemy, order, aaf)),
+                default=free)
+
+        gain = max(0.0, free - forced) * phase_weight(2)
+        cache[key] = gain
+        return gain
+
     def _move_score(self, ship: Ship, enemy: Ship, order: str, turn_deg: float,
-                    dist: float, turn_at: Optional[float], end=None, path=None) -> float:
+                    dist: float, turn_at: Optional[float], end=None, path=None,
+                    _ignore_tyranid_next: bool = False) -> float:
         """The move score of one candidate: guns that bear on the target (0.3
         of those on the nearest enemy), minus hazards and flagship danger on
         the way, exposure, carrier exposure, plus screening and explosions.
@@ -1310,6 +1383,9 @@ class AIPlayer:
             self._dock_term(ship, fx, fy, enemy),
             -self._minefield_term(ship, fx, fy, enemy),
         ))
+        if not _ignore_tyranid_next:
+            terms.append(self._tyranid_instinct_next_turn(
+                ship, fx, fy, fh, enemy))
         score = terms[0]
         for term in terms[1:]:
             score += term

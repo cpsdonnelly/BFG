@@ -2152,7 +2152,8 @@ Done: To do 2, 3, 6; most of 7.
       Planetary Assault capacity = spore cysts, Escalating +1, Exterminatus defender).
    4. AI: instinct-aware orders and synapse chains, closest-target shooting, contact weapons
       in the move score (base contact for tendrils / claws), the owner's three Tyranid fleets
-      as files (docs/OWNER_FLEETS.md).
+      as files (docs/OWNER_FLEETS.md), and next-turn Instinctive Behaviour valuation at
+      each candidate end (`_tyranid_instinct_next_turn`, 2026-12-11).
    Moved from TODO.md on 2026-12-03 when the item was finished:
    19. Dark Eldar and Tyranids. (Built 2026-12-02: the AI's boarding value with the 2D6
    (highest) for Tyranids and the Infested Space Station (`ai_hazards.boarding_vp`);

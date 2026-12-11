@@ -139,6 +139,34 @@ def test_instinct_board_declares_boarding_in_contact():
     assert not gs2.get_ship_by_id("t").boarding_target_id
 
 
+def test_move_score_values_next_turn_instinct_at_candidate_end():
+    from src.ai_player import AIPlayer
+
+    enemy = make_ship(id="e", player=2, x=60.0, y=50.0, heading=270.0)
+    drone = _drone(1, x=60.0, y=30.0, heading=90.0)
+    gs = _gs([drone, enemy])
+    tc = TurnController(gs, DiceStub([]))
+    ty.assign_instinct(gs, tc, 1)
+
+    ai = AIPlayer(1, None, gs, None, "normal")
+    d = gs.get_ship_by_id("d1")
+    e = gs.get_ship_by_id("e")
+    future = ty.instinct
+    candidate = make_ship(id="d1-future", player=1, x=60.0, y=45.0,
+                          heading=90.0, speed=15, special_rules=["tyranid"])
+    assert future(gs, candidate)["action"] == "board"
+
+    term = ai._tyranid_instinct_next_turn(d, 60.0, 45.0, 90.0, e)
+    assert isinstance(term, float) and term >= 0.0
+    assert ai._tyranid_instinct_next_turn(d, 60.0, 45.0, 90.0, e) == term
+
+    hive = _hive()
+    gs2 = _gs([hive, enemy])
+    ai2 = AIPlayer(1, None, gs2, None, "normal")
+    assert ai2._tyranid_instinct_next_turn(
+        gs2.get_ship_by_id("hive"), 60.0, 45.0, 90.0, enemy) == 0.0
+
+
 def test_ai_controls_the_unit_whose_instinct_costs_most_first():
     # one bio-ship in range of its prey (instinct: Lock On, what it would do
     # anyway) gains little from control; one 45cm off (instinct: drift at half
