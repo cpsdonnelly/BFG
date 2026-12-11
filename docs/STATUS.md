@@ -1,5 +1,12 @@
 # Session status and history
 
+## 2026-12-11: To do 18 movement-distance validation helper
+
+- Extracted the final speed, minimum-movement, and under-5cm defense checks from
+  `_validate_movement` into `_validate_movement_distance`, preserving existing messages and
+  exact distance thresholds.
+- Validation: 2,267 tests passed, source lint passed, and whitespace checks passed.
+
 ## 2026-12-11: To do 18 produced special-rule coverage
 
 - Added the reverse check to `tests/test_special_rule_tags.py`: every special-rule tag

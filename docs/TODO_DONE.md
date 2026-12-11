@@ -1987,8 +1987,9 @@ Done: To do 2, 3, 6; most of 7.
    resolution to `_resolve_shield_hits`, defensive saves to `_resolve_damage_saves`, hulk
    handling to `_apply_hulk_damage`, and ship hull hits / criticals / crippling to
    `_apply_ship_hull_damage`;
-   `validate_movement` now delegates its early special-move sequence checks to
-   `_special_move_sequence_error`, 2026-12-11; `setup_scenario`).
+   `validate_movement` delegates its early special-move sequence checks to
+   `_special_move_sequence_error` and final distance constraints to
+   `_validate_movement_distance`, 2026-12-11; `setup_scenario`).
 19. Dark Eldar and Tyranids (export 14, listed but unsupported, `UNBUILT_FACTION_RULES`).
    Dark Eldar (`bfgxr/rules/08_dark-eldar.md`): +1 Ld (the Eldar column), no minimum speed or
    turning distance, auto-pass Come to New Heading, shadowfields (a right shift, tracking

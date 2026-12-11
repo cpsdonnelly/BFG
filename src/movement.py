@@ -631,10 +631,21 @@ def _validate_movement(ship: Ship, commands: List[MoveCommand],
     result.crossed_blast_markers = crossed_any_blast
     result.distance_since_last_turn = 0.0 if in_a_turn else distance_since_last_turn
 
+    _validate_movement_distance(result, ship, special_order, min_spd, max_spd,
+                                phase_distance, stop_at_contact)
+
+    return result
+
+
+def _validate_movement_distance(result: MovementResult, ship: Ship,
+                                special_order: str, min_spd: float,
+                                max_spd: float, phase_distance: float,
+                                stop_at_contact: bool) -> None:
     # Check distance constraints
     blast_note = (f" (stops where it touched a blast marker at {max_spd:.1f}cm)"
                   if stop_at_contact else
-                  " (-5cm: moved through blast markers)" if crossed_any_blast else "")
+                  " (-5cm: moved through blast markers)"
+                  if result.crossed_blast_markers else "")
     if special_order == SpecialOrder.BURN_RETROS.value:
         if phase_distance > max_spd + 0.05:
             result.add_error(
@@ -661,8 +672,6 @@ def _validate_movement(ship: Ship, commands: List[MoveCommand],
             result.add_error("Ships must move unless on Burn Retros or in high orbit")
         elif phase_distance > 0:
             result.add_warning("Moved <5cm: counts as Defences on Gunnery table")
-
-    return result
 
 
 def record_staged_move(gs: GameState, ship_id: str, result: MovementResult,
