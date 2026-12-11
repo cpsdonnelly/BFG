@@ -690,6 +690,36 @@ class OrdnanceMovementMixin:
                     self.ctx.gs.ordnance[index] = marker.to_dict()
                     break
 
+    def _resolve_bomber_contact(self, marker, ships, to_remove_after):
+        """Resolve a bomber's attack against the ship assigned to its wave."""
+        from .ordnance import resolve_bomber_attack
+
+        plan = self._wave_plan.get(marker.id)
+        for ship in ships:
+            if plan is None or ship.id != plan["ship"]:
+                continue
+            if ship.is_destroyed or ship.is_disengaged:
+                continue
+            if self._check_cap_intercept(marker, ship, to_remove_after):
+                break
+
+            self.ctx.log(f"  {marker.ordnance_type} attacks {ship.name}!")
+            if self.ctx.gs.rule_turret_suppression_remastered:
+                result = resolve_bomber_attack(
+                    marker, ship, self.ctx.dice, self.ctx.gs,
+                    bonus_attacks=plan.get("bonus", 0))
+            elif plan["suppressed"]:
+                result = resolve_bomber_attack(
+                    marker, ship, self.ctx.dice, self.ctx.gs,
+                    suppressed_by_fighter=True)
+            else:
+                result = resolve_bomber_attack(marker, ship, self.ctx.dice, self.ctx.gs)
+
+            if result["hits"] > 0:
+                self.ctx.check_destruction(ship)
+            to_remove_after.add(marker.id)
+            break
+
     def _resolve_ship_contacts(self, ships, mover=None, skip_ids=frozenset(),
                                forced=None):
         """Ordnance touching ships attacks them (s.15): turrets fire at incoming
@@ -702,7 +732,7 @@ class OrdnanceMovementMixin:
         they count as touching whatever the end positions."""
         from .star_forts import hidden_from as _sf_hidden   # a star fort's quadrants
         from .ordnance import (check_torpedo_contact, is_torpedo_salvo,
-                               resolve_bomber_attack, resolve_mine_contact)
+                               resolve_mine_contact)
         from .geometry import circle_touches_square
 
         path_start = getattr(self, "_ord_path_start", None) or {}
@@ -771,40 +801,7 @@ class OrdnanceMovementMixin:
                     marker, ships, forced, touching, contact_point, to_remove_after)
 
             elif is_bomber:
-                # Bombers attack the enemy ship their wave (or they alone)
-                # contacted and faced turrets from
-                plan = self._wave_plan.get(marker.id)
-                for s in ships:
-                    if plan is None or s.id != plan["ship"]:
-                        continue
-                    if s.is_destroyed or s.is_disengaged:
-                        continue
-                    # CAP fighters intercept before the bomber attacks
-                    if self._check_cap_intercept(marker, s, to_remove_after):
-                        break
-
-                    self.ctx.log(
-                        f"  {marker.ordnance_type} attacks {s.name}!")
-
-                    # Turret suppression by fighters in the same wave: XR (s.27)
-                    # exactly 3 attacks for a suppressed bomber; Remastered p.82
-                    # the wave's fighter bonus once, on top of normal attacks
-                    if self.ctx.gs.rule_turret_suppression_remastered:
-                        result = resolve_bomber_attack(
-                            marker, s, self.ctx.dice, self.ctx.gs,
-                            bonus_attacks=plan.get("bonus", 0))
-                    elif plan["suppressed"]:
-                        result = resolve_bomber_attack(
-                            marker, s, self.ctx.dice, self.ctx.gs,
-                            suppressed_by_fighter=True)
-                    else:
-                        result = resolve_bomber_attack(
-                            marker, s, self.ctx.dice, self.ctx.gs)
-
-                    if result["hits"] > 0:
-                        self.ctx.check_destruction(s)
-                    to_remove_after.add(marker.id)
-                    break
+                self._resolve_bomber_contact(marker, ships, to_remove_after)
 
             elif marker.ordnance_type == OrdnanceType.MINE_FIELD.value:
                 # Mine fields detonate against any ship in contact (friend or foe).

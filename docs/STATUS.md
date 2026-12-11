@@ -10,6 +10,8 @@
   `_resolve_attack_craft_waves`, preserving wave plans and spent-marker handling.
 - Extracted per-salvo torpedo contact resolution into `_resolve_torpedo_contact`, retaining
   first-contact ordering, attack state, and carry-through behavior.
+- Extracted bomber attacks against their wave's assigned ship into
+  `_resolve_bomber_contact`.
 - Validation: 2,266 tests passed, source lint passed, and whitespace checks passed.
 
 ## 2026-12-11: To do 18 damage resolution helper
