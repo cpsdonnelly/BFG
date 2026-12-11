@@ -130,7 +130,8 @@ Done: To do 2, 3, 6; most of 7.
    dialogs for players' set-up choices (Escalating divisions: built 2026-12-11, a minimal
    prompt in game_flow `_division_choice_hook`; Navigate the Storm's rifts: built 2026-12-11, a human picks each rift from six spots
    (`GameFlow._rift_choice_hook`); Escalating markers, Navigate the
-   Storm's rifts, Destroy the Docks' satellites and fields, the narrative Convoy's clusters
+   Storm's rifts, Destroy the Docks' fields (the satellites: built 2026-12-11, a human picks each of the eight
+   from the three types, `GameFlow._satellite_choice_hook`), the narrative Convoy's clusters
    and markers, a human attacker placing Planetary Assault / Craftworld patrols) and hiding
    contact markers from a human; the biosphere choice (needs battlezones modelled: the
    engine doesn't roll the phenomena tables); the low orbit defences (ground facilities,
