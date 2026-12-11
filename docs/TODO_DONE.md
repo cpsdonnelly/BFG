@@ -1970,8 +1970,8 @@ Done: To do 2, 3, 6; most of 7.
    fire pool (ordnance launch previews now use the engine's launch helpers; asteroid-field
    fire now reaches the engine unhalved to avoid applying that modifier twice); a `ScenarioDef`
    registry replacing the scenario-mode
-   ladders; `ai_player.py` split (movement, scenario terms, orders, shooting, ordnance, AA)
-   with `_move_score` as a list of terms; one `mount_expected_hits` helper replacing the
+   ladders;    `ai_player.py` split (movement, scenario terms, orders, shooting, ordnance, AA)
+   with `_move_score` now recording ordered score terms (2026-12-11); one `mount_expected_hits` helper replacing the
    0.35 copies (done as `ai_hazards.battery_hits` / `_gun_hits`, To do 30); `ai/weights.py` for every judgement weight; rules out
    of the UI (squadron limits already live in `squadrons.py`; campaign hull repair is now shared
    with `campaign.py`, 2026-12-11); the long functions

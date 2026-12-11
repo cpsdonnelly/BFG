@@ -1,5 +1,11 @@
 # Session status and history
 
+## 2026-12-11: To do 18 move score terms
+
+- `_move_score` now records its contributions in order and accumulates them without changing
+  their evaluation or addition order.
+- Validation: 2,265 tests passed; source lint passed; seeded game and replay matched (284 rolls).
+
 ## 2026-12-11: To do 18 critical-entry conditional effect
 
 - Bridge Smashed entries now carry the normal Leadership loss and Demiurg damage alternative.

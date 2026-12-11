@@ -1291,34 +1291,39 @@ class AIPlayer:
         if path is None:
             path = self._simulate_path(ship, turn_deg, dist, turn_at)
         trap = self._edge_trap_penalty(ship, fx, fy, fh, enemy)
-        score = (-trap + self._arc_score(ship, fx, fy, fh, enemy)
-                 - self._position_penalty(fx, fy, ship, path, order, enemy))
+        terms = [-trap + self._arc_score(ship, fx, fy, fh, enemy)
+                 - self._position_penalty(fx, fy, ship, path, order, enemy)]
         near = getattr(self, "_move_nearest", None)
         if near is not None and near.id != enemy.id:
-            score += 0.3 * self._arc_score(ship, fx, fy, fh, near)
-        score += self.COVERAGE_WEIGHT * self._mount_coverage(ship, fx, fy, fh, enemy)
-        score += self._kite_bonus(ship, fx, fy, fh, enemy)
-        score -= self._exposure_penalty(ship, fx, fy, fh, enemy)
-        score -= self._carrier_exposure(ship, fx, fy, enemy)
-        score -= self._teleport_exposure(ship, fx, fy, enemy)
-        score += self._teleport_reach(ship, fx, fy, enemy, order)
-        score += self._boarding_reach(ship, fx, fy, enemy)
-        score += self._screen_bonus(ship, fx, fy, fh, enemy)
-        score += self._explosion_term(ship, fx, fy, enemy)
-        score += self._fire_ship_term(ship, fx, fy, enemy)
-        score += self._disengage_spot(ship, fx, fy, fh, enemy)
-        score += self._objective_term(ship, fx, fy, enemy)
-        score += self._rescue_escape(ship, fx, fy, enemy)
-        score += self._breakthrough(ship, fx, fy, enemy)
-        score += self._convoy_run(ship, fx, fy, enemy)
-        score += self._bombard_approach(ship, fx, fy, enemy)
-        score += self._planet_term(ship, fx, fy, enemy, fh)
-        score += self._macharia_approach(ship, fx, fy, fh, enemy)
-        score += self._coherency_term(ship, fx, fy, enemy)
-        score += self._massed_turret_term(ship, fx, fy, enemy)
-        score += self._buff_term(ship, fx, fy, enemy)
-        score += self._dock_term(ship, fx, fy, enemy)
-        score -= self._minefield_term(ship, fx, fy, enemy)
+            terms.append(0.3 * self._arc_score(ship, fx, fy, fh, near))
+        terms.extend((
+            self.COVERAGE_WEIGHT * self._mount_coverage(ship, fx, fy, fh, enemy),
+            self._kite_bonus(ship, fx, fy, fh, enemy),
+            -self._exposure_penalty(ship, fx, fy, fh, enemy),
+            -self._carrier_exposure(ship, fx, fy, enemy),
+            -self._teleport_exposure(ship, fx, fy, enemy),
+            self._teleport_reach(ship, fx, fy, enemy, order),
+            self._boarding_reach(ship, fx, fy, enemy),
+            self._screen_bonus(ship, fx, fy, fh, enemy),
+            self._explosion_term(ship, fx, fy, enemy),
+            self._fire_ship_term(ship, fx, fy, enemy),
+            self._disengage_spot(ship, fx, fy, fh, enemy),
+            self._objective_term(ship, fx, fy, enemy),
+            self._rescue_escape(ship, fx, fy, enemy),
+            self._breakthrough(ship, fx, fy, enemy),
+            self._convoy_run(ship, fx, fy, enemy),
+            self._bombard_approach(ship, fx, fy, enemy),
+            self._planet_term(ship, fx, fy, enemy, fh),
+            self._macharia_approach(ship, fx, fy, fh, enemy),
+            self._coherency_term(ship, fx, fy, enemy),
+            self._massed_turret_term(ship, fx, fy, enemy),
+            self._buff_term(ship, fx, fy, enemy),
+            self._dock_term(ship, fx, fy, enemy),
+            -self._minefield_term(ship, fx, fy, enemy),
+        ))
+        score = terms[0]
+        for term in terms[1:]:
+            score += term
         return score
 
     def _fire_ship_term(self, ship: Ship, x: float, y: float, target: Ship) -> float:
