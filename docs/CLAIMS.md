@@ -80,7 +80,7 @@ conflicts) before building it.
 | R2 map redraw (BFG-Scenarios, extracted/redrawn/) | BFG Magazine 1-19 maps not in R1 (bfg_magazine_a and bfg_magazine_b) | redrawn PNGs and review items | redraw | released (done; 19 maps redrawn in R2, 3 Elaysion campaign maps skipped, items N1-N9 in review/map_redraw_R2_review.md) | claude/blissful-meitner-4kdr30 | 2026-12-11 |
 | R3 map redraw (BFG-Scenarios, extracted/redrawn/) | Distant Darkness, Invasion, Warp Storm, Planet Killer, Tactica Voidis maps not in R1 | redrawn PNGs and review items | redraw | released (done; 17 maps redrawn in R3a and R3b; Callavell and 11 booklet-variant maps left, items O1-O11 and P1-P9 in review/map_redraw_R3_review.md) | claude/blissful-meitner-4kdr30 | 2026-12-11 |
 | R4 map redraw (BFG-Scenarios, extracted/redrawn/) | Book of Nemesis, Starblade, Tournament Mission Pack, Advanced Scenarios maps not in R1 | redrawn PNGs and review items | redraw | released (done; 24 tp/adv maps in R4c, items R1-R8 in map_redraw_R4_review.md; 83 maps total redrawn) | claude/blissful-meitner-4kdr30 | 2026-12-11 |
-| R5 map redraw (BFG-Scenarios, extracted/redrawn/) | Warp Rift maps (warp_rift_a and warp_rift_b) not in R1 | redrawn PNGs and review items | redraw | active | claude/blissful-meitner-4kdr30 | 2026-12-11 |
+| R5 map redraw (BFG-Scenarios, extracted/redrawn/) | Warp Rift maps (warp_rift_a and warp_rift_b) not in R1 | redrawn PNGs and review items | redraw | released (done; 19 Warp Rift maps, items V1-V13 in map_redraw_R5_review.md; 102 maps redrawn in all) | claude/blissful-meitner-4kdr30 | 2026-12-11 |
 
 Unclaimed, in the agreed order: none (18's leftovers are active on this branch).
 Fixed by the owner, not to be claimed early: 20 (Rust port), 23 (online play), 12 and 1

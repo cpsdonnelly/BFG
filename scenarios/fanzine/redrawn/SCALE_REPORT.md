@@ -87,5 +87,24 @@ Each redraw `X.png` has `X.json` beside it: the table frame, every zone, circle,
 | R4 | tp-c4-neutron-star | 619 x 380 | 2 | 3.6 | yes |
 | R4 | tp-c5-shepard-moon | 619 x 380 | 2 | 3.6 | yes |
 | R4 | tp-c6-hide-seek | 619 x 380 | 2 | 3.6 | yes |
+| R5 | wr-battle-of-srinagar | 640 x 388 | 3 | 3.15 | yes |
+| R5 | wr-convoy-battle | 600 x 450 | 4 | 2.619 | yes |
+| R5 | wr-engagement-at-norduun | 640 x 409 | 8 | 3.522 | no (2.565 to 3.634) |
+| R5 | wr-fall-of-arcianr | 600 x 391 | 2 | 2.249 | no (0.68 to 3.818) |
+| R5 | wr-fall-of-hyra | 640 x 370 | 5 | 2.936 | no (2.403 to 3.804) |
+| R5 | wr-fleet-engagement-variant | 640 x 422 | 4 | 4.019 | no (3.723 to 4.337) |
+| R5 | wr-minor-engagement-a | 480 x 480 | 0 |  | no printed distances |
+| R5 | wr-minor-engagement-b | 480 x 481 | 0 |  | no printed distances |
+| R5 | wr-mobeel-narrows | 640 x 473 | 2 | 3.478 | yes |
+| R5 | wr-scavengers-assemble | 620 x 347 | 3 | 2.901 | no (2.875 to 20.667) |
+| R5 | wr-solblade-ahbtospars-folly | 640 x 381 | 3 | 1.493 | no (1.469 to 4.599) |
+| R5 | wr-solblade-asteroids | 640 x 378 | 0 |  | no printed distances |
+| R5 | wr-solblade-do-not-falter | 640 x 381 | 1 | 2.643 | yes |
+| R5 | wr-solblade-let-them-burn | 640 x 359 | 1 | 1.128 | yes |
+| R5 | wr-solblade-master-node | 640 x 361 | 2 | 1.369 | no (1.199 to 1.538) |
+| R5 | wr-space-wolf-hunter-hunted | 600 x 307 | 2 | 5.305 | yes |
+| R5 | wr-space-wolf-wolf-hunt | 620 x 355 | 3 | 1.909 | yes |
+| R5 | wr-unknown-weapons | 520 x 519 | 2 | 1.611 | yes |
+| R5 | wr-who-goes-there | 560 x 305 | 4 | 2.83 | no (2.157 to 3.807) |
 
-Totals: 83 maps; 56 to scale, 19 not to scale, 8 with no printed distance.
+Totals: 102 maps; 64 to scale, 27 not to scale, 11 with no printed distance.

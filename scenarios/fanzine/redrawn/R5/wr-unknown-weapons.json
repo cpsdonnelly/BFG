@@ -1,0 +1,100 @@
+{
+ "image": "wr-unknown-weapons.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  520,
+  519
+ ],
+ "scale": {
+  "dimension_count": 2,
+  "units_per_cm_median": 1.611,
+  "units_per_cm_min": 1.605,
+  "units_per_cm_max": 1.617,
+  "consistent": true
+ },
+ "dimensions": [
+  {
+   "from": [
+    254.76510067114094,
+    0.0
+   ],
+   "to": [
+    254.76510067114094,
+    80.26845637583892
+   ],
+   "label": "50cm",
+   "cm": 50.0,
+   "length_units": 80.3,
+   "units_per_cm": 1.605
+  },
+  {
+   "from": [
+    0.0,
+    261.744966442953
+   ],
+   "to": [
+    80.85011185682326,
+    261.744966442953
+   ],
+   "label": "50cm",
+   "cm": 50.0,
+   "length_units": 80.9,
+   "units_per_cm": 1.617
+  }
+ ],
+ "regions": [
+  {
+   "shape": "rect",
+   "x0": 80.85011185682326,
+   "y0": 80.26845637583892,
+   "x1": 436.241610738255,
+   "y1": 434.496644295302,
+   "labels": [
+    "Tyranid\nDeployment"
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "text": "Tyranid\nDeployment",
+   "at": [
+    258.255033557047,
+    244.29530201342283
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "rect",
+   "x0": 80.85011185682326,
+   "y0": 80.26845637583892,
+   "x1": 436.241610738255,
+   "y1": 434.496644295302
+  },
+  {
+   "kind": "text",
+   "x": 258.255033557047,
+   "y": 244.29530201342283,
+   "text": "Tyranid\nDeployment",
+   "rotate": 0
+  },
+  {
+   "kind": "dim",
+   "x0": 254.76510067114094,
+   "y0": 0.0,
+   "x1": 254.76510067114094,
+   "y1": 80.26845637583892,
+   "label": "50cm",
+   "size": 30
+  },
+  {
+   "kind": "dim",
+   "x0": 0.0,
+   "y0": 261.744966442953,
+   "x1": 80.85011185682326,
+   "y1": 261.744966442953,
+   "label": "50cm",
+   "size": 30
+  }
+ ]
+}

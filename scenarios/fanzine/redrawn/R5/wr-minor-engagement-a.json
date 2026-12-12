@@ -1,0 +1,140 @@
+{
+ "image": "wr-minor-engagement-a.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  480,
+  480
+ ],
+ "scale": {
+  "dimension_count": 0,
+  "units_per_cm_median": null,
+  "units_per_cm_min": null,
+  "units_per_cm_max": null,
+  "consistent": false
+ },
+ "dimensions": [],
+ "regions": [
+  {
+   "shape": "rect",
+   "x0": 321.875,
+   "y0": 0.0,
+   "x1": 478.125,
+   "y1": 158.125,
+   "labels": [
+    "A"
+   ]
+  },
+  {
+   "shape": "rect",
+   "x0": 1.25,
+   "y0": 320.625,
+   "x1": 157.5,
+   "y1": 480.0,
+   "labels": [
+    "B"
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "text": "A",
+   "at": [
+    400.0,
+    78.75
+   ]
+  },
+  {
+   "text": "B",
+   "at": [
+    79.375,
+    400.0
+   ]
+  },
+  {
+   "text": "30cm",
+   "at": [
+    270.0,
+    64.375
+   ]
+  },
+  {
+   "text": "30cm",
+   "at": [
+    395.625,
+    181.875
+   ]
+  },
+  {
+   "text": "30cm",
+   "at": [
+    68.75,
+    297.5
+   ]
+  },
+  {
+   "text": "30cm",
+   "at": [
+    205.0,
+    392.5
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "rect",
+   "x0": 321.875,
+   "y0": 0.0,
+   "x1": 478.125,
+   "y1": 158.125
+  },
+  {
+   "kind": "rect",
+   "x0": 1.25,
+   "y0": 320.625,
+   "x1": 157.5,
+   "y1": 480.0
+  },
+  {
+   "kind": "text",
+   "x": 400.0,
+   "y": 78.75,
+   "text": "A",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 79.375,
+   "y": 400.0,
+   "text": "B",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 270.0,
+   "y": 64.375,
+   "text": "30cm",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 395.625,
+   "y": 181.875,
+   "text": "30cm",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 68.75,
+   "y": 297.5,
+   "text": "30cm",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 205.0,
+   "y": 392.5,
+   "text": "30cm",
+   "rotate": 0
+  }
+ ]
+}
