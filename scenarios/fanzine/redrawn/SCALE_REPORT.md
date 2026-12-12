@@ -51,6 +51,12 @@ Each redraw `X.png` has `X.json` beside it: the table frame, every zone, circle,
 | R3 | tv-star-fort-assault-deployment-a | 407 x 210 | 3 | 1.733 | yes |
 | R3 | tv-star-fort-assault-deployment-b | 430 x 212 | 3 | 1.767 | yes |
 | R3 | ws-torpedo-run | 502 x 285 | 2 | 1.567 | yes |
+| R4 | adv-black-hole | 574 x 380 | 2 | 2.284 | yes |
+| R4 | adv-brace-for-impact | 570 x 380 | 2 | 2.8 | yes |
+| R4 | adv-capture-station | 570 x 380 | 2 | 2.725 | yes |
+| R4 | adv-road-to-hell | 574 x 380 | 4 | 2.417 | no (2.2 to 2.633) |
+| R4 | adv-unexpected-encounter | 570 x 380 | 0 |  | no printed distances |
+| R4 | adv-wrecks-o-plenty | 570 x 380 | 2 | 2.725 | yes |
 | R4 | nem-ambush | 444 x 426 | 2 | 3.942 | yes |
 | R4 | nem-capture-hulk | 508 x 375 | 2 | 33.867 | yes |
 | R4 | nem-death-governor | 403 x 400 | 1 | 1.4 | yes |
@@ -63,5 +69,23 @@ Each redraw `X.png` has `X.json` beside it: the table frame, every zone, circle,
 | R4 | nem-recon-force | 483 x 320 | 1 | 4.817 | yes |
 | R4 | nem-shadow-comet | 285 x 295 | 1 | 3.244 | yes |
 | R4 | nem-titan-clash | 631 x 420 | 3 | 3.4 | yes |
+| R4 | tp-a1-manna | 733 x 380 | 1 | 2.867 | yes |
+| R4 | tp-a2-road-to-hell | 730 x 380 | 1 | 2.9 | yes |
+| R4 | tp-a3-space-power | 741 x 380 | 1 | 2.578 | yes |
+| R4 | tp-a4-edge-of-warp | 627 x 380 | 2 | 2.35 | yes |
+| R4 | tp-a5-scavenger-hunt | 623 x 380 | 2 | 2.4 | yes |
+| R4 | tp-a6-black-hole | 627 x 380 | 2 | 2.4 | yes |
+| R4 | tp-b1-sink-bismark | 619 x 380 | 2 | 2.417 | yes |
+| R4 | tp-b2-supply-run | 619 x 380 | 2 | 2.4 | yes |
+| R4 | tp-b3-unexpected-encounter | 627 x 380 | 0 |  | no printed distances |
+| R4 | tp-b4-derelict-base | 619 x 380 | 2 | 2.4 | yes |
+| R4 | tp-b5-research-platform | 619 x 380 | 2 | 3.6 | yes |
+| R4 | tp-b6-retrieve-salvage | 619 x 380 | 2 | 3.6 | yes |
+| R4 | tp-c1-protect-salvage | 619 x 380 | 2 | 3.6 | yes |
+| R4 | tp-c2-brace-for-impact | 619 x 380 | 2 | 3.6 | yes |
+| R4 | tp-c3-wrecks | 619 x 380 | 2 | 3.6 | yes |
+| R4 | tp-c4-neutron-star | 619 x 380 | 2 | 3.6 | yes |
+| R4 | tp-c5-shepard-moon | 619 x 380 | 2 | 3.6 | yes |
+| R4 | tp-c6-hide-seek | 619 x 380 | 2 | 3.6 | yes |
 
-Totals: 59 maps; 35 to scale, 18 not to scale, 6 with no printed distance.
+Totals: 83 maps; 56 to scale, 19 not to scale, 8 with no printed distance.

@@ -1,0 +1,110 @@
+{
+ "image": "tp-a4-edge-of-warp.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  627,
+  380
+ ],
+ "scale": {
+  "dimension_count": 2,
+  "units_per_cm_median": 2.35,
+  "units_per_cm_min": 2.333,
+  "units_per_cm_max": 2.367,
+  "consistent": true
+ },
+ "dimensions": [
+  {
+   "from": [
+    169,
+    2
+   ],
+   "to": [
+    169,
+    72
+   ],
+   "label": "30cm",
+   "cm": 30.0,
+   "length_units": 70.0,
+   "units_per_cm": 2.333
+  },
+  {
+   "from": [
+    169,
+    307
+   ],
+   "to": [
+    169,
+    378
+   ],
+   "label": "30cm",
+   "cm": 30.0,
+   "length_units": 71.0,
+   "units_per_cm": 2.367
+  }
+ ],
+ "regions": [],
+ "labels": [
+  {
+   "text": "Deployment Zone",
+   "at": [
+    389,
+    37
+   ]
+  },
+  {
+   "text": "Deployment Zone",
+   "at": [
+    376,
+    342
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "line",
+   "x0": 0,
+   "y0": 74,
+   "x1": 627,
+   "y1": 74
+  },
+  {
+   "kind": "line",
+   "x0": 0,
+   "y0": 305,
+   "x1": 627,
+   "y1": 305
+  },
+  {
+   "kind": "dim",
+   "x0": 169,
+   "y0": 2,
+   "x1": 169,
+   "y1": 72,
+   "label": "30cm",
+   "size": 32
+  },
+  {
+   "kind": "dim",
+   "x0": 169,
+   "y0": 307,
+   "x1": 169,
+   "y1": 378,
+   "label": "30cm",
+   "size": 32
+  },
+  {
+   "kind": "text",
+   "x": 389,
+   "y": 37,
+   "text": "Deployment Zone",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 376,
+   "y": 342,
+   "text": "Deployment Zone",
+   "rotate": 0
+  }
+ ]
+}

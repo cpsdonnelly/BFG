@@ -1,0 +1,126 @@
+{
+ "image": "adv-unexpected-encounter.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  570,
+  380
+ ],
+ "scale": {
+  "dimension_count": 0,
+  "units_per_cm_median": null,
+  "units_per_cm_min": null,
+  "units_per_cm_max": null,
+  "consistent": false
+ },
+ "dimensions": [],
+ "regions": [],
+ "labels": [
+  {
+   "text": "1\nPlayer A",
+   "at": [
+    95,
+    95
+   ]
+  },
+  {
+   "text": "2\nPlayer A",
+   "at": [
+    285,
+    95
+   ]
+  },
+  {
+   "text": "3\nPlayer A",
+   "at": [
+    475,
+    95
+   ]
+  },
+  {
+   "text": "1\nPlayer B",
+   "at": [
+    95,
+    285
+   ]
+  },
+  {
+   "text": "2\nPlayer B",
+   "at": [
+    285,
+    285
+   ]
+  },
+  {
+   "text": "3\nPlayer B",
+   "at": [
+    475,
+    285
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "line",
+   "x0": 190,
+   "y0": 0,
+   "x1": 190,
+   "y1": 380
+  },
+  {
+   "kind": "line",
+   "x0": 380,
+   "y0": 0,
+   "x1": 380,
+   "y1": 380
+  },
+  {
+   "kind": "line",
+   "x0": 0,
+   "y0": 190,
+   "x1": 570,
+   "y1": 190
+  },
+  {
+   "kind": "text",
+   "x": 95,
+   "y": 95,
+   "text": "1\nPlayer A",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 285,
+   "y": 95,
+   "text": "2\nPlayer A",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 475,
+   "y": 95,
+   "text": "3\nPlayer A",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 95,
+   "y": 285,
+   "text": "1\nPlayer B",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 285,
+   "y": 285,
+   "text": "2\nPlayer B",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 475,
+   "y": 285,
+   "text": "3\nPlayer B",
+   "rotate": 0
+  }
+ ]
+}

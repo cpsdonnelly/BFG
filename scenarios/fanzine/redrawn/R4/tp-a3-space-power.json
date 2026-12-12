@@ -1,0 +1,72 @@
+{
+ "image": "tp-a3-space-power.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  741,
+  380
+ ],
+ "scale": {
+  "dimension_count": 1,
+  "units_per_cm_median": 2.578,
+  "units_per_cm_min": 2.578,
+  "units_per_cm_max": 2.578,
+  "consistent": true
+ },
+ "dimensions": [
+  {
+   "from": [
+    2,
+    12
+   ],
+   "to": [
+    118,
+    12
+   ],
+   "label": "45cm",
+   "cm": 45.0,
+   "length_units": 116.0,
+   "units_per_cm": 2.578
+  }
+ ],
+ "regions": [],
+ "labels": [],
+ "primitives": [
+  {
+   "kind": "line",
+   "x0": 118,
+   "y0": 0,
+   "x1": 741,
+   "y1": 268
+  },
+  {
+   "kind": "line",
+   "x0": 0,
+   "y0": 109,
+   "x1": 628,
+   "y1": 380
+  },
+  {
+   "kind": "dim",
+   "x0": 2,
+   "y0": 12,
+   "x1": 118,
+   "y1": 12,
+   "label": "45cm",
+   "size": 32
+  },
+  {
+   "kind": "arrow",
+   "x0": 12,
+   "y0": 2,
+   "x1": 12,
+   "y1": 105
+  },
+  {
+   "kind": "arrow",
+   "x0": 12,
+   "y0": 105,
+   "x1": 12,
+   "y1": 2
+  }
+ ]
+}

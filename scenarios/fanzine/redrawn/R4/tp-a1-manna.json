@@ -1,0 +1,109 @@
+{
+ "image": "tp-a1-manna.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  733,
+  380
+ ],
+ "scale": {
+  "dimension_count": 1,
+  "units_per_cm_median": 2.867,
+  "units_per_cm_min": 2.867,
+  "units_per_cm_max": 2.867,
+  "consistent": true
+ },
+ "dimensions": [
+  {
+   "from": [
+    198,
+    292
+   ],
+   "to": [
+    198,
+    378
+   ],
+   "label": "30cm",
+   "cm": 30.0,
+   "length_units": 86.0,
+   "units_per_cm": 2.867
+  }
+ ],
+ "regions": [
+  {
+   "shape": "rect",
+   "x0": 0,
+   "y0": 0,
+   "x1": 733,
+   "y1": 93,
+   "fill": [
+    205,
+    205,
+    205
+   ],
+   "labels": []
+  },
+  {
+   "shape": "rect",
+   "x0": 0,
+   "y0": 290,
+   "x1": 733,
+   "y1": 380,
+   "fill": [
+    205,
+    205,
+    205
+   ],
+   "labels": []
+  }
+ ],
+ "labels": [],
+ "primitives": [
+  {
+   "kind": "rect",
+   "x0": 0,
+   "y0": 0,
+   "x1": 733,
+   "y1": 93,
+   "fill": [
+    205,
+    205,
+    205
+   ]
+  },
+  {
+   "kind": "rect",
+   "x0": 0,
+   "y0": 290,
+   "x1": 733,
+   "y1": 380,
+   "fill": [
+    205,
+    205,
+    205
+   ]
+  },
+  {
+   "kind": "line",
+   "x0": 0,
+   "y0": 93,
+   "x1": 733,
+   "y1": 93
+  },
+  {
+   "kind": "line",
+   "x0": 0,
+   "y0": 290,
+   "x1": 733,
+   "y1": 290
+  },
+  {
+   "kind": "dim",
+   "x0": 198,
+   "y0": 292,
+   "x1": 198,
+   "y1": 378,
+   "label": "30cm",
+   "size": 32
+  }
+ ]
+}

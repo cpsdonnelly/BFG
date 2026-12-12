@@ -1,0 +1,110 @@
+{
+ "image": "adv-black-hole.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  574,
+  380
+ ],
+ "scale": {
+  "dimension_count": 2,
+  "units_per_cm_median": 2.284,
+  "units_per_cm_min": 2.2,
+  "units_per_cm_max": 2.367,
+  "consistent": true
+ },
+ "dimensions": [
+  {
+   "from": [
+    155,
+    2
+   ],
+   "to": [
+    155,
+    68
+   ],
+   "label": "30cm",
+   "cm": 30.0,
+   "length_units": 66.0,
+   "units_per_cm": 2.2
+  },
+  {
+   "from": [
+    155,
+    307
+   ],
+   "to": [
+    155,
+    378
+   ],
+   "label": "30cm",
+   "cm": 30.0,
+   "length_units": 71.0,
+   "units_per_cm": 2.367
+  }
+ ],
+ "regions": [],
+ "labels": [
+  {
+   "text": "Deployment Zone",
+   "at": [
+    356,
+    35
+   ]
+  },
+  {
+   "text": "Deployment Zone",
+   "at": [
+    344,
+    342
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "line",
+   "x0": 0,
+   "y0": 70,
+   "x1": 574,
+   "y1": 70
+  },
+  {
+   "kind": "line",
+   "x0": 0,
+   "y0": 305,
+   "x1": 574,
+   "y1": 305
+  },
+  {
+   "kind": "dim",
+   "x0": 155,
+   "y0": 2,
+   "x1": 155,
+   "y1": 68,
+   "label": "30cm",
+   "size": 32
+  },
+  {
+   "kind": "dim",
+   "x0": 155,
+   "y0": 307,
+   "x1": 155,
+   "y1": 378,
+   "label": "30cm",
+   "size": 32
+  },
+  {
+   "kind": "text",
+   "x": 356,
+   "y": 35,
+   "text": "Deployment Zone",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 344,
+   "y": 342,
+   "text": "Deployment Zone",
+   "rotate": 0
+  }
+ ]
+}
