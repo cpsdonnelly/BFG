@@ -1,0 +1,136 @@
+{
+ "image": "wr-eisner-incident.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  445,
+  278
+ ],
+ "scale": {
+  "dimension_count": 0,
+  "units_per_cm_median": null,
+  "units_per_cm_min": null,
+  "units_per_cm_max": null,
+  "consistent": false
+ },
+ "dimensions": [],
+ "regions": [
+  {
+   "shape": "circle",
+   "cx": 218,
+   "cy": 224,
+   "r": 46,
+   "labels": []
+  },
+  {
+   "shape": "circle",
+   "cx": 218,
+   "cy": 224,
+   "r": 22,
+   "labels": []
+  },
+  {
+   "shape": "circle",
+   "cx": 218,
+   "cy": 224,
+   "r": 10,
+   "fill": "white",
+   "labels": []
+  }
+ ],
+ "labels": [
+  {
+   "text": "deployment",
+   "at": [
+    72,
+    42
+   ]
+  },
+  {
+   "text": "deployment",
+   "at": [
+    368,
+    42
+   ]
+  },
+  {
+   "text": "Event Horizon",
+   "at": [
+    285,
+    192
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "dim",
+   "x0": 8,
+   "y0": 52,
+   "x1": 48,
+   "y1": 12,
+   "label": null,
+   "dash": false
+  },
+  {
+   "kind": "dim",
+   "x0": 437,
+   "y0": 52,
+   "x1": 397,
+   "y1": 12,
+   "label": null,
+   "dash": false
+  },
+  {
+   "kind": "text",
+   "x": 72,
+   "y": 42,
+   "text": "deployment",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 368,
+   "y": 42,
+   "text": "deployment",
+   "rotate": 0
+  },
+  {
+   "kind": "circle",
+   "cx": 218,
+   "cy": 224,
+   "r": 46
+  },
+  {
+   "kind": "circle",
+   "cx": 218,
+   "cy": 224,
+   "r": 22
+  },
+  {
+   "kind": "circle",
+   "cx": 218,
+   "cy": 224,
+   "r": 10,
+   "fill": "white"
+  },
+  {
+   "kind": "disc",
+   "x": 221,
+   "y": 211,
+   "r": 2.2
+  },
+  {
+   "kind": "arrow",
+   "x0": 285,
+   "y0": 200,
+   "x1": 225,
+   "y1": 207
+  },
+  {
+   "kind": "text",
+   "x": 285,
+   "y": 192,
+   "text": "Event Horizon",
+   "rotate": 0
+  }
+ ]
+}

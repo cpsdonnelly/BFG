@@ -1,0 +1,253 @@
+{
+ "image": "m14-cerberus-2-warp-space.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  736,
+  383
+ ],
+ "scale": {
+  "dimension_count": 6,
+  "units_per_cm_median": 3.333,
+  "units_per_cm_min": 3.0,
+  "units_per_cm_max": 3.333,
+  "consistent": true
+ },
+ "dimensions": [
+  {
+   "from": [
+    0,
+    23
+   ],
+   "to": [
+    50,
+    23
+   ],
+   "label": "15cm",
+   "cm": 15.0,
+   "length_units": 50.0,
+   "units_per_cm": 3.333
+  },
+  {
+   "from": [
+    686,
+    23
+   ],
+   "to": [
+    736,
+    23
+   ],
+   "label": "15cm",
+   "cm": 15.0,
+   "length_units": 50.0,
+   "units_per_cm": 3.333
+  },
+  {
+   "from": [
+    0,
+    360
+   ],
+   "to": [
+    50,
+    360
+   ],
+   "label": "15cm",
+   "cm": 15.0,
+   "length_units": 50.0,
+   "units_per_cm": 3.333
+  },
+  {
+   "from": [
+    686,
+    360
+   ],
+   "to": [
+    736,
+    360
+   ],
+   "label": "15cm",
+   "cm": 15.0,
+   "length_units": 50.0,
+   "units_per_cm": 3.333
+  },
+  {
+   "from": [
+    668,
+    4
+   ],
+   "to": [
+    668,
+    49
+   ],
+   "label": "15cm",
+   "cm": 15.0,
+   "length_units": 45.0,
+   "units_per_cm": 3.0,
+   "matched_by": "nearest label"
+  },
+  {
+   "from": [
+    68,
+    334
+   ],
+   "to": [
+    68,
+    379
+   ],
+   "label": "15cm",
+   "cm": 15.0,
+   "length_units": 45.0,
+   "units_per_cm": 3.0,
+   "matched_by": "nearest label"
+  }
+ ],
+ "regions": [
+  {
+   "shape": "rect",
+   "x0": 50,
+   "y0": 0,
+   "x1": 686,
+   "y1": 53,
+   "labels": [
+    "Fleet A",
+    "15cm"
+   ]
+  },
+  {
+   "shape": "rect",
+   "x0": 50,
+   "y0": 330,
+   "x1": 686,
+   "y1": 383,
+   "labels": [
+    "Fleet B",
+    "15cm"
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "text": "Fleet A",
+   "at": [
+    368,
+    27
+   ]
+  },
+  {
+   "text": "Fleet B",
+   "at": [
+    368,
+    357
+   ]
+  },
+  {
+   "text": "15cm",
+   "at": [
+    640,
+    27
+   ]
+  },
+  {
+   "text": "15cm",
+   "at": [
+    112,
+    357
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "rect",
+   "x0": 50,
+   "y0": 0,
+   "x1": 686,
+   "y1": 53
+  },
+  {
+   "kind": "rect",
+   "x0": 50,
+   "y0": 330,
+   "x1": 686,
+   "y1": 383
+  },
+  {
+   "kind": "text",
+   "x": 368,
+   "y": 27,
+   "text": "Fleet A",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 368,
+   "y": 357,
+   "text": "Fleet B",
+   "rotate": 0
+  },
+  {
+   "kind": "dim",
+   "x0": 0,
+   "y0": 23,
+   "x1": 50,
+   "y1": 23,
+   "label": "15cm",
+   "size": 34
+  },
+  {
+   "kind": "dim",
+   "x0": 686,
+   "y0": 23,
+   "x1": 736,
+   "y1": 23,
+   "label": "15cm",
+   "size": 34
+  },
+  {
+   "kind": "dim",
+   "x0": 668,
+   "y0": 4,
+   "x1": 668,
+   "y1": 49,
+   "label": null
+  },
+  {
+   "kind": "text",
+   "x": 640,
+   "y": 27,
+   "text": "15cm",
+   "rotate": 0
+  },
+  {
+   "kind": "dim",
+   "x0": 0,
+   "y0": 360,
+   "x1": 50,
+   "y1": 360,
+   "label": "15cm",
+   "size": 34
+  },
+  {
+   "kind": "dim",
+   "x0": 686,
+   "y0": 360,
+   "x1": 736,
+   "y1": 360,
+   "label": "15cm",
+   "size": 34
+  },
+  {
+   "kind": "dim",
+   "x0": 68,
+   "y0": 334,
+   "x1": 68,
+   "y1": 379,
+   "label": null
+  },
+  {
+   "kind": "text",
+   "x": 112,
+   "y": 357,
+   "text": "15cm",
+   "rotate": 0
+  }
+ ]
+}

@@ -1,0 +1,110 @@
+{
+ "image": "privateer-s1-wolf-packs.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  1042,
+  790
+ ],
+ "scale": {
+  "dimension_count": 2,
+  "units_per_cm_median": 4.367,
+  "units_per_cm_min": 4.356,
+  "units_per_cm_max": 4.378,
+  "consistent": true
+ },
+ "dimensions": [
+  {
+   "from": [
+    52,
+    4
+   ],
+   "to": [
+    52,
+    201
+   ],
+   "label": "45cm",
+   "cm": 45.0,
+   "length_units": 197.0,
+   "units_per_cm": 4.378
+  },
+  {
+   "from": [
+    52,
+    592
+   ],
+   "to": [
+    52,
+    788
+   ],
+   "label": "45cm",
+   "cm": 45.0,
+   "length_units": 196.0,
+   "units_per_cm": 4.356
+  }
+ ],
+ "regions": [],
+ "labels": [
+  {
+   "text": "Wolf Pack Deployment zone",
+   "at": [
+    522,
+    160
+   ]
+  },
+  {
+   "text": "Wolf Pack Deployment Zone",
+   "at": [
+    522,
+    627
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "line",
+   "x0": 0,
+   "y0": 203,
+   "x1": 1042,
+   "y1": 203
+  },
+  {
+   "kind": "line",
+   "x0": 0,
+   "y0": 590,
+   "x1": 1042,
+   "y1": 590
+  },
+  {
+   "kind": "text",
+   "x": 522,
+   "y": 160,
+   "text": "Wolf Pack Deployment zone",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 522,
+   "y": 627,
+   "text": "Wolf Pack Deployment Zone",
+   "rotate": 0
+  },
+  {
+   "kind": "dim",
+   "x0": 52,
+   "y0": 4,
+   "x1": 52,
+   "y1": 201,
+   "label": "45cm",
+   "size": 34
+  },
+  {
+   "kind": "dim",
+   "x0": 52,
+   "y0": 592,
+   "x1": 52,
+   "y1": 788,
+   "label": "45cm",
+   "size": 34
+  }
+ ]
+}

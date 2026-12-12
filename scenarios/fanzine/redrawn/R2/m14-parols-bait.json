@@ -1,0 +1,141 @@
+{
+ "image": "m14-parols-bait.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  745,
+  425
+ ],
+ "scale": {
+  "dimension_count": 1,
+  "units_per_cm_median": 3.95,
+  "units_per_cm_min": 3.95,
+  "units_per_cm_max": 3.95,
+  "consistent": true
+ },
+ "dimensions": [
+  {
+   "from": [
+    75,
+    262
+   ],
+   "to": [
+    312,
+    262
+   ],
+   "label": "60cm",
+   "cm": 60.0,
+   "length_units": 237.0,
+   "units_per_cm": 3.95
+  }
+ ],
+ "regions": [],
+ "labels": [
+  {
+   "text": "PURSUING SHIPS",
+   "at": [
+    36,
+    212.5
+   ]
+  },
+  {
+   "text": "FLEEING SHIP",
+   "at": [
+    372,
+    165
+   ]
+  },
+  {
+   "text": "REINFORCING SHIPS",
+   "at": [
+    712,
+    215
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "line",
+   "x0": 70,
+   "y0": 0,
+   "x1": 70,
+   "y1": 425
+  },
+  {
+   "kind": "text",
+   "x": 36,
+   "y": 212.5,
+   "text": "PURSUING SHIPS",
+   "rotate": 90
+  },
+  {
+   "kind": "dim",
+   "x0": 75,
+   "y0": 262,
+   "x1": 312,
+   "y1": 262,
+   "label": "60cm",
+   "size": 32
+  },
+  {
+   "kind": "poly",
+   "pts": [
+    [
+     415,
+     207
+    ],
+    [
+     408.25,
+     201.0
+    ],
+    [
+     343.0,
+     200.25
+    ],
+    [
+     325,
+     196.5
+    ],
+    [
+     325,
+     217.5
+    ],
+    [
+     343.0,
+     213.75
+    ],
+    [
+     408.25,
+     213.0
+    ]
+   ]
+  },
+  {
+   "kind": "text",
+   "x": 372,
+   "y": 165,
+   "text": "FLEEING SHIP",
+   "rotate": 0
+  },
+  {
+   "kind": "arrow",
+   "x0": 742,
+   "y0": 105,
+   "x1": 685,
+   "y1": 105
+  },
+  {
+   "kind": "arrow",
+   "x0": 742,
+   "y0": 325,
+   "x1": 685,
+   "y1": 325
+  },
+  {
+   "kind": "text",
+   "x": 712,
+   "y": 215,
+   "text": "REINFORCING SHIPS",
+   "rotate": 90
+  }
+ ]
+}

@@ -1,0 +1,109 @@
+{
+ "image": "m08-antioc-2.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  745,
+  388
+ ],
+ "scale": {
+  "dimension_count": 0,
+  "units_per_cm_median": null,
+  "units_per_cm_min": null,
+  "units_per_cm_max": null,
+  "consistent": false
+ },
+ "dimensions": [],
+ "regions": [],
+ "labels": [
+  {
+   "text": "1/3rd\nBoard width",
+   "at": [
+    175,
+    60
+   ]
+  },
+  {
+   "text": "Asteroid Field",
+   "at": [
+    395,
+    68
+   ]
+  },
+  {
+   "text": "Force A enters\nvia this corner",
+   "at": [
+    150,
+    282
+   ]
+  },
+  {
+   "text": "Force B enters\nvia this corner",
+   "at": [
+    594,
+    282
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "line",
+   "x0": 0,
+   "y0": 127,
+   "x1": 745,
+   "y1": 127,
+   "dash": true
+  },
+  {
+   "kind": "dim",
+   "x0": 68,
+   "y0": 0,
+   "x1": 68,
+   "y1": 127,
+   "label": null
+  },
+  {
+   "kind": "text",
+   "x": 175,
+   "y": 60,
+   "text": "1/3rd\nBoard width",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 395,
+   "y": 68,
+   "text": "Asteroid Field",
+   "rotate": 0
+  },
+  {
+   "kind": "arrow",
+   "x0": 12,
+   "y0": 376,
+   "x1": 82,
+   "y1": 308,
+   "width": 7
+  },
+  {
+   "kind": "arrow",
+   "x0": 733,
+   "y0": 376,
+   "x1": 663,
+   "y1": 308,
+   "width": 7
+  },
+  {
+   "kind": "text",
+   "x": 150,
+   "y": 282,
+   "text": "Force A enters\nvia this corner",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 594,
+   "y": 282,
+   "text": "Force B enters\nvia this corner",
+   "rotate": 0
+  }
+ ]
+}

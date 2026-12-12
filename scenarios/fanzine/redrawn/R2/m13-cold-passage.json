@@ -1,0 +1,195 @@
+{
+ "image": "m13-cold-passage.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  635,
+  399
+ ],
+ "scale": {
+  "dimension_count": 1,
+  "units_per_cm_median": 2.36,
+  "units_per_cm_min": 2.36,
+  "units_per_cm_max": 2.36,
+  "consistent": true
+ },
+ "dimensions": [
+  {
+   "from": [
+    598,
+    192
+   ],
+   "to": [
+    480,
+    192
+   ],
+   "label": "50cm",
+   "cm": 50.0,
+   "length_units": 118.0,
+   "units_per_cm": 2.36,
+   "matched_by": "nearest label"
+  }
+ ],
+ "regions": [
+  {
+   "shape": "circle",
+   "cx": 0,
+   "cy": 197,
+   "r": 56,
+   "dash": true,
+   "fill": "white",
+   "labels": [
+    "Warp\nGate"
+   ]
+  },
+  {
+   "shape": "circle",
+   "cx": 312,
+   "cy": 9,
+   "r": 52,
+   "dash": true,
+   "fill": "white",
+   "labels": [
+    "Imperial\nBattleships"
+   ]
+  },
+  {
+   "shape": "circle",
+   "cx": 445,
+   "cy": 194,
+   "r": 34,
+   "fill": "white",
+   "labels": [
+    "Chaos\nFlotilla"
+   ]
+  },
+  {
+   "shape": "circle",
+   "cx": 630,
+   "cy": 192,
+   "r": 32,
+   "fill": "white",
+   "labels": [
+    "Faithful"
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "text": "Warp\nGate",
+   "at": [
+    -8,
+    197
+   ]
+  },
+  {
+   "text": "Imperial\nBattleships",
+   "at": [
+    312,
+    12
+   ]
+  },
+  {
+   "text": "Chaos\nFlotilla",
+   "at": [
+    445,
+    194
+   ]
+  },
+  {
+   "text": "Faithful",
+   "at": [
+    630,
+    192
+   ]
+  },
+  {
+   "text": "50cm",
+   "at": [
+    540,
+    178
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "circle",
+   "cx": 0,
+   "cy": 197,
+   "r": 56,
+   "dash": true,
+   "fill": "white"
+  },
+  {
+   "kind": "text",
+   "x": -8,
+   "y": 197,
+   "text": "Warp\nGate",
+   "rotate": 0
+  },
+  {
+   "kind": "circle",
+   "cx": 312,
+   "cy": 9,
+   "r": 52,
+   "dash": true,
+   "fill": "white"
+  },
+  {
+   "kind": "text",
+   "x": 312,
+   "y": 12,
+   "text": "Imperial\nBattleships",
+   "rotate": 0
+  },
+  {
+   "kind": "arrow",
+   "x0": 288,
+   "y0": 49,
+   "x1": 260,
+   "y1": 72,
+   "width": 8
+  },
+  {
+   "kind": "circle",
+   "cx": 445,
+   "cy": 194,
+   "r": 34,
+   "fill": "white"
+  },
+  {
+   "kind": "text",
+   "x": 445,
+   "y": 194,
+   "text": "Chaos\nFlotilla",
+   "rotate": 0
+  },
+  {
+   "kind": "circle",
+   "cx": 630,
+   "cy": 192,
+   "r": 32,
+   "fill": "white"
+  },
+  {
+   "kind": "text",
+   "x": 630,
+   "y": 192,
+   "text": "Faithful",
+   "rotate": 0
+  },
+  {
+   "kind": "arrow",
+   "x0": 598,
+   "y0": 192,
+   "x1": 480,
+   "y1": 192
+  },
+  {
+   "kind": "text",
+   "x": 540,
+   "y": 178,
+   "text": "50cm",
+   "rotate": 0
+  }
+ ]
+}

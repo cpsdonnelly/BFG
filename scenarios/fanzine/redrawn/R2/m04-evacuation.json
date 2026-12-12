@@ -1,0 +1,128 @@
+{
+ "image": "m04-evacuation.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  490,
+  260
+ ],
+ "scale": {
+  "dimension_count": 4,
+  "units_per_cm_median": 2.241,
+  "units_per_cm_min": 1.933,
+  "units_per_cm_max": 2.55,
+  "consistent": false
+ },
+ "dimensions": [
+  {
+   "from": [
+    329,
+    0
+   ],
+   "to": [
+    329,
+    87
+   ],
+   "label": "45cm",
+   "cm": 45.0,
+   "length_units": 87.0,
+   "units_per_cm": 1.933
+  },
+  {
+   "from": [
+    329,
+    173
+   ],
+   "to": [
+    329,
+    260
+   ],
+   "label": "45cm",
+   "cm": 45.0,
+   "length_units": 87.0,
+   "units_per_cm": 1.933
+  },
+  {
+   "from": [
+    337,
+    93
+   ],
+   "to": [
+    490,
+    93
+   ],
+   "label": "60cm",
+   "cm": 60.0,
+   "length_units": 153.0,
+   "units_per_cm": 2.55
+  },
+  {
+   "from": [
+    337,
+    167
+   ],
+   "to": [
+    490,
+    167
+   ],
+   "label": "60cm",
+   "cm": 60.0,
+   "length_units": 153.0,
+   "units_per_cm": 2.55
+  }
+ ],
+ "regions": [],
+ "labels": [
+  {
+   "text": "Convoy entry on this edge",
+   "at": [
+    14,
+    130
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "text",
+   "x": 14,
+   "y": 130,
+   "text": "Convoy entry on this edge",
+   "rotate": 90
+  },
+  {
+   "kind": "dim",
+   "x0": 329,
+   "y0": 0,
+   "x1": 329,
+   "y1": 87,
+   "label": "45cm",
+   "size": 44
+  },
+  {
+   "kind": "dim",
+   "x0": 329,
+   "y0": 173,
+   "x1": 329,
+   "y1": 260,
+   "label": "45cm",
+   "size": 44
+  },
+  {
+   "kind": "dim",
+   "x0": 337,
+   "y0": 93,
+   "x1": 490,
+   "y1": 93,
+   "label": "60cm",
+   "size": 44
+  },
+  {
+   "kind": "dim",
+   "x0": 337,
+   "y0": 167,
+   "x1": 490,
+   "y1": 167,
+   "label": "60cm",
+   "size": 44
+  }
+ ]
+}

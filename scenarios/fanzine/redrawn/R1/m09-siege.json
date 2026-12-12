@@ -1,0 +1,177 @@
+{
+ "image": "m09-siege.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  140,
+  140
+ ],
+ "scale": {
+  "dimension_count": 2,
+  "units_per_cm_median": 0.85,
+  "units_per_cm_min": 0.775,
+  "units_per_cm_max": 0.925,
+  "consistent": false
+ },
+ "dimensions": [
+  {
+   "from": [
+    72.68115555091643,
+    67.75024336609711
+   ],
+   "to": [
+    115.1966221440197,
+    32.07553102849418
+   ],
+   "label": "60cm",
+   "cm": 60.0,
+   "length_units": 55.5,
+   "units_per_cm": 0.925,
+   "matched_by": "nearest label"
+  },
+  {
+   "from": [
+    72.60100688917088,
+    72.341957122256
+   ],
+   "to": [
+    84.1197516840705,
+    82.7134815208183
+   ],
+   "label": "20cm",
+   "cm": 20.0,
+   "length_units": 15.5,
+   "units_per_cm": 0.775,
+   "matched_by": "nearest label"
+  }
+ ],
+ "regions": [
+  {
+   "shape": "circle",
+   "cx": 70,
+   "cy": 70,
+   "r": 60,
+   "dash": true,
+   "labels": [
+    "Primary\nDefence",
+    "Defending ships",
+    "Planetary Defences",
+    "60cm",
+    "20cm"
+   ]
+  },
+  {
+   "shape": "circle",
+   "cx": 70,
+   "cy": 70,
+   "r": 20,
+   "dash": true,
+   "labels": [
+    "Primary\nDefence",
+    "Defending ships",
+    "20cm"
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "text": "Primary\nDefence",
+   "at": [
+    70,
+    70
+   ]
+  },
+  {
+   "text": "Defending ships",
+   "at": [
+    70,
+    70
+   ]
+  },
+  {
+   "text": "Planetary Defences",
+   "at": [
+    70,
+    10
+   ]
+  },
+  {
+   "text": "60cm",
+   "at": [
+    100.64177772475912,
+    44.288495612538426
+   ]
+  },
+  {
+   "text": "20cm",
+   "at": [
+    84.1197516840705,
+    82.7134815208183
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "circle",
+   "cx": 70,
+   "cy": 70,
+   "r": 60,
+   "dash": true
+  },
+  {
+   "kind": "circle",
+   "cx": 70,
+   "cy": 70,
+   "r": 20,
+   "dash": true
+  },
+  {
+   "kind": "text",
+   "x": 70,
+   "y": 70,
+   "text": "Primary\nDefence",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 70,
+   "y": 70,
+   "text": "Defending ships",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 70,
+   "y": 10,
+   "text": "Planetary Defences",
+   "rotate": 0
+  },
+  {
+   "kind": "arrow",
+   "x0": 72.68115555091643,
+   "y0": 67.75024336609711,
+   "x1": 115.1966221440197,
+   "y1": 32.07553102849418
+  },
+  {
+   "kind": "text",
+   "x": 100.64177772475912,
+   "y": 44.288495612538426,
+   "text": "60cm",
+   "rotate": 0
+  },
+  {
+   "kind": "arrow",
+   "x0": 72.60100688917088,
+   "y0": 72.341957122256,
+   "x1": 84.1197516840705,
+   "y1": 82.7134815208183
+  },
+  {
+   "kind": "text",
+   "x": 84.1197516840705,
+   "y": 82.7134815208183,
+   "text": "20cm",
+   "rotate": 0
+  }
+ ]
+}

@@ -1,0 +1,104 @@
+{
+ "image": "nem-titan-clash.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  631,
+  420
+ ],
+ "scale": {
+  "dimension_count": 3,
+  "units_per_cm_median": 3.4,
+  "units_per_cm_min": 3.333,
+  "units_per_cm_max": 3.4,
+  "consistent": true
+ },
+ "dimensions": [
+  {
+   "from": [
+    113,
+    3
+   ],
+   "to": [
+    113,
+    103
+   ],
+   "label": "30cm",
+   "cm": 30.0,
+   "length_units": 100.0,
+   "units_per_cm": 3.333
+  },
+  {
+   "from": [
+    113,
+    107
+   ],
+   "to": [
+    113,
+    311
+   ],
+   "label": "60cm",
+   "cm": 60.0,
+   "length_units": 204.0,
+   "units_per_cm": 3.4
+  },
+  {
+   "from": [
+    113,
+    315
+   ],
+   "to": [
+    113,
+    417
+   ],
+   "label": "30cm",
+   "cm": 30.0,
+   "length_units": 102.0,
+   "units_per_cm": 3.4
+  }
+ ],
+ "regions": [],
+ "labels": [],
+ "primitives": [
+  {
+   "kind": "line",
+   "x0": 0,
+   "y0": 105,
+   "x1": 631,
+   "y1": 105
+  },
+  {
+   "kind": "line",
+   "x0": 0,
+   "y0": 313,
+   "x1": 631,
+   "y1": 313
+  },
+  {
+   "kind": "dim",
+   "x0": 113,
+   "y0": 3,
+   "x1": 113,
+   "y1": 103,
+   "label": "30cm",
+   "size": 32
+  },
+  {
+   "kind": "dim",
+   "x0": 113,
+   "y0": 107,
+   "x1": 113,
+   "y1": 311,
+   "label": "60cm",
+   "size": 32
+  },
+  {
+   "kind": "dim",
+   "x0": 113,
+   "y0": 315,
+   "x1": 113,
+   "y1": 417,
+   "label": "30cm",
+   "size": 32
+  }
+ ]
+}

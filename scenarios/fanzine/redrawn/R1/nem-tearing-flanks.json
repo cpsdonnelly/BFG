@@ -1,0 +1,244 @@
+{
+ "image": "nem-tearing-flanks.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  180,
+  120
+ ],
+ "scale": {
+  "dimension_count": 3,
+  "units_per_cm_median": 1.0,
+  "units_per_cm_min": 1.0,
+  "units_per_cm_max": 1.0,
+  "consistent": true
+ },
+ "dimensions": [
+  {
+   "from": [
+    66,
+    0
+   ],
+   "to": [
+    66,
+    30
+   ],
+   "label": "30cm",
+   "cm": 30.0,
+   "length_units": 30.0,
+   "units_per_cm": 1.0
+  },
+  {
+   "from": [
+    66,
+    30
+   ],
+   "to": [
+    66,
+    90
+   ],
+   "label": "60cm",
+   "cm": 60.0,
+   "length_units": 60.0,
+   "units_per_cm": 1.0
+  },
+  {
+   "from": [
+    66,
+    90
+   ],
+   "to": [
+    66,
+    120
+   ],
+   "label": "30cm",
+   "cm": 30.0,
+   "length_units": 30.0,
+   "units_per_cm": 1.0
+  }
+ ],
+ "regions": [],
+ "labels": [
+  {
+   "text": "A",
+   "at": [
+    27,
+    15
+   ]
+  },
+  {
+   "text": "A'",
+   "at": [
+    27,
+    105
+   ]
+  },
+  {
+   "text": "B",
+   "at": [
+    88,
+    15
+   ]
+  },
+  {
+   "text": "B'",
+   "at": [
+    88,
+    105
+   ]
+  },
+  {
+   "text": "C",
+   "at": [
+    151,
+    15
+   ]
+  },
+  {
+   "text": "C'",
+   "at": [
+    151,
+    105
+   ]
+  },
+  {
+   "text": "Both fleets are deployed parallel to long table edge",
+   "at": [
+    130,
+    82
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "line",
+   "x0": 0,
+   "y0": 30,
+   "x1": 180,
+   "y1": 30
+  },
+  {
+   "kind": "line",
+   "x0": 0,
+   "y0": 90,
+   "x1": 180,
+   "y1": 90
+  },
+  {
+   "kind": "line",
+   "x0": 54,
+   "y0": 0,
+   "x1": 54,
+   "y1": 30,
+   "dash": true
+  },
+  {
+   "kind": "line",
+   "x0": 54,
+   "y0": 90,
+   "x1": 54,
+   "y1": 120,
+   "dash": true
+  },
+  {
+   "kind": "line",
+   "x0": 122,
+   "y0": 0,
+   "x1": 122,
+   "y1": 30,
+   "dash": true
+  },
+  {
+   "kind": "line",
+   "x0": 122,
+   "y0": 90,
+   "x1": 122,
+   "y1": 120,
+   "dash": true
+  },
+  {
+   "kind": "text",
+   "x": 27,
+   "y": 15,
+   "text": "A",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 27,
+   "y": 105,
+   "text": "A'",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 88,
+   "y": 15,
+   "text": "B",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 88,
+   "y": 105,
+   "text": "B'",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 151,
+   "y": 15,
+   "text": "C",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 151,
+   "y": 105,
+   "text": "C'",
+   "rotate": 0
+  },
+  {
+   "kind": "dim",
+   "x0": 66,
+   "y0": 0,
+   "x1": 66,
+   "y1": 30,
+   "label": "30cm",
+   "size": 44
+  },
+  {
+   "kind": "dim",
+   "x0": 66,
+   "y0": 30,
+   "x1": 66,
+   "y1": 90,
+   "label": "60cm",
+   "size": 44
+  },
+  {
+   "kind": "dim",
+   "x0": 66,
+   "y0": 90,
+   "x1": 66,
+   "y1": 120,
+   "label": "30cm",
+   "size": 44
+  },
+  {
+   "kind": "dim",
+   "x0": 2,
+   "y0": 88,
+   "x1": 178,
+   "y1": 88,
+   "label": null,
+   "dash": true
+  },
+  {
+   "kind": "text",
+   "x": 130,
+   "y": 82,
+   "text": "Both fleets are deployed parallel to long table edge",
+   "rotate": 0
+  }
+ ]
+}

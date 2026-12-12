@@ -1,0 +1,167 @@
+{
+ "image": "m10-macragge.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  742,
+  427
+ ],
+ "scale": {
+  "dimension_count": 4,
+  "units_per_cm_median": 4.303,
+  "units_per_cm_min": 2.467,
+  "units_per_cm_max": 4.6,
+  "consistent": false
+ },
+ "dimensions": [
+  {
+   "from": [
+    380,
+    0
+   ],
+   "to": [
+    380,
+    74
+   ],
+   "label": "30cm",
+   "cm": 30.0,
+   "length_units": 74.0,
+   "units_per_cm": 2.467
+  },
+  {
+   "from": [
+    380,
+    74
+   ],
+   "to": [
+    380,
+    317
+   ],
+   "label": "60cm",
+   "cm": 60.0,
+   "length_units": 243.0,
+   "units_per_cm": 4.05
+  },
+  {
+   "from": [
+    0,
+    52
+   ],
+   "to": [
+    207,
+    52
+   ],
+   "label": "45cm",
+   "cm": 45.0,
+   "length_units": 207.0,
+   "units_per_cm": 4.6
+  },
+  {
+   "from": [
+    537,
+    52
+   ],
+   "to": [
+    742,
+    52
+   ],
+   "label": "45cm",
+   "cm": 45.0,
+   "length_units": 205.0,
+   "units_per_cm": 4.556
+  }
+ ],
+ "regions": [
+  {
+   "shape": "rect",
+   "x0": 207,
+   "y0": 0,
+   "x1": 537,
+   "y1": 74,
+   "labels": [
+    "Ultramarine\ndeployment\nzone"
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "text": "Ultramarine\ndeployment\nzone",
+   "at": [
+    292,
+    37
+   ]
+  },
+  {
+   "text": "Tyranid Deployment Zone",
+   "at": [
+    371.0,
+    372
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "rect",
+   "x0": 207,
+   "y0": 0,
+   "x1": 537,
+   "y1": 74
+  },
+  {
+   "kind": "text",
+   "x": 292,
+   "y": 37,
+   "text": "Ultramarine\ndeployment\nzone",
+   "rotate": 0
+  },
+  {
+   "kind": "dim",
+   "x0": 380,
+   "y0": 0,
+   "x1": 380,
+   "y1": 74,
+   "label": "30cm",
+   "size": 40
+  },
+  {
+   "kind": "dim",
+   "x0": 380,
+   "y0": 74,
+   "x1": 380,
+   "y1": 317,
+   "label": "60cm",
+   "size": 44
+  },
+  {
+   "kind": "line",
+   "x0": 0,
+   "y0": 317,
+   "x1": 742,
+   "y1": 317
+  },
+  {
+   "kind": "text",
+   "x": 371.0,
+   "y": 372,
+   "text": "Tyranid Deployment Zone",
+   "rotate": 0
+  },
+  {
+   "kind": "dim",
+   "x0": 0,
+   "y0": 52,
+   "x1": 207,
+   "y1": 52,
+   "label": "45cm",
+   "size": 44
+  },
+  {
+   "kind": "dim",
+   "x0": 537,
+   "y0": 52,
+   "x1": 742,
+   "y1": 52,
+   "label": "45cm",
+   "size": 44
+  }
+ ]
+}

@@ -1,0 +1,124 @@
+{
+ "image": "ws-torpedo-run.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  502,
+  285
+ ],
+ "scale": {
+  "dimension_count": 2,
+  "units_per_cm_median": 1.567,
+  "units_per_cm_min": 1.511,
+  "units_per_cm_max": 1.622,
+  "consistent": true
+ },
+ "dimensions": [
+  {
+   "from": [
+    25,
+    0
+   ],
+   "to": [
+    25,
+    73
+   ],
+   "label": "45cm",
+   "cm": 45.0,
+   "length_units": 73.0,
+   "units_per_cm": 1.622
+  },
+  {
+   "from": [
+    25,
+    217
+   ],
+   "to": [
+    25,
+    285
+   ],
+   "label": "45cm",
+   "cm": 45.0,
+   "length_units": 68.0,
+   "units_per_cm": 1.511
+  }
+ ],
+ "regions": [],
+ "labels": [
+  {
+   "text": "Lone ship\nmust exit here",
+   "at": [
+    85,
+    88
+   ]
+  },
+  {
+   "text": "Lone ship\nstarts here",
+   "at": [
+    420,
+    88
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "line",
+   "x0": 0,
+   "y0": 73,
+   "x1": 502,
+   "y1": 73
+  },
+  {
+   "kind": "line",
+   "x0": 0,
+   "y0": 217,
+   "x1": 502,
+   "y1": 217
+  },
+  {
+   "kind": "dim",
+   "x0": 25,
+   "y0": 0,
+   "x1": 25,
+   "y1": 73,
+   "label": "45cm",
+   "size": 34
+  },
+  {
+   "kind": "dim",
+   "x0": 25,
+   "y0": 217,
+   "x1": 25,
+   "y1": 285,
+   "label": "45cm",
+   "size": 34
+  },
+  {
+   "kind": "text",
+   "x": 85,
+   "y": 88,
+   "text": "Lone ship\nmust exit here",
+   "rotate": 0
+  },
+  {
+   "kind": "arrow",
+   "x0": 78,
+   "y0": 100,
+   "x1": 6,
+   "y1": 142
+  },
+  {
+   "kind": "text",
+   "x": 420,
+   "y": 88,
+   "text": "Lone ship\nstarts here",
+   "rotate": 0
+  },
+  {
+   "kind": "arrow",
+   "x0": 437,
+   "y0": 100,
+   "x1": 495,
+   "y1": 146
+  }
+ ]
+}

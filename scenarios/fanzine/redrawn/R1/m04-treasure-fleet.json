@@ -1,0 +1,137 @@
+{
+ "image": "m04-treasure-fleet.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  485,
+  263
+ ],
+ "scale": {
+  "dimension_count": 0,
+  "units_per_cm_median": null,
+  "units_per_cm_min": null,
+  "units_per_cm_max": null,
+  "consistent": false
+ },
+ "dimensions": [],
+ "regions": [
+  {
+   "shape": "circle",
+   "cx": 242.5,
+   "cy": 131.5,
+   "r": 110,
+   "labels": [
+    "Planet",
+    "Gravity\nWell\n20cm"
+   ]
+  },
+  {
+   "shape": "circle",
+   "cx": 222.5,
+   "cy": 131.5,
+   "r": 40,
+   "labels": [
+    "Planet"
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "text": "Planet",
+   "at": [
+    222.5,
+    131.5
+   ]
+  },
+  {
+   "text": "Gravity\nWell\n20cm",
+   "at": [
+    304.5,
+    127.5
+   ]
+  },
+  {
+   "text": "6",
+   "at": [
+    14,
+    131.5
+   ]
+  },
+  {
+   "text": "1",
+   "at": [
+    471,
+    131.5
+   ]
+  },
+  {
+   "text": "4-5",
+   "at": [
+    242.5,
+    11
+   ]
+  },
+  {
+   "text": "2-3",
+   "at": [
+    242.5,
+    252
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "circle",
+   "cx": 242.5,
+   "cy": 131.5,
+   "r": 110
+  },
+  {
+   "kind": "circle",
+   "cx": 222.5,
+   "cy": 131.5,
+   "r": 40
+  },
+  {
+   "kind": "text",
+   "x": 222.5,
+   "y": 131.5,
+   "text": "Planet",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 304.5,
+   "y": 127.5,
+   "text": "Gravity\nWell\n20cm",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 14,
+   "y": 131.5,
+   "text": "6",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 471,
+   "y": 131.5,
+   "text": "1",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 242.5,
+   "y": 11,
+   "text": "4-5",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 242.5,
+   "y": 252,
+   "text": "2-3",
+   "rotate": 0
+  }
+ ]
+}

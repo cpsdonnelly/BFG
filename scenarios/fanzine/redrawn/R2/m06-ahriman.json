@@ -1,0 +1,133 @@
+{
+ "image": "m06-ahriman.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  740,
+  377
+ ],
+ "scale": {
+  "dimension_count": 1,
+  "units_per_cm_median": 3.067,
+  "units_per_cm_min": 3.067,
+  "units_per_cm_max": 3.067,
+  "consistent": true
+ },
+ "dimensions": [
+  {
+   "from": [
+    175,
+    285
+   ],
+   "to": [
+    175,
+    377
+   ],
+   "label": "30cm",
+   "cm": 30.0,
+   "length_units": 92.0,
+   "units_per_cm": 3.067
+  }
+ ],
+ "regions": [
+  {
+   "shape": "rect",
+   "x0": 77,
+   "y0": 97,
+   "x1": 677,
+   "y1": 285,
+   "labels": [
+    "ENEMY MARKERS MAY NOT BE PLACED\nWITHIN 60CM OF EACH OTHER"
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "text": "ENEMY MARKERS MAY NOT BE PLACED\nWITHIN 60CM OF EACH OTHER",
+   "at": [
+    377,
+    191
+   ]
+  },
+  {
+   "text": "1",
+   "at": [
+    18,
+    190
+   ]
+  },
+  {
+   "text": "6",
+   "at": [
+    722,
+    190
+   ]
+  },
+  {
+   "text": "2-3",
+   "at": [
+    360,
+    32
+   ]
+  },
+  {
+   "text": "4-5",
+   "at": [
+    360,
+    347
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "rect",
+   "x0": 77,
+   "y0": 97,
+   "x1": 677,
+   "y1": 285
+  },
+  {
+   "kind": "text",
+   "x": 377,
+   "y": 191,
+   "text": "ENEMY MARKERS MAY NOT BE PLACED\nWITHIN 60CM OF EACH OTHER",
+   "rotate": 0
+  },
+  {
+   "kind": "dim",
+   "x0": 175,
+   "y0": 285,
+   "x1": 175,
+   "y1": 377,
+   "label": "30cm",
+   "size": 44
+  },
+  {
+   "kind": "text",
+   "x": 18,
+   "y": 190,
+   "text": "1",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 722,
+   "y": 190,
+   "text": "6",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 360,
+   "y": 32,
+   "text": "2-3",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 360,
+   "y": 347,
+   "text": "4-5",
+   "rotate": 0
+  }
+ ]
+}

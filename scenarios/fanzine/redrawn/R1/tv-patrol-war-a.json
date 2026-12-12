@@ -1,0 +1,91 @@
+{
+ "image": "tv-patrol-war-a.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  180,
+  120
+ ],
+ "scale": {
+  "dimension_count": 0,
+  "units_per_cm_median": null,
+  "units_per_cm_min": null,
+  "units_per_cm_max": null,
+  "consistent": false
+ },
+ "dimensions": [],
+ "regions": [],
+ "labels": [
+  {
+   "text": "1",
+   "at": [
+    0,
+    60.0
+   ]
+  },
+  {
+   "text": "6",
+   "at": [
+    180,
+    60.0
+   ]
+  },
+  {
+   "text": "2-3",
+   "at": [
+    90.0,
+    0
+   ]
+  },
+  {
+   "text": "4-5",
+   "at": [
+    90.0,
+    120
+   ]
+  },
+  {
+   "text": "D6 ROLL",
+   "at": [
+    90.0,
+    60.0
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "text",
+   "x": 0,
+   "y": 60.0,
+   "text": "1",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 180,
+   "y": 60.0,
+   "text": "6",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 90.0,
+   "y": 0,
+   "text": "2-3",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 90.0,
+   "y": 120,
+   "text": "4-5",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 90.0,
+   "y": 60.0,
+   "text": "D6 ROLL",
+   "rotate": 0
+  }
+ ]
+}

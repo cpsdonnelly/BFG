@@ -1,0 +1,149 @@
+{
+ "image": "nem-recon-force.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  483,
+  320
+ ],
+ "scale": {
+  "dimension_count": 1,
+  "units_per_cm_median": 4.817,
+  "units_per_cm_min": 4.817,
+  "units_per_cm_max": 4.817,
+  "consistent": true
+ },
+ "dimensions": [
+  {
+   "from": [
+    0,
+    162
+   ],
+   "to": [
+    242,
+    4
+   ],
+   "label": "60cm",
+   "cm": 60.0,
+   "length_units": 289.0,
+   "units_per_cm": 4.817,
+   "matched_by": "nearest label"
+  }
+ ],
+ "regions": [],
+ "labels": [
+  {
+   "text": "90cm",
+   "at": [
+    98,
+    14
+   ]
+  },
+  {
+   "text": "60cm",
+   "at": [
+    26,
+    102
+   ]
+  },
+  {
+   "text": "Deployment\nzone 1",
+   "at": [
+    58,
+    60
+   ]
+  },
+  {
+   "text": "Deployment\nzone 2",
+   "at": [
+    395,
+    62
+   ]
+  },
+  {
+   "text": "Deployment\nzone 3",
+   "at": [
+    395,
+    270
+   ]
+  },
+  {
+   "text": "Deployment\nzone 4",
+   "at": [
+    68,
+    272
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "line",
+   "x0": 0,
+   "y0": 162,
+   "x1": 242,
+   "y1": 4
+  },
+  {
+   "kind": "line",
+   "x0": 242,
+   "y0": 4,
+   "x1": 483,
+   "y1": 162
+  },
+  {
+   "kind": "line",
+   "x0": 483,
+   "y0": 162,
+   "x1": 242,
+   "y1": 320
+  },
+  {
+   "kind": "line",
+   "x0": 242,
+   "y0": 320,
+   "x1": 0,
+   "y1": 162
+  },
+  {
+   "kind": "text",
+   "x": 98,
+   "y": 14,
+   "text": "90cm",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 26,
+   "y": 102,
+   "text": "60cm",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 58,
+   "y": 60,
+   "text": "Deployment\nzone 1",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 395,
+   "y": 62,
+   "text": "Deployment\nzone 2",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 395,
+   "y": 270,
+   "text": "Deployment\nzone 3",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 68,
+   "y": 272,
+   "text": "Deployment\nzone 4",
+   "rotate": 0
+  }
+ ]
+}

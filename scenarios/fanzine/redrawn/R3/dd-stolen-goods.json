@@ -1,0 +1,239 @@
+{
+ "image": "dd-stolen-goods.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  475,
+  474
+ ],
+ "scale": {
+  "dimension_count": 3,
+  "units_per_cm_median": 3.967,
+  "units_per_cm_min": 2.9,
+  "units_per_cm_max": 11.9,
+  "consistent": false
+ },
+ "dimensions": [
+  {
+   "from": [
+    237,
+    331
+   ],
+   "to": [
+    237,
+    389
+   ],
+   "label": "20cm",
+   "cm": 20.0,
+   "length_units": 58.0,
+   "units_per_cm": 2.9,
+   "matched_by": "nearest label"
+  },
+  {
+   "from": [
+    237,
+    472
+   ],
+   "to": [
+    475,
+    472
+   ],
+   "label": "20cm",
+   "cm": 20.0,
+   "length_units": 238.0,
+   "units_per_cm": 11.9,
+   "matched_by": "nearest label"
+  },
+  {
+   "from": [
+    237,
+    472
+   ],
+   "to": [
+    475,
+    472
+   ],
+   "label": "60cm",
+   "cm": 60.0,
+   "length_units": 238.0,
+   "units_per_cm": 3.967,
+   "matched_by": "nearest label"
+  }
+ ],
+ "regions": [
+  {
+   "shape": "rect",
+   "x0": 0,
+   "y0": 0,
+   "x1": 475,
+   "y1": 22,
+   "labels": []
+  },
+  {
+   "shape": "circle",
+   "cx": 237,
+   "cy": 319,
+   "r": 12,
+   "fill": "white",
+   "labels": []
+  },
+  {
+   "shape": "circle",
+   "cx": 237,
+   "cy": 400,
+   "r": 11,
+   "fill": "white",
+   "labels": []
+  }
+ ],
+ "labels": [
+  {
+   "text": "Rogue Traders\nEscape Zone",
+   "at": [
+    122,
+    58
+   ]
+  },
+  {
+   "text": "Rogue Traders",
+   "at": [
+    130,
+    318
+   ]
+  },
+  {
+   "text": "Tau Orbital City",
+   "at": [
+    345,
+    400
+   ]
+  },
+  {
+   "text": "20cm",
+   "at": [
+    274,
+    357
+   ]
+  },
+  {
+   "text": "20cm",
+   "at": [
+    274,
+    436
+   ]
+  },
+  {
+   "text": "Kor'Vre Sheva's\nentry point",
+   "at": [
+    98,
+    430
+   ]
+  },
+  {
+   "text": "60cm",
+   "at": [
+    357,
+    455
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "rect",
+   "x0": 0,
+   "y0": 0,
+   "x1": 475,
+   "y1": 22
+  },
+  {
+   "kind": "text",
+   "x": 122,
+   "y": 58,
+   "text": "Rogue Traders\nEscape Zone",
+   "rotate": 0
+  },
+  {
+   "kind": "circle",
+   "cx": 237,
+   "cy": 319,
+   "r": 12,
+   "fill": "white"
+  },
+  {
+   "kind": "text",
+   "x": 130,
+   "y": 318,
+   "text": "Rogue Traders",
+   "rotate": 0
+  },
+  {
+   "kind": "circle",
+   "cx": 237,
+   "cy": 400,
+   "r": 11,
+   "fill": "white"
+  },
+  {
+   "kind": "text",
+   "x": 345,
+   "y": 400,
+   "text": "Tau Orbital City",
+   "rotate": 0
+  },
+  {
+   "kind": "line",
+   "x0": 237,
+   "y0": 331,
+   "x1": 237,
+   "y1": 389
+  },
+  {
+   "kind": "line",
+   "x0": 237,
+   "y0": 411,
+   "x1": 237,
+   "y1": 474
+  },
+  {
+   "kind": "text",
+   "x": 274,
+   "y": 357,
+   "text": "20cm",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 274,
+   "y": 436,
+   "text": "20cm",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 98,
+   "y": 430,
+   "text": "Kor'Vre Sheva's\nentry point",
+   "rotate": 0
+  },
+  {
+   "kind": "line",
+   "x0": 160,
+   "y0": 448,
+   "x1": 237,
+   "y1": 472
+  },
+  {
+   "kind": "line",
+   "x0": 237,
+   "y0": 472,
+   "x1": 475,
+   "y1": 472
+  },
+  {
+   "kind": "text",
+   "x": 357,
+   "y": 455,
+   "text": "60cm",
+   "rotate": 0
+  }
+ ]
+}

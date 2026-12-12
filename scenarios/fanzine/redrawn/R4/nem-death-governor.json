@@ -1,0 +1,105 @@
+{
+ "image": "nem-death-governor.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  403,
+  400
+ ],
+ "scale": {
+  "dimension_count": 1,
+  "units_per_cm_median": 1.4,
+  "units_per_cm_min": 1.4,
+  "units_per_cm_max": 1.4,
+  "consistent": true
+ },
+ "dimensions": [
+  {
+   "from": [
+    375,
+    85
+   ],
+   "to": [
+    403,
+    85
+   ],
+   "label": "20cm",
+   "cm": 20.0,
+   "length_units": 28.0,
+   "units_per_cm": 1.4,
+   "matched_by": "nearest label"
+  }
+ ],
+ "regions": [
+  {
+   "shape": "rect",
+   "x0": 31,
+   "y0": 25,
+   "x1": 375,
+   "y1": 370,
+   "labels": [
+    "Defender's\ndeployment area",
+    "20cm"
+   ]
+  },
+  {
+   "shape": "circle",
+   "cx": 200,
+   "cy": 190,
+   "r": 25,
+   "labels": []
+  }
+ ],
+ "labels": [
+  {
+   "text": "Defender's\ndeployment area",
+   "at": [
+    215,
+    250
+   ]
+  },
+  {
+   "text": "20cm",
+   "at": [
+    375,
+    125
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "rect",
+   "x0": 31,
+   "y0": 25,
+   "x1": 375,
+   "y1": 370
+  },
+  {
+   "kind": "circle",
+   "cx": 200,
+   "cy": 190,
+   "r": 25
+  },
+  {
+   "kind": "text",
+   "x": 215,
+   "y": 250,
+   "text": "Defender's\ndeployment area",
+   "rotate": 0
+  },
+  {
+   "kind": "dim",
+   "x0": 375,
+   "y0": 85,
+   "x1": 403,
+   "y1": 85,
+   "label": null
+  },
+  {
+   "kind": "text",
+   "x": 375,
+   "y": 125,
+   "text": "20cm",
+   "rotate": 0
+  }
+ ]
+}

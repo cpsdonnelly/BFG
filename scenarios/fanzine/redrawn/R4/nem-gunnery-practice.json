@@ -1,0 +1,103 @@
+{
+ "image": "nem-gunnery-practice.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  330,
+  315
+ ],
+ "scale": {
+  "dimension_count": 0,
+  "units_per_cm_median": null,
+  "units_per_cm_min": null,
+  "units_per_cm_max": null,
+  "consistent": false
+ },
+ "dimensions": [],
+ "regions": [],
+ "labels": [
+  {
+   "text": "Asteroids' Entry Edge\n(divide it into 10 equal parts)",
+   "at": [
+    172,
+    30
+   ]
+  },
+  {
+   "text": "Your ship",
+   "at": [
+    167,
+    192
+   ]
+  },
+  {
+   "text": "Asteroids' moving direction",
+   "at": [
+    250,
+    162
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "text",
+   "x": 172,
+   "y": 30,
+   "text": "Asteroids' Entry Edge\n(divide it into 10 equal parts)",
+   "rotate": 0
+  },
+  {
+   "kind": "poly",
+   "pts": [
+    [
+     181,
+     160
+    ],
+    [
+     178.9,
+     157.6
+    ],
+    [
+     158.6,
+     157.3
+    ],
+    [
+     153,
+     155.8
+    ],
+    [
+     153,
+     164.2
+    ],
+    [
+     158.6,
+     162.7
+    ],
+    [
+     178.9,
+     162.4
+    ]
+   ]
+  },
+  {
+   "kind": "text",
+   "x": 167,
+   "y": 192,
+   "text": "Your ship",
+   "rotate": 0
+  },
+  {
+   "kind": "arrow",
+   "x0": 275,
+   "y0": 75,
+   "x1": 275,
+   "y1": 250
+  },
+  {
+   "kind": "text",
+   "x": 250,
+   "y": 162,
+   "text": "Asteroids' moving direction",
+   "rotate": 90
+  }
+ ]
+}

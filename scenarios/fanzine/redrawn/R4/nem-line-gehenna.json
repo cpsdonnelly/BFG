@@ -1,0 +1,219 @@
+{
+ "image": "nem-line-gehenna.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  608,
+  388
+ ],
+ "scale": {
+  "dimension_count": 3,
+  "units_per_cm_median": 5.067,
+  "units_per_cm_min": 4.7,
+  "units_per_cm_max": 6.431,
+  "consistent": false
+ },
+ "dimensions": [
+  {
+   "from": [
+    90,
+    187
+   ],
+   "to": [
+    508,
+    187
+   ],
+   "label": "65cm",
+   "cm": 65.0,
+   "length_units": 418.0,
+   "units_per_cm": 6.431
+  },
+  {
+   "from": [
+    90,
+    342
+   ],
+   "to": [
+    184,
+    342
+   ],
+   "label": "20cm",
+   "cm": 20.0,
+   "length_units": 94.0,
+   "units_per_cm": 4.7
+  },
+  {
+   "from": [
+    184,
+    342
+   ],
+   "to": [
+    260,
+    342
+   ],
+   "label": "15cm",
+   "cm": 15.0,
+   "length_units": 76.0,
+   "units_per_cm": 5.067
+  }
+ ],
+ "regions": [
+  {
+   "shape": "rect",
+   "x0": 0,
+   "y0": 0,
+   "x1": 88,
+   "y1": 388,
+   "fill": "white",
+   "labels": [
+    "2nd Defender's\nfleet\ndeployment",
+    "Gehenna II"
+   ]
+  },
+  {
+   "shape": "rect",
+   "x0": 184,
+   "y0": 0,
+   "x1": 260,
+   "y1": 388,
+   "fill": "white",
+   "labels": [
+    "1st Defenders\nfleet deployment"
+   ]
+  },
+  {
+   "shape": "rect",
+   "x0": 508,
+   "y0": 0,
+   "x1": 608,
+   "y1": 388,
+   "fill": "white",
+   "labels": [
+    "Attacker's\nfleet deployment"
+   ]
+  },
+  {
+   "shape": "circle",
+   "cx": 40,
+   "cy": 185,
+   "r": 33,
+   "labels": []
+  }
+ ],
+ "labels": [
+  {
+   "text": "2nd Defender's\nfleet\ndeployment",
+   "at": [
+    45,
+    50
+   ]
+  },
+  {
+   "text": "Gehenna II",
+   "at": [
+    40,
+    232
+   ]
+  },
+  {
+   "text": "1st Defenders\nfleet deployment",
+   "at": [
+    222,
+    46
+   ]
+  },
+  {
+   "text": "Attacker's\nfleet deployment",
+   "at": [
+    560,
+    190
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "rect",
+   "x0": 0,
+   "y0": 0,
+   "x1": 88,
+   "y1": 388,
+   "fill": "white"
+  },
+  {
+   "kind": "rect",
+   "x0": 184,
+   "y0": 0,
+   "x1": 260,
+   "y1": 388,
+   "fill": "white"
+  },
+  {
+   "kind": "rect",
+   "x0": 508,
+   "y0": 0,
+   "x1": 608,
+   "y1": 388,
+   "fill": "white"
+  },
+  {
+   "kind": "text",
+   "x": 45,
+   "y": 50,
+   "text": "2nd Defender's\nfleet\ndeployment",
+   "rotate": 0
+  },
+  {
+   "kind": "circle",
+   "cx": 40,
+   "cy": 185,
+   "r": 33
+  },
+  {
+   "kind": "text",
+   "x": 40,
+   "y": 232,
+   "text": "Gehenna II",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 222,
+   "y": 46,
+   "text": "1st Defenders\nfleet deployment",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 560,
+   "y": 190,
+   "text": "Attacker's\nfleet deployment",
+   "rotate": 0
+  },
+  {
+   "kind": "dim",
+   "x0": 90,
+   "y0": 187,
+   "x1": 508,
+   "y1": 187,
+   "label": "65cm",
+   "size": 32
+  },
+  {
+   "kind": "dim",
+   "x0": 90,
+   "y0": 342,
+   "x1": 184,
+   "y1": 342,
+   "label": "20cm",
+   "size": 32
+  },
+  {
+   "kind": "dim",
+   "x0": 184,
+   "y0": 342,
+   "x1": 260,
+   "y1": 342,
+   "label": "15cm",
+   "size": 32
+  }
+ ]
+}

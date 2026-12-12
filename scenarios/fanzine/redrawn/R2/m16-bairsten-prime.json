@@ -1,0 +1,280 @@
+{
+ "image": "m16-bairsten-prime.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  868,
+  405
+ ],
+ "scale": {
+  "dimension_count": 5,
+  "units_per_cm_median": 3.8,
+  "units_per_cm_min": 3.233,
+  "units_per_cm_max": 4.6,
+  "consistent": false
+ },
+ "dimensions": [
+  {
+   "from": [
+    5,
+    354
+   ],
+   "to": [
+    638,
+    354
+   ],
+   "label": "150cm",
+   "cm": 150.0,
+   "length_units": 633.0,
+   "units_per_cm": 4.22
+  },
+  {
+   "from": [
+    5,
+    17
+   ],
+   "to": [
+    60,
+    17
+   ],
+   "label": "15cm",
+   "cm": 15.0,
+   "length_units": 55.0,
+   "units_per_cm": 3.667,
+   "matched_by": "nearest label"
+  },
+  {
+   "from": [
+    727,
+    5
+   ],
+   "to": [
+    727,
+    102
+   ],
+   "label": "30cm",
+   "cm": 30.0,
+   "length_units": 97.0,
+   "units_per_cm": 3.233,
+   "matched_by": "nearest label"
+  },
+  {
+   "from": [
+    727,
+    102
+   ],
+   "to": [
+    865,
+    102
+   ],
+   "label": "30cm",
+   "cm": 30.0,
+   "length_units": 138.0,
+   "units_per_cm": 4.6,
+   "matched_by": "nearest label"
+  },
+  {
+   "from": [
+    808,
+    374
+   ],
+   "to": [
+    865,
+    374
+   ],
+   "label": "15cm",
+   "cm": 15.0,
+   "length_units": 57.0,
+   "units_per_cm": 3.8,
+   "matched_by": "nearest label"
+  }
+ ],
+ "regions": [
+  {
+   "shape": "rect",
+   "x0": 487,
+   "y0": 105,
+   "x1": 727,
+   "y1": 303,
+   "labels": [
+    "Defender's\nDeployment\nArea"
+   ]
+  },
+  {
+   "shape": "circle",
+   "cx": 656,
+   "cy": 178,
+   "r": 39,
+   "labels": []
+  }
+ ],
+ "labels": [
+  {
+   "text": "Attacker's Table Edge",
+   "at": [
+    30,
+    205
+   ]
+  },
+  {
+   "text": "Defender's Reserve Edge",
+   "at": [
+    838,
+    235
+   ]
+  },
+  {
+   "text": "Defender's\nDeployment\nArea",
+   "at": [
+    570,
+    255
+   ]
+  },
+  {
+   "text": "15cm",
+   "at": [
+    30,
+    42
+   ]
+  },
+  {
+   "text": "30cm",
+   "at": [
+    690,
+    54
+   ]
+  },
+  {
+   "text": "30cm",
+   "at": [
+    762,
+    128
+   ]
+  },
+  {
+   "text": "15cm",
+   "at": [
+    836,
+    395
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "line",
+   "x0": 60,
+   "y0": 0,
+   "x1": 60,
+   "y1": 405
+  },
+  {
+   "kind": "line",
+   "x0": 808,
+   "y0": 0,
+   "x1": 808,
+   "y1": 405
+  },
+  {
+   "kind": "text",
+   "x": 30,
+   "y": 205,
+   "text": "Attacker's Table Edge",
+   "rotate": 90
+  },
+  {
+   "kind": "text",
+   "x": 838,
+   "y": 235,
+   "text": "Defender's Reserve Edge",
+   "rotate": 90
+  },
+  {
+   "kind": "rect",
+   "x0": 487,
+   "y0": 105,
+   "x1": 727,
+   "y1": 303
+  },
+  {
+   "kind": "text",
+   "x": 570,
+   "y": 255,
+   "text": "Defender's\nDeployment\nArea",
+   "rotate": 0
+  },
+  {
+   "kind": "circle",
+   "cx": 656,
+   "cy": 178,
+   "r": 39
+  },
+  {
+   "kind": "dim",
+   "x0": 5,
+   "y0": 17,
+   "x1": 60,
+   "y1": 17,
+   "label": null
+  },
+  {
+   "kind": "text",
+   "x": 30,
+   "y": 42,
+   "text": "15cm",
+   "rotate": 0
+  },
+  {
+   "kind": "dim",
+   "x0": 727,
+   "y0": 5,
+   "x1": 727,
+   "y1": 102,
+   "label": null
+  },
+  {
+   "kind": "text",
+   "x": 690,
+   "y": 54,
+   "text": "30cm",
+   "rotate": 0
+  },
+  {
+   "kind": "dim",
+   "x0": 727,
+   "y0": 102,
+   "x1": 865,
+   "y1": 102,
+   "label": null
+  },
+  {
+   "kind": "text",
+   "x": 762,
+   "y": 128,
+   "text": "30cm",
+   "rotate": 0
+  },
+  {
+   "kind": "dim",
+   "x0": 5,
+   "y0": 354,
+   "x1": 638,
+   "y1": 354,
+   "label": "150cm",
+   "size": 32
+  },
+  {
+   "kind": "dim",
+   "x0": 808,
+   "y0": 374,
+   "x1": 865,
+   "y1": 374,
+   "label": null
+  },
+  {
+   "kind": "text",
+   "x": 836,
+   "y": 395,
+   "text": "15cm",
+   "rotate": 0
+  }
+ ]
+}

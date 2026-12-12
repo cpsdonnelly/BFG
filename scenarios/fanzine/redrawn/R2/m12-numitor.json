@@ -1,0 +1,302 @@
+{
+ "image": "m12-numitor.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  631,
+  403
+ ],
+ "scale": {
+  "dimension_count": 2,
+  "units_per_cm_median": 3.5,
+  "units_per_cm_min": 3.45,
+  "units_per_cm_max": 3.55,
+  "consistent": true
+ },
+ "dimensions": [
+  {
+   "from": [
+    421,
+    5
+   ],
+   "to": [
+    421,
+    147
+   ],
+   "label": "40cm",
+   "cm": 40.0,
+   "length_units": 142.0,
+   "units_per_cm": 3.55
+  },
+  {
+   "from": [
+    421,
+    150
+   ],
+   "to": [
+    628,
+    150
+   ],
+   "label": "60cm",
+   "cm": 60.0,
+   "length_units": 207.0,
+   "units_per_cm": 3.45
+  }
+ ],
+ "regions": [
+  {
+   "shape": "circle",
+   "cx": 421,
+   "cy": 144,
+   "r": 48,
+   "labels": []
+  },
+  {
+   "shape": "circle",
+   "cx": 0,
+   "cy": 2,
+   "r": 66,
+   "dash": true,
+   "fill": "white",
+   "labels": [
+    "Cruiser\nGroup\nBaruch\nenters here"
+   ]
+  },
+  {
+   "shape": "circle",
+   "cx": 315,
+   "cy": -1,
+   "r": 70,
+   "dash": true,
+   "fill": "white",
+   "labels": [
+    "Cruiser\nGroup One\nenters here"
+   ]
+  },
+  {
+   "shape": "circle",
+   "cx": 504,
+   "cy": -1,
+   "r": 70,
+   "dash": true,
+   "fill": "white",
+   "labels": [
+    "Cruiser\nGroup Two\nenters here"
+   ]
+  },
+  {
+   "shape": "circle",
+   "cx": 603,
+   "cy": 194,
+   "r": 60,
+   "dash": true,
+   "fill": "white",
+   "labels": [
+    "Warmaster\nBale enters\nhere"
+   ]
+  },
+  {
+   "shape": "circle",
+   "cx": 621,
+   "cy": 375,
+   "r": 60,
+   "dash": true,
+   "fill": "white",
+   "labels": [
+    "Battlegroup\nSankara\nenters here"
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "text": "Namub",
+   "at": [
+    419,
+    214
+   ]
+  },
+  {
+   "text": "Cruiser\nGroup\nBaruch\nenters here",
+   "at": [
+    0,
+    2
+   ]
+  },
+  {
+   "text": "Cruiser\nGroup One\nenters here",
+   "at": [
+    315,
+    -1
+   ]
+  },
+  {
+   "text": "Cruiser\nGroup Two\nenters here",
+   "at": [
+    504,
+    -1
+   ]
+  },
+  {
+   "text": "Warmaster\nBale enters\nhere",
+   "at": [
+    603,
+    194
+   ]
+  },
+  {
+   "text": "Battlegroup\nSankara\nenters here",
+   "at": [
+    621,
+    375
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "circle",
+   "cx": 421,
+   "cy": 144,
+   "r": 48
+  },
+  {
+   "kind": "text",
+   "x": 419,
+   "y": 214,
+   "text": "Namub",
+   "rotate": 0
+  },
+  {
+   "kind": "dim",
+   "x0": 421,
+   "y0": 5,
+   "x1": 421,
+   "y1": 147,
+   "label": "40cm",
+   "size": 40,
+   "both": true
+  },
+  {
+   "kind": "dim",
+   "x0": 421,
+   "y0": 150,
+   "x1": 628,
+   "y1": 150,
+   "label": "60cm",
+   "size": 40
+  },
+  {
+   "kind": "circle",
+   "cx": 0,
+   "cy": 2,
+   "r": 66,
+   "dash": true,
+   "fill": "white"
+  },
+  {
+   "kind": "text",
+   "x": 0,
+   "y": 2,
+   "text": "Cruiser\nGroup\nBaruch\nenters here",
+   "rotate": 0
+  },
+  {
+   "kind": "circle",
+   "cx": 315,
+   "cy": -1,
+   "r": 70,
+   "dash": true,
+   "fill": "white"
+  },
+  {
+   "kind": "text",
+   "x": 315,
+   "y": -1,
+   "text": "Cruiser\nGroup One\nenters here",
+   "rotate": 0
+  },
+  {
+   "kind": "circle",
+   "cx": 504,
+   "cy": -1,
+   "r": 70,
+   "dash": true,
+   "fill": "white"
+  },
+  {
+   "kind": "text",
+   "x": 504,
+   "y": -1,
+   "text": "Cruiser\nGroup Two\nenters here",
+   "rotate": 0
+  },
+  {
+   "kind": "circle",
+   "cx": 603,
+   "cy": 194,
+   "r": 60,
+   "dash": true,
+   "fill": "white"
+  },
+  {
+   "kind": "text",
+   "x": 603,
+   "y": 194,
+   "text": "Warmaster\nBale enters\nhere",
+   "rotate": 0
+  },
+  {
+   "kind": "circle",
+   "cx": 621,
+   "cy": 375,
+   "r": 60,
+   "dash": true,
+   "fill": "white"
+  },
+  {
+   "kind": "text",
+   "x": 621,
+   "y": 375,
+   "text": "Battlegroup\nSankara\nenters here",
+   "rotate": 0
+  },
+  {
+   "kind": "arrow",
+   "x0": 46,
+   "y0": 35,
+   "x1": 123,
+   "y1": 79,
+   "width": 8
+  },
+  {
+   "kind": "arrow",
+   "x0": 313,
+   "y0": 62,
+   "x1": 313,
+   "y1": 142,
+   "width": 8
+  },
+  {
+   "kind": "arrow",
+   "x0": 503,
+   "y0": 62,
+   "x1": 503,
+   "y1": 142,
+   "width": 8
+  },
+  {
+   "kind": "arrow",
+   "x0": 568,
+   "y0": 199,
+   "x1": 484,
+   "y1": 199,
+   "width": 8
+  },
+  {
+   "kind": "arrow",
+   "x0": 583,
+   "y0": 325,
+   "x1": 498,
+   "y1": 282,
+   "width": 8
+  }
+ ]
+}

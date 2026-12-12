@@ -1,0 +1,171 @@
+{
+ "image": "m05-cadian-line.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  777,
+  393
+ ],
+ "scale": {
+  "dimension_count": 2,
+  "units_per_cm_median": 4.117,
+  "units_per_cm_min": 4.0,
+  "units_per_cm_max": 4.233,
+  "consistent": true
+ },
+ "dimensions": [
+  {
+   "from": [
+    237,
+    30
+   ],
+   "to": [
+    357,
+    30
+   ],
+   "label": "30cm",
+   "cm": 30.0,
+   "length_units": 120.0,
+   "units_per_cm": 4.0
+  },
+  {
+   "from": [
+    373,
+    30
+   ],
+   "to": [
+    500,
+    30
+   ],
+   "label": "30cm",
+   "cm": 30.0,
+   "length_units": 127.0,
+   "units_per_cm": 4.233
+  }
+ ],
+ "regions": [],
+ "labels": [
+  {
+   "text": "Chaos Board edge",
+   "at": [
+    22,
+    196.5
+   ]
+  },
+  {
+   "text": "Imperial Board edge",
+   "at": [
+    747,
+    196.5
+   ]
+  },
+  {
+   "text": "Patrol Route 1",
+   "at": [
+    201,
+    208.5
+   ]
+  },
+  {
+   "text": "Patrol Route 2",
+   "at": [
+    337,
+    208.5
+   ]
+  },
+  {
+   "text": "Patrol Route 3",
+   "at": [
+    480,
+    208.5
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "line",
+   "x0": 229,
+   "y0": 0,
+   "x1": 229,
+   "y1": 393,
+   "dash": true
+  },
+  {
+   "kind": "line",
+   "x0": 365,
+   "y0": 0,
+   "x1": 365,
+   "y1": 393,
+   "dash": true
+  },
+  {
+   "kind": "line",
+   "x0": 508,
+   "y0": 0,
+   "x1": 508,
+   "y1": 393,
+   "dash": true
+  },
+  {
+   "kind": "dim",
+   "x0": 237,
+   "y0": 30,
+   "x1": 357,
+   "y1": 30,
+   "label": "30cm",
+   "size": 44
+  },
+  {
+   "kind": "dim",
+   "x0": 373,
+   "y0": 30,
+   "x1": 500,
+   "y1": 30,
+   "label": "30cm",
+   "size": 44
+  },
+  {
+   "kind": "dim",
+   "x0": 516,
+   "y0": 30,
+   "x1": 769,
+   "y1": 30,
+   "label": "Fortress Zone",
+   "size": 44
+  },
+  {
+   "kind": "text",
+   "x": 22,
+   "y": 196.5,
+   "text": "Chaos Board edge",
+   "rotate": 90
+  },
+  {
+   "kind": "text",
+   "x": 747,
+   "y": 196.5,
+   "text": "Imperial Board edge",
+   "rotate": 90
+  },
+  {
+   "kind": "text",
+   "x": 201,
+   "y": 208.5,
+   "text": "Patrol Route 1",
+   "rotate": 90
+  },
+  {
+   "kind": "text",
+   "x": 337,
+   "y": 208.5,
+   "text": "Patrol Route 2",
+   "rotate": 90
+  },
+  {
+   "kind": "text",
+   "x": 480,
+   "y": 208.5,
+   "text": "Patrol Route 3",
+   "rotate": 90
+  }
+ ]
+}

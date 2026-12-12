@@ -1,0 +1,185 @@
+{
+ "image": "m16-belis-corona-battle.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  887,
+  422
+ ],
+ "scale": {
+  "dimension_count": 3,
+  "units_per_cm_median": 7.167,
+  "units_per_cm_min": 6.667,
+  "units_per_cm_max": 59.133,
+  "consistent": false
+ },
+ "dimensions": [
+  {
+   "from": [
+    215,
+    219
+   ],
+   "to": [
+    645,
+    219
+   ],
+   "label": "60cm",
+   "cm": 60.0,
+   "length_units": 430.0,
+   "units_per_cm": 7.167
+  },
+  {
+   "from": [
+    197,
+    5
+   ],
+   "to": [
+    197,
+    205
+   ],
+   "label": "30cm",
+   "cm": 30.0,
+   "length_units": 200.0,
+   "units_per_cm": 6.667,
+   "matched_by": "nearest label"
+  },
+  {
+   "from": [
+    0,
+    362
+   ],
+   "to": [
+    887,
+    362
+   ],
+   "label": "15cm",
+   "cm": 15.0,
+   "length_units": 887.0,
+   "units_per_cm": 59.133,
+   "matched_by": "nearest label"
+  }
+ ],
+ "regions": [
+  {
+   "shape": "rect",
+   "x0": 212,
+   "y0": 2,
+   "x1": 647,
+   "y1": 209,
+   "labels": [
+    "Defender's\nDeployment\nArea"
+   ]
+  },
+  {
+   "shape": "circle",
+   "cx": 477,
+   "cy": 100,
+   "r": 63,
+   "labels": []
+  }
+ ],
+ "labels": [
+  {
+   "text": "Defender's\nDeployment\nArea",
+   "at": [
+    300,
+    47
+   ]
+  },
+  {
+   "text": "30cm",
+   "at": [
+    165,
+    100
+   ]
+  },
+  {
+   "text": "Attacker's Deployment Area",
+   "at": [
+    445,
+    387
+   ]
+  },
+  {
+   "text": "15cm",
+   "at": [
+    218,
+    390
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "rect",
+   "x0": 212,
+   "y0": 2,
+   "x1": 647,
+   "y1": 209
+  },
+  {
+   "kind": "text",
+   "x": 300,
+   "y": 47,
+   "text": "Defender's\nDeployment\nArea",
+   "rotate": 0
+  },
+  {
+   "kind": "circle",
+   "cx": 477,
+   "cy": 100,
+   "r": 63
+  },
+  {
+   "kind": "dim",
+   "x0": 197,
+   "y0": 5,
+   "x1": 197,
+   "y1": 205,
+   "label": null
+  },
+  {
+   "kind": "text",
+   "x": 165,
+   "y": 100,
+   "text": "30cm",
+   "rotate": 0
+  },
+  {
+   "kind": "dim",
+   "x0": 215,
+   "y0": 219,
+   "x1": 645,
+   "y1": 219,
+   "label": "60cm",
+   "size": 32
+  },
+  {
+   "kind": "line",
+   "x0": 0,
+   "y0": 362,
+   "x1": 887,
+   "y1": 362
+  },
+  {
+   "kind": "text",
+   "x": 445,
+   "y": 387,
+   "text": "Attacker's Deployment Area",
+   "rotate": 0
+  },
+  {
+   "kind": "dim",
+   "x0": 250,
+   "y0": 364,
+   "x1": 250,
+   "y1": 410,
+   "label": null
+  },
+  {
+   "kind": "text",
+   "x": 218,
+   "y": 390,
+   "text": "15cm",
+   "rotate": 0
+  }
+ ]
+}

@@ -1,0 +1,164 @@
+{
+ "image": "nem-capture-hulk.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  508,
+  375
+ ],
+ "scale": {
+  "dimension_count": 2,
+  "units_per_cm_median": 33.867,
+  "units_per_cm_min": 33.867,
+  "units_per_cm_max": 33.867,
+  "consistent": true
+ },
+ "dimensions": [
+  {
+   "from": [
+    0,
+    32
+   ],
+   "to": [
+    508,
+    32
+   ],
+   "label": "15cm",
+   "cm": 15.0,
+   "length_units": 508.0,
+   "units_per_cm": 33.867,
+   "matched_by": "nearest label"
+  },
+  {
+   "from": [
+    0,
+    343
+   ],
+   "to": [
+    508,
+    343
+   ],
+   "label": "15cm",
+   "cm": 15.0,
+   "length_units": 508.0,
+   "units_per_cm": 33.867,
+   "matched_by": "nearest label"
+  }
+ ],
+ "regions": [],
+ "labels": [
+  {
+   "text": "15cm",
+   "at": [
+    160,
+    16
+   ]
+  },
+  {
+   "text": "15cm",
+   "at": [
+    160,
+    359
+   ]
+  },
+  {
+   "text": "The Hulk",
+   "at": [
+    340,
+    184
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "line",
+   "x0": 0,
+   "y0": 32,
+   "x1": 508,
+   "y1": 32
+  },
+  {
+   "kind": "line",
+   "x0": 0,
+   "y0": 343,
+   "x1": 508,
+   "y1": 343
+  },
+  {
+   "kind": "dim",
+   "x0": 118,
+   "y0": 3,
+   "x1": 118,
+   "y1": 29,
+   "label": null
+  },
+  {
+   "kind": "text",
+   "x": 160,
+   "y": 16,
+   "text": "15cm",
+   "rotate": 0
+  },
+  {
+   "kind": "dim",
+   "x0": 118,
+   "y0": 346,
+   "x1": 118,
+   "y1": 372,
+   "label": null
+  },
+  {
+   "kind": "text",
+   "x": 160,
+   "y": 359,
+   "text": "15cm",
+   "rotate": 0
+  },
+  {
+   "kind": "poly",
+   "pts": [
+    [
+     255,
+     184
+    ],
+    [
+     258.0,
+     180.8
+    ],
+    [
+     287.0,
+     180.4
+    ],
+    [
+     295,
+     178.4
+    ],
+    [
+     295,
+     189.6
+    ],
+    [
+     287.0,
+     187.6
+    ],
+    [
+     258.0,
+     187.2
+    ]
+   ]
+  },
+  {
+   "kind": "arrow",
+   "x0": 260,
+   "y0": 184,
+   "x1": 290,
+   "y1": 184
+  },
+  {
+   "kind": "text",
+   "x": 340,
+   "y": 184,
+   "text": "The Hulk",
+   "rotate": 0
+  }
+ ]
+}

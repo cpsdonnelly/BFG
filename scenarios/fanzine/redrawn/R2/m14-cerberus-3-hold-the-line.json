@@ -1,0 +1,126 @@
+{
+ "image": "m14-cerberus-3-hold-the-line.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  740,
+  350
+ ],
+ "scale": {
+  "dimension_count": 1,
+  "units_per_cm_median": 1.767,
+  "units_per_cm_min": 1.767,
+  "units_per_cm_max": 1.767,
+  "consistent": true
+ },
+ "dimensions": [
+  {
+   "from": [
+    687,
+    160
+   ],
+   "to": [
+    740,
+    160
+   ],
+   "label": "30cm",
+   "cm": 30.0,
+   "length_units": 53.0,
+   "units_per_cm": 1.767
+  }
+ ],
+ "regions": [
+  {
+   "shape": "rect",
+   "x0": 370,
+   "y0": 0,
+   "x1": 687,
+   "y1": 350,
+   "labels": [
+    "DEFENDERS\nDEPLOYMENT AREA"
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "text": "DEFENDERS\nDEPLOYMENT AREA",
+   "at": [
+    528,
+    155
+   ]
+  },
+  {
+   "text": "Each Attacking turn after the first,\nthe Attacker's set up area extends\nby 10cm along both of the long\nedges of the table until it reaches\nhalfway down each.",
+   "at": [
+    200,
+    138
+   ]
+  },
+  {
+   "text": "Halfway down the\nlong table edge",
+   "at": [
+    215,
+    285
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "rect",
+   "x0": 370,
+   "y0": 0,
+   "x1": 687,
+   "y1": 350
+  },
+  {
+   "kind": "line",
+   "x0": 687,
+   "y0": 0,
+   "x1": 687,
+   "y1": 350
+  },
+  {
+   "kind": "text",
+   "x": 528,
+   "y": 155,
+   "text": "DEFENDERS\nDEPLOYMENT AREA",
+   "rotate": 0
+  },
+  {
+   "kind": "dim",
+   "x0": 687,
+   "y0": 160,
+   "x1": 740,
+   "y1": 160,
+   "label": "30cm",
+   "size": 34
+  },
+  {
+   "kind": "arrow",
+   "x0": 72,
+   "y0": 150,
+   "x1": 8,
+   "y1": 150
+  },
+  {
+   "kind": "text",
+   "x": 200,
+   "y": 138,
+   "text": "Each Attacking turn after the first,\nthe Attacker's set up area extends\nby 10cm along both of the long\nedges of the table until it reaches\nhalfway down each.",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 215,
+   "y": 285,
+   "text": "Halfway down the\nlong table edge",
+   "rotate": 0
+  },
+  {
+   "kind": "arrow",
+   "x0": 285,
+   "y0": 292,
+   "x1": 366,
+   "y1": 292
+  }
+ ]
+}

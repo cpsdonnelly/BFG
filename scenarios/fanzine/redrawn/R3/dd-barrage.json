@@ -1,0 +1,212 @@
+{
+ "image": "dd-barrage.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  682,
+  448
+ ],
+ "scale": {
+  "dimension_count": 4,
+  "units_per_cm_median": 15.697,
+  "units_per_cm_min": 3.067,
+  "units_per_cm_max": 55.4,
+  "consistent": false
+ },
+ "dimensions": [
+  {
+   "from": [
+    128,
+    80
+   ],
+   "to": [
+    682,
+    80
+   ],
+   "label": "150cm",
+   "cm": 150.0,
+   "length_units": 554.0,
+   "units_per_cm": 3.693,
+   "matched_by": "nearest label"
+  },
+  {
+   "from": [
+    128,
+    80
+   ],
+   "to": [
+    128,
+    448
+   ],
+   "label": "120cm",
+   "cm": 120.0,
+   "length_units": 368.0,
+   "units_per_cm": 3.067,
+   "matched_by": "nearest label"
+  },
+  {
+   "from": [
+    128,
+    80
+   ],
+   "to": [
+    682,
+    80
+   ],
+   "label": "10cm",
+   "cm": 10.0,
+   "length_units": 554.0,
+   "units_per_cm": 55.4,
+   "matched_by": "nearest label"
+  },
+  {
+   "from": [
+    128,
+    80
+   ],
+   "to": [
+    682,
+    80
+   ],
+   "label": "20cm",
+   "cm": 20.0,
+   "length_units": 554.0,
+   "units_per_cm": 27.7,
+   "matched_by": "nearest label"
+  }
+ ],
+ "regions": [
+  {
+   "shape": "rect",
+   "x0": 632,
+   "y0": 0,
+   "x1": 682,
+   "y1": 448,
+   "labels": []
+  },
+  {
+   "shape": "circle",
+   "cx": 128,
+   "cy": 80,
+   "r": 83,
+   "labels": [
+    "Chaos\nDeployment\nZone",
+    "10cm"
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "text": "Chaos\nDeployment\nZone",
+   "at": [
+    112,
+    60
+   ]
+  },
+  {
+   "text": "150cm",
+   "at": [
+    405,
+    56
+   ]
+  },
+  {
+   "text": "120cm",
+   "at": [
+    176,
+    266
+   ]
+  },
+  {
+   "text": "10cm",
+   "at": [
+    176,
+    26
+   ]
+  },
+  {
+   "text": "Kor'vre Nua'ta\nTau Entry Zone",
+   "at": [
+    556,
+    232
+   ]
+  },
+  {
+   "text": "20cm",
+   "at": [
+    600,
+    22
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "rect",
+   "x0": 632,
+   "y0": 0,
+   "x1": 682,
+   "y1": 448
+  },
+  {
+   "kind": "circle",
+   "cx": 128,
+   "cy": 80,
+   "r": 83
+  },
+  {
+   "kind": "text",
+   "x": 112,
+   "y": 60,
+   "text": "Chaos\nDeployment\nZone",
+   "rotate": 0
+  },
+  {
+   "kind": "line",
+   "x0": 128,
+   "y0": 80,
+   "x1": 682,
+   "y1": 80
+  },
+  {
+   "kind": "text",
+   "x": 405,
+   "y": 56,
+   "text": "150cm",
+   "rotate": 0
+  },
+  {
+   "kind": "line",
+   "x0": 128,
+   "y0": 80,
+   "x1": 128,
+   "y1": 448
+  },
+  {
+   "kind": "text",
+   "x": 176,
+   "y": 266,
+   "text": "120cm",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 176,
+   "y": 26,
+   "text": "10cm",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 556,
+   "y": 232,
+   "text": "Kor'vre Nua'ta\nTau Entry Zone",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 600,
+   "y": 22,
+   "text": "20cm",
+   "rotate": 0
+  }
+ ]
+}
