@@ -1,5 +1,53 @@
 # Session status and history
 
+## 2026-12-13 HANDOVER (read this first): To do 7 set-up dialogs, bots' work merged, S-WR1 claimed
+
+**Start here.** Read CLAUDE.md, then `git fetch origin` and read docs/CLAIMS.md on EVERY branch
+(`origin/claude/*`, `origin/copilot/*`, `origin/main`). Work on `claude/battlefleet-gothic-simulator-3sUkl`
+only. Merges to `main` are the owner's call (CLAIMS rule 4): do not push to `main` without asking.
+
+**Repo state.** Our branch is in sync with origin. `main` contains the 2026-12-11 integration (the audit
+refactors, the fan-zine bundles, the claims) and later bot pushes (R5 redraws). Pytest 2310 passed;
+golden 53 of 53 replay exactly (last run on the integrated tree).
+
+**Built this session (To do 7, set-up dialogs; every one a minimal prompt through a `GameFlow._..._hook`
+method, Auto first, recorded like every hook, validated with Auto as the fallback):**
+Escalating divisions and starting markers; Navigate the Storm's rifts; Destroy the Docks' satellites and
+asteroid fields; the Convoy's contact markers and entry point; Surprise Attack's full-alert units;
+Planetary / Craftworld patrols: the attacker's spot and the defender's facing (`deployment.place_group` applies
+the facing); The Bait's reinforcements on a long edge after turn 1 (reading R52). Tests:
+tests/test_set_up_choices.py. Readings R47-R52 in docs/UNCONFIRMED_READINGS.md.
+
+**Open, for the owner (answers go in docs/OPEN_QUESTIONS.md):**
+- Q8: who picks The Bait's pursued unit (the booklet doesn't say). Not built.
+- Q9-Q13: the S-WR1 (Warp Rift shortlist) questions for the five scenarios: blocking set-up and end conditions.
+- Hot-seat hidden information: the decoy and the human-vs-human hidden mode "wait for online play" in the
+  notes; that was a label, not a recorded ruling. Hot-seat play shares one screen, so the Escalating
+  divisions prompt (and any hidden choice) is visible to whoever is at the keyboard. Decide: a
+  pass-the-screen step for hot-seat, or wait for online play.
+- Wrongly pushed to `main`: `f0327bf` (the S-WR1 claim). Revert it on `main` if the owner wants; it is harmless.
+- R51: the window's rotation has no effect on a patrol once its facing is set (a window limitation).
+
+**Not checked:** the set-up dialogs have never been driven in the real Tk window (only the GUI sweep, which
+passes); `tools/refactor_check.sh` (16 games) was not run after the integration; the Parol's Bait long-edge rule
+(only The Bait's text has it).
+
+**Claims (ours, on our branch):** To do 7 active (remaining: Q8 and the blocked items in docs/TODO.md 7).
+S-WR1 build active, blocked on Q9-Q13 (not built). To do 9, 4/5, 33: next.
+
+**Other bots (as of this handover):**
+- `copilot/independent-project-audit`: To do 18 still marked active, but its TODO says nothing is open. Stale;
+  it should be released. Its 49 commits (refactors, human-seat golden) are merged.
+- `copilot/scenario-audit`: S-SH2 ship sweep in progress by another worker ("Copilot (onepangaean)"); leave it.
+- `claude/blissful-meitner-4kdr30`: R4 map redraw active; R5 released on `main`.
+- Unclaimed build-stage bundles (extracted, waiting for a simulator session): S-WR2, S-WR3, S-DD, S-NS, S-TP,
+  S-MA, S-MB, S-IW, S-DG, S-SH. Take one with the owner's go-ahead and claim it before starting.
+
+**Environment notes.** Default `python3` has no tkinter: use `/usr/bin/python3.12` under `xvfb-run -a`.
+Spectator GUI checks take a difficulty argument (`normal`). Pytest takes about 2 minutes, golden verify a few.
+A leftover git worktree from an earlier session is at `/tmp/claude-0/-home-user-BFG/0df8a3c8-e094-59d7-8dc2-e2ee0d45ae32/scratchpad/wt13`
+(detached HEAD, not ours to delete without checking).
+
 ## 2026-12-11 (integration to main): the bots' branches merged, checked
 
 - Merged into `main`: `copilot/independent-project-audit` (the refactors to 18, 19, 21, 34, 37; the
