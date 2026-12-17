@@ -1,0 +1,174 @@
+{
+ "image": "nem-guns-naravona.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  630,
+  377
+ ],
+ "scale": {
+  "dimension_count": 1,
+  "units_per_cm_median": 3.438,
+  "units_per_cm_min": 3.438,
+  "units_per_cm_max": 3.438,
+  "consistent": true
+ },
+ "dimensions": [
+  {
+   "from": [
+    413,
+    52
+   ],
+   "to": [
+    413,
+    327
+   ],
+   "label": "80cm",
+   "cm": 80.0,
+   "length_units": 275.0,
+   "units_per_cm": 3.438,
+   "matched_by": "nearest label"
+  }
+ ],
+ "regions": [
+  {
+   "shape": "rect",
+   "x0": 0,
+   "y0": 0,
+   "x1": 630,
+   "y1": 52,
+   "fill": "white",
+   "labels": [
+    "Defender's Deployment Zone\n(place the battlestation in the middle)"
+   ]
+  },
+  {
+   "shape": "rect",
+   "x0": 0,
+   "y0": 327,
+   "x1": 630,
+   "y1": 377,
+   "fill": "white",
+   "labels": [
+    "Attacker's Deployment Zone"
+   ]
+  },
+  {
+   "shape": "rect",
+   "x0": 5,
+   "y0": 55,
+   "x1": 130,
+   "y1": 324,
+   "dash": true,
+   "labels": []
+  },
+  {
+   "shape": "rect",
+   "x0": 430,
+   "y0": 55,
+   "x1": 625,
+   "y1": 324,
+   "dash": true,
+   "labels": []
+  }
+ ],
+ "labels": [
+  {
+   "text": "Defender's Deployment Zone\n(place the battlestation in the middle)",
+   "at": [
+    315,
+    26
+   ]
+  },
+  {
+   "text": "Attacker's Deployment Zone",
+   "at": [
+    315,
+    352
+   ]
+  },
+  {
+   "text": "80cm",
+   "at": [
+    372,
+    200
+   ]
+  },
+  {
+   "text": "Naravona\nPassage",
+   "at": [
+    262,
+    182
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "rect",
+   "x0": 0,
+   "y0": 0,
+   "x1": 630,
+   "y1": 52,
+   "fill": "white"
+  },
+  {
+   "kind": "rect",
+   "x0": 0,
+   "y0": 327,
+   "x1": 630,
+   "y1": 377,
+   "fill": "white"
+  },
+  {
+   "kind": "text",
+   "x": 315,
+   "y": 26,
+   "text": "Defender's Deployment Zone\n(place the battlestation in the middle)",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 315,
+   "y": 352,
+   "text": "Attacker's Deployment Zone",
+   "rotate": 0
+  },
+  {
+   "kind": "rect",
+   "x0": 5,
+   "y0": 55,
+   "x1": 130,
+   "y1": 324,
+   "dash": true
+  },
+  {
+   "kind": "rect",
+   "x0": 430,
+   "y0": 55,
+   "x1": 625,
+   "y1": 324,
+   "dash": true
+  },
+  {
+   "kind": "dim",
+   "x0": 413,
+   "y0": 52,
+   "x1": 413,
+   "y1": 327,
+   "label": null
+  },
+  {
+   "kind": "text",
+   "x": 372,
+   "y": 200,
+   "text": "80cm",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 262,
+   "y": 182,
+   "text": "Naravona\nPassage",
+   "rotate": 0
+  }
+ ]
+}

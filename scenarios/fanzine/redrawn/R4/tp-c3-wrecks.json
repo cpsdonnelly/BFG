@@ -1,0 +1,110 @@
+{
+ "image": "tp-c3-wrecks.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  619,
+  380
+ ],
+ "scale": {
+  "dimension_count": 2,
+  "units_per_cm_median": 3.6,
+  "units_per_cm_min": 3.6,
+  "units_per_cm_max": 3.6,
+  "consistent": true
+ },
+ "dimensions": [
+  {
+   "from": [
+    167,
+    2
+   ],
+   "to": [
+    167,
+    74
+   ],
+   "label": "20cm",
+   "cm": 20.0,
+   "length_units": 72.0,
+   "units_per_cm": 3.6
+  },
+  {
+   "from": [
+    167,
+    306
+   ],
+   "to": [
+    167,
+    378
+   ],
+   "label": "20cm",
+   "cm": 20.0,
+   "length_units": 72.0,
+   "units_per_cm": 3.6
+  }
+ ],
+ "regions": [],
+ "labels": [
+  {
+   "text": "Deployment Zone",
+   "at": [
+    384,
+    38
+   ]
+  },
+  {
+   "text": "Deployment Zone",
+   "at": [
+    371,
+    342
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "line",
+   "x0": 0,
+   "y0": 76,
+   "x1": 619,
+   "y1": 76
+  },
+  {
+   "kind": "line",
+   "x0": 0,
+   "y0": 304,
+   "x1": 619,
+   "y1": 304
+  },
+  {
+   "kind": "dim",
+   "x0": 167,
+   "y0": 2,
+   "x1": 167,
+   "y1": 74,
+   "label": "20cm",
+   "size": 32
+  },
+  {
+   "kind": "dim",
+   "x0": 167,
+   "y0": 306,
+   "x1": 167,
+   "y1": 378,
+   "label": "20cm",
+   "size": 32
+  },
+  {
+   "kind": "text",
+   "x": 384,
+   "y": 38,
+   "text": "Deployment Zone",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 371,
+   "y": 342,
+   "text": "Deployment Zone",
+   "rotate": 0
+  }
+ ]
+}

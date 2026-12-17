@@ -1,0 +1,404 @@
+{
+ "image": "tv-points-of-interest.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  405,
+  205
+ ],
+ "scale": {
+  "dimension_count": 8,
+  "units_per_cm_median": 2.222,
+  "units_per_cm_min": 1.317,
+  "units_per_cm_max": 2.333,
+  "consistent": false
+ },
+ "dimensions": [
+  {
+   "from": [
+    0,
+    102
+   ],
+   "to": [
+    100,
+    102
+   ],
+   "label": "45cm",
+   "cm": 45.0,
+   "length_units": 100.0,
+   "units_per_cm": 2.222
+  },
+  {
+   "from": [
+    100,
+    102
+   ],
+   "to": [
+    200,
+    102
+   ],
+   "label": "45cm",
+   "cm": 45.0,
+   "length_units": 100.0,
+   "units_per_cm": 2.222
+  },
+  {
+   "from": [
+    200,
+    102
+   ],
+   "to": [
+    305,
+    102
+   ],
+   "label": "45cm",
+   "cm": 45.0,
+   "length_units": 105.0,
+   "units_per_cm": 2.333
+  },
+  {
+   "from": [
+    305,
+    102
+   ],
+   "to": [
+    405,
+    102
+   ],
+   "label": "45cm",
+   "cm": 45.0,
+   "length_units": 100.0,
+   "units_per_cm": 2.222
+  },
+  {
+   "from": [
+    156,
+    67
+   ],
+   "to": [
+    260,
+    67
+   ],
+   "label": "45cm",
+   "cm": 45.0,
+   "length_units": 104.0,
+   "units_per_cm": 2.311
+  },
+  {
+   "from": [
+    156,
+    137
+   ],
+   "to": [
+    260,
+    137
+   ],
+   "label": "45cm",
+   "cm": 45.0,
+   "length_units": 104.0,
+   "units_per_cm": 2.311
+  },
+  {
+   "from": [
+    30,
+    0
+   ],
+   "to": [
+    30,
+    23
+   ],
+   "label": "15cm",
+   "cm": 15.0,
+   "length_units": 23.0,
+   "units_per_cm": 1.533,
+   "matched_by": "nearest label"
+  },
+  {
+   "from": [
+    8,
+    23
+   ],
+   "to": [
+    8,
+    102
+   ],
+   "label": "60cm",
+   "cm": 60.0,
+   "length_units": 79.0,
+   "units_per_cm": 1.317,
+   "matched_by": "nearest label"
+  }
+ ],
+ "regions": [
+  {
+   "shape": "rect",
+   "x0": 0,
+   "y0": 0,
+   "x1": 405,
+   "y1": 23,
+   "fill": "white",
+   "labels": [
+    "Defender's deployment",
+    "15cm"
+   ]
+  },
+  {
+   "shape": "rect",
+   "x0": 0,
+   "y0": 180,
+   "x1": 405,
+   "y1": 205,
+   "fill": "white",
+   "labels": [
+    "Attacker's deployment"
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "text": "Defender's deployment",
+   "at": [
+    280,
+    11
+   ]
+  },
+  {
+   "text": "Attacker's deployment",
+   "at": [
+    280,
+    193
+   ]
+  },
+  {
+   "text": "15cm",
+   "at": [
+    48,
+    11
+   ]
+  },
+  {
+   "text": "60cm",
+   "at": [
+    36,
+    62
+   ]
+  },
+  {
+   "text": "20cm",
+   "at": [
+    333,
+    85
+   ]
+  },
+  {
+   "text": "20cm",
+   "at": [
+    333,
+    120
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "rect",
+   "x0": 0,
+   "y0": 0,
+   "x1": 405,
+   "y1": 23,
+   "fill": "white"
+  },
+  {
+   "kind": "text",
+   "x": 280,
+   "y": 11,
+   "text": "Defender's deployment",
+   "rotate": 0
+  },
+  {
+   "kind": "rect",
+   "x0": 0,
+   "y0": 180,
+   "x1": 405,
+   "y1": 205,
+   "fill": "white"
+  },
+  {
+   "kind": "text",
+   "x": 280,
+   "y": 193,
+   "text": "Attacker's deployment",
+   "rotate": 0
+  },
+  {
+   "kind": "dim",
+   "x0": 30,
+   "y0": 0,
+   "x1": 30,
+   "y1": 23,
+   "label": null
+  },
+  {
+   "kind": "text",
+   "x": 48,
+   "y": 11,
+   "text": "15cm",
+   "rotate": 0
+  },
+  {
+   "kind": "dim",
+   "x0": 8,
+   "y0": 23,
+   "x1": 8,
+   "y1": 102,
+   "label": null
+  },
+  {
+   "kind": "text",
+   "x": 36,
+   "y": 62,
+   "text": "60cm",
+   "rotate": 0
+  },
+  {
+   "kind": "dim",
+   "x0": 0,
+   "y0": 102,
+   "x1": 100,
+   "y1": 102,
+   "label": "45cm",
+   "size": 28
+  },
+  {
+   "kind": "dim",
+   "x0": 100,
+   "y0": 102,
+   "x1": 200,
+   "y1": 102,
+   "label": "45cm",
+   "size": 28
+  },
+  {
+   "kind": "dim",
+   "x0": 200,
+   "y0": 102,
+   "x1": 305,
+   "y1": 102,
+   "label": "45cm",
+   "size": 28
+  },
+  {
+   "kind": "dim",
+   "x0": 305,
+   "y0": 102,
+   "x1": 405,
+   "y1": 102,
+   "label": "45cm",
+   "size": 28
+  },
+  {
+   "kind": "dim",
+   "x0": 156,
+   "y0": 67,
+   "x1": 260,
+   "y1": 67,
+   "label": "45cm",
+   "size": 28
+  },
+  {
+   "kind": "dim",
+   "x0": 156,
+   "y0": 137,
+   "x1": 260,
+   "y1": 137,
+   "label": "45cm",
+   "size": 28
+  },
+  {
+   "kind": "line",
+   "x0": 260,
+   "y0": 67,
+   "x1": 305,
+   "y1": 67,
+   "dash": true
+  },
+  {
+   "kind": "line",
+   "x0": 260,
+   "y0": 137,
+   "x1": 305,
+   "y1": 137,
+   "dash": true
+  },
+  {
+   "kind": "dim",
+   "x0": 305,
+   "y0": 67,
+   "x1": 305,
+   "y1": 102,
+   "label": null
+  },
+  {
+   "kind": "dim",
+   "x0": 305,
+   "y0": 102,
+   "x1": 305,
+   "y1": 137,
+   "label": null
+  },
+  {
+   "kind": "text",
+   "x": 333,
+   "y": 85,
+   "text": "20cm",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 333,
+   "y": 120,
+   "text": "20cm",
+   "rotate": 0
+  },
+  {
+   "kind": "disc",
+   "x": 100,
+   "y": 102,
+   "r": 6
+  },
+  {
+   "kind": "disc",
+   "x": 200,
+   "y": 102,
+   "r": 6
+  },
+  {
+   "kind": "disc",
+   "x": 305,
+   "y": 102,
+   "r": 6
+  },
+  {
+   "kind": "disc",
+   "x": 156,
+   "y": 67,
+   "r": 6
+  },
+  {
+   "kind": "disc",
+   "x": 260,
+   "y": 67,
+   "r": 6
+  },
+  {
+   "kind": "disc",
+   "x": 156,
+   "y": 137,
+   "r": 6
+  },
+  {
+   "kind": "disc",
+   "x": 260,
+   "y": 137,
+   "r": 6
+  }
+ ]
+}

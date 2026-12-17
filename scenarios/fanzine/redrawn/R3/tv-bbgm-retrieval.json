@@ -1,0 +1,91 @@
+{
+ "image": "tv-bbgm-retrieval.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  415,
+  195
+ ],
+ "scale": {
+  "dimension_count": 1,
+  "units_per_cm_median": 1.667,
+  "units_per_cm_min": 1.667,
+  "units_per_cm_max": 1.667,
+  "consistent": true
+ },
+ "dimensions": [
+  {
+   "from": [
+    208,
+    0
+   ],
+   "to": [
+    208,
+    50
+   ],
+   "label": "30cm",
+   "cm": 30.0,
+   "length_units": 50.0,
+   "units_per_cm": 1.667,
+   "matched_by": "nearest label"
+  }
+ ],
+ "regions": [
+  {
+   "shape": "rect",
+   "x0": 51,
+   "y0": 50,
+   "x1": 364,
+   "y1": 155,
+   "labels": [
+    "Derelicts placement"
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "text": "Derelicts placement",
+   "at": [
+    207,
+    102
+   ]
+  },
+  {
+   "text": "30cm",
+   "at": [
+    240,
+    26
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "rect",
+   "x0": 51,
+   "y0": 50,
+   "x1": 364,
+   "y1": 155
+  },
+  {
+   "kind": "text",
+   "x": 207,
+   "y": 102,
+   "text": "Derelicts placement",
+   "rotate": 0
+  },
+  {
+   "kind": "dim",
+   "x0": 208,
+   "y0": 0,
+   "x1": 208,
+   "y1": 50,
+   "label": null
+  },
+  {
+   "kind": "text",
+   "x": 240,
+   "y": 26,
+   "text": "30cm",
+   "rotate": 0
+  }
+ ]
+}

@@ -1,0 +1,180 @@
+{
+ "image": "nem-great-armada.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  487,
+  320
+ ],
+ "scale": {
+  "dimension_count": 2,
+  "units_per_cm_median": 2.9,
+  "units_per_cm_min": 2.7,
+  "units_per_cm_max": 3.1,
+  "consistent": true
+ },
+ "dimensions": [
+  {
+   "from": [
+    54,
+    160
+   ],
+   "to": [
+    302,
+    160
+   ],
+   "label": "80cm",
+   "cm": 80.0,
+   "length_units": 248.0,
+   "units_per_cm": 3.1
+  },
+  {
+   "from": [
+    0,
+    253
+   ],
+   "to": [
+    54,
+    253
+   ],
+   "label": "20cm",
+   "cm": 20.0,
+   "length_units": 54.0,
+   "units_per_cm": 2.7,
+   "matched_by": "nearest label"
+  }
+ ],
+ "regions": [
+  {
+   "shape": "rect",
+   "x0": 0,
+   "y0": 0,
+   "x1": 54,
+   "y1": 320,
+   "fill": "white",
+   "labels": [
+    "Chaos Deployment Zone",
+    "20cm"
+   ]
+  },
+  {
+   "shape": "circle",
+   "cx": 367,
+   "cy": 160,
+   "r": 65,
+   "labels": []
+  },
+  {
+   "shape": "circle",
+   "cx": 367,
+   "cy": 160,
+   "r": 28,
+   "labels": []
+  }
+ ],
+ "labels": [
+  {
+   "text": "Chaos Deployment Zone",
+   "at": [
+    25,
+    160
+   ]
+  },
+  {
+   "text": "Imperial Deployment Zone",
+   "at": [
+    380,
+    78
+   ]
+  },
+  {
+   "text": "20cm",
+   "at": [
+    27,
+    282
+   ]
+  },
+  {
+   "text": "15cm (ships on standby)",
+   "at": [
+    367,
+    248
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "rect",
+   "x0": 0,
+   "y0": 0,
+   "x1": 54,
+   "y1": 320,
+   "fill": "white"
+  },
+  {
+   "kind": "text",
+   "x": 25,
+   "y": 160,
+   "text": "Chaos Deployment Zone",
+   "rotate": 90
+  },
+  {
+   "kind": "circle",
+   "cx": 367,
+   "cy": 160,
+   "r": 65
+  },
+  {
+   "kind": "circle",
+   "cx": 367,
+   "cy": 160,
+   "r": 28
+  },
+  {
+   "kind": "text",
+   "x": 380,
+   "y": 78,
+   "text": "Imperial Deployment Zone",
+   "rotate": 0
+  },
+  {
+   "kind": "dim",
+   "x0": 54,
+   "y0": 160,
+   "x1": 302,
+   "y1": 160,
+   "label": "80cm",
+   "size": 32,
+   "both": true
+  },
+  {
+   "kind": "dim",
+   "x0": 0,
+   "y0": 253,
+   "x1": 54,
+   "y1": 253,
+   "label": null
+  },
+  {
+   "kind": "text",
+   "x": 27,
+   "y": 282,
+   "text": "20cm",
+   "rotate": 0
+  },
+  {
+   "kind": "dim",
+   "x0": 367,
+   "y0": 188,
+   "x1": 367,
+   "y1": 225,
+   "label": null
+  },
+  {
+   "kind": "text",
+   "x": 367,
+   "y": 248,
+   "text": "15cm (ships on standby)",
+   "rotate": 0
+  }
+ ]
+}

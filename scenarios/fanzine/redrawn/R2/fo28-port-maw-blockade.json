@@ -1,0 +1,338 @@
+{
+ "image": "fo28-port-maw-blockade.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  385,
+  624
+ ],
+ "scale": {
+  "dimension_count": 6,
+  "units_per_cm_median": 3.426,
+  "units_per_cm_min": 2.324,
+  "units_per_cm_max": 25.667,
+  "consistent": false
+ },
+ "dimensions": [
+  {
+   "from": [
+    0,
+    42
+   ],
+   "to": [
+    385,
+    42
+   ],
+   "label": "15cm",
+   "cm": 15.0,
+   "length_units": 385.0,
+   "units_per_cm": 25.667,
+   "matched_by": "nearest label"
+  },
+  {
+   "from": [
+    215,
+    42
+   ],
+   "to": [
+    215,
+    199
+   ],
+   "label": "60cm",
+   "cm": 60.0,
+   "length_units": 157.0,
+   "units_per_cm": 2.617,
+   "matched_by": "nearest label"
+  },
+  {
+   "from": [
+    0,
+    245
+   ],
+   "to": [
+    385,
+    245
+   ],
+   "label": "15cm",
+   "cm": 15.0,
+   "length_units": 385.0,
+   "units_per_cm": 25.667,
+   "matched_by": "nearest label"
+  },
+  {
+   "from": [
+    215,
+    222
+   ],
+   "to": [
+    215,
+    511
+   ],
+   "label": "75cm",
+   "cm": 75.0,
+   "length_units": 289.0,
+   "units_per_cm": 3.853,
+   "matched_by": "nearest label"
+  },
+  {
+   "from": [
+    178,
+    541
+   ],
+   "to": [
+    109,
+    531
+   ],
+   "label": "30cm",
+   "cm": 30.0,
+   "length_units": 69.7,
+   "units_per_cm": 2.324,
+   "matched_by": "nearest label"
+  },
+  {
+   "from": [
+    215,
+    579
+   ],
+   "to": [
+    215,
+    624
+   ],
+   "label": "15cm",
+   "cm": 15.0,
+   "length_units": 45.0,
+   "units_per_cm": 3.0,
+   "matched_by": "nearest label"
+  }
+ ],
+ "regions": [
+  {
+   "shape": "circle",
+   "cx": 215,
+   "cy": 545,
+   "r": 34,
+   "labels": []
+  }
+ ],
+ "labels": [
+  {
+   "text": "Attacker deployment",
+   "at": [
+    232.5,
+    19
+   ]
+  },
+  {
+   "text": "15cm",
+   "at": [
+    58,
+    21
+   ]
+  },
+  {
+   "text": "60cm",
+   "at": [
+    252,
+    137
+   ]
+  },
+  {
+   "text": "Area to be mined",
+   "at": [
+    312,
+    210
+   ]
+  },
+  {
+   "text": "15cm",
+   "at": [
+    54,
+    234
+   ]
+  },
+  {
+   "text": "75cm",
+   "at": [
+    252,
+    372
+   ]
+  },
+  {
+   "text": "Defender\ndeployment",
+   "at": [
+    265,
+    489
+   ]
+  },
+  {
+   "text": "30cm",
+   "at": [
+    152,
+    562
+   ]
+  },
+  {
+   "text": "15cm",
+   "at": [
+    254,
+    603
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "line",
+   "x0": 0,
+   "y0": 42,
+   "x1": 385,
+   "y1": 42
+  },
+  {
+   "kind": "text",
+   "x": 232.5,
+   "y": 19,
+   "text": "Attacker deployment",
+   "rotate": 0
+  },
+  {
+   "kind": "dim",
+   "x0": 22,
+   "y0": 0,
+   "x1": 22,
+   "y1": 42,
+   "label": null
+  },
+  {
+   "kind": "text",
+   "x": 58,
+   "y": 21,
+   "text": "15cm",
+   "rotate": 0
+  },
+  {
+   "kind": "dim",
+   "x0": 215,
+   "y0": 42,
+   "x1": 215,
+   "y1": 199,
+   "label": null
+  },
+  {
+   "kind": "text",
+   "x": 252,
+   "y": 137,
+   "text": "60cm",
+   "rotate": 0
+  },
+  {
+   "kind": "line",
+   "x0": 0,
+   "y0": 199,
+   "x1": 385,
+   "y1": 199
+  },
+  {
+   "kind": "line",
+   "x0": 0,
+   "y0": 245,
+   "x1": 385,
+   "y1": 245
+  },
+  {
+   "kind": "line",
+   "x0": 0,
+   "y0": 222,
+   "x1": 385,
+   "y1": 222,
+   "dash": true
+  },
+  {
+   "kind": "text",
+   "x": 312,
+   "y": 210,
+   "text": "Area to be mined",
+   "rotate": 0
+  },
+  {
+   "kind": "dim",
+   "x0": 12,
+   "y0": 203,
+   "x1": 12,
+   "y1": 242,
+   "label": null
+  },
+  {
+   "kind": "text",
+   "x": 54,
+   "y": 234,
+   "text": "15cm",
+   "rotate": 0
+  },
+  {
+   "kind": "arc",
+   "cx": 215,
+   "cy": 545,
+   "r": 110,
+   "a0": 134.0954287137137,
+   "a1": 45.904571286286306
+  },
+  {
+   "kind": "circle",
+   "cx": 215,
+   "cy": 545,
+   "r": 34
+  },
+  {
+   "kind": "dim",
+   "x0": 215,
+   "y0": 222,
+   "x1": 215,
+   "y1": 511,
+   "label": null,
+   "both": false
+  },
+  {
+   "kind": "text",
+   "x": 252,
+   "y": 372,
+   "text": "75cm",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 265,
+   "y": 489,
+   "text": "Defender\ndeployment",
+   "rotate": 0
+  },
+  {
+   "kind": "dim",
+   "x0": 178,
+   "y0": 541,
+   "x1": 109,
+   "y1": 531,
+   "label": null
+  },
+  {
+   "kind": "text",
+   "x": 152,
+   "y": 562,
+   "text": "30cm",
+   "rotate": 0
+  },
+  {
+   "kind": "dim",
+   "x0": 215,
+   "y0": 579,
+   "x1": 215,
+   "y1": 624,
+   "label": null
+  },
+  {
+   "kind": "text",
+   "x": 254,
+   "y": 603,
+   "text": "15cm",
+   "rotate": 0
+  }
+ ]
+}

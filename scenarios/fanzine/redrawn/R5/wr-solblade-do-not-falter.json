@@ -1,0 +1,88 @@
+{
+ "image": "wr-solblade-do-not-falter.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  640,
+  381
+ ],
+ "scale": {
+  "dimension_count": 1,
+  "units_per_cm_median": 2.643,
+  "units_per_cm_min": 2.643,
+  "units_per_cm_max": 2.643,
+  "consistent": true
+ },
+ "dimensions": [
+  {
+   "from": [
+    231.65217391304347,
+    1.391304347826087
+   ],
+   "to": [
+    231.65217391304347,
+    41.04347826086956
+   ],
+   "label": "15cm",
+   "cm": 15.0,
+   "length_units": 39.7,
+   "units_per_cm": 2.643
+  }
+ ],
+ "regions": [
+  {
+   "shape": "circle",
+   "cx": 326.95652173913044,
+   "cy": 323.4782608695652,
+   "r": 31.304347826086957,
+   "labels": []
+  },
+  {
+   "shape": "circle",
+   "cx": 326.95652173913044,
+   "cy": 323.4782608695652,
+   "r": 53.565217391304344,
+   "dash": true,
+   "labels": []
+  }
+ ],
+ "labels": [
+  {
+   "text": "Tyranid fleet",
+   "at": [
+    317.9130434782609,
+    23.652173913043477
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "dim",
+   "x0": 231.65217391304347,
+   "y0": 1.391304347826087,
+   "x1": 231.65217391304347,
+   "y1": 41.04347826086956,
+   "label": "15cm",
+   "size": 26
+  },
+  {
+   "kind": "text",
+   "x": 317.9130434782609,
+   "y": 23.652173913043477,
+   "text": "Tyranid fleet",
+   "rotate": 0
+  },
+  {
+   "kind": "circle",
+   "cx": 326.95652173913044,
+   "cy": 323.4782608695652,
+   "r": 31.304347826086957
+  },
+  {
+   "kind": "circle",
+   "cx": 326.95652173913044,
+   "cy": 323.4782608695652,
+   "r": 53.565217391304344,
+   "dash": true
+  }
+ ]
+}

@@ -1,0 +1,109 @@
+{
+ "image": "tp-a2-road-to-hell.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  730,
+  380
+ ],
+ "scale": {
+  "dimension_count": 1,
+  "units_per_cm_median": 2.9,
+  "units_per_cm_min": 2.9,
+  "units_per_cm_max": 2.9,
+  "consistent": true
+ },
+ "dimensions": [
+  {
+   "from": [
+    197,
+    291
+   ],
+   "to": [
+    197,
+    378
+   ],
+   "label": "30cm",
+   "cm": 30.0,
+   "length_units": 87.0,
+   "units_per_cm": 2.9
+  }
+ ],
+ "regions": [
+  {
+   "shape": "rect",
+   "x0": 0,
+   "y0": 0,
+   "x1": 730,
+   "y1": 94,
+   "fill": [
+    205,
+    205,
+    205
+   ],
+   "labels": []
+  },
+  {
+   "shape": "rect",
+   "x0": 0,
+   "y0": 289,
+   "x1": 730,
+   "y1": 380,
+   "fill": [
+    205,
+    205,
+    205
+   ],
+   "labels": []
+  }
+ ],
+ "labels": [],
+ "primitives": [
+  {
+   "kind": "rect",
+   "x0": 0,
+   "y0": 0,
+   "x1": 730,
+   "y1": 94,
+   "fill": [
+    205,
+    205,
+    205
+   ]
+  },
+  {
+   "kind": "rect",
+   "x0": 0,
+   "y0": 289,
+   "x1": 730,
+   "y1": 380,
+   "fill": [
+    205,
+    205,
+    205
+   ]
+  },
+  {
+   "kind": "line",
+   "x0": 0,
+   "y0": 94,
+   "x1": 730,
+   "y1": 94
+  },
+  {
+   "kind": "line",
+   "x0": 0,
+   "y0": 289,
+   "x1": 730,
+   "y1": 289
+  },
+  {
+   "kind": "dim",
+   "x0": 197,
+   "y0": 291,
+   "x1": 197,
+   "y1": 378,
+   "label": "30cm",
+   "size": 32
+  }
+ ]
+}

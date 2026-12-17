@@ -1,0 +1,140 @@
+{
+ "image": "dd-hunter-cadre.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  473,
+  472
+ ],
+ "scale": {
+  "dimension_count": 2,
+  "units_per_cm_median": 3.4,
+  "units_per_cm_min": 3.375,
+  "units_per_cm_max": 3.425,
+  "consistent": true
+ },
+ "dimensions": [
+  {
+   "from": [
+    0,
+    237
+   ],
+   "to": [
+    137,
+    237
+   ],
+   "label": "40cm",
+   "cm": 40.0,
+   "length_units": 137.0,
+   "units_per_cm": 3.425,
+   "matched_by": "nearest label"
+  },
+  {
+   "from": [
+    239,
+    337
+   ],
+   "to": [
+    239,
+    472
+   ],
+   "label": "40cm",
+   "cm": 40.0,
+   "length_units": 135.0,
+   "units_per_cm": 3.375,
+   "matched_by": "nearest label"
+  }
+ ],
+ "regions": [
+  {
+   "shape": "rect",
+   "x0": 137,
+   "y0": 135,
+   "x1": 339,
+   "y1": 337,
+   "labels": [
+    "Pirate fleet\n(all ships facing\nsame direction)"
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "text": "Tau ships may enter\nfrom any board edge.",
+   "at": [
+    236,
+    28
+   ]
+  },
+  {
+   "text": "Pirate fleet\n(all ships facing\nsame direction)",
+   "at": [
+    238,
+    220
+   ]
+  },
+  {
+   "text": "40cm",
+   "at": [
+    70,
+    218
+   ]
+  },
+  {
+   "text": "40cm",
+   "at": [
+    280,
+    404
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "text",
+   "x": 236,
+   "y": 28,
+   "text": "Tau ships may enter\nfrom any board edge.",
+   "rotate": 0
+  },
+  {
+   "kind": "rect",
+   "x0": 137,
+   "y0": 135,
+   "x1": 339,
+   "y1": 337
+  },
+  {
+   "kind": "text",
+   "x": 238,
+   "y": 220,
+   "text": "Pirate fleet\n(all ships facing\nsame direction)",
+   "rotate": 0
+  },
+  {
+   "kind": "line",
+   "x0": 0,
+   "y0": 237,
+   "x1": 137,
+   "y1": 237
+  },
+  {
+   "kind": "text",
+   "x": 70,
+   "y": 218,
+   "text": "40cm",
+   "rotate": 0
+  },
+  {
+   "kind": "line",
+   "x0": 239,
+   "y0": 337,
+   "x1": 239,
+   "y1": 472
+  },
+  {
+   "kind": "text",
+   "x": 280,
+   "y": 404,
+   "text": "40cm",
+   "rotate": 0
+  }
+ ]
+}

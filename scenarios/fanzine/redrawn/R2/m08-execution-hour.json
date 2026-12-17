@@ -1,0 +1,160 @@
+{
+ "image": "m08-execution-hour.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  747,
+  467
+ ],
+ "scale": {
+  "dimension_count": 2,
+  "units_per_cm_median": 2.88,
+  "units_per_cm_min": 2.76,
+  "units_per_cm_max": 3.0,
+  "consistent": true
+ },
+ "dimensions": [
+  {
+   "from": [
+    612,
+    57
+   ],
+   "to": [
+    747,
+    57
+   ],
+   "label": "45cm",
+   "cm": 45.0,
+   "length_units": 135.0,
+   "units_per_cm": 3.0
+  },
+  {
+   "from": [
+    495,
+    232
+   ],
+   "to": [
+    702,
+    232
+   ],
+   "label": "75cm",
+   "cm": 75.0,
+   "length_units": 207.0,
+   "units_per_cm": 2.76,
+   "matched_by": "nearest label"
+  }
+ ],
+ "regions": [
+  {
+   "shape": "circle",
+   "cx": 450,
+   "cy": 235,
+   "r": 37,
+   "labels": []
+  }
+ ],
+ "labels": [
+  {
+   "text": "Belatis",
+   "at": [
+    450,
+    182
+   ]
+  },
+  {
+   "text": "75cm",
+   "at": [
+    565,
+    218
+   ]
+  },
+  {
+   "text": "Achilles and\nPegasus",
+   "at": [
+    676,
+    95
+   ]
+  },
+  {
+   "text": "Imperial Table Edge",
+   "at": [
+    14,
+    233.5
+   ]
+  },
+  {
+   "text": "Chaos Table Edge",
+   "at": [
+    733,
+    233.5
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "circle",
+   "cx": 450,
+   "cy": 235,
+   "r": 37
+  },
+  {
+   "kind": "text",
+   "x": 450,
+   "y": 182,
+   "text": "Belatis",
+   "rotate": 0
+  },
+  {
+   "kind": "dim",
+   "x0": 495,
+   "y0": 232,
+   "x1": 702,
+   "y1": 232,
+   "label": null
+  },
+  {
+   "kind": "text",
+   "x": 565,
+   "y": 218,
+   "text": "75cm",
+   "rotate": 0
+  },
+  {
+   "kind": "line",
+   "x0": 607,
+   "y0": 0,
+   "x1": 607,
+   "y1": 467,
+   "dash": true
+  },
+  {
+   "kind": "dim",
+   "x0": 612,
+   "y0": 57,
+   "x1": 747,
+   "y1": 57,
+   "label": "45cm",
+   "size": 44
+  },
+  {
+   "kind": "text",
+   "x": 676,
+   "y": 95,
+   "text": "Achilles and\nPegasus",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 14,
+   "y": 233.5,
+   "text": "Imperial Table Edge",
+   "rotate": 90
+  },
+  {
+   "kind": "text",
+   "x": 733,
+   "y": 233.5,
+   "text": "Chaos Table Edge",
+   "rotate": 90
+  }
+ ]
+}

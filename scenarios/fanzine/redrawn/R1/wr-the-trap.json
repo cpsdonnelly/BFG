@@ -1,0 +1,86 @@
+{
+ "image": "wr-the-trap.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  180,
+  120
+ ],
+ "scale": {
+  "dimension_count": 2,
+  "units_per_cm_median": 0.95,
+  "units_per_cm_min": 0.95,
+  "units_per_cm_max": 0.95,
+  "consistent": true
+ },
+ "dimensions": [
+  {
+   "from": [
+    0,
+    60
+   ],
+   "to": [
+    85.5,
+    60
+   ],
+   "label": "90cm",
+   "cm": 90.0,
+   "length_units": 85.5,
+   "units_per_cm": 0.95
+  },
+  {
+   "from": [
+    94.5,
+    60
+   ],
+   "to": [
+    180,
+    60
+   ],
+   "label": "90cm",
+   "cm": 90.0,
+   "length_units": 85.5,
+   "units_per_cm": 0.95
+  }
+ ],
+ "regions": [],
+ "labels": [
+  {
+   "text": "Station",
+   "at": [
+    90,
+    60
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "dim",
+   "x0": 0,
+   "y0": 60,
+   "x1": 85.5,
+   "y1": 60,
+   "label": "90cm"
+  },
+  {
+   "kind": "dim",
+   "x0": 94.5,
+   "y0": 60,
+   "x1": 180,
+   "y1": 60,
+   "label": "90cm"
+  },
+  {
+   "kind": "disc",
+   "x": 90,
+   "y": 60,
+   "r": 4.5
+  },
+  {
+   "kind": "text",
+   "x": 90,
+   "y": 60,
+   "text": "Station",
+   "rotate": 0
+  }
+ ]
+}

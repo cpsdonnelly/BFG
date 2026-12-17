@@ -1,0 +1,102 @@
+{
+ "image": "dd-another-day.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  663,
+  467
+ ],
+ "scale": {
+  "dimension_count": 1,
+  "units_per_cm_median": 3.267,
+  "units_per_cm_min": 3.267,
+  "units_per_cm_max": 3.267,
+  "consistent": true
+ },
+ "dimensions": [
+  {
+   "from": [
+    218,
+    229
+   ],
+   "to": [
+    22,
+    229
+   ],
+   "label": "60cm",
+   "cm": 60.0,
+   "length_units": 196.0,
+   "units_per_cm": 3.267
+  }
+ ],
+ "regions": [
+  {
+   "shape": "circle",
+   "cx": 238,
+   "cy": 230,
+   "r": 18,
+   "labels": []
+  }
+ ],
+ "labels": [
+  {
+   "text": "Corsair Eldar\nentry zone",
+   "at": [
+    105,
+    128
+   ]
+  },
+  {
+   "text": "Fio'O Ly'tan",
+   "at": [
+    318,
+    200
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "line",
+   "x0": 0,
+   "y0": 229,
+   "x1": 22,
+   "y1": 229
+  },
+  {
+   "kind": "line",
+   "x0": 0,
+   "y0": 229,
+   "x1": 41,
+   "y1": 132
+  },
+  {
+   "kind": "text",
+   "x": 105,
+   "y": 128,
+   "text": "Corsair Eldar\nentry zone",
+   "rotate": 0
+  },
+  {
+   "kind": "dim",
+   "x0": 218,
+   "y0": 229,
+   "x1": 22,
+   "y1": 229,
+   "label": "60cm",
+   "size": 34,
+   "both": false
+  },
+  {
+   "kind": "circle",
+   "cx": 238,
+   "cy": 230,
+   "r": 18
+  },
+  {
+   "kind": "text",
+   "x": 318,
+   "y": 200,
+   "text": "Fio'O Ly'tan",
+   "rotate": 0
+  }
+ ]
+}

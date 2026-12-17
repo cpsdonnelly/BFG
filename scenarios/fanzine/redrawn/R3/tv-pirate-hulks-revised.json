@@ -1,0 +1,85 @@
+{
+ "image": "tv-pirate-hulks-revised.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  415,
+  165
+ ],
+ "scale": {
+  "dimension_count": 1,
+  "units_per_cm_median": 1.383,
+  "units_per_cm_min": 1.383,
+  "units_per_cm_max": 1.383,
+  "consistent": true
+ },
+ "dimensions": [
+  {
+   "from": [
+    165,
+    85
+   ],
+   "to": [
+    248,
+    85
+   ],
+   "label": "60cm",
+   "cm": 60.0,
+   "length_units": 83.0,
+   "units_per_cm": 1.383
+  }
+ ],
+ "regions": [],
+ "labels": [
+  {
+   "text": "Pirate base\nand fleet",
+   "at": [
+    133,
+    36
+   ]
+  },
+  {
+   "text": "Pirate base\nand fleet",
+   "at": [
+    278,
+    36
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "disc",
+   "x": 133,
+   "y": 70,
+   "r": 16
+  },
+  {
+   "kind": "text",
+   "x": 133,
+   "y": 36,
+   "text": "Pirate base\nand fleet",
+   "rotate": 0
+  },
+  {
+   "kind": "disc",
+   "x": 278,
+   "y": 70,
+   "r": 16
+  },
+  {
+   "kind": "text",
+   "x": 278,
+   "y": 36,
+   "text": "Pirate base\nand fleet",
+   "rotate": 0
+  },
+  {
+   "kind": "dim",
+   "x0": 165,
+   "y0": 85,
+   "x1": 248,
+   "y1": 85,
+   "label": "60cm",
+   "size": 34
+  }
+ ]
+}

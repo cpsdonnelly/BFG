@@ -1,0 +1,288 @@
+{
+ "image": "dd-crossfire.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  593,
+  419
+ ],
+ "scale": {
+  "dimension_count": 4,
+  "units_per_cm_median": 2.947,
+  "units_per_cm_min": 2.144,
+  "units_per_cm_max": 11.85,
+  "consistent": false
+ },
+ "dimensions": [
+  {
+   "from": [
+    93,
+    323
+   ],
+   "to": [
+    567,
+    323
+   ],
+   "label": "150cm",
+   "cm": 150.0,
+   "length_units": 474.0,
+   "units_per_cm": 3.16,
+   "matched_by": "nearest label"
+  },
+  {
+   "from": [
+    311,
+    0
+   ],
+   "to": [
+    311,
+    164
+   ],
+   "label": "60cm",
+   "cm": 60.0,
+   "length_units": 164.0,
+   "units_per_cm": 2.733,
+   "matched_by": "nearest label"
+  },
+  {
+   "from": [
+    374,
+    209
+   ],
+   "to": [
+    567,
+    209
+   ],
+   "label": "90cm",
+   "cm": 90.0,
+   "length_units": 193.0,
+   "units_per_cm": 2.144,
+   "matched_by": "nearest label"
+  },
+  {
+   "from": [
+    93,
+    323
+   ],
+   "to": [
+    567,
+    323
+   ],
+   "label": "40cm",
+   "cm": 40.0,
+   "length_units": 474.0,
+   "units_per_cm": 11.85,
+   "matched_by": "nearest label"
+  }
+ ],
+ "regions": [
+  {
+   "shape": "rect",
+   "x0": 567,
+   "y0": 0,
+   "x1": 593,
+   "y1": 419,
+   "labels": []
+  },
+  {
+   "shape": "circle",
+   "cx": 78,
+   "cy": 212,
+   "r": 68,
+   "labels": []
+  },
+  {
+   "shape": "circle",
+   "cx": 77,
+   "cy": 323,
+   "r": 16,
+   "labels": []
+  },
+  {
+   "shape": "rect",
+   "x0": 253,
+   "y0": 164,
+   "x1": 374,
+   "y1": 249,
+   "labels": [
+    "Ork\ndeployment\nzone"
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "text": "10cm",
+   "at": [
+    548,
+    16
+   ]
+  },
+  {
+   "text": "Tau Entry Zone",
+   "at": [
+    486,
+    50
+   ]
+  },
+  {
+   "text": "Kor'el Tas'ka",
+   "at": [
+    77,
+    362
+   ]
+  },
+  {
+   "text": "150cm",
+   "at": [
+    311,
+    306
+   ]
+  },
+  {
+   "text": "Ork\ndeployment\nzone",
+   "at": [
+    313,
+    207
+   ]
+  },
+  {
+   "text": "60cm",
+   "at": [
+    344,
+    92
+   ]
+  },
+  {
+   "text": "90cm",
+   "at": [
+    454,
+    192
+   ]
+  },
+  {
+   "text": "30cm",
+   "at": [
+    226,
+    207
+   ]
+  },
+  {
+   "text": "40cm",
+   "at": [
+    313,
+    270
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "rect",
+   "x0": 567,
+   "y0": 0,
+   "x1": 593,
+   "y1": 419
+  },
+  {
+   "kind": "text",
+   "x": 548,
+   "y": 16,
+   "text": "10cm",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 486,
+   "y": 50,
+   "text": "Tau Entry Zone",
+   "rotate": 0
+  },
+  {
+   "kind": "circle",
+   "cx": 78,
+   "cy": 212,
+   "r": 68
+  },
+  {
+   "kind": "circle",
+   "cx": 77,
+   "cy": 323,
+   "r": 16
+  },
+  {
+   "kind": "text",
+   "x": 77,
+   "y": 362,
+   "text": "Kor'el Tas'ka",
+   "rotate": 0
+  },
+  {
+   "kind": "line",
+   "x0": 93,
+   "y0": 323,
+   "x1": 567,
+   "y1": 323
+  },
+  {
+   "kind": "text",
+   "x": 311,
+   "y": 306,
+   "text": "150cm",
+   "rotate": 0
+  },
+  {
+   "kind": "rect",
+   "x0": 253,
+   "y0": 164,
+   "x1": 374,
+   "y1": 249
+  },
+  {
+   "kind": "text",
+   "x": 313,
+   "y": 207,
+   "text": "Ork\ndeployment\nzone",
+   "rotate": 0
+  },
+  {
+   "kind": "line",
+   "x0": 311,
+   "y0": 0,
+   "x1": 311,
+   "y1": 164
+  },
+  {
+   "kind": "text",
+   "x": 344,
+   "y": 92,
+   "text": "60cm",
+   "rotate": 0
+  },
+  {
+   "kind": "line",
+   "x0": 374,
+   "y0": 209,
+   "x1": 567,
+   "y1": 209
+  },
+  {
+   "kind": "text",
+   "x": 454,
+   "y": 192,
+   "text": "90cm",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 226,
+   "y": 207,
+   "text": "30cm",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 313,
+   "y": 270,
+   "text": "40cm",
+   "rotate": 0
+  }
+ ]
+}

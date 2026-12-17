@@ -1,0 +1,241 @@
+{
+ "image": "adv-road-to-hell.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  574,
+  380
+ ],
+ "scale": {
+  "dimension_count": 4,
+  "units_per_cm_median": 2.417,
+  "units_per_cm_min": 2.2,
+  "units_per_cm_max": 2.633,
+  "consistent": false
+ },
+ "dimensions": [
+  {
+   "from": [
+    155,
+    2
+   ],
+   "to": [
+    155,
+    68
+   ],
+   "label": "30cm",
+   "cm": 30.0,
+   "length_units": 66.0,
+   "units_per_cm": 2.2
+  },
+  {
+   "from": [
+    155,
+    308
+   ],
+   "to": [
+    155,
+    378
+   ],
+   "label": "30cm",
+   "cm": 30.0,
+   "length_units": 70.0,
+   "units_per_cm": 2.333
+  },
+  {
+   "from": [
+    206,
+    194
+   ],
+   "to": [
+    285,
+    194
+   ],
+   "label": "30cm",
+   "cm": 30.0,
+   "length_units": 79.0,
+   "units_per_cm": 2.633
+  },
+  {
+   "from": [
+    295,
+    194
+   ],
+   "to": [
+    370,
+    194
+   ],
+   "label": "30cm",
+   "cm": 30.0,
+   "length_units": 75.0,
+   "units_per_cm": 2.5
+  }
+ ],
+ "regions": [
+  {
+   "shape": "circle",
+   "cx": 178,
+   "cy": 194,
+   "r": 26,
+   "labels": []
+  },
+  {
+   "shape": "circle",
+   "cx": 178,
+   "cy": 194,
+   "r": 17,
+   "labels": []
+  },
+  {
+   "shape": "circle",
+   "cx": 178,
+   "cy": 194,
+   "r": 8,
+   "labels": []
+  },
+  {
+   "shape": "circle",
+   "cx": 398,
+   "cy": 194,
+   "r": 26,
+   "labels": []
+  },
+  {
+   "shape": "circle",
+   "cx": 398,
+   "cy": 194,
+   "r": 17,
+   "labels": []
+  },
+  {
+   "shape": "circle",
+   "cx": 398,
+   "cy": 194,
+   "r": 8,
+   "labels": []
+  }
+ ],
+ "labels": [
+  {
+   "text": "Deployment Zone",
+   "at": [
+    356,
+    35
+   ]
+  },
+  {
+   "text": "Deployment Zone",
+   "at": [
+    344,
+    343
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "line",
+   "x0": 0,
+   "y0": 70,
+   "x1": 574,
+   "y1": 70
+  },
+  {
+   "kind": "line",
+   "x0": 0,
+   "y0": 306,
+   "x1": 574,
+   "y1": 306
+  },
+  {
+   "kind": "dim",
+   "x0": 155,
+   "y0": 2,
+   "x1": 155,
+   "y1": 68,
+   "label": "30cm",
+   "size": 32
+  },
+  {
+   "kind": "dim",
+   "x0": 155,
+   "y0": 308,
+   "x1": 155,
+   "y1": 378,
+   "label": "30cm",
+   "size": 32
+  },
+  {
+   "kind": "text",
+   "x": 356,
+   "y": 35,
+   "text": "Deployment Zone",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 344,
+   "y": 343,
+   "text": "Deployment Zone",
+   "rotate": 0
+  },
+  {
+   "kind": "circle",
+   "cx": 178,
+   "cy": 194,
+   "r": 26
+  },
+  {
+   "kind": "circle",
+   "cx": 178,
+   "cy": 194,
+   "r": 17
+  },
+  {
+   "kind": "circle",
+   "cx": 178,
+   "cy": 194,
+   "r": 8
+  },
+  {
+   "kind": "circle",
+   "cx": 398,
+   "cy": 194,
+   "r": 26
+  },
+  {
+   "kind": "circle",
+   "cx": 398,
+   "cy": 194,
+   "r": 17
+  },
+  {
+   "kind": "circle",
+   "cx": 398,
+   "cy": 194,
+   "r": 8
+  },
+  {
+   "kind": "disc",
+   "x": 290,
+   "y": 194,
+   "r": 4
+  },
+  {
+   "kind": "dim",
+   "x0": 206,
+   "y0": 194,
+   "x1": 285,
+   "y1": 194,
+   "label": "30cm",
+   "size": 28
+  },
+  {
+   "kind": "dim",
+   "x0": 295,
+   "y0": 194,
+   "x1": 370,
+   "y1": 194,
+   "label": "30cm",
+   "size": 28
+  }
+ ]
+}

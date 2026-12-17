@@ -1,0 +1,258 @@
+{
+ "image": "dd-silent-strike.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  590,
+  239
+ ],
+ "scale": {
+  "dimension_count": 4,
+  "units_per_cm_median": 5.362,
+  "units_per_cm_min": 1.967,
+  "units_per_cm_max": 11.7,
+  "consistent": false
+ },
+ "dimensions": [
+  {
+   "from": [
+    0,
+    122
+   ],
+   "to": [
+    234,
+    122
+   ],
+   "label": "20cm",
+   "cm": 20.0,
+   "length_units": 234.0,
+   "units_per_cm": 11.7,
+   "matched_by": "nearest label"
+  },
+  {
+   "from": [
+    0,
+    122
+   ],
+   "to": [
+    234,
+    122
+   ],
+   "label": "30cm",
+   "cm": 30.0,
+   "length_units": 234.0,
+   "units_per_cm": 7.8,
+   "matched_by": "nearest label"
+  },
+  {
+   "from": [
+    0,
+    122
+   ],
+   "to": [
+    234,
+    122
+   ],
+   "label": "80cm",
+   "cm": 80.0,
+   "length_units": 234.0,
+   "units_per_cm": 2.925,
+   "matched_by": "nearest label"
+  },
+  {
+   "from": [
+    234,
+    4
+   ],
+   "to": [
+    234,
+    122
+   ],
+   "label": "60cm",
+   "cm": 60.0,
+   "length_units": 118.0,
+   "units_per_cm": 1.967,
+   "matched_by": "nearest label"
+  }
+ ],
+ "regions": [
+  {
+   "shape": "rect",
+   "x0": 2,
+   "y0": 44,
+   "x1": 42,
+   "y1": 192,
+   "labels": [
+    "20cm"
+   ]
+  },
+  {
+   "shape": "rect",
+   "x0": 197,
+   "y0": 85,
+   "x1": 265,
+   "y1": 155,
+   "labels": []
+  },
+  {
+   "shape": "rect",
+   "x0": 547,
+   "y0": 47,
+   "x1": 590,
+   "y1": 192,
+   "labels": [
+    "20cm"
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "text": "Imperial Navy",
+   "at": [
+    97,
+    30
+   ]
+  },
+  {
+   "text": "20cm",
+   "at": [
+    24,
+    180
+   ]
+  },
+  {
+   "text": "30cm",
+   "at": [
+    236,
+    190
+   ]
+  },
+  {
+   "text": "Imperial Navy\nPatrol",
+   "at": [
+    318,
+    80
+   ]
+  },
+  {
+   "text": "80cm",
+   "at": [
+    132,
+    106
+   ]
+  },
+  {
+   "text": "60cm",
+   "at": [
+    262,
+    30
+   ]
+  },
+  {
+   "text": "Tau Strike\nFleet",
+   "at": [
+    500,
+    40
+   ]
+  },
+  {
+   "text": "20cm",
+   "at": [
+    568,
+    181
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "rect",
+   "x0": 2,
+   "y0": 44,
+   "x1": 42,
+   "y1": 192
+  },
+  {
+   "kind": "text",
+   "x": 97,
+   "y": 30,
+   "text": "Imperial Navy",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 24,
+   "y": 180,
+   "text": "20cm",
+   "rotate": 0
+  },
+  {
+   "kind": "rect",
+   "x0": 197,
+   "y0": 85,
+   "x1": 265,
+   "y1": 155
+  },
+  {
+   "kind": "text",
+   "x": 236,
+   "y": 190,
+   "text": "30cm",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 318,
+   "y": 80,
+   "text": "Imperial Navy\nPatrol",
+   "rotate": 0
+  },
+  {
+   "kind": "line",
+   "x0": 0,
+   "y0": 122,
+   "x1": 234,
+   "y1": 122
+  },
+  {
+   "kind": "text",
+   "x": 132,
+   "y": 106,
+   "text": "80cm",
+   "rotate": 0
+  },
+  {
+   "kind": "line",
+   "x0": 234,
+   "y0": 4,
+   "x1": 234,
+   "y1": 122
+  },
+  {
+   "kind": "text",
+   "x": 262,
+   "y": 30,
+   "text": "60cm",
+   "rotate": 0
+  },
+  {
+   "kind": "rect",
+   "x0": 547,
+   "y0": 47,
+   "x1": 590,
+   "y1": 192
+  },
+  {
+   "kind": "text",
+   "x": 500,
+   "y": 40,
+   "text": "Tau Strike\nFleet",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 568,
+   "y": 181,
+   "text": "20cm",
+   "rotate": 0
+  }
+ ]
+}

@@ -1,0 +1,115 @@
+{
+ "image": "nem-shadow-comet.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  285,
+  295
+ ],
+ "scale": {
+  "dimension_count": 1,
+  "units_per_cm_median": 3.244,
+  "units_per_cm_min": 3.244,
+  "units_per_cm_max": 3.244,
+  "consistent": true
+ },
+ "dimensions": [
+  {
+   "from": [
+    60,
+    175
+   ],
+   "to": [
+    206,
+    175
+   ],
+   "label": "45cm",
+   "cm": 45.0,
+   "length_units": 146.0,
+   "units_per_cm": 3.244,
+   "matched_by": "nearest label"
+  }
+ ],
+ "regions": [],
+ "labels": [
+  {
+   "text": "Defender's\ndeployment area",
+   "at": [
+    122,
+    118
+   ]
+  },
+  {
+   "text": "45cm",
+   "at": [
+    130,
+    195
+   ]
+  },
+  {
+   "text": "Comet\npath",
+   "at": [
+    248,
+    106
+   ]
+  },
+  {
+   "text": "Attacker's deployment area\n(10cm to comet)",
+   "at": [
+    142,
+    278
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "line",
+   "x0": 208,
+   "y0": -20,
+   "x1": 208,
+   "y1": 335,
+   "dash": true
+  },
+  {
+   "kind": "text",
+   "x": 122,
+   "y": 118,
+   "text": "Defender's\ndeployment area",
+   "rotate": 0
+  },
+  {
+   "kind": "arrow",
+   "x0": 60,
+   "y0": 175,
+   "x1": 206,
+   "y1": 175
+  },
+  {
+   "kind": "line",
+   "x0": 60,
+   "y0": 168,
+   "x1": 60,
+   "y1": 182
+  },
+  {
+   "kind": "text",
+   "x": 130,
+   "y": 195,
+   "text": "45cm",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 248,
+   "y": 106,
+   "text": "Comet\npath",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 142,
+   "y": 278,
+   "text": "Attacker's deployment area\n(10cm to comet)",
+   "rotate": 0
+  }
+ ]
+}

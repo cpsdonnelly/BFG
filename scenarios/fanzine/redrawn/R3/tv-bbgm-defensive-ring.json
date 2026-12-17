@@ -1,0 +1,348 @@
+{
+ "image": "tv-bbgm-defensive-ring.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  410,
+  210
+ ],
+ "scale": {
+  "dimension_count": 4,
+  "units_per_cm_median": 1.533,
+  "units_per_cm_min": 1.533,
+  "units_per_cm_max": 1.55,
+  "consistent": true
+ },
+ "dimensions": [
+  {
+   "from": [
+    161,
+    26
+   ],
+   "to": [
+    253,
+    26
+   ],
+   "label": "60cm",
+   "cm": 60.0,
+   "length_units": 92.0,
+   "units_per_cm": 1.533,
+   "matched_by": "nearest label"
+  },
+  {
+   "from": [
+    207,
+    106
+   ],
+   "to": [
+    115,
+    106
+   ],
+   "label": "60cm",
+   "cm": 60.0,
+   "length_units": 92.0,
+   "units_per_cm": 1.533,
+   "matched_by": "nearest label"
+  },
+  {
+   "from": [
+    207,
+    106
+   ],
+   "to": [
+    300,
+    106
+   ],
+   "label": "60cm",
+   "cm": 60.0,
+   "length_units": 93.0,
+   "units_per_cm": 1.55,
+   "matched_by": "nearest label"
+  },
+  {
+   "from": [
+    253,
+    186
+   ],
+   "to": [
+    161,
+    186
+   ],
+   "label": "60cm",
+   "cm": 60.0,
+   "length_units": 92.0,
+   "units_per_cm": 1.533,
+   "matched_by": "nearest label"
+  }
+ ],
+ "regions": [],
+ "labels": [
+  {
+   "text": "1",
+   "at": [
+    93,
+    106
+   ]
+  },
+  {
+   "text": "2",
+   "at": [
+    139,
+    18
+   ]
+  },
+  {
+   "text": "3",
+   "at": [
+    275,
+    18
+   ]
+  },
+  {
+   "text": "4",
+   "at": [
+    322,
+    106
+   ]
+  },
+  {
+   "text": "5",
+   "at": [
+    275,
+    194
+   ]
+  },
+  {
+   "text": "6",
+   "at": [
+    139,
+    194
+   ]
+  },
+  {
+   "text": "60cm",
+   "at": [
+    207,
+    14
+   ]
+  },
+  {
+   "text": "60cm",
+   "at": [
+    161,
+    92
+   ]
+  },
+  {
+   "text": "60cm",
+   "at": [
+    253,
+    92
+   ]
+  },
+  {
+   "text": "60cm",
+   "at": [
+    207,
+    198
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "line",
+   "x0": 115,
+   "y0": 106,
+   "x1": 161,
+   "y1": 26
+  },
+  {
+   "kind": "line",
+   "x0": 207,
+   "y0": 106,
+   "x1": 115,
+   "y1": 106
+  },
+  {
+   "kind": "line",
+   "x0": 161,
+   "y0": 26,
+   "x1": 253,
+   "y1": 26
+  },
+  {
+   "kind": "line",
+   "x0": 207,
+   "y0": 106,
+   "x1": 161,
+   "y1": 26
+  },
+  {
+   "kind": "line",
+   "x0": 253,
+   "y0": 26,
+   "x1": 300,
+   "y1": 106
+  },
+  {
+   "kind": "line",
+   "x0": 207,
+   "y0": 106,
+   "x1": 253,
+   "y1": 26
+  },
+  {
+   "kind": "line",
+   "x0": 300,
+   "y0": 106,
+   "x1": 253,
+   "y1": 186
+  },
+  {
+   "kind": "line",
+   "x0": 207,
+   "y0": 106,
+   "x1": 300,
+   "y1": 106
+  },
+  {
+   "kind": "line",
+   "x0": 253,
+   "y0": 186,
+   "x1": 161,
+   "y1": 186
+  },
+  {
+   "kind": "line",
+   "x0": 207,
+   "y0": 106,
+   "x1": 253,
+   "y1": 186
+  },
+  {
+   "kind": "line",
+   "x0": 161,
+   "y0": 186,
+   "x1": 115,
+   "y1": 106
+  },
+  {
+   "kind": "line",
+   "x0": 207,
+   "y0": 106,
+   "x1": 161,
+   "y1": 186
+  },
+  {
+   "kind": "disc",
+   "x": 115,
+   "y": 106,
+   "r": 7
+  },
+  {
+   "kind": "disc",
+   "x": 161,
+   "y": 26,
+   "r": 7
+  },
+  {
+   "kind": "disc",
+   "x": 253,
+   "y": 26,
+   "r": 7
+  },
+  {
+   "kind": "disc",
+   "x": 300,
+   "y": 106,
+   "r": 7
+  },
+  {
+   "kind": "disc",
+   "x": 253,
+   "y": 186,
+   "r": 7
+  },
+  {
+   "kind": "disc",
+   "x": 161,
+   "y": 186,
+   "r": 7
+  },
+  {
+   "kind": "disc",
+   "x": 207,
+   "y": 106,
+   "r": 7
+  },
+  {
+   "kind": "text",
+   "x": 93,
+   "y": 106,
+   "text": "1",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 139,
+   "y": 18,
+   "text": "2",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 275,
+   "y": 18,
+   "text": "3",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 322,
+   "y": 106,
+   "text": "4",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 275,
+   "y": 194,
+   "text": "5",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 139,
+   "y": 194,
+   "text": "6",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 207,
+   "y": 14,
+   "text": "60cm",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 161,
+   "y": 92,
+   "text": "60cm",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 253,
+   "y": 92,
+   "text": "60cm",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 207,
+   "y": 198,
+   "text": "60cm",
+   "rotate": 0
+  }
+ ]
+}

@@ -1,0 +1,77 @@
+{
+ "image": "wr-solblade-asteroids.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  640,
+  378
+ ],
+ "scale": {
+  "dimension_count": 0,
+  "units_per_cm_median": null,
+  "units_per_cm_min": null,
+  "units_per_cm_max": null,
+  "consistent": false
+ },
+ "dimensions": [],
+ "regions": [],
+ "labels": [
+  {
+   "text": "30cm",
+   "at": [
+    29.978213507625274,
+    66.23093681917211
+   ]
+  },
+  {
+   "text": "Tyranid entry",
+   "at": [
+    36.252723311546845,
+    212.63616557734207
+   ]
+  },
+  {
+   "text": "15cm",
+   "at": [
+    614.9019607843138,
+    57.167755991285404
+   ]
+  },
+  {
+   "text": "Solblade edge",
+   "at": [
+    621.8736383442266,
+    212.63616557734207
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "text",
+   "x": 29.978213507625274,
+   "y": 66.23093681917211,
+   "text": "30cm",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 36.252723311546845,
+   "y": 212.63616557734207,
+   "text": "Tyranid entry",
+   "rotate": -90
+  },
+  {
+   "kind": "text",
+   "x": 614.9019607843138,
+   "y": 57.167755991285404,
+   "text": "15cm",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 621.8736383442266,
+   "y": 212.63616557734207,
+   "text": "Solblade edge",
+   "rotate": -90
+  }
+ ]
+}

@@ -1,0 +1,150 @@
+{
+ "image": "tv-patrol-war-b.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  180,
+  120
+ ],
+ "scale": {
+  "dimension_count": 2,
+  "units_per_cm_median": 1.0,
+  "units_per_cm_min": 1.0,
+  "units_per_cm_max": 1.0,
+  "consistent": true
+ },
+ "dimensions": [
+  {
+   "from": [
+    0,
+    60
+   ],
+   "to": [
+    90,
+    60
+   ],
+   "label": "90cm",
+   "cm": 90.0,
+   "length_units": 90.0,
+   "units_per_cm": 1.0
+  },
+  {
+   "from": [
+    90,
+    60
+   ],
+   "to": [
+    90,
+    0
+   ],
+   "label": "60cm",
+   "cm": 60.0,
+   "length_units": 60.0,
+   "units_per_cm": 1.0
+  }
+ ],
+ "regions": [],
+ "labels": [
+  {
+   "text": "A",
+   "at": [
+    14,
+    14
+   ]
+  },
+  {
+   "text": "B",
+   "at": [
+    166,
+    14
+   ]
+  },
+  {
+   "text": "C",
+   "at": [
+    14,
+    106
+   ]
+  },
+  {
+   "text": "D",
+   "at": [
+    166,
+    106
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "line",
+   "x0": 0,
+   "y0": 60,
+   "x1": 90,
+   "y1": 0
+  },
+  {
+   "kind": "line",
+   "x0": 90,
+   "y0": 0,
+   "x1": 180,
+   "y1": 60
+  },
+  {
+   "kind": "line",
+   "x0": 180,
+   "y0": 60,
+   "x1": 90,
+   "y1": 120
+  },
+  {
+   "kind": "line",
+   "x0": 90,
+   "y0": 120,
+   "x1": 0,
+   "y1": 60
+  },
+  {
+   "kind": "text",
+   "x": 14,
+   "y": 14,
+   "text": "A",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 166,
+   "y": 14,
+   "text": "B",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 14,
+   "y": 106,
+   "text": "C",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 166,
+   "y": 106,
+   "text": "D",
+   "rotate": 0
+  },
+  {
+   "kind": "dim",
+   "x0": 0,
+   "y0": 60,
+   "x1": 90,
+   "y1": 60,
+   "label": "90cm"
+  },
+  {
+   "kind": "dim",
+   "x0": 90,
+   "y0": 60,
+   "x1": 90,
+   "y1": 0,
+   "label": "60cm"
+  }
+ ]
+}

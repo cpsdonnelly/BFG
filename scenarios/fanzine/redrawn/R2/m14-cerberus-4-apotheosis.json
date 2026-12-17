@@ -1,0 +1,267 @@
+{
+ "image": "m14-cerberus-4-apotheosis.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  854,
+  443
+ ],
+ "scale": {
+  "dimension_count": 4,
+  "units_per_cm_median": 4.452,
+  "units_per_cm_min": 4.282,
+  "units_per_cm_max": 4.591,
+  "consistent": true
+ },
+ "dimensions": [
+  {
+   "from": [
+    420.6,
+    310
+   ],
+   "to": [
+    117,
+    0
+   ],
+   "label": "100cm",
+   "cm": 100.0,
+   "length_units": 433.9,
+   "units_per_cm": 4.339,
+   "matched_by": "nearest label"
+  },
+  {
+   "from": [
+    420.6,
+    310
+   ],
+   "to": [
+    4,
+    117
+   ],
+   "label": "100cm",
+   "cm": 100.0,
+   "length_units": 459.1,
+   "units_per_cm": 4.591,
+   "matched_by": "nearest label"
+  },
+  {
+   "from": [
+    437.4,
+    310
+   ],
+   "to": [
+    740,
+    7
+   ],
+   "label": "100cm",
+   "cm": 100.0,
+   "length_units": 428.2,
+   "units_per_cm": 4.282,
+   "matched_by": "nearest label"
+  },
+  {
+   "from": [
+    437.4,
+    310
+   ],
+   "to": [
+    852,
+    119
+   ],
+   "label": "100cm",
+   "cm": 100.0,
+   "length_units": 456.5,
+   "units_per_cm": 4.565,
+   "matched_by": "nearest label"
+  }
+ ],
+ "regions": [
+  {
+   "shape": "circle",
+   "cx": 431,
+   "cy": 58,
+   "r": 33,
+   "labels": []
+  },
+  {
+   "shape": "circle",
+   "cx": 429,
+   "cy": 322,
+   "r": 14,
+   "labels": []
+  }
+ ],
+ "labels": [
+  {
+   "text": "Fleet A",
+   "at": [
+    38,
+    24
+   ]
+  },
+  {
+   "text": "Fleet B",
+   "at": [
+    812,
+    24
+   ]
+  },
+  {
+   "text": "Medium planet's centre is\nplaced halfway down the long\ntable edge and 20cm from\nthe table edge.",
+   "at": [
+    432,
+    130
+   ]
+  },
+  {
+   "text": "Alurmen Craftworld\n(small planet). Centre is\n90cm from far table edge",
+   "at": [
+    429,
+    398
+   ]
+  },
+  {
+   "text": "100cm",
+   "at": [
+    215,
+    153
+   ]
+  },
+  {
+   "text": "100cm",
+   "at": [
+    150,
+    232
+   ]
+  },
+  {
+   "text": "100cm",
+   "at": [
+    650,
+    153
+   ]
+  },
+  {
+   "text": "100cm",
+   "at": [
+    690,
+    232
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "line",
+   "x0": 117,
+   "y0": 0,
+   "x1": 0,
+   "y1": 113
+  },
+  {
+   "kind": "line",
+   "x0": 744,
+   "y0": 0,
+   "x1": 854,
+   "y1": 113
+  },
+  {
+   "kind": "text",
+   "x": 38,
+   "y": 24,
+   "text": "Fleet A",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 812,
+   "y": 24,
+   "text": "Fleet B",
+   "rotate": 0
+  },
+  {
+   "kind": "circle",
+   "cx": 431,
+   "cy": 58,
+   "r": 33
+  },
+  {
+   "kind": "text",
+   "x": 432,
+   "y": 130,
+   "text": "Medium planet's centre is\nplaced halfway down the long\ntable edge and 20cm from\nthe table edge.",
+   "rotate": 0
+  },
+  {
+   "kind": "circle",
+   "cx": 429,
+   "cy": 322,
+   "r": 14
+  },
+  {
+   "kind": "text",
+   "x": 429,
+   "y": 398,
+   "text": "Alurmen Craftworld\n(small planet). Centre is\n90cm from far table edge",
+   "rotate": 0
+  },
+  {
+   "kind": "arrow",
+   "x0": 420.6,
+   "y0": 310,
+   "x1": 117,
+   "y1": 0,
+   "width": 2
+  },
+  {
+   "kind": "text",
+   "x": 215,
+   "y": 153,
+   "text": "100cm",
+   "rotate": 0
+  },
+  {
+   "kind": "arrow",
+   "x0": 420.6,
+   "y0": 310,
+   "x1": 4,
+   "y1": 117,
+   "width": 2
+  },
+  {
+   "kind": "text",
+   "x": 150,
+   "y": 232,
+   "text": "100cm",
+   "rotate": 0
+  },
+  {
+   "kind": "arrow",
+   "x0": 437.4,
+   "y0": 310,
+   "x1": 740,
+   "y1": 7,
+   "width": 2
+  },
+  {
+   "kind": "text",
+   "x": 650,
+   "y": 153,
+   "text": "100cm",
+   "rotate": 0
+  },
+  {
+   "kind": "arrow",
+   "x0": 437.4,
+   "y0": 310,
+   "x1": 852,
+   "y1": 119,
+   "width": 2
+  },
+  {
+   "kind": "text",
+   "x": 690,
+   "y": 232,
+   "text": "100cm",
+   "rotate": 0
+  }
+ ]
+}

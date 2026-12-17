@@ -1,0 +1,191 @@
+{
+ "image": "wr-fleet-engagement-variant.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  640,
+  422
+ ],
+ "scale": {
+  "dimension_count": 4,
+  "units_per_cm_median": 4.019,
+  "units_per_cm_min": 3.723,
+  "units_per_cm_max": 4.337,
+  "consistent": false
+ },
+ "dimensions": [
+  {
+   "from": [
+    65.70841889117042,
+    207.63860369609856
+   ],
+   "to": [
+    65.70841889117042,
+    263.4907597535934
+   ],
+   "label": "15cm",
+   "cm": 15.0,
+   "length_units": 55.9,
+   "units_per_cm": 3.723
+  },
+  {
+   "from": [
+    321.3141683778234,
+    263.4907597535934
+   ],
+   "to": [
+    321.3141683778234,
+    320.0
+   ],
+   "label": "15cm",
+   "cm": 15.0,
+   "length_units": 56.5,
+   "units_per_cm": 3.767
+  },
+  {
+   "from": [
+    0.0,
+    379.1375770020534
+   ],
+   "to": [
+    128.13141683778233,
+    379.1375770020534
+   ],
+   "label": "30cm",
+   "cm": 30.0,
+   "length_units": 128.1,
+   "units_per_cm": 4.271
+  },
+  {
+   "from": [
+    509.8973305954825,
+    379.1375770020534
+   ],
+   "to": [
+    640.0,
+    379.1375770020534
+   ],
+   "label": "30cm",
+   "cm": 30.0,
+   "length_units": 130.1,
+   "units_per_cm": 4.337
+  }
+ ],
+ "regions": [
+  {
+   "shape": "rect",
+   "x0": 0.0,
+   "y0": 207.63860369609856,
+   "x1": 640.0,
+   "y1": 263.4907597535934,
+   "labels": [
+    "Escort and strike craft deployment zone"
+   ]
+  },
+  {
+   "shape": "rect",
+   "x0": 128.13141683778233,
+   "y0": 320.0,
+   "x1": 509.8973305954825,
+   "y1": 421.84804928131416,
+   "labels": [
+    "Cruiser and battleship deployment zone"
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "text": "Your opponent's table half",
+   "at": [
+    320.0,
+    103.81930184804928
+   ]
+  },
+  {
+   "text": "Escort and strike craft deployment zone",
+   "at": [
+    320.0,
+    236.55030800821353
+   ]
+  },
+  {
+   "text": "Cruiser and battleship deployment zone",
+   "at": [
+    320.0,
+    379.1375770020534
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "rect",
+   "x0": 0.0,
+   "y0": 207.63860369609856,
+   "x1": 640.0,
+   "y1": 263.4907597535934
+  },
+  {
+   "kind": "rect",
+   "x0": 128.13141683778233,
+   "y0": 320.0,
+   "x1": 509.8973305954825,
+   "y1": 421.84804928131416
+  },
+  {
+   "kind": "text",
+   "x": 320.0,
+   "y": 103.81930184804928,
+   "text": "Your opponent's table half",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 320.0,
+   "y": 236.55030800821353,
+   "text": "Escort and strike craft deployment zone",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 320.0,
+   "y": 379.1375770020534,
+   "text": "Cruiser and battleship deployment zone",
+   "rotate": 0
+  },
+  {
+   "kind": "dim",
+   "x0": 65.70841889117042,
+   "y0": 207.63860369609856,
+   "x1": 65.70841889117042,
+   "y1": 263.4907597535934,
+   "label": "15cm",
+   "size": 26
+  },
+  {
+   "kind": "dim",
+   "x0": 321.3141683778234,
+   "y0": 263.4907597535934,
+   "x1": 321.3141683778234,
+   "y1": 320.0,
+   "label": "15cm",
+   "size": 26
+  },
+  {
+   "kind": "dim",
+   "x0": 0.0,
+   "y0": 379.1375770020534,
+   "x1": 128.13141683778233,
+   "y1": 379.1375770020534,
+   "label": "30cm",
+   "size": 26
+  },
+  {
+   "kind": "dim",
+   "x0": 509.8973305954825,
+   "y0": 379.1375770020534,
+   "x1": 640.0,
+   "y1": 379.1375770020534,
+   "label": "30cm",
+   "size": 26
+  }
+ ]
+}

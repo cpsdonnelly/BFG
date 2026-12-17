@@ -1,0 +1,240 @@
+{
+ "image": "m14-gauntlet.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  740,
+  390
+ ],
+ "scale": {
+  "dimension_count": 1,
+  "units_per_cm_median": 3.733,
+  "units_per_cm_min": 3.733,
+  "units_per_cm_max": 3.733,
+  "consistent": true
+ },
+ "dimensions": [
+  {
+   "from": [
+    567,
+    194
+   ],
+   "to": [
+    735,
+    194
+   ],
+   "label": "45cm",
+   "cm": 45.0,
+   "length_units": 168.0,
+   "units_per_cm": 3.733
+  }
+ ],
+ "regions": [],
+ "labels": [
+  {
+   "text": "ORK ENTRY POINT",
+   "at": [
+    370.0,
+    48
+   ]
+  },
+  {
+   "text": "ORK ENTRY POINT",
+   "at": [
+    370.0,
+    342
+   ]
+  },
+  {
+   "text": "IMPERIAL\nCONVOY",
+   "at": [
+    512,
+    250
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "line",
+   "x0": 0,
+   "y0": 95,
+   "x1": 740,
+   "y1": 95
+  },
+  {
+   "kind": "line",
+   "x0": 0,
+   "y0": 287,
+   "x1": 740,
+   "y1": 287
+  },
+  {
+   "kind": "text",
+   "x": 370.0,
+   "y": 48,
+   "text": "ORK ENTRY POINT",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 370.0,
+   "y": 342,
+   "text": "ORK ENTRY POINT",
+   "rotate": 0
+  },
+  {
+   "kind": "poly",
+   "pts": [
+    [
+     463,
+     205
+    ],
+    [
+     469.3,
+     199.8
+    ],
+    [
+     530.2,
+     199.15
+    ],
+    [
+     547,
+     195.9
+    ],
+    [
+     547,
+     214.1
+    ],
+    [
+     530.2,
+     210.85
+    ],
+    [
+     469.3,
+     210.2
+    ]
+   ]
+  },
+  {
+   "kind": "poly",
+   "pts": [
+    [
+     474,
+     172
+    ],
+    [
+     476.1,
+     170.0
+    ],
+    [
+     496.4,
+     169.75
+    ],
+    [
+     502,
+     168.5
+    ],
+    [
+     502,
+     175.5
+    ],
+    [
+     496.4,
+     174.25
+    ],
+    [
+     476.1,
+     174.0
+    ]
+   ]
+  },
+  {
+   "kind": "poly",
+   "pts": [
+    [
+     506,
+     183
+    ],
+    [
+     508.1,
+     181.0
+    ],
+    [
+     528.4,
+     180.75
+    ],
+    [
+     534,
+     179.5
+    ],
+    [
+     534,
+     186.5
+    ],
+    [
+     528.4,
+     185.25
+    ],
+    [
+     508.1,
+     185.0
+    ]
+   ]
+  },
+  {
+   "kind": "poly",
+   "pts": [
+    [
+     526,
+     165
+    ],
+    [
+     528.1,
+     163.0
+    ],
+    [
+     548.4,
+     162.75
+    ],
+    [
+     554,
+     161.5
+    ],
+    [
+     554,
+     168.5
+    ],
+    [
+     548.4,
+     167.25
+    ],
+    [
+     528.1,
+     167.0
+    ]
+   ]
+  },
+  {
+   "kind": "arrow",
+   "x0": 462,
+   "y0": 194,
+   "x1": 410,
+   "y1": 194
+  },
+  {
+   "kind": "dim",
+   "x0": 567,
+   "y0": 194,
+   "x1": 735,
+   "y1": 194,
+   "label": "45cm",
+   "size": 30
+  },
+  {
+   "kind": "text",
+   "x": 512,
+   "y": 250,
+   "text": "IMPERIAL\nCONVOY",
+   "rotate": 0
+  }
+ ]
+}

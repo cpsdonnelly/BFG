@@ -1,0 +1,183 @@
+{
+ "image": "nem-kravertus.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  700,
+  378
+ ],
+ "scale": {
+  "dimension_count": 2,
+  "units_per_cm_median": 3.9,
+  "units_per_cm_min": 3.633,
+  "units_per_cm_max": 4.167,
+  "consistent": true
+ },
+ "dimensions": [
+  {
+   "from": [
+    200,
+    90
+   ],
+   "to": [
+    200,
+    308
+   ],
+   "label": "60cm",
+   "cm": 60.0,
+   "length_units": 218.0,
+   "units_per_cm": 3.633,
+   "matched_by": "nearest label"
+  },
+  {
+   "from": [
+    200,
+    308
+   ],
+   "to": [
+    700,
+    308
+   ],
+   "label": "120cm",
+   "cm": 120.0,
+   "length_units": 500.0,
+   "units_per_cm": 4.167,
+   "matched_by": "nearest label"
+  }
+ ],
+ "regions": [
+  {
+   "shape": "circle",
+   "cx": 190,
+   "cy": 45,
+   "r": 45,
+   "labels": []
+  }
+ ],
+ "labels": [
+  {
+   "text": "Kravertus II",
+   "at": [
+    300,
+    40
+   ]
+  },
+  {
+   "text": "60cm",
+   "at": [
+    262,
+    190
+   ]
+  },
+  {
+   "text": "120cm",
+   "at": [
+    470,
+    288
+   ]
+  },
+  {
+   "text": "Arbitrum",
+   "at": [
+    262,
+    335
+   ]
+  },
+  {
+   "text": "Chaos\nescape\nedge",
+   "at": [
+    648,
+    205
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "circle",
+   "cx": 190,
+   "cy": 45,
+   "r": 45
+  },
+  {
+   "kind": "text",
+   "x": 300,
+   "y": 40,
+   "text": "Kravertus II",
+   "rotate": 0
+  },
+  {
+   "kind": "line",
+   "x0": 200,
+   "y0": 90,
+   "x1": 200,
+   "y1": 308
+  },
+  {
+   "kind": "text",
+   "x": 262,
+   "y": 190,
+   "text": "60cm",
+   "rotate": 0
+  },
+  {
+   "kind": "line",
+   "x0": 200,
+   "y0": 308,
+   "x1": 700,
+   "y1": 308
+  },
+  {
+   "kind": "text",
+   "x": 470,
+   "y": 288,
+   "text": "120cm",
+   "rotate": 0
+  },
+  {
+   "kind": "poly",
+   "pts": [
+    [
+     176,
+     312
+    ],
+    [
+     178.1,
+     310.0
+    ],
+    [
+     198.4,
+     309.75
+    ],
+    [
+     204,
+     308.5
+    ],
+    [
+     204,
+     315.5
+    ],
+    [
+     198.4,
+     314.25
+    ],
+    [
+     178.1,
+     314.0
+    ]
+   ]
+  },
+  {
+   "kind": "text",
+   "x": 262,
+   "y": 335,
+   "text": "Arbitrum",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 648,
+   "y": 205,
+   "text": "Chaos\nescape\nedge",
+   "rotate": 0
+  }
+ ]
+}

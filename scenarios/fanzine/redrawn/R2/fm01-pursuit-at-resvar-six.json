@@ -1,0 +1,204 @@
+{
+ "image": "fm01-pursuit-at-resvar-six.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  967,
+  425
+ ],
+ "scale": {
+  "dimension_count": 1,
+  "units_per_cm_median": 2.433,
+  "units_per_cm_min": 2.433,
+  "units_per_cm_max": 2.433,
+  "consistent": true
+ },
+ "dimensions": [
+  {
+   "from": [
+    130,
+    203
+   ],
+   "to": [
+    276,
+    203
+   ],
+   "label": "60cm",
+   "cm": 60.0,
+   "length_units": 146.0,
+   "units_per_cm": 2.433,
+   "matched_by": "nearest label"
+  }
+ ],
+ "regions": [
+  {
+   "shape": "rect",
+   "x0": 0,
+   "y0": 0,
+   "x1": 130,
+   "y1": 425,
+   "fill": "white",
+   "labels": [
+    "Attacker's Deployment Area"
+   ]
+  },
+  {
+   "shape": "rect",
+   "x0": 842,
+   "y0": 0,
+   "x1": 967,
+   "y1": 425,
+   "fill": "white",
+   "labels": [
+    "Defender's Table Edge"
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "text": "Attacker's Deployment Area",
+   "at": [
+    65,
+    192.5
+   ]
+  },
+  {
+   "text": "Defender's Table Edge",
+   "at": [
+    905,
+    212.5
+   ]
+  },
+  {
+   "text": "15cm",
+   "at": [
+    215,
+    390
+   ]
+  },
+  {
+   "text": "60cm",
+   "at": [
+    200,
+    178
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "rect",
+   "x0": 0,
+   "y0": 0,
+   "x1": 130,
+   "y1": 425,
+   "fill": "white"
+  },
+  {
+   "kind": "rect",
+   "x0": 842,
+   "y0": 0,
+   "x1": 967,
+   "y1": 425,
+   "fill": "white"
+  },
+  {
+   "kind": "text",
+   "x": 65,
+   "y": 192.5,
+   "text": "Attacker's Deployment Area",
+   "rotate": 90
+  },
+  {
+   "kind": "text",
+   "x": 905,
+   "y": 212.5,
+   "text": "Defender's Table Edge",
+   "rotate": 90
+  },
+  {
+   "kind": "dim",
+   "x0": 7,
+   "y0": 390,
+   "x1": 122,
+   "y1": 390,
+   "label": null
+  },
+  {
+   "kind": "text",
+   "x": 215,
+   "y": 390,
+   "text": "15cm",
+   "rotate": 0
+  },
+  {
+   "kind": "arrow",
+   "x0": 130,
+   "y0": 203,
+   "x1": 276,
+   "y1": 203
+  },
+  {
+   "kind": "text",
+   "x": 200,
+   "y": 178,
+   "text": "60cm",
+   "rotate": 0
+  },
+  {
+   "kind": "poly",
+   "pts": [
+    [
+     274.2,
+     203.0
+    ],
+    [
+     293.8,
+     193.2
+    ],
+    [
+     313.4,
+     191.8
+    ],
+    [
+     319.0,
+     161.0
+    ],
+    [
+     327.4,
+     161.0
+    ],
+    [
+     327.4,
+     194.6
+    ],
+    [
+     341.4,
+     197.4
+    ],
+    [
+     341.4,
+     208.6
+    ],
+    [
+     327.4,
+     211.4
+    ],
+    [
+     327.4,
+     245.0
+    ],
+    [
+     319.0,
+     245.0
+    ],
+    [
+     313.4,
+     214.2
+    ],
+    [
+     293.8,
+     212.8
+    ]
+   ]
+  }
+ ]
+}

@@ -1,0 +1,70 @@
+{
+ "image": "tp-b3-unexpected-encounter.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  627,
+  380
+ ],
+ "scale": {
+  "dimension_count": 0,
+  "units_per_cm_median": null,
+  "units_per_cm_min": null,
+  "units_per_cm_max": null,
+  "consistent": false
+ },
+ "dimensions": [],
+ "regions": [],
+ "labels": [
+  {
+   "text": "2'",
+   "at": [
+    104,
+    22
+   ]
+  },
+  {
+   "text": "2'",
+   "at": [
+    22,
+    95
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "line",
+   "x0": 209,
+   "y0": 0,
+   "x1": 209,
+   "y1": 380
+  },
+  {
+   "kind": "line",
+   "x0": 418,
+   "y0": 0,
+   "x1": 418,
+   "y1": 380
+  },
+  {
+   "kind": "line",
+   "x0": 0,
+   "y0": 190,
+   "x1": 627,
+   "y1": 190
+  },
+  {
+   "kind": "text",
+   "x": 104,
+   "y": 22,
+   "text": "2'",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 22,
+   "y": 95,
+   "text": "2'",
+   "rotate": 0
+  }
+ ]
+}

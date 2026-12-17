@@ -1,0 +1,247 @@
+{
+ "image": "m16-crown-belt.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  873,
+  412
+ ],
+ "scale": {
+  "dimension_count": 3,
+  "units_per_cm_median": 3.867,
+  "units_per_cm_min": 3.867,
+  "units_per_cm_max": 5.167,
+  "consistent": false
+ },
+ "dimensions": [
+  {
+   "from": [
+    547,
+    152
+   ],
+   "to": [
+    547,
+    307
+   ],
+   "label": "30cm",
+   "cm": 30.0,
+   "length_units": 155.0,
+   "units_per_cm": 5.167,
+   "matched_by": "nearest label"
+  },
+  {
+   "from": [
+    2,
+    350
+   ],
+   "to": [
+    60,
+    350
+   ],
+   "label": "15cm",
+   "cm": 15.0,
+   "length_units": 58.0,
+   "units_per_cm": 3.867,
+   "matched_by": "nearest label"
+  },
+  {
+   "from": [
+    813,
+    358
+   ],
+   "to": [
+    871,
+    358
+   ],
+   "label": "15cm",
+   "cm": 15.0,
+   "length_units": 58.0,
+   "units_per_cm": 3.867,
+   "matched_by": "nearest label"
+  }
+ ],
+ "regions": [
+  {
+   "shape": "rect",
+   "x0": 537,
+   "y0": 0,
+   "x1": 607,
+   "y1": 147,
+   "labels": [
+    "Radioactive\nAsteroid Field"
+   ]
+  },
+  {
+   "shape": "circle",
+   "cx": 532,
+   "cy": 334,
+   "r": 22,
+   "labels": []
+  },
+  {
+   "shape": "circle",
+   "cx": 532,
+   "cy": 334,
+   "r": 17,
+   "labels": []
+  }
+ ],
+ "labels": [
+  {
+   "text": "Attacker's Table Edge",
+   "at": [
+    30,
+    205
+   ]
+  },
+  {
+   "text": "Defender's Table Edge",
+   "at": [
+    843,
+    205
+   ]
+  },
+  {
+   "text": "Radioactive\nAsteroid Field",
+   "at": [
+    572,
+    74
+   ]
+  },
+  {
+   "text": "Orbital\nDock",
+   "at": [
+    600,
+    334
+   ]
+  },
+  {
+   "text": "30cm",
+   "at": [
+    582,
+    232
+   ]
+  },
+  {
+   "text": "15cm",
+   "at": [
+    30,
+    374
+   ]
+  },
+  {
+   "text": "15cm",
+   "at": [
+    842,
+    382
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "line",
+   "x0": 60,
+   "y0": 0,
+   "x1": 60,
+   "y1": 412
+  },
+  {
+   "kind": "line",
+   "x0": 813,
+   "y0": 0,
+   "x1": 813,
+   "y1": 412
+  },
+  {
+   "kind": "text",
+   "x": 30,
+   "y": 205,
+   "text": "Attacker's Table Edge",
+   "rotate": 90
+  },
+  {
+   "kind": "text",
+   "x": 843,
+   "y": 205,
+   "text": "Defender's Table Edge",
+   "rotate": 90
+  },
+  {
+   "kind": "rect",
+   "x0": 537,
+   "y0": 0,
+   "x1": 607,
+   "y1": 147
+  },
+  {
+   "kind": "text",
+   "x": 572,
+   "y": 74,
+   "text": "Radioactive\nAsteroid Field",
+   "rotate": 90
+  },
+  {
+   "kind": "circle",
+   "cx": 532,
+   "cy": 334,
+   "r": 22
+  },
+  {
+   "kind": "circle",
+   "cx": 532,
+   "cy": 334,
+   "r": 17
+  },
+  {
+   "kind": "text",
+   "x": 600,
+   "y": 334,
+   "text": "Orbital\nDock",
+   "rotate": 0
+  },
+  {
+   "kind": "dim",
+   "x0": 547,
+   "y0": 152,
+   "x1": 547,
+   "y1": 307,
+   "label": null
+  },
+  {
+   "kind": "text",
+   "x": 582,
+   "y": 232,
+   "text": "30cm",
+   "rotate": 0
+  },
+  {
+   "kind": "dim",
+   "x0": 2,
+   "y0": 350,
+   "x1": 60,
+   "y1": 350,
+   "label": null
+  },
+  {
+   "kind": "text",
+   "x": 30,
+   "y": 374,
+   "text": "15cm",
+   "rotate": 0
+  },
+  {
+   "kind": "dim",
+   "x0": 813,
+   "y0": 358,
+   "x1": 871,
+   "y1": 358,
+   "label": null
+  },
+  {
+   "kind": "text",
+   "x": 842,
+   "y": 382,
+   "text": "15cm",
+   "rotate": 0
+  }
+ ]
+}

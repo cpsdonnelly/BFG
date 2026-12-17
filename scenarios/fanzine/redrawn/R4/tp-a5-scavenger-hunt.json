@@ -1,0 +1,110 @@
+{
+ "image": "tp-a5-scavenger-hunt.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  623,
+  380
+ ],
+ "scale": {
+  "dimension_count": 2,
+  "units_per_cm_median": 2.4,
+  "units_per_cm_min": 2.4,
+  "units_per_cm_max": 2.4,
+  "consistent": true
+ },
+ "dimensions": [
+  {
+   "from": [
+    168,
+    2
+   ],
+   "to": [
+    168,
+    74
+   ],
+   "label": "30cm",
+   "cm": 30.0,
+   "length_units": 72.0,
+   "units_per_cm": 2.4
+  },
+  {
+   "from": [
+    168,
+    306
+   ],
+   "to": [
+    168,
+    378
+   ],
+   "label": "30cm",
+   "cm": 30.0,
+   "length_units": 72.0,
+   "units_per_cm": 2.4
+  }
+ ],
+ "regions": [],
+ "labels": [
+  {
+   "text": "Deployment Zone",
+   "at": [
+    386,
+    38
+   ]
+  },
+  {
+   "text": "Deployment Zone",
+   "at": [
+    374,
+    342
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "line",
+   "x0": 0,
+   "y0": 76,
+   "x1": 623,
+   "y1": 76
+  },
+  {
+   "kind": "line",
+   "x0": 0,
+   "y0": 304,
+   "x1": 623,
+   "y1": 304
+  },
+  {
+   "kind": "dim",
+   "x0": 168,
+   "y0": 2,
+   "x1": 168,
+   "y1": 74,
+   "label": "30cm",
+   "size": 32
+  },
+  {
+   "kind": "dim",
+   "x0": 168,
+   "y0": 306,
+   "x1": 168,
+   "y1": 378,
+   "label": "30cm",
+   "size": 32
+  },
+  {
+   "kind": "text",
+   "x": 386,
+   "y": 38,
+   "text": "Deployment Zone",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 374,
+   "y": 342,
+   "text": "Deployment Zone",
+   "rotate": 0
+  }
+ ]
+}

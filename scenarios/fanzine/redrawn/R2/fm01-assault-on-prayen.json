@@ -1,0 +1,207 @@
+{
+ "image": "fm01-assault-on-prayen.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  970,
+  565
+ ],
+ "scale": {
+  "dimension_count": 1,
+  "units_per_cm_median": 8.133,
+  "units_per_cm_min": 8.133,
+  "units_per_cm_max": 8.133,
+  "consistent": true
+ },
+ "dimensions": [
+  {
+   "from": [
+    403,
+    282
+   ],
+   "to": [
+    525,
+    282
+   ],
+   "label": "15cm",
+   "cm": 15.0,
+   "length_units": 122.0,
+   "units_per_cm": 8.133,
+   "matched_by": "nearest label"
+  }
+ ],
+ "regions": [
+  {
+   "shape": "rect",
+   "x0": 815,
+   "y0": 0,
+   "x1": 970,
+   "y1": 565,
+   "fill": "white",
+   "labels": [
+    "Attacker's Deployment Area"
+   ]
+  },
+  {
+   "shape": "rect",
+   "x0": 235,
+   "y0": 112,
+   "x1": 722,
+   "y1": 416,
+   "labels": [
+    "15cm"
+   ]
+  },
+  {
+   "shape": "circle",
+   "cx": 355,
+   "cy": 283,
+   "r": 36,
+   "labels": []
+  }
+ ],
+ "labels": [
+  {
+   "text": "Attacker's Deployment Area",
+   "at": [
+    892,
+    282.5
+   ]
+  },
+  {
+   "text": "15cm",
+   "at": [
+    465,
+    246
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "rect",
+   "x0": 815,
+   "y0": 0,
+   "x1": 970,
+   "y1": 565,
+   "fill": "white"
+  },
+  {
+   "kind": "text",
+   "x": 892,
+   "y": 282.5,
+   "text": "Attacker's Deployment Area",
+   "rotate": 90
+  },
+  {
+   "kind": "rect",
+   "x0": 235,
+   "y0": 112,
+   "x1": 722,
+   "y1": 416
+  },
+  {
+   "kind": "circle",
+   "cx": 355,
+   "cy": 283,
+   "r": 36
+  },
+  {
+   "kind": "poly",
+   "pts": [
+    [
+     538.1,
+     264.45
+    ],
+    [
+     655.9,
+     264.45
+    ],
+    [
+     655.9,
+     281.55
+    ],
+    [
+     538.1,
+     281.55
+    ]
+   ]
+  },
+  {
+   "kind": "poly",
+   "pts": [
+    [
+     590.35,
+     223.6
+    ],
+    [
+     603.65,
+     223.6
+    ],
+    [
+     603.65,
+     322.4
+    ],
+    [
+     590.35,
+     322.4
+    ]
+   ]
+  },
+  {
+   "kind": "poly",
+   "pts": [
+    [
+     573.25,
+     223.6
+    ],
+    [
+     620.75,
+     223.6
+    ],
+    [
+     620.75,
+     230.25
+    ],
+    [
+     573.25,
+     230.25
+    ]
+   ]
+  },
+  {
+   "kind": "poly",
+   "pts": [
+    [
+     573.25,
+     315.75
+    ],
+    [
+     620.75,
+     315.75
+    ],
+    [
+     620.75,
+     322.4
+    ],
+    [
+     573.25,
+     322.4
+    ]
+   ]
+  },
+  {
+   "kind": "dim",
+   "x0": 403,
+   "y0": 282,
+   "x1": 525,
+   "y1": 282,
+   "label": null
+  },
+  {
+   "kind": "text",
+   "x": 465,
+   "y": 246,
+   "text": "15cm",
+   "rotate": 0
+  }
+ ]
+}

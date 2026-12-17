@@ -1,0 +1,125 @@
+{
+ "image": "wr-shattered-gate.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  180,
+  120
+ ],
+ "scale": {
+  "dimension_count": 0,
+  "units_per_cm_median": null,
+  "units_per_cm_min": null,
+  "units_per_cm_max": null,
+  "consistent": false
+ },
+ "dimensions": [],
+ "regions": [
+  {
+   "shape": "circle",
+   "cx": 90,
+   "cy": 60,
+   "r": 15,
+   "dash": true,
+   "labels": [
+    "15cm Zone",
+    "Webway Gate"
+   ]
+  },
+  {
+   "shape": "circle",
+   "cx": 90,
+   "cy": 60,
+   "r": 5,
+   "labels": []
+  }
+ ],
+ "labels": [
+  {
+   "text": "30cm Deployment Zone",
+   "at": [
+    90,
+    15
+   ]
+  },
+  {
+   "text": "30cm Deployment Zone",
+   "at": [
+    90,
+    105
+   ]
+  },
+  {
+   "text": "15cm Zone",
+   "at": [
+    90,
+    45
+   ]
+  },
+  {
+   "text": "Webway Gate",
+   "at": [
+    90,
+    75
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "line",
+   "x0": 0,
+   "y0": 30,
+   "x1": 180,
+   "y1": 30,
+   "dash": true
+  },
+  {
+   "kind": "line",
+   "x0": 0,
+   "y0": 90,
+   "x1": 180,
+   "y1": 90,
+   "dash": true
+  },
+  {
+   "kind": "text",
+   "x": 90,
+   "y": 15,
+   "text": "30cm Deployment Zone",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 90,
+   "y": 105,
+   "text": "30cm Deployment Zone",
+   "rotate": 0
+  },
+  {
+   "kind": "circle",
+   "cx": 90,
+   "cy": 60,
+   "r": 15,
+   "dash": true
+  },
+  {
+   "kind": "circle",
+   "cx": 90,
+   "cy": 60,
+   "r": 5
+  },
+  {
+   "kind": "text",
+   "x": 90,
+   "y": 45,
+   "text": "15cm Zone",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 90,
+   "y": 75,
+   "text": "Webway Gate",
+   "rotate": 0
+  }
+ ]
+}

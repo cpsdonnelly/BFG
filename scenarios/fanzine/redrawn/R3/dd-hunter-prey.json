@@ -1,0 +1,311 @@
+{
+ "image": "dd-hunter-prey.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  593,
+  592
+ ],
+ "scale": {
+  "dimension_count": 6,
+  "units_per_cm_median": 4.562,
+  "units_per_cm_min": 4.125,
+  "units_per_cm_max": 5.075,
+  "consistent": false
+ },
+ "dimensions": [
+  {
+   "from": [
+    492,
+    2
+   ],
+   "to": [
+    592,
+    2
+   ],
+   "label": "20cm",
+   "cm": 20.0,
+   "length_units": 100.0,
+   "units_per_cm": 5.0,
+   "matched_by": "nearest label"
+  },
+  {
+   "from": [
+    592,
+    2
+   ],
+   "to": [
+    592,
+    90
+   ],
+   "label": "20cm",
+   "cm": 20.0,
+   "length_units": 88.0,
+   "units_per_cm": 4.4,
+   "matched_by": "nearest label"
+  },
+  {
+   "from": [
+    0,
+    425
+   ],
+   "to": [
+    203,
+    425
+   ],
+   "label": "40cm",
+   "cm": 40.0,
+   "length_units": 203.0,
+   "units_per_cm": 5.075,
+   "matched_by": "nearest label"
+  },
+  {
+   "from": [
+    202,
+    427
+   ],
+   "to": [
+    202,
+    592
+   ],
+   "label": "40cm",
+   "cm": 40.0,
+   "length_units": 165.0,
+   "units_per_cm": 4.125,
+   "matched_by": "nearest label"
+  },
+  {
+   "from": [
+    404,
+    504
+   ],
+   "to": [
+    593,
+    504
+   ],
+   "label": "40cm",
+   "cm": 40.0,
+   "length_units": 189.0,
+   "units_per_cm": 4.725,
+   "matched_by": "nearest label"
+  },
+  {
+   "from": [
+    405,
+    504
+   ],
+   "to": [
+    405,
+    592
+   ],
+   "label": "20cm",
+   "cm": 20.0,
+   "length_units": 88.0,
+   "units_per_cm": 4.4,
+   "matched_by": "nearest label"
+  }
+ ],
+ "regions": [
+  {
+   "shape": "circle",
+   "cx": 203,
+   "cy": 427,
+   "r": 10,
+   "fill": "white",
+   "labels": []
+  },
+  {
+   "shape": "circle",
+   "cx": 404,
+   "cy": 504,
+   "r": 10,
+   "fill": "white",
+   "labels": []
+  }
+ ],
+ "labels": [
+  {
+   "text": "20cm",
+   "at": [
+    536,
+    20
+   ]
+  },
+  {
+   "text": "20cm",
+   "at": [
+    552,
+    52
+   ]
+  },
+  {
+   "text": "Tau Escape Zone",
+   "at": [
+    430,
+    58
+   ]
+  },
+  {
+   "text": "Tau Mantis",
+   "at": [
+    219,
+    388
+   ]
+  },
+  {
+   "text": "40cm",
+   "at": [
+    100,
+    408
+   ]
+  },
+  {
+   "text": "40cm",
+   "at": [
+    246,
+    511
+   ]
+  },
+  {
+   "text": "Novamarines\nDaedalus",
+   "at": [
+    470,
+    432
+   ]
+  },
+  {
+   "text": "40cm",
+   "at": [
+    496,
+    487
+   ]
+  },
+  {
+   "text": "20cm",
+   "at": [
+    374,
+    548
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "line",
+   "x0": 492,
+   "y0": 2,
+   "x1": 592,
+   "y1": 2
+  },
+  {
+   "kind": "line",
+   "x0": 592,
+   "y0": 2,
+   "x1": 592,
+   "y1": 90
+  },
+  {
+   "kind": "text",
+   "x": 536,
+   "y": 20,
+   "text": "20cm",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 552,
+   "y": 52,
+   "text": "20cm",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 430,
+   "y": 58,
+   "text": "Tau Escape Zone",
+   "rotate": 0
+  },
+  {
+   "kind": "circle",
+   "cx": 203,
+   "cy": 427,
+   "r": 10,
+   "fill": "white"
+  },
+  {
+   "kind": "text",
+   "x": 219,
+   "y": 388,
+   "text": "Tau Mantis",
+   "rotate": 0
+  },
+  {
+   "kind": "line",
+   "x0": 0,
+   "y0": 425,
+   "x1": 203,
+   "y1": 425
+  },
+  {
+   "kind": "text",
+   "x": 100,
+   "y": 408,
+   "text": "40cm",
+   "rotate": 0
+  },
+  {
+   "kind": "line",
+   "x0": 202,
+   "y0": 427,
+   "x1": 202,
+   "y1": 592
+  },
+  {
+   "kind": "text",
+   "x": 246,
+   "y": 511,
+   "text": "40cm",
+   "rotate": 0
+  },
+  {
+   "kind": "circle",
+   "cx": 404,
+   "cy": 504,
+   "r": 10,
+   "fill": "white"
+  },
+  {
+   "kind": "text",
+   "x": 470,
+   "y": 432,
+   "text": "Novamarines\nDaedalus",
+   "rotate": 0
+  },
+  {
+   "kind": "line",
+   "x0": 404,
+   "y0": 504,
+   "x1": 593,
+   "y1": 504
+  },
+  {
+   "kind": "text",
+   "x": 496,
+   "y": 487,
+   "text": "40cm",
+   "rotate": 0
+  },
+  {
+   "kind": "line",
+   "x0": 405,
+   "y0": 504,
+   "x1": 405,
+   "y1": 592
+  },
+  {
+   "kind": "text",
+   "x": 374,
+   "y": 548,
+   "text": "20cm",
+   "rotate": 0
+  }
+ ]
+}

@@ -1,0 +1,255 @@
+{
+ "image": "tv-star-fort-assault-deployment-a.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  407,
+  210
+ ],
+ "scale": {
+  "dimension_count": 3,
+  "units_per_cm_median": 1.733,
+  "units_per_cm_min": 1.733,
+  "units_per_cm_max": 1.733,
+  "consistent": true
+ },
+ "dimensions": [
+  {
+   "from": [
+    0,
+    74
+   ],
+   "to": [
+    104,
+    74
+   ],
+   "label": "60cm",
+   "cm": 60.0,
+   "length_units": 104.0,
+   "units_per_cm": 1.733
+  },
+  {
+   "from": [
+    118,
+    0
+   ],
+   "to": [
+    118,
+    52
+   ],
+   "label": "30cm",
+   "cm": 30.0,
+   "length_units": 52.0,
+   "units_per_cm": 1.733,
+   "matched_by": "nearest label"
+  },
+  {
+   "from": [
+    118,
+    158
+   ],
+   "to": [
+    118,
+    210
+   ],
+   "label": "30cm",
+   "cm": 30.0,
+   "length_units": 52.0,
+   "units_per_cm": 1.733,
+   "matched_by": "nearest label"
+  }
+ ],
+ "regions": [
+  {
+   "shape": "rect",
+   "x0": 0,
+   "y0": 0,
+   "x1": 104,
+   "y1": 52,
+   "fill": "white",
+   "labels": [
+    "Deployment\nzone 1"
+   ]
+  },
+  {
+   "shape": "rect",
+   "x0": 0,
+   "y0": 158,
+   "x1": 104,
+   "y1": 210,
+   "fill": "white",
+   "labels": [
+    "Deployment\nzone 2"
+   ]
+  },
+  {
+   "shape": "circle",
+   "cx": 210,
+   "cy": 108,
+   "r": 12,
+   "labels": []
+  }
+ ],
+ "labels": [
+  {
+   "text": "Deployment\nzone 1",
+   "at": [
+    52,
+    28
+   ]
+  },
+  {
+   "text": "Deployment\nzone 2",
+   "at": [
+    52,
+    180
+   ]
+  },
+  {
+   "text": "30cm",
+   "at": [
+    146,
+    26
+   ]
+  },
+  {
+   "text": "30cm",
+   "at": [
+    146,
+    184
+   ]
+  },
+  {
+   "text": "Deployment A",
+   "at": [
+    210,
+    198
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "rect",
+   "x0": 0,
+   "y0": 0,
+   "x1": 104,
+   "y1": 52,
+   "fill": "white"
+  },
+  {
+   "kind": "rect",
+   "x0": 0,
+   "y0": 158,
+   "x1": 104,
+   "y1": 210,
+   "fill": "white"
+  },
+  {
+   "kind": "text",
+   "x": 52,
+   "y": 28,
+   "text": "Deployment\nzone 1",
+   "rotate": 0
+  },
+  {
+   "kind": "arrow",
+   "x0": 36,
+   "y0": 44,
+   "x1": 66,
+   "y1": 44
+  },
+  {
+   "kind": "text",
+   "x": 52,
+   "y": 180,
+   "text": "Deployment\nzone 2",
+   "rotate": 0
+  },
+  {
+   "kind": "arrow",
+   "x0": 36,
+   "y0": 166,
+   "x1": 66,
+   "y1": 166
+  },
+  {
+   "kind": "dim",
+   "x0": 118,
+   "y0": 0,
+   "x1": 118,
+   "y1": 52,
+   "label": null
+  },
+  {
+   "kind": "text",
+   "x": 146,
+   "y": 26,
+   "text": "30cm",
+   "rotate": 0
+  },
+  {
+   "kind": "dim",
+   "x0": 118,
+   "y0": 158,
+   "x1": 118,
+   "y1": 210,
+   "label": null
+  },
+  {
+   "kind": "text",
+   "x": 146,
+   "y": 184,
+   "text": "30cm",
+   "rotate": 0
+  },
+  {
+   "kind": "dim",
+   "x0": 0,
+   "y0": 74,
+   "x1": 104,
+   "y1": 74,
+   "label": "60cm",
+   "size": 30
+  },
+  {
+   "kind": "text",
+   "x": 210,
+   "y": 198,
+   "text": "Deployment A",
+   "rotate": 0
+  },
+  {
+   "kind": "line",
+   "x0": 170,
+   "y0": 108,
+   "x1": 210,
+   "y1": 68
+  },
+  {
+   "kind": "line",
+   "x0": 210,
+   "y0": 68,
+   "x1": 250,
+   "y1": 108
+  },
+  {
+   "kind": "line",
+   "x0": 250,
+   "y0": 108,
+   "x1": 210,
+   "y1": 148
+  },
+  {
+   "kind": "line",
+   "x0": 210,
+   "y0": 148,
+   "x1": 170,
+   "y1": 108
+  },
+  {
+   "kind": "circle",
+   "cx": 210,
+   "cy": 108,
+   "r": 12
+  }
+ ]
+}

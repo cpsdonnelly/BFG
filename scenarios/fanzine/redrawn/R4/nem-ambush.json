@@ -1,0 +1,227 @@
+{
+ "image": "nem-ambush.png",
+ "coordinates": "table units = pixels of the printed picture, origin top-left of the table frame, y down",
+ "table_units": [
+  444,
+  426
+ ],
+ "scale": {
+  "dimension_count": 2,
+  "units_per_cm_median": 3.942,
+  "units_per_cm_min": 3.933,
+  "units_per_cm_max": 3.95,
+  "consistent": true
+ },
+ "dimensions": [
+  {
+   "from": [
+    102,
+    54
+   ],
+   "to": [
+    339,
+    54
+   ],
+   "label": "60cm",
+   "cm": 60.0,
+   "length_units": 237.0,
+   "units_per_cm": 3.95,
+   "matched_by": "nearest label"
+  },
+  {
+   "from": [
+    49,
+    104
+   ],
+   "to": [
+    49,
+    340
+   ],
+   "label": "60cm",
+   "cm": 60.0,
+   "length_units": 236.0,
+   "units_per_cm": 3.933,
+   "matched_by": "nearest label"
+  }
+ ],
+ "regions": [
+  {
+   "shape": "rect",
+   "x0": 0,
+   "y0": 0,
+   "x1": 102,
+   "y1": 104,
+   "fill": "white",
+   "labels": [
+    "Deployment\nzone A"
+   ]
+  },
+  {
+   "shape": "rect",
+   "x0": 339,
+   "y0": 0,
+   "x1": 444,
+   "y1": 104,
+   "fill": "white",
+   "labels": [
+    "Deployment\nzone B"
+   ]
+  },
+  {
+   "shape": "rect",
+   "x0": 0,
+   "y0": 340,
+   "x1": 102,
+   "y1": 426,
+   "fill": "white",
+   "labels": [
+    "Deployment\nzone C"
+   ]
+  },
+  {
+   "shape": "rect",
+   "x0": 339,
+   "y0": 340,
+   "x1": 444,
+   "y1": 426,
+   "fill": "white",
+   "labels": [
+    "Deployment\nzone D"
+   ]
+  }
+ ],
+ "labels": [
+  {
+   "text": "Deployment\nzone A",
+   "at": [
+    51,
+    52
+   ]
+  },
+  {
+   "text": "Deployment\nzone B",
+   "at": [
+    391,
+    52
+   ]
+  },
+  {
+   "text": "Deployment\nzone C",
+   "at": [
+    51,
+    383
+   ]
+  },
+  {
+   "text": "Deployment\nzone D",
+   "at": [
+    391,
+    383
+   ]
+  },
+  {
+   "text": "60cm",
+   "at": [
+    220,
+    76
+   ]
+  },
+  {
+   "text": "60cm",
+   "at": [
+    90,
+    228
+   ]
+  }
+ ],
+ "primitives": [
+  {
+   "kind": "rect",
+   "x0": 0,
+   "y0": 0,
+   "x1": 102,
+   "y1": 104,
+   "fill": "white"
+  },
+  {
+   "kind": "rect",
+   "x0": 339,
+   "y0": 0,
+   "x1": 444,
+   "y1": 104,
+   "fill": "white"
+  },
+  {
+   "kind": "rect",
+   "x0": 0,
+   "y0": 340,
+   "x1": 102,
+   "y1": 426,
+   "fill": "white"
+  },
+  {
+   "kind": "rect",
+   "x0": 339,
+   "y0": 340,
+   "x1": 444,
+   "y1": 426,
+   "fill": "white"
+  },
+  {
+   "kind": "text",
+   "x": 51,
+   "y": 52,
+   "text": "Deployment\nzone A",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 391,
+   "y": 52,
+   "text": "Deployment\nzone B",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 51,
+   "y": 383,
+   "text": "Deployment\nzone C",
+   "rotate": 0
+  },
+  {
+   "kind": "text",
+   "x": 391,
+   "y": 383,
+   "text": "Deployment\nzone D",
+   "rotate": 0
+  },
+  {
+   "kind": "line",
+   "x0": 102,
+   "y0": 54,
+   "x1": 339,
+   "y1": 54
+  },
+  {
+   "kind": "text",
+   "x": 220,
+   "y": 76,
+   "text": "60cm",
+   "rotate": 0
+  },
+  {
+   "kind": "line",
+   "x0": 49,
+   "y0": 104,
+   "x1": 49,
+   "y1": 340
+  },
+  {
+   "kind": "text",
+   "x": 90,
+   "y": 228,
+   "text": "60cm",
+   "rotate": 0
+  }
+ ]
+}
