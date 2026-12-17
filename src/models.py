@@ -396,8 +396,11 @@ class Ship:
             spd -= 5                         # Necron Impulse Power Disrupted
         if any(c.get("crit_type") == "bladevanes" for c in self.critical_damage):
             spd -= 5                         # Dark Eldar Bladevanes Scarred
-        if self.is_crippled and "emergency_energy_reserves" in self.special_rules:
-            spd = max(spd, min(15, self.speed))      # can't drop below 15cm
+        if "emergency_energy_reserves" in self.special_rules:
+            # Owner ruling 2026-12-17 (C47): "Speed cannot drop below 15cm" applies to
+            # every reduction of the Speed value (crippling, Thrusters Damaged ...), not to
+            # the distance lost moving through blast markers (that isn't the Speed value)
+            spd = max(spd, min(15, self.speed))
         return max(0, spd)
 
     @property

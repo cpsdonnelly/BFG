@@ -155,8 +155,12 @@ Done: To do 2, 3, 6; most of 7.
    All Ahead Full: built above), combined boarding by several ships, Knights of Titan /
    Mechanicus re-rolls in the value. (Built so far: TODO_DONE.md 8.)
 
-9. Smaller "Not yet" notes from the sections above, collected so none is lost. nothing
-   listed open. (Built so far: TODO_DONE.md 9.)
+9. Smaller "Not yet" notes from the sections above, collected so none is lost. Open: the 3 Dec
+   review C41, first half (s.23): a resilient squadron that passes its save "must immediately stop
+   where the interaction took place"; it "may be split from the wave", and "if they are not split
+   off, the wave cannot move". The engine rolls the save but doesn't stop the squadron there or
+   hold the wave (ordnance movement; run the ordnance coverage sweep after). (Built so far:
+   TODO_DONE.md 9.)
 
 10. AI special orders by expected VP. Not yet: e. Not yet: re-ordering the checks. a. (Built
    so far: TODO_DONE.md 10.)

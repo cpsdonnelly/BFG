@@ -68,22 +68,34 @@ def fixed_ten(ship) -> bool:
     ship=A["ship_id"], direction=A["direction"], distance=A["distance"])))
 def drift(gs, ship_id: str, direction: float, distance: float, log=None) -> None:
     """All Ahead Full's extra 2D6cm "in any direction at the end of its move":
-    the whole distance in `direction` (degrees, the engine's frame), stopping
-    at the table edge (reading); a shift of 10cm or more turns it to face
-    that way."""
+    the whole distance in `direction` (degrees, the engine's frame); a shift of
+    10cm or more turns it to face that way. It doesn't stop at the table edge
+    (owner review C1, s.37: "any vessel that moves off of the table edge during
+    play for any reason counts as being disengaged"): drifting off disengages it,
+    as a move off the table does (or destroys it where the scenario says so)."""
     ship = gs.get_ship_by_id(ship_id)
     if ship is None or distance <= 0:
         return
     r = math.radians(direction)
-    rad = ship.base_radius
-    ship.x = max(rad, min(gs.table_width - rad, ship.x + distance * math.cos(r)))
-    ship.y = max(rad, min(gs.table_height - rad, ship.y + distance * math.sin(r)))
+    ship.x = ship.x + distance * math.cos(r)
+    ship.y = ship.y + distance * math.sin(r)
     turned = distance >= DRIFT_TURN_CM - 1e-9
     if turned:
         ship.heading = direction % 360
     gs.update_ship(ship)
     (log or gs.add_log)(f"  {ship.name} drifts {distance:g}cm at {direction % 360:.0f} deg"
                         + (" and faces that way" if turned else ""))
+    from .disengage import check_off_table, process_involuntary_disengage
+    if check_off_table(ship, gs.table_width, gs.table_height):
+        from .scenarios import off_table_destroyed, record_exit
+        record_exit(gs, ship)
+        if off_table_destroyed(gs, ship):
+            ship.status = "destroyed"
+            ship.hits_remaining = 0
+            gs.update_ship(ship)
+            gs.add_log(f"{ship.name} drifted off the wrong table edge: destroyed")
+            return
+        process_involuntary_disengage(ship, gs)
 
 
 def forbidden_orders(ship) -> tuple:

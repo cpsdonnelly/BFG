@@ -181,10 +181,11 @@ def tesla_plan(gs, ship, weapon, pool: int) -> list:
     Apply this effect before any other modifications." [(target, firepower)]:
     each arc's share at the closest valid target in that arc (a lightning arc
     needs no target priority test for it); an arc with no target loses its
-    share. Readings: the +50% rounds down; arcs sharing a closest target fire
-    one attack at it."""
+    share. The +50% rounds up (owner review C26, 2026-12-03: XR rounds weapon
+    values up elsewhere), the split between arcs down as printed. Reading:
+    arcs sharing a closest target fire one attack at it."""
     arcs = list(weapon.get("arcs") or ["front"])
-    share = (pool * 3 // 2) // len(arcs)
+    share = ((pool * 3 + 1) // 2) // len(arcs)
     closest = closest_in_arcs(gs, ship, weapon)
     plan = {}
     for a in arcs:

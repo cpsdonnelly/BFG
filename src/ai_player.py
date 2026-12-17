@@ -126,8 +126,8 @@ def brace_value(gs: GameState, target: Ship, incoming_hits: int,
     # synapse Ld for Brace, Necrons not Under Fire, Siren's Summon, sub-plots,
     # Enemy Contacts incl. the Cobra's sensors and nebuloscope pylons...)
     from .movement import command_check_ld
-    from .scenarios import orders_forbidden
-    if orders_forbidden(gs, target):
+    from .scenarios import orders_forbidden, BRACE
+    if orders_forbidden(gs, target, BRACE):
         return 0.0
     need = command_check_ld(target, "brace_for_impact", gs, in_blast=count_blast_markers_touching(
         target, gs.get_blast_markers()) > 0)
@@ -334,8 +334,8 @@ def ai_should_brace(gs: GameState, target: Ship,
     """Decide whether an AI-controlled ship should attempt Brace For Impact:
     when its priced value is positive (`brace_value`). incoming_hits: hits
     from the current volley before shields."""
-    from .scenarios import orders_forbidden
-    if orders_forbidden(gs, target):
+    from .scenarios import orders_forbidden, BRACE
+    if orders_forbidden(gs, target, BRACE):
         return False
     return brace_value(gs, target, incoming_hits, attacker, full_plan=full_plan,
                        group=group) > 0.0
@@ -1215,15 +1215,20 @@ class AIPlayer:
             return ship.heading
         best, best_d = None, ship.heading
         r = self.gs.table_width, self.gs.table_height
+        from .disengage import check_off_table
         for k in range(16):
             d = (ship.heading + 22.5 * k) % 360
             end = Ship.from_dict(ship.to_dict())
-            rad = ship.base_radius
-            end.x = max(rad, min(r[0] - rad, ship.x + distance * math.cos(math.radians(d))))
-            end.y = max(rad, min(r[1] - rad, ship.y + distance * math.sin(math.radians(d))))
+            end.x = ship.x + distance * math.cos(math.radians(d))
+            end.y = ship.y + distance * math.sin(math.radians(d))
             if distance >= DRIFT_TURN_CM:
                 end.heading = d
-            sc = self._move_score(end, enemy, SpecialOrder.ALL_AHEAD_FULL.value, 0.0, 0.01, None)
+            if check_off_table(end, r[0], r[1]):
+                # drifting off the table disengages it (owner review C1, s.37)
+                sc = self._off_table_score(ship, end.x, end.y, enemy)
+            else:
+                sc = self._move_score(end, enemy, SpecialOrder.ALL_AHEAD_FULL.value, 0.0,
+                                      0.01, None)
             if best is None or sc > best + 1e-9:
                 best, best_d = sc, d
         return best_d
@@ -3053,7 +3058,7 @@ class AIPlayer:
         from .scenarios import orders_forbidden
         from .tyranids import order_rule
         gs = self.gs
-        if orders_forbidden(gs, ship):
+        if orders_forbidden(gs, ship, order):
             return 0.0
         rule = order_rule(gs, ship, order)[0]
         if rule == "deny":

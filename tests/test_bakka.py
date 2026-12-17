@@ -32,11 +32,13 @@ def test_mechanicus_cruisers_take_battlecruiser_places():
 
 def test_fleet_defence_turrets_give_plus_one_within_15cm_capped_at_3():
     fdt = make_ship(id="f", player=1, x=0.0, y=0.0, special_rules=["fleet_defence_turrets"])
-    near = make_ship(id="n", player=1, x=16.0, y=0.0)    # under 15cm base to base
+    near = make_ship(id="n", player=1, x=14.0, y=0.0)    # within 15cm stem to stem
+    edge = make_ship(id="e", player=1, x=0.0, y=16.0)    # within 15cm base to base only
     far = make_ship(id="x", player=1, x=60.0, y=0.0)
-    ships = [fdt, near, far]
+    ships = [fdt, near, edge, far]
     assert get_massed_turret_bonus(fdt, ships) == 1          # itself included
     assert get_massed_turret_bonus(near, ships) == 1
+    assert get_massed_turret_bonus(edge, ships) == 0         # owner review C45: stem to stem
     assert get_massed_turret_bonus(far, ships) == 0
     many = [make_ship(id=f"f{i}", player=1, x=0.0, y=float(i), special_rules=["fleet_defence_turrets"])
             for i in range(5)]

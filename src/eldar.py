@@ -287,9 +287,9 @@ def use_foresight(gs, target, hits: int) -> bool:
     the save applies to this attack; True."""
     if gs is None or not foresight_available(target):
         return False
-    from .scenarios import orders_forbidden
-    if orders_forbidden(gs, target):
-        return False               # reading: no special orders, Foresight's Brace included
+    from .scenarios import orders_forbidden, BRACE
+    if orders_forbidden(gs, target, BRACE):
+        return False               # reading: where Brace is barred, Foresight's Brace too
     from .ai_player import brace_value
     best = brace_value(gs, target, hits, p_pass=1.0) > 0.0
     hook = getattr(gs, "foresight_hook", None)

@@ -40,6 +40,7 @@ from . import recorder as _rec
 RANGE_CM = 90.0
 SHOTS = 8
 TAG = "mds:"
+TEMPLATE_TAG = "mds_tpl:"          # the charging template's bearing from the stem (degrees)
 STUNNED = "mds_stunned"
 STUNNED_NEXT = "mds_stunned_next"
 DIRECTIONS = tuple(range(0, 360, 15))       # the AI's and the prompt's choices
@@ -66,7 +67,8 @@ def held(ship) -> bool:
 
 def _set(gs, ship_id: str, stage: Optional[int]) -> None:
     s = gs.get_ship_by_id(ship_id)
-    rules = [r for r in s.special_rules if not r.startswith(TAG)]
+    rules = [r for r in s.special_rules if not r.startswith(TAG)
+             and (stage or not r.startswith(TEMPLATE_TAG))]     # the template goes with the charge
     if stage:
         rules.append(f"{TAG}{stage}")
     s.special_rules = rules
@@ -79,11 +81,45 @@ def _radii():
     return TR, CR
 
 
+def template_bearing(fort) -> float:
+    """The bearing (degrees) of a single fortress's charging template from its
+    stem: the one its player chose (`choose_template`), else straight ahead."""
+    for r in getattr(fort, "special_rules", None) or []:
+        if r.startswith(TEMPLATE_TAG):
+            return float(r[len(TEMPLATE_TAG):])
+    return float(fort.heading or 0.0)
+
+
 def charging_template(fort) -> Tuple[float, float]:
-    """The charging template's centre: on the fortress's base edge straight
-    ahead (it overlaps the base and is clear of the stem; reading pending)."""
-    h = math.radians(fort.heading or 0.0)
+    """The charging template's centre: on the fortress's base edge (it overlaps
+    the base and is clear of the stem), at the bearing its player chose (owner
+    ruling 2026-12-17, B1: placed where its player chooses; Auto and the AI:
+    straight ahead)."""
+    h = math.radians(template_bearing(fort))
     return fort.x + fort.base_radius * math.cos(h), fort.y + fort.base_radius * math.sin(h)
+
+
+TEMPLATE_BEARINGS = 8              # the choices offered round the base (every 45 degrees)
+
+
+def choose_template(gs, fort) -> None:
+    """Where a single fortress's charging template goes, when its charge begins:
+    a human through `gs.mds_template_hook(fort, bearings)` (an index, or None for
+    Auto: straight ahead); the AI keeps straight ahead (judgement)."""
+    hook = getattr(gs, "mds_template_hook", None)
+    if hook is None:
+        return
+    h = float(fort.heading or 0.0)
+    bearings = [round((h + 360.0 / TEMPLATE_BEARINGS * k) % 360.0, 1)
+                for k in range(TEMPLATE_BEARINGS)]
+    i = hook(fort, bearings)
+    if not (isinstance(i, int) and not isinstance(i, bool) and 0 <= i < len(bearings)):
+        return
+    s = gs.get_ship_by_id(fort.id)
+    s.special_rules = [r for r in s.special_rules if not r.startswith(TEMPLATE_TAG)] + [
+        f"{TEMPLATE_TAG}{bearings[i]}"]
+    gs.update_ship(s)
+    gs.add_log(f"{s.name}: charging template placed at {bearings[i]:g} degrees")
 
 
 def line(ship, direction: float) -> Tuple[float, float, float, float]:
@@ -161,6 +197,8 @@ def _turn_start(gs, player: int, dice=None) -> None:
             s.special_rules = rules
             gs.update_ship(s)
         st = charge_state(s)
+        if st and lose_charge_if_crippled(gs, s):
+            continue
         if st:
             _set(gs, s.id, min(3, st + 1))
             gs.add_log(f"{s.name}: Super Mega-Death Shot "
@@ -170,8 +208,8 @@ def _turn_start(gs, player: int, dice=None) -> None:
             continue
         hook = getattr(gs, "mds_charge_hook", None)
         want = hook(s) if hook is not None else ai_charge_choice(gs, s)
-        if want:
-            begin_charge(gs, s.id)
+        if want and begin_charge(gs, s.id):
+            choose_template(gs, gs.get_ship_by_id(s.id))
     sweep(gs, dice)
 
 
@@ -182,6 +220,16 @@ def begin_charge(gs, ship_id: str) -> bool:
         return False
     _set(gs, ship_id, 1)
     gs.report(f"{s.name} begins charging its Super Mega-Death Shot")
+    return True
+
+
+def lose_charge_if_crippled(gs, fort) -> bool:
+    """A Fortress crippled while charging does not fire (owner ruling 2026-12-17, B8):
+    the charge is lost. True if it was."""
+    if not charge_state(fort) or not fort.is_crippled:
+        return False
+    _set(gs, fort.id, None)
+    gs.report(f"{fort.name} is crippled: its Super Mega-Death Shot is lost")
     return True
 
 
@@ -211,7 +259,8 @@ def shooting_start(gs, player: int, dice) -> None:
     `ai_combine`)."""
     with _rec.flow():
         ready = [s for s in gs.get_ships() if s.player == player and (charge_state(s) or 0) >= 3
-                 and not s.is_destroyed and not s.is_disengaged]
+                 and not s.is_destroyed and not s.is_disengaged
+                 and not lose_charge_if_crippled(gs, s)]
         for group in combine_groups(ready):
             pt = combine_point(group)
             best = ai_combine(gs, group, pt)

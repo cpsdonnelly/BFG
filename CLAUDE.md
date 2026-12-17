@@ -16,6 +16,9 @@ and is read only when the work needs it:
 - `docs/AI_DECIDES.md`: how the AI decides, in detail; `docs/AI_DESIGN.md` the plain-language
   design (keep both in step with the code).
 - `docs/HANDOFF.md`: longer design notes and the handoff.
+- `docs/RULING_CONFUSIONS.md`: where the ruling records disagree (numbering schemes, wrong
+  records, conflicts with the booklet change log) and what is still with the owner. Read it
+  before recording or citing a ruling.
 Update those files as work is done; keep this one to the summary below.
 
 ## Task claims (several sessions may work at once)
@@ -100,8 +103,6 @@ confirmation: `docs/UNCONFIRMED_READINGS.md` (R1...). Add every new reading ther
    shorter value horizon at low levels would weaken them (damage short of a cripple or kill
    undervalued: spread fire, fewer braces, later disengaging); a longer one changes nothing
    at master (the turn limit caps it). Claude's recommendation: keep it the same.
-2. **Pinned: a Dark Eldar Webway Portal reserve's VP** (bought at 50%, options included).
-   For now it scores the half cost paid (owner, 2026-12-02); needs confirmation.
 
 ## Running and testing
 

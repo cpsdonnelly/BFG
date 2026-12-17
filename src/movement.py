@@ -1053,8 +1053,8 @@ def attempt_brace(ship: Ship, gs: GameState, dice: DiceRoller) -> dict:
     preserve the previous special order, set BFI, record the turn it was set,
     and persist the ship. Returns the command-check result dict.
     """
-    from .scenarios import orders_forbidden
-    why = orders_forbidden(gs, ship)
+    from .scenarios import orders_forbidden, BRACE
+    why = orders_forbidden(gs, ship, BRACE)
     if why:
         gs.add_log(f"{ship.name} can't Brace for Impact: {why}")
         return {"passed": False, "roll": 0, "needed": 0, "forbidden": why}

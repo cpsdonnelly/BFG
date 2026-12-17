@@ -10,7 +10,7 @@ Kinds and reaches, from the ships' special rules:
     within range re-roll missed turret dice and ignore the beyond-30cm
     gunnery shift (combat._has_tracking_support, stem to stem);
   - "fdt": Fleet Defence Turrets (Mechanicus Gift): +1 massed turret to
-    friends within 15cm, base edge to base edge (ordnance.get_massed_turret_bonus).
+    friends within 15cm, stem to stem (ordnance.get_massed_turret_bonus; owner review C45).
 
 `BUFF_SHARE` is what a friend kept in range is worth per turn, as a share of
 its points (judgement, not tuned): control instead of instinct matters most."""
@@ -60,9 +60,7 @@ def benefits(kind: str, friend) -> bool:
 
 
 def in_reach(kind: str, reach: float, x: float, y: float, r: float, friend) -> bool:
-    d = math.hypot(friend.x - x, friend.y - y)
-    if kind == "fdt":
-        d -= r + friend.base_radius
+    d = math.hypot(friend.x - x, friend.y - y)     # stem to stem, every kind
     return d <= reach + 1e-9
 
 

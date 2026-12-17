@@ -65,6 +65,8 @@ class GameFlow(AAPanelMixin):
         tc.gs.assault_hook = self._assault_hook
         tc.gs.overcharge_hook = self._overcharge_hook
         tc.gs.mds_charge_hook = self._mds_charge_hook
+        tc.gs.mds_template_hook = self._mds_template_hook
+        tc.gs.domination_placement_hook = self._domination_placement_hook
         tc.gs.mds_disrupt_hook = self._mds_disrupt_hook
         tc.gs.mds_fire_hook = self._mds_fire_hook
         tc.gs.mds_combine_hook = self._mds_combine_hook
@@ -883,6 +885,38 @@ class GameFlow(AAPanelMixin):
             f"fires 90cm in a direction you choose then, in the third turn's shooting phase.",
             [(f"Auto ({'charge' if best else 'not yet'})", best), ("Charge", True),
              ("Not yet", False)], best)
+
+    def _domination_placement_hook(self):
+        """Domination on a table other than 180 x 120cm (owner ruling C28: the players
+        choose): "edges" (the diagrams' distances from the edges), "scaled" (scaled with
+        the table), or None for "Auto" (edges). Not asked when both players are AI."""
+        if self.ctx.is_ai_controlled(1) and self.ctx.is_ai_controlled(2):
+            return None
+        ans = self.ctx.prompt.choose(
+            "Domination: objective markers",
+            "The table isn't 180 x 120cm. How are the diagram's objective markers placed?",
+            [("Auto (keep the distances from the edges)", "auto"),
+             ("Keep the diagram's distances from the table edges", "edges"),
+             ("Scale the positions with the table", "scaled")], "auto")
+        return None if ans == "auto" else ans
+
+    def _mds_template_hook(self, ship, bearings):
+        """Where a single Blackstone's charging template goes (owner ruling B1: where its
+        player chooses): an index into `bearings` (degrees from its stem, on its base
+        edge), or None for "Auto" (straight ahead)."""
+        import threading
+        if self.ctx.is_ai_controlled(ship.player, ship) or \
+                threading.current_thread() is not threading.main_thread():
+            return None
+        options = [("Auto (straight ahead)", "auto")] + [
+            (f"{b:g} degrees" + (" (straight ahead)" if i == 0 else ""), i)
+            for i, b in enumerate(bearings)]
+        ans = self.ctx.prompt.choose(
+            "Super Mega-Death Shot: charging template",
+            f"{ship.name}: where does the charging template sit, on its base edge? Escorts and "
+            f"ordnance touching it are destroyed; capital ships may disrupt the charge.",
+            options, "auto")
+        return None if ans == "auto" else ans
 
     def _mds_combine_hook(self, group, pt, best):
         """Charged Blackstones that may combine their shot: a direction for the

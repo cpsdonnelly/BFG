@@ -1,5 +1,24 @@
 # Session status and history
 
+## 2026-12-17 (claude/battlefleet-gothic-simulator-3sUkl): the owner's 3 Dec answers and 17 Dec rulings
+
+- Recorded: docs/RULINGS.md "Owner rulings (2026-12-17)", with a correction to the 3 Dec record (it
+  listed several Change verdicts as confirmed). Readings R1, R3, R4, R5, R7, R8, R10 left
+  UNCONFIRMED_READINGS. CLAUDE.md's Webway question closed.
+- Built (engine): C1 a Rok drifting off the table disengages (and the AI prices it); C26 Tesla Pylons'
+  +50% rounds up; C29 Ambush allows Brace; C45 Fleet Defence Turrets stem to stem; C47 the 15cm speed
+  floor for every Speed reduction; B1 a single Fortress's charging template where its player chooses;
+  B8 a Fortress crippled while charging loses the shot; C28 Domination's objective placement chosen
+  off the 180 x 120cm table. Already right: A2, B13, B14, C20, C24, C41's CAP timing, C44.
+- Not built: C41's first half (resilient squadrons stopping; docs/TODO.md 9).
+- Tests: tests/test_rulings_2026_12_17.py; tests/test_bakka.py updated (stem to stem). Golden: only
+  scenario_ambush changed (the defender may Brace in the attacker's first turn), re-recorded with
+  `tools/golden.py generate --only scenario_ambush`; it replays exactly.
+- The owner then asked to stop coding and write notes on ruling confusions: docs/RULING_CONFUSIONS.md
+  (seven numbering schemes; the wrong 3 Dec record; reviewer verdicts vs owner rulings; two conflicts
+  with the booklet change log, C3 and C4; stale notes; where rulings live; what is still open).
+- Not checked: the new prompts (Blackstone template, Domination placement) in a real window.
+
 ## 2026-12-13 HANDOVER (read this first): To do 7 set-up dialogs, bots' work merged, S-WR1 claimed
 
 **Start here.** Read CLAUDE.md, then `git fetch origin` and read docs/CLAIMS.md on EVERY branch

@@ -940,6 +940,20 @@ def _rect(player, w, h, left, right, top, bottom, label) -> DeploymentZone:
                           y_min=bottom, y_max=h - top, label=label)
 
 
+def domination_placement(gs) -> str:
+    """Domination on a table other than the diagrams' 180 x 120cm (owner ruling
+    2026-12-17, C28: the players choose how the objective positions are placed):
+    "edges" keeps the diagrams' distances from the table edges and centre (the
+    zones always do), "scaled" scales the positions with the table. Asked through
+    `gs.domination_placement_hook()` ("edges" / "scaled" / None for Auto); Auto and
+    the 180 x 120cm table: "edges"."""
+    if (round(gs.table_width, 3), round(gs.table_height, 3)) == (180.0, 120.0):
+        return "edges"
+    hook = getattr(gs, "domination_placement_hook", None)
+    ans = hook() if hook is not None else None
+    return ans if ans in ("edges", "scaled") else "edges"
+
+
 def _domination_layout(n: int, w: float, h: float):
     """Deployment n (D6) as (attacker zone rects, defender zone rects,
     objectives), from the six diagrams. Rect args: (left, right, top, bottom)
@@ -1065,8 +1079,13 @@ def setup_scenario(gs, dice=None, layout: Optional[int] = None) -> None:
                 from .dice import DiceRoller
                 dice = DiceRoller(mode="auto")
             layout = dice.roll_d6(1, "Domination deployment (D6)")[0]
-        _, _, obj = _domination_layout(layout, gs.table_width, gs.table_height)
-        gs.scenario_state = {"layout": layout,
+        placing = domination_placement(gs)
+        if placing == "scaled":
+            _, _, obj = _domination_layout(layout, 180.0, 120.0)
+            obj = [(x * gs.table_width / 180.0, y * gs.table_height / 120.0) for x, y in obj]
+        else:
+            _, _, obj = _domination_layout(layout, gs.table_width, gs.table_height)
+        gs.scenario_state = {"layout": layout, "objective_placement": placing,
                              "objectives": [[round(x, 3), round(y, 3)] for x, y in obj],
                              "points": {"1": 0, "2": 0}}
         gs.add_log(f"[Domination] deployment {layout}: {len(obj)} objective markers")
@@ -2092,10 +2111,16 @@ def _in_defenders_first_turn(gs) -> bool:
     return gs.turn_number <= first
 
 
-def orders_forbidden(gs, ship) -> Optional[str]:
-    """Why `ship` may not go on special orders now (Brace included), or None.
-    Ambush: no defending ship during the defender's first turn. Rescue: the
-    defending flagship during the defender's first turn."""
+BRACE = "brace_for_impact"
+
+
+def orders_forbidden(gs, ship, order: Optional[str] = None) -> Optional[str]:
+    """Why `ship` may not go on special orders now, or None. `order`: the one
+    asked about (None: any order; Brace for Impact passes where only Brace is
+    allowed). Ambush: no defending ship during the defender's first turn, except
+    Brace for Impact (owner ruling 2026-12-17, C29: bracing is allowed, the
+    attacker's first turn included). Rescue: the defending flagship during the
+    defender's first turn."""
     if "no_special_orders" in (ship.special_rules or []):
         return "it cannot use special orders"     # Activated Blackstone Fortress
     from .star_forts import is_basilica
@@ -2129,7 +2154,10 @@ def orders_forbidden(gs, ship) -> Optional[str]:
     if ship.player != defender(gs) or not _in_defenders_first_turn(gs):
         return None
     if mode == "ambush":
-        return "Ambush: the defender is caught unawares (no special orders in its first turn)"
+        if order == BRACE:
+            return None
+        return ("Ambush: the defender is caught unawares (no special orders but Brace for "
+                "Impact in its first turn)")
     if mode == "rescue" and ship.id == (gs.scenario_state or {}).get("flagship"):
         return "Rescue: the sabotaged flagship takes no special orders in its first turn"
     return None

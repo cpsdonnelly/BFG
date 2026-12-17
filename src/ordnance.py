@@ -288,14 +288,14 @@ def get_massed_turret_bonus(ship: Ship, all_ships: List[Ship]) -> int:
     pool = list(all_ships) + ([] if any(a.id == ship.id for a in all_ships) else [ship])
     for ally in pool:
         # Fleet Defence Turrets (Mechanicus Gift): +1 to every friendly ship
-        # within 15cm, itself included
+        # within 15cm, itself included, measured stem to stem (owner review C45:
+        # "distances for ... ship-to-ship effects are measured from the stem")
         # A crippled ship can't contribute massed turrets, so a crippled Fleet
         # Defence Turrets ship gives no +1, not even to itself (owner ruling)
         if ("fleet_defence_turrets" in ally.special_rules and ally.player == ship.player
                 and not (ally.is_destroyed or ally.is_disengaged or ally.is_crippled)
                 and ally.status not in ("drifting_hulk", "burning_hulk")
-                and math.hypot(ally.x - ship.x, ally.y - ship.y)
-                - ally.base_radius - ship.base_radius <= 15.0):
+                and math.hypot(ally.x - ship.x, ally.y - ship.y) <= 15.0 + 1e-9):
             bonus += 1
         if ally.id == ship.id:
             continue

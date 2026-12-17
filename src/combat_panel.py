@@ -158,9 +158,9 @@ class CombatPanel(CombatDialogMixin):
         from .aa_turn import brace_is_reactive
         if not brace_is_reactive(self.ctx.gs):
             return False            # AA: Brace is a command-phase order
-        from .scenarios import orders_forbidden
-        if orders_forbidden(self.ctx.gs, target):
-            return False            # e.g. Ambush: the defender is caught unawares
+        from .scenarios import orders_forbidden, BRACE
+        if orders_forbidden(self.ctx.gs, target, BRACE):
+            return False            # e.g. a star fort's basilica
         if self.ctx.is_ai_controlled(target.player, target):
             from .ai_player import ai_should_brace
             from . import recorder
