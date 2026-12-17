@@ -84,7 +84,12 @@ but they are not equally firm:
 If the owner disagrees with an inference-based verdict, it is a small change to undo: C26's rounding
 is one line in `necrons.tesla_plan`.
 
-## 4. Two direct conflicts between an owner ruling and the booklet change log
+## 4. Two direct conflicts between an owner ruling and the booklet change log (resolved)
+
+**Resolved 2026-12-17: the owner keeps the 2 Dec rulings for both** (docs/RULINGS.md). The engine
+already followed them, so nothing changed in the code. What is left is booklet-side: the change log's
+recommendations no longer match the rulings, so the booklet wording should follow the rulings
+(docs/OPEN_QUESTIONS.md, "For the booklet").
 
 Both are about scenario fleets. The engine follows the owner ruling of 2026-12-02. The booklet's
 change log (bfgxr/CHANGES.md, "Still open (owner deciding)") later recommends otherwise.
@@ -94,14 +99,14 @@ change log (bfgxr/CHANGES.md, "Still open (owner deciding)") later recommends ot
   deployment**. The engine does this (`src/defence_purchase.py`).
 - Change log: "recommended reading is that the defender rolls the D6x10 **before choosing fleets**.
   Don't assume the maximum."
-- The two differ in when the defender knows the roll. Needs the owner to say which stands.
+- The two differ in when the defender knows the roll. **Owner, 17 Dec: the 2 Dec ruling stands.**
 
 **4b. Booklet-issues C4: "any scenario with a planet".**
 - Owner ruling (2026-12-02): the scenarios that **always** place a planet. The engine does this
   (`src/scenario_fleets.py`).
 - Change log: "the source says 'any scenario with a planet **present**'; the booklet will restore
   'present'". "Present" could include a planet that the random battlezone places.
-- Needs the owner to say whether the restored word changes the ruling.
+- **Owner, 17 Dec: the 2 Dec ruling stands; "present" doesn't widen it.**
 
 ## 5. A conflict that is settled, but an old note still says otherwise
 
@@ -150,8 +155,6 @@ Rules for keeping them in step (as the files already say, restated):
 | Item | Question | Engine today |
 |---|---|---|
 | Q1 (review A1) | Should the AI's value horizon shrink with difficulty? | same at every level |
-| 4a (booklet-issues C3) | Defence points rolled at deployment, or before fleets are chosen? | at deployment |
-| 4b (booklet-issues C4) | Does "present" widen "any scenario with a planet"? | always-planet scenarios only |
 | C26 | Confirm the +50% rounds up (an inference, see 3) | rounds up |
 | Hot-seat hidden information | Pass-the-screen step, or wait for online play? | not hidden |
 | Q2-Q6 | Ground facilities, daemonhost cost, star forts boarding, Ramilies as a planet, secondary commanders at deployment | not built / as noted |

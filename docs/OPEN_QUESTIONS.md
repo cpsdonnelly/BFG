@@ -102,6 +102,10 @@ Built readings waiting for confirmation are listed separately, numbered R1...:
 
 ## For the booklet (Ciarán)
 
+- Booklet-issues C3 and C4 (2026-12-17): the owner keeps the 2 Dec rulings over bfgxr/CHANGES.md's
+  "Still open" recommendations. C3: the extra D6x10 defence points are rolled at deployment (not
+  before choosing fleets). C4: "any scenario with a planet (present)" means the scenarios that always
+  place a planet; a random battlezone planet doesn't count. The booklet wording should say so.
 - A2 / A3 in booklet_issues_review.md: gas clouds and ordnance; the Bridge Smashed
   cross-reference.
 - The Minefield entry's "(not in a planet's gravity well)" should go back to the source

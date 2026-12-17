@@ -858,11 +858,15 @@ designates one from the leader's own ships (`teams.is_admiral`, `scenario.check_
   pick (and "Auto"), owner: which defences to buy is a strategic choice beyond tactical
   expected VP, so pick at random any valid defence within the points, using up as much of
   them as possible (`defence_purchase.auto_pick`: random among the picks that keep the
-  largest reachable total, the game's seeded generator).
+  largest reachable total, the game's seeded generator). Reconfirmed by the owner
+  2026-12-17 over the booklet change log's later recommendation (roll before choosing
+  fleets): this ruling stands.
 - **C4, "a scenario with a planet (present)"** means the scenarios that always place a
   planet: Macharia's End is the only one of them that lists no defences of its own, so the
   rule is what lets its defender take them (owner's reasoning). Random battlezone planets
-  don't count.
+  don't count. Reconfirmed by the owner 2026-12-17: it stands even with the booklet
+  restoring "present" (bfgxr/CHANGES.md); a planet the random battlezone places doesn't
+  open planetary defences.
 - **C6, Planetary Assault's transports:** both players have the same points limit in this
   scenario, so "the players' fleets" is counted per fleet: the attacker needs 2 transport
   capacity per 500pts (or part) of its own fleet (`planet_scenarios.force_errors`).
@@ -1294,6 +1298,11 @@ Rulings (17 Dec):
   lost moving through blast markers (which doesn't change the Speed value). Built
   (`Ship.effective_speed`; never above the ship's own Speed). Ciarán notes the sentence may not be in
   the official Mechanicus rules, but it stands as XR prints it.
+
+Also confirmed 17 Dec (booklet-issues numbering, docs/RULING_CONFUSIONS.md section 4): the 2 Dec
+rulings on C3 (the extra defence points rolled at deployment) and C4 (only scenarios that always
+place a planet) stand over the booklet change log's recommendations. No code change: the engine
+already follows them.
 
 Correction to the 2026-12-03 record above: it listed C1, C20, C24, C26, C41 and C44-C47 as
 "confirmed as built", but the review marked these as Change verdicts. Checked against the code

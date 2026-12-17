@@ -18,6 +18,9 @@
   (seven numbering schemes; the wrong 3 Dec record; reviewer verdicts vs owner rulings; two conflicts
   with the booklet change log, C3 and C4; stale notes; where rulings live; what is still open).
 - Not checked: the new prompts (Blackstone template, Domination placement) in a real window.
+- Owner, later the same day: keep the 2 Dec rulings on booklet-issues C3 and C4 over the booklet
+  change log. Recorded in RULINGS.md, RULING_CONFUSIONS.md (section 4 resolved) and OPEN_QUESTIONS
+  ("For the booklet"). No code change: the engine already follows them.
 
 ## 2026-12-13 HANDOVER (read this first): To do 7 set-up dialogs, bots' work merged, S-WR1 claimed
 
