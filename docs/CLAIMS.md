@@ -26,7 +26,8 @@ to do next, so no two sessions start the same work. Task numbers are the To do I
 
 | Task | What | Status | Branch | Since |
 | --- | --- | --- | --- | --- |
-| 7 | Set-up dialogs (minimal Tk): built 2026-12-11 for Escalating, Navigate the Storm's rifts, Destroy the Docks, the Convoy, Surprise Attack's alert units, the Planetary / Craftworld patrols' spot and facing, and The Bait's reinforcement spot after turn 1; still open: The Bait's pursued unit (OPEN_QUESTIONS Q8), and the blocked items in docs/TODO.md 7 | active | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-11 |
+| Rulings 17 Dec | The owner's answers of 3 Dec and rulings of 17 Dec (A2, B1, B8, B13, B14, C20, C28, C29, C41, C47 and the earlier Change verdicts): record them and make the engine match | active | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-17 |
+| 7 | Set-up dialogs (minimal Tk): built 2026-12-11 for Escalating, Navigate the Storm's rifts, Destroy the Docks, the Convoy, Surprise Attack's alert units, the Planetary / Craftworld patrols' spot and facing, and The Bait's reinforcement spot after turn 1; still open: The Bait's pursued unit (OPEN_QUESTIONS Q8), and the blocked items in docs/TODO.md 7 | next | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-11 |
 | 9 | Leftovers shelved for the owner and set-up dialogs | next | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-09 |
 | Audit | Independent general code audit and findings report | done | copilot/independent-project-audit | 2026-12-10 |
 | 4, 5 | Leftovers waiting on the owner (docs/OPEN_QUESTIONS.md Q2-Q5) and the radical Ordo Xenos's reserve | next | claude/battlefleet-gothic-simulator-3sUkl | 2026-12-03 |
