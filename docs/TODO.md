@@ -410,3 +410,13 @@ Done: To do 2, 3, 6; most of 7.
    TODO_DONE.md 33.)
 
 36. Scenario fleets: done 2026-12-10 (TODO_DONE.md 36).
+
+37. Planetary defences: owner's 17 Dec ruling (very low priority; supersedes C4's "random planets never open
+   defences"). XR p.62-63: "while you can use any of these rules to include planetary defenses in your normal
+   games for added variety, it's not something you should feel compelled to do every time you stick a planet
+   on the tabletop!" Default: scenarios that give the defender planetary defences and print their extra
+   points (Planetary Assault and the like) always include them; every other scenario has none. Add an opt-in
+   "board mix-up" in the battlezone set-up screen (alongside any other mix-ups): when ticked, a planet the
+   battlezone rolls opens the "if a planet is present" defences (D6-2 / D6-1 / D6 at D6x5 points each). The
+   AI never gets them unless the mix-up is on. Open: Macharia's End prints no defences of its own, so under
+   this ruling it has none by default (C4 had let its defender take them).

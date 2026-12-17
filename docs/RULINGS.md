@@ -1741,3 +1741,11 @@ info, the game's controls and log) hides and shows from the status bar or F9
 into an always-on-top "Show: <title>" tab and brings it back with its modal grab
 (`src/tk_peek.py`, installed at start-up); the replay viewer's controls are one slim bar with a
 Details toggle (D) and Left / Right to step. Carry the same rule into the browser window.
+
+### Planetary defences in ordinary games (owner, 2026-12-17; supersedes C4's random-planet part)
+
+XR p.62-63 allows defences in any game for variety but warns against "every time you stick a planet on the
+tabletop". The owner judged C4 too strict but does not want the AI to have defence stations by default:
+scenario-driven defences (the scenario gives the defender defences and prints the extra points) are always
+on; all other scenarios have none unless the players tick an opt-in battlezone "mix-up", which lets a
+rolled planet open the planet-present defences. Very low priority; not built (docs/TODO.md).
