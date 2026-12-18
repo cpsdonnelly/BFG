@@ -3,6 +3,10 @@
 A digital play aid for Battlefleet Gothic: Extended Rules (BFG:XR). The desktop app is
 Tkinter (`python run.py`); the rules engine is pure Python in `src/`.
 
+**Frozen (owner, 17 Dec 2026): make no code changes to this simulator.** The main game is now the Spawn game
+@thepangaean/battlefleet-heretek-s-tactica, which is faster. Docs and rulings here may still be updated, and
+`bfgxr/` stays the rules authority for both. The task order and "on hold" notes below describe the sim before the freeze.
+
 Owner: keep this file small; it is read in full every session. Detail lives in `docs/`
 and is read only when the work needs it:
 - `docs/RULINGS.md`: every owner ruling and the notes per rules area (Brace, faction rules,
