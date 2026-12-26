@@ -875,8 +875,8 @@ designates one from the leader's own ships (`teams.is_admiral`, `scenario.check_
 
 The Tormentor's Webway Portal reserves cost 50% including their refits and upgrades
 ("refits and upgrades change the cost of the ship, so they should be discounted too";
-`fleet_model.priced`, an odd total rounding up, reading). Their VP: kept at the half cost
-paid for now, pinned as needing confirmation (CLAUDE.md open question 4, docs/TODO.md 19).
+`fleet_model.priced`, an odd total rounding up, reading). Their VP: the
+normal, full value; the discount is for list building only (owner, 23 Dec, see A2 below).
 
 ### Owner rulings: minefields (2026-12-02)
 
@@ -1273,9 +1273,9 @@ verdicts checked against the code on 2026-12-17. Readings R1, R3, R4, R5, R7, R8
 docs/UNCONFIRMED_READINGS.md for here.
 
 Rulings (17 Dec):
-- **A2 (was R1). SUPERSEDED by the owner, 23 December:** the discount counts for list building only; the ship's VP
-  value when damaged or destroyed is its normal value. The older ruling was: a Webway Portal reserve scores the half cost paid. Already built; CLAUDE.md's
-  pinned question closed.
+- **A2 (was R1).** A Webway Portal reserve's discount counts for list building only. When damaged or destroyed
+  the ship is worth its normal, full VP (owner, 23 Dec; restated 26 Dec). This replaces the 17 Dec ruling of
+  half VP, which the simulator still plays. Built in the Spawn game (`9168f920`).
 - **B1 (was R4).** A single Blackstone Fortress's charging template is placed where its player
   chooses: on its base edge, at a bearing a human picks when the charge begins
   (`blackstone.choose_template`, `GameFlow._mds_template_hook`, eight bearings); Auto and the AI keep
