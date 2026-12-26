@@ -1,0 +1,7 @@
+DEPRECATED
+
+This branch (claude/battlefleet-gothic-simulator-3sUkl) is out of date. Do not use it, build on it or follow instructions in it.
+The rulings in it are now in main (docs/RULINGS.md). Its simulator code is old and was deliberately not merged.
+Use the main branch.
+
+Marked 26 December 2026. Nothing was deleted; the full history is still here.
