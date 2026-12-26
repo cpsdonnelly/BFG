@@ -14,6 +14,7 @@ and is read only when the work needs it:
   ship options and commanders, blast markers, squadron fire, waves, fleet lists, torpedo
   types, engine gaps, booklet update 62, answered questions). Read the section for the area
   you change before changing it.
+- `docs/RULING_CONFUSIONS.md`: where the ruling records disagree. Read it before citing a ruling by its number.
 - `docs/TODO.md`: the open To do items only (numbers are IDs cited in code);
   `docs/TODO_DONE.md` every item in full, built work included, for revisions. When an
   item is finished, move its lines from TODO.md to TODO_DONE.md.
@@ -121,5 +122,4 @@ STATUS, TODO, CLAIMS and HANDOFF describe the simulator before the freeze. They 
 
 ## Git
 
-`main` is the branch to use. Branches holding a `DEPRECATED.txt` are dead. The owner's December rulings and the last
-code from before the freeze are on `claude/battlefleet-gothic-simulator-3sUkl` until the owner approves merging it.
+`main` is the branch to use. Branches holding a `DEPRECATED.txt` are dead.

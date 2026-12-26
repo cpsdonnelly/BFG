@@ -8,8 +8,6 @@ Earlier IDs (A2, B1 ...) are the 2026-12-03 review's numbering.
 
 ## Scenarios and deployment
 
-- **R1 (A2). Webway Portal reserve's VP.** Built: the half cost paid. Reviewer recommends half
-  (s.38 scores the points value, and the reserve was bought at 50%).
 - **R2. Squadrons and per-ship picks** (deployment fix). Planetary Assault's alert units,
   Macharia's End's vanguard and Destroy the Docks' two forces are picked ship by ship before the
   AI forms capital squadrons. Built: a squadron counts as on alert / in the vanguard when any of
@@ -17,9 +15,6 @@ Earlier IDs (A2, B1 ...) are the 2026-12-03 review's numbering.
 - **R34. Alien Intervention's neutral hulk.** Built: 15cm above the centre, heading for the
   right short edge, modelled by one of the defender's capital ships; the defender owns it, so it
   drifts in the defender's movement phase (the booklet gives the hulk no owner).
-- **R3 (C29). Ambush.** Built: "no special orders / disengaging during the defender's first
-  turn" also covers the attacker's turn before it (Brace included). The text says only "during
-  the defender's first turn".
 - **R36. Barrage bombs striking the planet** (s.16, Planetary Assault). Built: a salvo scores
   when it reaches the planet's marker on the table or the planet edge of the low orbit table;
   only the attacker's salvos score; Craftworld Assault's fortresses may negate the points as
@@ -28,8 +23,8 @@ Earlier IDs (A2, B1 ...) are the 2026-12-03 review's numbering.
   a Kroot Warsphere's +3 is for landing, which isn't holding position over the planet.
 - **R38. Planetary Assault patrols placed by the attacker** (XR p.105). Built: the D6 per patrol
   unit at set-up; the attacker's placement is the AI's (as close to the attacker's edge as a
-  patrol may be, 30cm in, as Craftworld Assault), also when the attacker is a human (no dialog
-  yet); facing as the defender's auto placement.
+  patrol may be, 30cm in, as Craftworld Assault). Since 2026-12-11 a human attacker picks the spot
+  (R50) and the defender the facing (R51); this reading is about the AI's spot.
 - **R39. Fleet Engagement's deployment roll** (p.108). Built: a tie is rolled again (as Cruiser
   Clash); the lowest places one ship or squadron first, then the players alternate.
 - **R40. The Gauntlet's Running Battle** (p.96, optional; mode `gauntlet_running`). Built: the
@@ -46,11 +41,6 @@ Earlier IDs (A2, B1 ...) are the 2026-12-03 review's numbering.
 
 ## Activated Blackstone Fortress
 
-- **R4 (B1). The charging template for a single fortress.** The text places a combined shot's
-  template over the fortresses' bases, clear of their stems; for one it doesn't say. Built:
-  centred on its base edge straight ahead (it overlaps the base, clear of the stem).
-- **R5 (B8). Crippled while charging.** Built (literal): "if not crippled" is checked only when
-  the charge begins, so it still fires. Alternative: crippling stops the charge.
 - **R6. Combining the shot** (built 2026-12-09). Built: decided when they fire (all charged in
   that shooting phase), not when they begin charging; each keeps its own charging template
   meanwhile; the shared template's centre is the point nearest their middle that overlaps
@@ -58,20 +48,8 @@ Earlier IDs (A2, B1 ...) are the 2026-12-03 review's numbering.
 
 ## Special movement units
 
-- **R7 (B13). A Nicassar Caravan in a gravity well.** Built: it may stay put (high orbit's "ships
-  do not need to move"). Its own rule: "must move exactly 10cm ... during each of their movement
-  phases"; the reviewer leans to it always moving.
-- **R8 (B14). Can a Nicassar Caravan disengage?** Built: yes. It is "classed as defences for
-  the purposes of shooting, ramming, etc.", and defences can't disengage; open whether "etc."
-  covers disengaging.
 - **R9. The Kroot Warsphere's landing.** Built: touching the planet edge counts ("contacts the
   planetary edge"); other ships must cross it to land.
-
-## Necrons
-
-- **R10 (C26). Tesla Pylons rounding.** Built: the lightning arc's firepower +50% rounding down,
-  then split equally between its arcs rounding down. The text gives the rounding only for the
-  split: should the +50% round down, up, or not at all before the split?
 
 ## Chaos
 

@@ -858,11 +858,15 @@ designates one from the leader's own ships (`teams.is_admiral`, `scenario.check_
   pick (and "Auto"), owner: which defences to buy is a strategic choice beyond tactical
   expected VP, so pick at random any valid defence within the points, using up as much of
   them as possible (`defence_purchase.auto_pick`: random among the picks that keep the
-  largest reachable total, the game's seeded generator).
+  largest reachable total, the game's seeded generator). Reconfirmed by the owner
+  2026-12-17 over the booklet change log's later recommendation (roll before choosing
+  fleets): this ruling stands.
 - **C4, "a scenario with a planet (present)"** means the scenarios that always place a
   planet: Macharia's End is the only one of them that lists no defences of its own, so the
   rule is what lets its defender take them (owner's reasoning). Random battlezone planets
-  don't count.
+  don't count. Reconfirmed by the owner 2026-12-17: it stands even with the booklet
+  restoring "present" (bfgxr/CHANGES.md); a planet the random battlezone places doesn't
+  open planetary defences.
 - **C6, Planetary Assault's transports:** both players have the same points limit in this
   scenario, so "the players' fleets" is counted per fleet: the attacker needs 2 transport
   capacity per 500pts (or part) of its own fleet (`planet_scenarios.force_errors`).
@@ -1258,6 +1262,78 @@ Caravan always moving), B14, C26 (rounding of the +50%), C29.
 Booklet: the Minefield entry's "(not in a planet's gravity well)" should go back to the source
 ("rather than in the gravity well of a planet"); Ciarán has ruled a minefield may be placed in
 a gravity well.
+
+### Owner rulings (2026-12-17) on the 2026-12-03 review
+
+Copied to main on 26 December as text only. "Built" below means built in simulator code that was never merged
+(branch `claude/battlefleet-gothic-simulator-3sUkl`, deprecated); the rulings themselves stand for the Spawn game.
+
+Ciarán's rulings on the items the 3 Dec review left to the owner, and the review's Change
+verdicts checked against the code on 2026-12-17. Readings R1, R3, R4, R5, R7, R8 and R10 left
+docs/UNCONFIRMED_READINGS.md for here.
+
+Rulings (17 Dec):
+- **A2 (was R1). SUPERSEDED by the owner, 23 December:** the discount counts for list building only; the ship's VP
+  value when damaged or destroyed is its normal value. The older ruling was: a Webway Portal reserve scores the half cost paid. Already built; CLAUDE.md's
+  pinned question closed.
+- **B1 (was R4).** A single Blackstone Fortress's charging template is placed where its player
+  chooses: on its base edge, at a bearing a human picks when the charge begins
+  (`blackstone.choose_template`, `GameFlow._mds_template_hook`, eight bearings); Auto and the AI keep
+  straight ahead. The choice ends with the charge.
+- **B8 (was R5).** A Fortress crippled while charging does not fire: the charge is lost, checked at
+  the start of its turn and again before it fires (`blackstone.lose_charge_if_crippled`).
+- **B13 (was R7).** The Nicassar Caravan may stay put in a planet's gravity well. Already built.
+- **B14 (was R8).** The Caravan may disengage. Already built.
+- **C20.** Foresight's critical re-roll covers only the hits of the attack that triggered it (XR:
+  crits from "these hits"); the ship then stays on Brace for Impact as normal, until the end of its
+  next turn. Already built (`combat._resolve_damage_saves` passes Foresight to that attack's damage
+  only; `eldar.use_foresight` sets an ordinary Brace).
+- **C28.** Domination on another table size: the players choose how the objective positions are
+  placed. Built: asked only off the 180 x 120cm table (`scenarios.domination_placement`,
+  `GameFlow._domination_placement_hook`): keep the diagrams' distances from the edges (Auto, and what
+  the zones always do) or scale the positions with the table. Not asked when both players are AI.
+- **C29 (was R3).** Ambush: the defender may not go on any special orders during its first turn except
+  Brace for Impact; bracing is allowed, the attacker's first turn included. Built:
+  `scenarios.orders_forbidden(gs, ship, order)` lets Brace through in Ambush; the Brace paths (the
+  command check, the reactive Brace, the AI's Brace value, Foresight) pass the order.
+- **C41.** CAP fighters intercept before the turret roll. Already built (`waves.cap_survivors`).
+- **C47.** Emergency Energy Reserves: "the ship's Speed cannot be reduced below 15cm" applies to
+  every reduction of its Speed value, crippling and Thrusters Damaged included, not to the distance
+  lost moving through blast markers (which doesn't change the Speed value). Built
+  (`Ship.effective_speed`; never above the ship's own Speed). Ciarán notes the sentence may not be in
+  the official Mechanicus rules, but it stands as XR prints it.
+
+Also confirmed 17 Dec (booklet-issues numbering, docs/RULING_CONFUSIONS.md section 4): the 2 Dec
+rulings on C3 (the extra defence points rolled at deployment) and C4 (only scenarios that always
+place a planet) stand over the booklet change log's recommendations. No code change: the engine
+already follows them.
+
+Correction to the 2026-12-03 record above: it listed C1, C20, C24, C26, C41 and C44-C47 as
+"confirmed as built", but the review marked these as Change verdicts. Checked against the code
+on 2026-12-17:
+- **C1, first half (built 2026-12-17).** A Rok's All Ahead Full drift doesn't stop at the table edge
+  (s.37: "any vessel that moves off of the table edge during play for any reason counts as being
+  disengaged"): drifting off disengages it, or destroys it where the scenario says so
+  (`roks.drift`). The AI's drift choice prices an off-table end as disengaging
+  (`AIPlayer.rok_drift_choice` uses `_off_table_score`). Second half (four blast markers, one on
+  each diagonal): OK as built.
+- **C20.** Built (above).
+- **C24, second half.** Power Conservation applies only to Necron capital ships: escorts never
+  conserve power. Already built (`necrons.conserving_power`).
+- **C26 (was R10; built 2026-12-17).** Reciprocating Tesla Pylons: the +50% rounds up (XR rounds
+  weapon values up elsewhere); the split between arcs rounds down as printed; an arc with no target
+  still loses its share (`necrons.tesla_plan`).
+- **C41, first half (not built: docs/TODO.md 9).** s.23: a resilient squadron that passes its save
+  "must immediately stop where the interaction took place"; it "may be split from the wave", and "if
+  they are not split off, the wave cannot move". The engine rolls the save but doesn't stop the
+  squadron there or hold the wave.
+- **C44.** Light cruisers in a fleet list's Cruisers category count as cruisers (update 58): the
+  Endeavour, Endurance and Defiant count as Mechanicus cruisers for Bakka. Already built.
+- **C45 (built 2026-12-17).** Fleet Defence Turrets: crippled ships give no bonus (already built), and
+  the 15cm is measured stem to stem ("distances for firing weapons (and other ship-to-ship effects) are
+  measured from the stem of the ship's base to the stem of each target model"), in the engine
+  (`ordnance.get_massed_turret_bonus`) and the AI's buff reach (`buffs.in_reach`). It was base to base.
+- **C47.** Ruled (above).
 
 ### Deployment: bases apart (owner review E, built 2026-12-03)
 
@@ -1669,3 +1745,11 @@ info, the game's controls and log) hides and shows from the status bar or F9
 into an always-on-top "Show: <title>" tab and brings it back with its modal grab
 (`src/tk_peek.py`, installed at start-up); the replay viewer's controls are one slim bar with a
 Details toggle (D) and Left / Right to step. Carry the same rule into the browser window.
+
+### Planetary defences in ordinary games (owner, 2026-12-17; supersedes C4's random-planet part)
+
+XR p.62-63 allows defences in any game for variety but warns against "every time you stick a planet on the
+tabletop". The owner judged C4 too strict but does not want the AI to have defence stations by default:
+scenario-driven defences (the scenario gives the defender defences and prints the extra points) are always
+on; all other scenarios have none unless the players tick an opt-in battlezone "mix-up", which lets a
+rolled planet open the planet-present defences. Very low priority; not built (docs/TODO.md).
