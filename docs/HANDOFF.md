@@ -1,4 +1,6 @@
-# Handoff brief for the next Claude session
+# Handoff brief, December 2026 (old record)
+
+> Do not follow this. The simulator is frozen; the current handoff is HANDOFF.md in https://github.com/cpsdonnelly/test.
 
 > Latest handoff (2026-12-03): the top of docs/STATUS.md ("Handoff, 2026-12-03"). This file keeps the longer design notes; its own sections are older.
 

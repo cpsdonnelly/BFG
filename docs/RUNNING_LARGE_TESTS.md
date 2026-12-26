@@ -1,3 +1,5 @@
+> This simulator is frozen. New training runs use the Spawn game: https://github.com/cpsdonnelly/test, `training` folder.
+
 # Running large tests on your own computer
 
 Any test of more than a dozen games runs faster on your computer than in a cloud session
@@ -11,10 +13,8 @@ install, no window (it plays without Tk).
 
        git clone https://github.com/cpsdonnelly/BFG.git
        cd BFG
-       git checkout claude/battlefleet-gothic-simulator-3sUkl
 
-   Already cloned: `cd BFG`, then `git fetch origin` and
-   `git checkout claude/battlefleet-gothic-simulator-3sUkl` and `git pull`.
+   Already cloned: `cd BFG`, then `git checkout main` and `git pull`.
 
 ## Each time
 
