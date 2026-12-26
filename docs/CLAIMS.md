@@ -1,5 +1,7 @@
 # Task claims
 
+**Closed (26 Dec 2026).** The simulator is frozen and nobody claims tasks here any more. Kept as a record.
+
 Owner: several Claude Code sessions (the owner's and collaborators') may work on this
 repository at once through GitHub. Each session claims the task it is working on plus a few
 to do next, so no two sessions start the same work. Task numbers are the To do IDs in

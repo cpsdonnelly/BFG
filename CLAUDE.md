@@ -3,9 +3,10 @@
 A digital play aid for Battlefleet Gothic: Extended Rules (BFG:XR). The desktop app is
 Tkinter (`python run.py`); the rules engine is pure Python in `src/`.
 
-**Frozen (owner, 17 Dec 2026): make no code changes to this simulator.** The main game is now the Spawn game
-@thepangaean/battlefleet-heretek-s-tactica, which is faster. Docs and rulings here may still be updated, and
-`bfgxr/` stays the rules authority for both. The task order and "on hold" notes below describe the sim before the freeze.
+**Frozen (owner, 17 Dec 2026): make no code changes to this simulator.** The game is now Battlefleet on Spawn,
+`@thepangaean/battlefleet`. This repo stays in use for two things: `bfgxr/` is the rules authority, and
+`scenarios/fanzine/` holds the scenario texts. Docs and rulings may still be updated. The current state of the whole
+project is in `HANDOFF.md` in https://github.com/cpsdonnelly/test.
 
 Owner: keep this file small; it is read in full every session. Detail lives in `docs/`
 and is read only when the work needs it:
@@ -19,14 +20,8 @@ and is read only when the work needs it:
 - `docs/STATUS.md`: session status and history, latest first.
 - `docs/AI_DECIDES.md`: how the AI decides, in detail; `docs/AI_DESIGN.md` the plain-language
   design (keep both in step with the code).
-- `docs/HANDOFF.md`: longer design notes and the handoff.
-Update those files as work is done; keep this one to the summary below.
-
-## Task claims (several sessions may work at once)
-
-Before starting any task, read `docs/CLAIMS.md` on every working branch (`git fetch
-origin`), claim the task there (one active, up to three next), commit and push at once, and
-follow its rules (own branch, pull requests, own lines only in the shared status files).
+- `docs/HANDOFF.md`: longer design notes on the simulator.
+STATUS, TODO, CLAIMS and HANDOFF describe the simulator before the freeze. They are records, not instructions.
 
 ## Rules source of truth
 
@@ -48,9 +43,7 @@ follow its rules (own branch, pull requests, own lines only in the shared status
 
 - Report, don't ask for approval (2026-12-10): do the work, tell the owner what was done
   for review; if something is unclear, say what, shelve it (OPEN_QUESTIONS / UNCONFIRMED_
-  READINGS) and return later. Other bots work at once: follow docs/CLAIMS.md.
-- Learned evaluation and weight tuning (To do 12 and 1): on hold until the owner says so;
-  when built, a separate AI that never replaces the current one.
+  READINGS) and return later.
 - A disabled optional rule is off for players and the AI alike (never valued or attempted).
 - Compute values from the rules, exactly where possible; no guessed weights where the rules
   give an answer, no sampling where an exact answer costs about the same.
@@ -59,8 +52,6 @@ follow its rules (own branch, pull requests, own lines only in the shared status
 - Replays must stay exact (seeded dice, recorded decisions, caches that depend on the state
   only). Slow thinking is acceptable for the master AI; broken replays are not.
 - Victory points and scenario win conditions matter more than pure elimination.
-- Before the Rust port, only minimal Tk versions of new windows; the full ones are built
-  once, in the browser.
 - Mines ignore shields: every mine (ship-launched, orbital, minefield attacks on detected
   ships); see `bfgxr/CLAUDE.md` ("Mines ignore shields", update 63).
 - Dark Eldar shadowfields (2026-12-03): tracking marks off by default; Remastered's save vs
@@ -68,44 +59,6 @@ follow its rules (own branch, pull requests, own lines only in the shared status
   nova cannon hit (no extra scatter), and the rest of Remastered's text (a blast marker per
   save; every strength weapon and raid), each a switch (XR when off). Eldar and Dark Eldar
   fighters use MMS's 4+ save per enemy wave; Dark Eldar bombers re-roll attacks as Eldar.
-
-## Current status (details in docs/STATUS.md)
-
-- Booklet: export 19 (update 63) installed 2026-12-02.
-- Ten factions playable plus Dark Eldar and Tyranids; 31 booklet scenarios; both turn
-  systems (IGOUGO and alternate activation); the expected-VP AI at six difficulties
-  (search depth 0 / 0 / 2 / 3 / 5 / 10 turns); every phase recorded and replayable.
-- Done so far includes To do 13-19, 21, 22 and 36; the latest handoff is the top of
-  docs/STATUS.md (read it first). Every game is recorded (docs/RECORD_FORMAT.md) and the
-  52 golden games replay exactly (`tools/golden.py verify`).
-- Team play (To do 22) built: several players a side, each their own fleet, commander and
-  re-rolls; mixed human / AI teams; the leader's choices; "Team Game..." in set-up; both
-  turn systems; replays checked. Small leftovers in docs/TODO.md 22.
-- Who is working on what: docs/CLAIMS.md (the active claim, and what is next). To do 4 and
-  5's leftovers wait on the owner (docs/OPEN_QUESTIONS.md) or are small (the radical Ordo
-  Xenos's reserve); every Appendix 2 refit is built (src/refits.py).
-
-## Agreed order (details in docs/TODO.md)
-
-Done: To do 13-19, 21, 22, 24-29, 31, 36, and most of 2-7. Remaining, in order (owner:
-non-AI work before AI tweaking): To do 7's set-up dialogs and small gaps (7, 9, 32, 24); then,
-fixed by the owner: third last the Rust port
-(20), second last online play (23), last the ML-trained AI (12, then 1). Alongside: the remaining guessed AI values
-(33), the strategy planner's follow-ups (34), the cowardly AI (37), To do 18's leftovers.
-
-## Open questions for the owner
-
-Questions that block work: `docs/OPEN_QUESTIONS.md` (Q1...); built readings awaiting
-confirmation: `docs/UNCONFIRMED_READINGS.md` (R1...). Add every new reading there.
-
-1. **Should the value horizon shrink with the difficulty?** Open; owner: "it depends",
-   circle back later and don't spend test games on it now. Today every level values a hit
-   over the turns left or 6, while the search depth is 0 / 0 / 2 / 3 / 5 / 10 turns. A
-   shorter value horizon at low levels would weaken them (damage short of a cripple or kill
-   undervalued: spread fire, fewer braces, later disengaging); a longer one changes nothing
-   at master (the turn limit caps it). Claude's recommendation: keep it the same.
-2. **Pinned: a Dark Eldar Webway Portal reserve's VP** (bought at 50%, options included).
-   For now it scores the half cost paid (owner, 2026-12-02); needs confirmation.
 
 ## Running and testing
 
@@ -168,5 +121,5 @@ confirmation: `docs/UNCONFIRMED_READINGS.md` (R1...). Add every new reading ther
 
 ## Git
 
-Work happens on `claude/battlefleet-gothic-simulator-3sUkl`; `main` is the owner's original
-upload plus one early merge.
+`main` is the branch to use. Branches holding a `DEPRECATED.txt` are dead. The owner's December rulings and the last
+code from before the freeze are on `claude/battlefleet-gothic-simulator-3sUkl` until the owner approves merging it.

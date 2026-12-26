@@ -1,5 +1,8 @@
 # BFG:XR Simulator
 
+**Frozen since 17 December 2026.** The game is now Battlefleet on Spawn (`@thepangaean/battlefleet`). This repo is kept for its
+rules text (`bfgxr/`), rulings (`docs/RULINGS.md`) and scenario texts (`scenarios/fanzine/`).
+
 A digital play aid for Battlefleet Gothic: Extended Rules (BFG:XR): a Tkinter board with the
 full rules engine, an expected-VP AI and a fleet builder. The rules and ship stats come from the
 BFG:XR companion booklet export in `bfgxr/`.
@@ -92,7 +95,7 @@ python tools/headless_runner.py --no-display --games 4   # AI-vs-AI games, no wi
 └── tools/                  # Headless runner, fleet builder script, GUI checks
 ```
 
-`CLAUDE.md` and `docs/HANDOFF.md` hold the detailed status, owner rulings and the to-do list.
+`CLAUDE.md` says how to work here; `docs/RULINGS.md` holds the owner's rulings.
 
 ## Color Options for Teams
 red, blue, green, yellow, purple, orange, black, white, pink
