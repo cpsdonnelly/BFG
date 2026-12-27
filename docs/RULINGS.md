@@ -1753,3 +1753,18 @@ tabletop". The owner judged C4 too strict but does not want the AI to have defen
 scenario-driven defences (the scenario gives the defender defences and prints the extra points) are always
 on; all other scenarios have none unless the players tick an opt-in battlezone "mix-up", which lets a
 rolled planet open the planet-present defences. Very low priority; not built (docs/TODO.md).
+
+### Draws (owner, 27 December 2026; the web game, not the simulator)
+
+XR gives the win to whoever scores more, even by one point. These are the owner's own rules on top of it:
+
+- **Victory points.** A result is a draw when the lower score plus 10% of the higher, rounded up, reaches the higher
+  (so 0 to 1 is a draw), or when the lead is at most 1% of the larger fleet's points limit (15 points in a raid of 750
+  against 1,500). The 1% part is skipped where a mission scores hits.
+- **When that applies.** When a stalled battle between two AIs is called, and when a game reaches a turn limit that is ours
+  and not printed in the scenario. Limits printed by XR or a magazine stay as written.
+- **Objectives.** A lead of up to 10% of all the objectives, rounded down, is a draw. With five objectives, 3 to 2 wins.
+- **Domination.** 9 to 8 is a draw, and so is 10 to 9. On a strict reading of XR the side that reaches 10
+  wins; the owner prefers the draw because it is more interesting.
+- **Exterminatus has no draw.** If nobody holds the field and the planet still stands, the defender wins, whatever the
+  victory points say.
