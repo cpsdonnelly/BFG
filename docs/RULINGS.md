@@ -1768,3 +1768,8 @@ XR gives the win to whoever scores more, even by one point. These are the owner'
   wins; the owner prefers the draw because it is more interesting.
 - **Exterminatus has no draw.** If nobody holds the field and the planet still stands, the defender wins, whatever the
   victory points say.
+
+### Printed game lengths (owner, 27 December 2026; the web game, not the simulator)
+
+A mission with a printed length plays that many turns unless the players choose another limit. Ten turns is only for
+missions where XR prints no length.
